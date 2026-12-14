@@ -24,6 +24,12 @@ public final class ClientConfig {
         public boolean transformOrbit = true;
         public boolean orbitWhileActive = false;
         public boolean screenFlash = true;
+        /** Super poses: flying, boosting, running, homing, Chaos Control... */
+        public boolean poses = true;
+        /** Lean your whole body into the direction you fly. */
+        public boolean flightLean = true;
+        /** Use the brilliant-cut 3D gem (Emerald.bbmodel) for every set, not just the Adventure set. */
+        public boolean brilliantForAll = false;
         public boolean timeStopOverlay = true;
         // hud
         public boolean hud = true;
@@ -39,7 +45,7 @@ public final class ClientConfig {
         public float speedScale = 1.0f;
         /** How quickly dynamic flight turns and reaches speed (0.04 - 0.4). */
         public float flightResponsiveness = 0.14f;
-        /** What the Chaos Control key does: 0 = time stop, 1 = warp. Sneak + key = Chaos Blast. */
+        /** What the Chaos Control key does: 0 = time stop, 1 = warp, 3 = Time Warp, 4 = Phantom Ruby. Sneak + key = Chaos Blast. */
         public int chaosControlMode = 0;
     }
 

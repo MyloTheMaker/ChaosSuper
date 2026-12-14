@@ -34,6 +34,7 @@ public class ChaosSuper implements ModInitializer {
     @Override
     public void onInitialize() {
         Config.init();
+        ModEffects.init();
         ModBlocks.init();
         ModItems.init();
         Net.init();

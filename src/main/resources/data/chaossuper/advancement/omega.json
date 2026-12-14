@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:grand_fractured_emerald"
+    },
+    "title": "OMEGA",
+    "description": "Carry every set's Fractured Emerald and go Omega.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "chaossuper:fractured"
+}

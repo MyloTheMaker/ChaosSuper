@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "chaossuper:item/advance_purple_chaos_emerald"
+  }
+}

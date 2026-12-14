@@ -25,6 +25,8 @@ public final class Config {
     public static int revision = 0;
 
     public static final class Values {
+        /** Settings format version (for migrating old files). */
+        public int version = 0;
         public Forms forms = new Forms();
         public Rings rings = new Rings();
         public Power power = new Power();
@@ -45,6 +47,20 @@ public final class Config {
         public boolean masterEmeraldGrantsSuper = true;
         /** Hyper: the partial-set form you get with fewer than seven emeralds. */
         public boolean hyperEnabled = true;
+        /** Chaos Emeralds from different sets (Mania, Classic, Mega...) count together toward the seven. */
+        public boolean allowMixedSets = true;
+        /** Carrying the Master Emerald gives Master Super, stronger than Super. Its power relative to Super (1.0). */
+        public double masterPower = 1.5;
+        /** All seven Sol Emeralds give Burning Super (fire powers). */
+        public boolean burningEnabled = true;
+        public double burningPower = 1.25;
+        /** Every set's Fractured Emerald gives Omega. */
+        public boolean omegaEnabled = true;
+        public double omegaPower = 10.0;
+        /** How many different Fractured Emeralds Omega needs (there are 6 sets). */
+        public int omegaFracturedRequired = 6;
+        /** Movement (speed, flight, step) stops scaling past this much power, so Omega stays controllable. */
+        public double movementPowerCap = 2.0;
         /** Fewest emeralds Hyper needs. */
         public int hyperMinEmeralds = 1;
         /** Hyper's power with six emeralds, as a fraction of Super's (it scales down with fewer). */
@@ -74,6 +90,9 @@ public final class Config {
         /** Ticks per ring burned (20 = one ring a second, like the games). */
         public int drainTicksSuper = 20;
         public int drainTicksHyper = 30;
+        public int minRingsOmega = 100;
+        /** Omega burns rings faster: one every this many ticks. */
+        public int drainTicksOmega = 10;
         /** Creative-mode players don't burn rings. */
         public boolean creativeFreeRings = true;
     }
@@ -153,6 +172,18 @@ public final class Config {
         public double warpRange = 64.0;
         public int warpRingCost = 3;
         public int warpCooldown = 30;
+        /** Time Warp (needs all seven Time Stones, or Omega): rewind yourself this many ticks, position and health. */
+        public boolean timeWarpEnabled = true;
+        public int timeWarpTicks = 100;
+        public int timeWarpCooldown = 400;
+        /** Carrying all seven Time Stones: time stop lasts this much longer and recharges this much faster. */
+        public double timeStonesDurationMultiplier = 2.0;
+        public double timeStonesCooldownMultiplier = 0.5;
+        /** Phantom Ruby illusion: nearby monsters turn on each other and you vanish. */
+        public boolean phantomEnabled = true;
+        public double phantomRadius = 20.0;
+        public int phantomTicks = 200;
+        public int phantomCooldown = 600;
     }
 
     public static final class Homing {
@@ -183,8 +214,19 @@ public final class Config {
     }
 
     public static final class Compat {
-        /** Soulbound: Turnbattle — you can't stay Super inside a turn-based battle (it would break the fight). */
-        public boolean turnbattleRevertInBattle = true;
+        /** Soulbound: Turnbattle — being Super makes you stronger in turn-based battles: these stat points are added per
+         * 1.0 of form power (Super 1, Master 1.5, Burning 1.25, Omega 10; Hyper less). */
+        public boolean turnbattleStatBoost = true;
+        public int turnbattleOffense = 25;
+        public int turnbattleDefense = 20;
+        public int turnbattleMagic = 25;
+        public int turnbattleVitality = 20;
+        public int turnbattleIq = 10;
+        public int turnbattleLuck = 5;
+        /** Rings don't drain while you're in a battle. */
+        public boolean turnbattlePauseDrainInBattle = true;
+        /** Off by default: you stay Super inside battles (and get the stat boost). On: you change back when a battle starts. */
+        public boolean turnbattleRevertInBattle = false;
         /** Soulbound: Turnbattle — in a Dark World your rings drain half as fast (the Dark World feeds you). */
         public boolean turnbattleDarkWorldBonus = true;
         /** DeltaItems — its Dark World dimensions (the Cliffs, the Dark Expanse, the Deeper Depths) also count for the Dark World bonus. */
@@ -217,6 +259,7 @@ public final class Config {
         } catch (Exception e) {
             ChaosSuper.LOGGER.warn("[ChaosSuper] config couldn't be read; keeping current values", e);
         }
+        if (values.version < 2) values.version = 2;
         revision++;
         save();
     }
@@ -232,6 +275,11 @@ public final class Config {
         if (v.chaosBlast == null) v.chaosBlast = d.chaosBlast;
         if (v.world == null) v.world = d.world;
         if (v.compat == null) v.compat = d.compat;
+        if (v.version < 2) {
+            // 1.0.0 reverted you when a Turnbattle battle started; now Super makes you stronger in battle instead
+            v.compat.turnbattleRevertInBattle = false;
+            v.version = 2;
+        }
         return v;
     }
 

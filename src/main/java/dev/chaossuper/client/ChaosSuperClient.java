@@ -40,6 +40,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         for (Block b : ModBlocks.CUTOUT) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
 
         ClientPlayNetworking.registerGlobalReceiver(Net.FormPayload.ID, (p, ctx) -> ClientState.onForm(p));
+        ClientPlayNetworking.registerGlobalReceiver(Net.ActionPayload.ID, (p, ctx) -> ClientState.onAction(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.MovePayload.ID, (p, ctx) -> ClientState.move = p);
         ClientPlayNetworking.registerGlobalReceiver(Net.TimeStopPayload.ID, (p, ctx) -> ClientState.onTimeStop(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.CooldownPayload.ID, (p, ctx) -> ClientState.onCooldown(p));
@@ -55,8 +56,9 @@ public class ChaosSuperClient implements ClientModInitializer {
             while (chaosKey.wasPressed()) {
                 if (!connected) continue;
                 boolean blast = mc.player.isSneaking();
-                int mode = blast ? 2 : Math.max(0, Math.min(1, ClientConfig.v.chaosControlMode));
-                if (mode == 1) SuperMovement.lock(4);
+                int m = ClientConfig.v.chaosControlMode;
+                int mode = blast ? 2 : (m == 1 || m == 3 || m == 4 ? m : 0);
+                if (mode == 1 || mode == 3) SuperMovement.lock(4);
                 ClientPlayNetworking.send(new Net.ChaosControlPayload(mode));
             }
             while (homingKey.wasPressed()) {
@@ -67,6 +69,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         });
 
         HudRenderCallback.EVENT.register(SuperHud::render);
+        dev.chaossuper.client.model.GemModels.register();
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.PEDESTAL_ENTITY, PedestalRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer pr) helper.register(new SuperAuraFeature(pr));
         });

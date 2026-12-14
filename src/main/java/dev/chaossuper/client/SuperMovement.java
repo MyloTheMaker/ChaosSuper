@@ -57,7 +57,7 @@ public final class SuperMovement {
         var ms = ClientState.move;
         if (!ms.dynamicAllowed()) return;
         ClientConfig.Values cfg = ClientConfig.v;
-        double k = (0.45 + 0.55 * f.power()) * MathHelper.clamp(cfg.speedScale, 0.2f, 1.0f);
+        double k = (0.45 + 0.55 * Math.min(f.power(), 2.0f)) * MathHelper.clamp(cfg.speedScale, 0.2f, 1.0f);
         Input in = p.input;
         float fwd = in.movementForward, side = in.movementSideways;
         boosting = mc.options.sprintKey.isPressed() && fwd > 0;

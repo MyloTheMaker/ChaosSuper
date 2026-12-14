@@ -52,6 +52,10 @@ public class ChaosMenuScreen extends Screen {
                 toggle(1, y + 48, "Screen flash", "The white flash when the transformation finishes.", () -> c.screenFlash, b -> c.screenFlash = b);
                 toggle(0, y + 72, "Time-stop tint", "Grey-blue screen while Chaos Control stops time.", () -> c.timeStopOverlay, b -> c.timeStopOverlay = b);
                 addDrawableChild(new FloatSlider(col(1), y + 72, 150, "Aura opacity", 0f, 1f, c.auraOpacity, v -> c.auraOpacity = v));
+                toggle(0, y + 96, "Super poses", "Flying, boosting, running, homing, Chaos Control and transformation animations.", () -> c.poses, b -> c.poses = b);
+                toggle(1, y + 96, "Flight lean", "Lean your whole body into the direction you fly.", () -> c.flightLean, b -> c.flightLean = b);
+                toggle(0, y + 120, "Brilliant gems", "Use the brilliant-cut 3D gem for every set in hand and on pedestals (the Adventure set always does).",
+                    () -> c.brilliantForAll, b -> c.brilliantForAll = b);
             }
             case 1 -> {
                 toggle(0, y, "Show HUD", "Ring counter, emerald tracker, form and cooldowns.", () -> c.hud, b -> c.hud = b);
@@ -75,14 +79,17 @@ public class ChaosMenuScreen extends Screen {
                     .dimensions(col(1), y + 48, 150, 20).build());
             }
             case 3 -> {
-                String[] modes = {"Time stop", "Warp"};
-                addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Control: " + modes[MathHelper.clamp(c.chaosControlMode, 0, 1)]), b -> {
-                    c.chaosControlMode = (c.chaosControlMode + 1) % 2;
+                addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Control: " + modeName(c.chaosControlMode)), b -> {
+                    int[] order = {0, 1, 3, 4};
+                    int idx = 0;
+                    for (int i = 0; i < order.length; i++) if (order[i] == c.chaosControlMode) idx = i;
+                    c.chaosControlMode = order[(idx + 1) % order.length];
                     ClientConfig.save();
-                    b.setMessage(Text.literal("Chaos Control: " + modes[c.chaosControlMode]));
+                    b.setMessage(Text.literal("Chaos Control: " + modeName(c.chaosControlMode)));
                 }).dimensions(col(0), y, 150, 20).tooltip(Tooltip.of(Text.literal(
-                    "What your Chaos Control key does. Time stop freezes everything nearby; Warp teleports you where you look. "
-                        + "Works while Super, or (if the server allows) holding one Chaos Emerald."))).build());
+                    "What your Chaos Control key does. Time stop freezes everything nearby; Warp teleports you where you look; "
+                        + "Time Warp rewinds you five seconds (all seven Time Stones, or Omega); Phantom turns monsters on each other "
+                        + "and hides you (Phantom Ruby)."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Use it now").formatted(Formatting.AQUA),
                     b -> ClientPlayNetworking.send(new Net.ChaosControlPayload(c.chaosControlMode))).dimensions(col(1), y, 150, 20).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Blast").formatted(Formatting.RED),
@@ -100,6 +107,15 @@ public class ChaosMenuScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(tf, b -> { ClientPlayNetworking.send(new Net.TogglePayload()); close(); })
             .dimensions(cx - 154, height - 28, 150, 20).build());
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(cx + 4, height - 28, 150, 20).build());
+    }
+
+    private static String modeName(int m) {
+        return switch (m) {
+            case 1 -> "Warp";
+            case 3 -> "Time Warp";
+            case 4 -> "Phantom";
+            default -> "Time stop";
+        };
     }
 
     private int col(int c) {
@@ -124,17 +140,10 @@ public class ChaosMenuScreen extends Screen {
         int cx = width / 2;
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ChaosSuper").formatted(Formatting.BOLD), cx, 8, 0xFFFFD23C);
         if (client == null || client.player == null) return;
-        PlayerInventory inv = client.player.getInventory();
-        EnumSet<EmeraldColor> have = EnumSet.noneOf(EmeraldColor.class);
-        int rings = 0;
-        boolean master = false;
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack st = inv.getStack(i);
-            EmeraldColor c = ModItems.colorOf(st);
-            if (c != null) have.add(c);
-            if (st.isOf(ModItems.RING)) rings += st.getCount();
-            if (st.isOf(ModItems.MASTER_EMERALD)) master = true;
-        }
+        dev.chaossuper.item.GemInventory gems = dev.chaossuper.item.GemInventory.of(client.player);
+        EnumSet<EmeraldColor> have = gems.chaos;
+        int rings = gems.rings;
+        boolean master = gems.master;
         int x0 = cx - (8 * 20) / 2;
         for (EmeraldColor c : EmeraldColor.values()) {
             int x = x0 + c.ordinal() * 20;
@@ -144,8 +153,19 @@ public class ChaosMenuScreen extends Screen {
         ctx.drawItem(new ItemStack(ModItems.MASTER_EMERALD), x0 + 7 * 20, 22);
         if (!master) ctx.fill(x0 + 140, 22, x0 + 156, 38, 0xC0101010);
         ClientState.FormInfo f = ClientState.local();
-        String form = f == null ? "Normal" : f.transforming() ? "Transforming" : f.hyper() ? "Hyper (" + Math.round(f.power() * 100) + "%)" : "Super";
-        String ready = master || have.size() == 7 ? "Super ready" : have.isEmpty() ? "Find a Chaos Emerald" : "Hyper ready (" + have.size() + "/7)";
+        String form = f == null ? "Normal" : (f.transforming() ? "Transforming: " : "")
+            + switch (f.form()) {
+                case dev.chaossuper.power.SuperForms.HYPER -> "Hyper (" + Math.round(f.power() * 100) + "%)";
+                case dev.chaossuper.power.SuperForms.MASTER -> "Master Super";
+                case dev.chaossuper.power.SuperForms.BURNING -> "Burning Super";
+                case dev.chaossuper.power.SuperForms.OMEGA -> "OMEGA";
+                default -> "Super";
+            };
+        int sets = dev.chaossuper.item.GemSet.values().length;
+        String ready = gems.fractured.size() >= sets ? "Omega ready" : master ? "Master Super ready" : gems.sol.size() >= 7 ? "Burning Super ready"
+            : have.size() == 7 ? "Super ready" : have.isEmpty() ? "Find a Chaos Emerald" : "Hyper ready (" + have.size() + "/7)";
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Fractured " + gems.fractured.size() + "/" + sets + "   Sol " + gems.sol.size()
+            + "/7   Time Stones " + gems.time.size() + "/7" + (gems.ruby ? "   Phantom Ruby" : "")), cx, 54, 0xFFBBBBBB);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Rings: " + rings + "   |   Form: " + form + "   |   " + ready), cx, 44, 0xFFFFFFFF);
         if (tab == 2) {
             int y = 170;

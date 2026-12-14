@@ -29,7 +29,7 @@ public final class Net {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
-    /** Chaos Control: mode 0 = time stop, 1 = warp, 2 = Chaos Blast. */
+    /** Chaos Control: mode 0 = time stop, 1 = warp, 2 = Chaos Blast, 3 = Time Warp, 4 = Phantom Ruby illusion. */
     public record ChaosControlPayload(int mode) implements CustomPayload {
         public static final Id<ChaosControlPayload> ID = new Id<>(ChaosSuper.id("chaos_control"));
         public static final PacketCodec<RegistryByteBuf, ChaosControlPayload> CODEC =
@@ -59,12 +59,33 @@ public final class Net {
     // ------------------------------------------------------------------ server -> client
 
     /** A player's form, for drawing (aura, orbiting emeralds) and for the local player's movement and HUD. */
-    public record FormPayload(int entityId, int form, int emeralds, float power, int transformLeft) implements CustomPayload {
+    public record FormPayload(int entityId, int form, boolean transforming, int emeralds, float power, int transformLeft) implements CustomPayload {
         public static final Id<FormPayload> ID = new Id<>(ChaosSuper.id("form"));
         public static final PacketCodec<RegistryByteBuf, FormPayload> CODEC = PacketCodec.of((p, b) -> {
-            b.writeVarInt(p.entityId()); b.writeByte(p.form()); b.writeByte(p.emeralds()); b.writeFloat(p.power()); b.writeVarInt(p.transformLeft());
-        }, b -> new FormPayload(b.readVarInt(), b.readByte(), b.readByte(), b.readFloat(), b.readVarInt()));
+            b.writeVarInt(p.entityId()); b.writeByte(p.form()); b.writeBoolean(p.transforming()); b.writeByte(p.emeralds());
+            b.writeFloat(p.power()); b.writeVarInt(p.transformLeft());
+        }, b -> new FormPayload(b.readVarInt(), b.readByte(), b.readBoolean(), b.readByte(), b.readFloat(), b.readVarInt()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public static final int ACTION_TRANSFORM = 0, ACTION_REVERT = 1, ACTION_CHAOS_CONTROL = 2, ACTION_BLAST = 3, ACTION_HOMING = 4,
+        ACTION_WARP = 5, ACTION_TIME_WARP = 6, ACTION_PHANTOM = 7;
+
+    /** A player did something worth animating (everyone nearby sees the pose). */
+    public record ActionPayload(int entityId, int action, int ticks) implements CustomPayload {
+        public static final Id<ActionPayload> ID = new Id<>(ChaosSuper.id("action"));
+        public static final PacketCodec<RegistryByteBuf, ActionPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.entityId()); b.writeByte(p.action()); b.writeVarInt(p.ticks()); },
+            b -> new ActionPayload(b.readVarInt(), b.readByte(), b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public static void sendAction(ServerPlayerEntity p, int action, int ticks) {
+        ActionPayload payload = new ActionPayload(p.getId(), action, ticks);
+        if (ServerPlayNetworking.canSend(p, ActionPayload.ID)) ServerPlayNetworking.send(p, payload);
+        for (ServerPlayerEntity other : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(p)) {
+            if (other != p && ServerPlayNetworking.canSend(other, ActionPayload.ID)) ServerPlayNetworking.send(other, payload);
+        }
     }
 
     /** The server's movement numbers, which the client's Sonic-style controller needs. */
@@ -113,6 +134,7 @@ public final class Net {
         PayloadTypeRegistry.playC2S().register(ConfigRequestPayload.ID, ConfigRequestPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ConfigSetPayload.ID, ConfigSetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(FormPayload.ID, FormPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ActionPayload.ID, ActionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MovePayload.ID, MovePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TimeStopPayload.ID, TimeStopPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CooldownPayload.ID, CooldownPayload.CODEC);

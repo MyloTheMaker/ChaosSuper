@@ -11,10 +11,37 @@ import net.minecraft.util.math.Vec3d;
 public final class ClientState {
     private ClientState() {}
 
-    public record FormInfo(int form, int emeralds, float power, int transformLeft, long receivedAt, int transformTotal) {
-        public boolean active() { return form == SuperForms.SUPER || form == SuperForms.HYPER; }
-        public boolean transforming() { return form == SuperForms.TRANSFORM_SUPER || form == SuperForms.TRANSFORM_HYPER; }
-        public boolean hyper() { return form == SuperForms.HYPER || form == SuperForms.TRANSFORM_HYPER; }
+    public record FormInfo(int form, boolean transforming, int emeralds, float power, int transformLeft, long receivedAt, int transformTotal) {
+        public boolean active() { return form != SuperForms.NONE && !transforming; }
+        public boolean hyper() { return form == SuperForms.HYPER; }
+        /** 0..1 progress of the transformation (1 when done). */
+        public float progress(float tickDelta) {
+            if (!transforming) return 1f;
+            float left = transformLeft - ((ticks - receivedAt) + tickDelta);
+            return Math.max(0.02f, Math.min(1f, 1f - left / Math.max(1, transformTotal)));
+        }
+    }
+
+    /** A player's current action animation. */
+    public record Action(int action, long start, int ticks) {
+        public float progress(float tickDelta) {
+            return Math.min(1f, ((ClientState.ticks - start) + tickDelta) / Math.max(1, ticks));
+        }
+    }
+
+    private static final Map<Integer, Action> ACTIONS = new HashMap<>();
+
+    public static Action action(int entityId) {
+        Action a = ACTIONS.get(entityId);
+        if (a != null && ticks - a.start() > a.ticks()) {
+            ACTIONS.remove(entityId);
+            return null;
+        }
+        return a;
+    }
+
+    public static void onAction(Net.ActionPayload p) {
+        ACTIONS.put(p.entityId(), new Action(p.action(), ticks, p.ticks()));
     }
 
     private static final Map<Integer, FormInfo> FORMS = new HashMap<>();
@@ -44,11 +71,10 @@ public final class ClientState {
         FormInfo old = FORMS.get(p.entityId());
         if (p.form() == SuperForms.NONE) FORMS.remove(p.entityId());
         else {
-            boolean transforming = p.form() == SuperForms.TRANSFORM_SUPER || p.form() == SuperForms.TRANSFORM_HYPER;
-            int total = transforming && old != null && old.transforming() ? old.transformTotal() : Math.max(1, p.transformLeft());
-            FORMS.put(p.entityId(), new FormInfo(p.form(), p.emeralds(), p.power(), p.transformLeft(), ticks, total));
+            int total = p.transforming() && old != null && old.transforming() ? old.transformTotal() : Math.max(1, p.transformLeft());
+            FORMS.put(p.entityId(), new FormInfo(p.form(), p.transforming(), p.emeralds(), p.power(), p.transformLeft(), ticks, total));
         }
-        boolean nowActive = p.form() == SuperForms.SUPER || p.form() == SuperForms.HYPER;
+        boolean nowActive = p.form() != SuperForms.NONE && !p.transforming();
         if (mc.player != null && p.entityId() == mc.player.getId() && nowActive && (old == null || old.transforming())) {
             flashUntil = ticks + 14;
         }
@@ -70,6 +96,7 @@ public final class ClientState {
 
     public static void clear() {
         FORMS.clear();
+        ACTIONS.clear();
         timeStopUntil = -1;
         flashUntil = -1;
         for (int i = 0; i < 4; i++) cooldownUntil[i] = 0;

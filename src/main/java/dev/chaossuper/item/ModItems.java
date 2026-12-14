@@ -11,7 +11,6 @@ import net.minecraft.block.Block;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -21,23 +20,35 @@ import net.minecraft.util.Rarity;
 public final class ModItems {
     private ModItems() {}
 
-    public static final Map<EmeraldColor, ChaosEmeraldItem> EMERALDS = new EnumMap<>(EmeraldColor.class);
     public static final List<Item> ALL = new ArrayList<>();
+    public static final Map<GemSet, Map<EmeraldColor, GemItem>> SETS = new EnumMap<>(GemSet.class);
+    public static final Map<GemSet, GemItem> FRACTURED = new EnumMap<>(GemSet.class);
+    public static final Map<EmeraldColor, GemItem> SOL = new EnumMap<>(EmeraldColor.class);
+    public static final Map<EmeraldColor, GemItem> TIME_STONES = new EnumMap<>(EmeraldColor.class);
+    /** The Mania set, the "default" Chaos Emeralds. */
+    public static final Map<EmeraldColor, GemItem> EMERALDS;
 
     public static final Item RING = add("ring", new Item(new Item.Settings().maxCount(99)));
     public static final Item CHAOS_SHARD = add("chaos_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
 
-    static {
-        for (EmeraldColor c : EmeraldColor.values()) {
-            ChaosEmeraldItem item = new ChaosEmeraldItem(c, new Item.Settings().maxCount(1).fireproof().rarity(Rarity.EPIC)
-                .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true));
-            EMERALDS.put(c, item);
-            add(c.name + "_chaos_emerald", item);
-        }
+    private static Item.Settings gem(Rarity r) {
+        return new Item.Settings().maxCount(1).fireproof().rarity(r).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
     }
 
-    public static final Item MASTER_EMERALD = add("master_emerald", new MasterEmeraldItem(ModBlocks.MASTER_EMERALD,
-        new Item.Settings().maxCount(1).fireproof().rarity(Rarity.EPIC).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)));
+    static {
+        for (GemSet s : GemSet.values()) {
+            Map<EmeraldColor, GemItem> m = new EnumMap<>(EmeraldColor.class);
+            for (EmeraldColor c : EmeraldColor.values()) m.put(c, (GemItem) add(s.emeraldId(c), new GemItem(GemItem.Kind.CHAOS, s, c, gem(Rarity.EPIC))));
+            SETS.put(s, m);
+        }
+        EMERALDS = SETS.get(GemSet.MANIA);
+        for (GemSet s : GemSet.values()) FRACTURED.put(s, (GemItem) add(s.fracturedId(), new GemItem(GemItem.Kind.FRACTURED, s, null, gem(Rarity.EPIC))));
+        for (EmeraldColor c : EmeraldColor.values()) SOL.put(c, (GemItem) add(c.name + "_sol_emerald", new GemItem(GemItem.Kind.SOL, null, c, gem(Rarity.EPIC))));
+        for (EmeraldColor c : EmeraldColor.values()) TIME_STONES.put(c, (GemItem) add(c.name + "_time_stone", new GemItem(GemItem.Kind.TIME, null, c, gem(Rarity.RARE))));
+    }
+
+    public static final Item PHANTOM_RUBY = add("phantom_ruby", new GemItem(GemItem.Kind.RUBY, null, null, gem(Rarity.EPIC)));
+    public static final Item MASTER_EMERALD = add("master_emerald", new MasterEmeraldItem(ModBlocks.MASTER_EMERALD, gem(Rarity.EPIC)));
 
     private static Item add(String name, Item item) {
         Registry.register(Registries.ITEM, ChaosSuper.id(name), item);
@@ -56,8 +67,12 @@ public final class ModItems {
             .build());
     }
 
-    /** Which distinct Chaos Emerald colours a stack holds, or null. */
+    /** A Chaos Emerald's colour (any set), or null. */
     public static EmeraldColor colorOf(ItemStack stack) {
-        return stack.getItem() instanceof ChaosEmeraldItem e ? e.color : null;
+        return stack.getItem() instanceof GemItem g && g.kind == GemItem.Kind.CHAOS ? g.color : null;
+    }
+
+    public static boolean isGem(ItemStack stack) {
+        return stack.getItem() instanceof GemItem || stack.isOf(MASTER_EMERALD);
     }
 }

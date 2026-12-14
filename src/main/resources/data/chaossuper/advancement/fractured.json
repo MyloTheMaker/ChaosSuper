@@ -1,0 +1,86 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:mania_fractured_emerald"
+    },
+    "title": "Shattered",
+    "description": "Fuse a set's seven emeralds into a Fractured Emerald.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mania": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:mania_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "classic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:classic_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "mega": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:mega_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "advance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:advance_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "adventure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:adventure_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "grand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:grand_fractured_emerald"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:all_seven",
+  "requirements": [
+    [
+      "mania",
+      "classic",
+      "mega",
+      "advance",
+      "adventure",
+      "grand"
+    ]
+  ]
+}

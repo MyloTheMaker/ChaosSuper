@@ -41,85 +41,77 @@ def save(img, path):
     img.save(path)
 
 
-# ------------------------------------------------------------------ Chaos Emerald (classic cut gem)
-GEM_ROWS = {2: (5, 10), 3: (4, 11), 4: (3, 12), 5: (2, 13), 6: (2, 13), 7: (3, 12), 8: (4, 11), 9: (5, 10), 10: (6, 9), 11: (7, 8)}
+# ------------------------------------------------------------------ gems (from tools/sprites, see gems.py)
+import json
+import math
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gems as G
+
+for f in os.listdir(ITEM):
+    if f.endswith(".png") or f.endswith(".mcmeta"):
+        os.remove(os.path.join(ITEM, f))
 
 
-def gem(color, rows=GEM_ROWS, offset=(0, 1)):
+def save_gem(img, name, hold=70):
+    """Saves the flat sprite (frame 0 of a shine animation) as item/<name>.png + .mcmeta."""
+    strip, meta = G.glint(img, hold)
+    strip.save(f"{ITEM}/{name}.png")
+    with open(f"{ITEM}/{name}.png.mcmeta", "w") as fh:
+        json.dump(meta, fh)
+
+
+GEM_SPRITES = {}
+for set_id in G.SETS:
+    for c in G.COLORS:
+        name = (f"{c}_chaos_emerald" if set_id == "mania" else f"{set_id}_{c}_chaos_emerald")
+        GEM_SPRITES[name] = G.set_sprite(set_id, c)
+    GEM_SPRITES[f"{set_id}_fractured_emerald"] = G.fractured(set_id)
+for c in G.COLORS:
+    GEM_SPRITES[f"{c}_sol_emerald"] = G.sol_emerald(c)
+    GEM_SPRITES[f"{c}_time_stone"] = G.time_stone(c)
+GEM_SPRITES["phantom_ruby"] = G.phantom_ruby()
+GEM_SPRITES["master_emerald"] = G.master_emerald()
+for i, (name, img) in enumerate(GEM_SPRITES.items()):
+    save_gem(img, name, 60 + (i * 7) % 40)  # stagger the shines so a full inventory doesn't flash in sync
+m = GEM_SPRITES["master_emerald"]
+
+
+def gem(color, *_):
+    return G.set_sprite("mania", color if isinstance(color, str) else "green")
+
+
+# ------------------------------------------------------------------ Ring: spins like the classic games (8 frames)
+def ring_frame(width):
     img = new()
-    px = img.load()
-    base = rgba(color)
-    inside = set()
-    for y, (a, b) in rows.items():
-        for x in range(a, b + 1):
-            inside.add((x, y))
-    for (x, y) in inside:
-        a, b = rows[y]
-        mid = (a + b) / 2
-        if y <= 4:  # crown
-            if 6 <= x <= 9 and y == min(rows):
-                c = shade(base, 1.55)  # table
-            elif x < mid:
-                c = shade(base, 1.25)
-            else:
-                c = shade(base, 1.05)
-        elif y <= 6:  # girdle
-            c = shade(base, 0.95) if x < mid else shade(base, 0.8)
-        else:  # pavilion
-            if abs(x - mid) < 0.6:
-                c = shade(base, 1.15)
-            elif x < mid:
-                c = shade(base, 0.72)
-            else:
-                c = shade(base, 0.55)
-        px[x + offset[0], y + offset[1]] = c
-    # outline
-    for (x, y) in inside:
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            n = (x + dx, y + dy)
-            if n not in inside:
-                X, Y = n[0] + offset[0], n[1] + offset[1]
-                if 0 <= X < 16 and 0 <= Y < 16 and px[X, Y][3] == 0:
-                    px[X, Y] = shade(base, 0.3)
-    # sparkles
-    top = min(rows)
-    px[6 + offset[0], top + offset[1]] = (255, 255, 255, 255)
-    px[5 + offset[0], top + 1 + offset[1]] = shade(base, 1.8)
+    p = img.load()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x - 7.5) / max(0.12, width), y - 7.5
+            d = (dx * dx + dy * dy) ** 0.5
+            if 3.6 <= d <= 6.6 or (width < 0.3 and abs(x - 7.5) <= 1 and abs(dy) <= 6.6):
+                light = (-(x - 7.5) - dy) / 10
+                base = (250, 200, 30)
+                c = shade(base, 1 + max(0, light) * 0.8) if light > 0 else shade(base, 1 + light * 0.6)
+                if 6.0 < d:
+                    c = shade(base, 0.6)
+                if d < 4.2:
+                    c = shade(base, 0.7)
+                p[x, y] = c
+    if width > 0.6:
+        p[4, 4] = (255, 255, 230, 255)
+        p[5, 3] = (255, 250, 200, 255)
     return img
 
 
-for name, c in COLORS.items():
-    save(gem(c), f"{ITEM}/{name}_chaos_emerald.png")
-
-# Master Emerald: wider, more facets, deep green
-MASTER_ROWS = {1: (4, 11), 2: (3, 12), 3: (2, 13), 4: (1, 14), 5: (1, 14), 6: (1, 14), 7: (2, 13), 8: (3, 12), 9: (4, 11), 10: (5, 10), 11: (6, 9), 12: (7, 8)}
-m = gem((20, 190, 70), MASTER_ROWS, (0, 1))
-mp = m.load()
-for y in range(2, 14):  # extra facet lines
-    for x in range(16):
-        if mp[x, y][3] and (x + y) % 5 == 0:
-            mp[x, y] = shade(mp[x, y], 1.2)
-save(m, f"{ITEM}/master_emerald.png")
-
-# ------------------------------------------------------------------ Ring
-ring = new()
-rp = ring.load()
-for y in range(16):
-    for x in range(16):
-        dx, dy = x - 7.5, y - 7.5
-        d = (dx * dx + dy * dy) ** 0.5
-        if 3.6 <= d <= 6.6:
-            light = (-dx - dy) / 10  # top-left lit
-            base = (250, 200, 30)
-            c = shade(base, 1 + max(0, light) * 0.8) if light > 0 else shade(base, 1 + light * 0.6)
-            if 6.0 < d:
-                c = shade(base, 0.6)
-            if d < 4.2:
-                c = shade(base, 0.7)
-            rp[x, y] = c
-rp[4, 4] = (255, 255, 230, 255)
-rp[5, 3] = (255, 250, 200, 255)
-save(ring, f"{ITEM}/ring.png")
+ring_frames = [ring_frame(abs(math.cos(i * math.pi / 8))) for i in range(8)]
+ring = ring_frames[0]
+strip = Image.new("RGBA", (16, 16 * 8))
+for i, f in enumerate(ring_frames):
+    strip.alpha_composite(f, (0, i * 16))
+strip.save(f"{ITEM}/ring.png")
+with open(f"{ITEM}/ring.png.mcmeta", "w") as fh:
+    json.dump({"animation": {"frametime": 2}}, fh)
 
 # ------------------------------------------------------------------ Chaos Shard
 shard = new()
@@ -210,7 +202,17 @@ for y in range(16):
         f = 0.75 + 0.5 * (((x // 4) + (y // 4)) % 2) * 0.5 + (0.3 if (x + y) % 7 == 0 else 0)
         mp2[x, y] = shade((25, 200, 80, 255), f)
 mp2[3, 3] = mp2[4, 2] = (220, 255, 230, 255)
-save(me, f"{BLOCK}/master_emerald_block.png")
+me_frames = Image.new("RGBA", (16, 16 * 4))
+for fi, f in enumerate((0.85, 1.0, 1.15, 1.0)):
+    fr = me.copy()
+    fp = fr.load()
+    for y in range(16):
+        for x in range(16):
+            fp[x, y] = shade(fp[x, y], f)
+    me_frames.alpha_composite(fr, (0, fi * 16))
+me_frames.save(f"{BLOCK}/master_emerald_block.png")
+with open(f"{BLOCK}/master_emerald_block.png.mcmeta", "w") as fh:
+    json.dump({"animation": {"frametime": 10, "interpolate": True}}, fh)
 mt = new()
 mtp = mt.load()
 for y in range(16):
@@ -283,15 +285,6 @@ for y in range(16):
         if x in (0, 15) or y in (0, 15):
             pdtp[x, y] = (230, 190, 60, 255)
 save(pdt, f"{BLOCK}/pedestal_top.png")
-for name, c in COLORS.items():
-    g = new()
-    gp = g.load()
-    for y in range(16):
-        for x in range(16):
-            f = 1.3 - (x + y) / 40 + (0.25 if (x - y) % 5 == 0 else 0)
-            gp[x, y] = shade(rgba(c), f)
-    save(g, f"{BLOCK}/gem_{name}.png")
-
 # Green Hill checkers
 for name, a, b in (("checkered_soil", (150, 90, 40), (100, 55, 25)), ("light_checkered_soil", (215, 140, 55), (160, 95, 35)),
                    ("checkered_tiles", (205, 160, 90), (120, 75, 35))):
@@ -334,35 +327,47 @@ for name, c in (("yellow", (255, 215, 30)), ("red", (230, 40, 40))):
             p[x, y] = shade(rgba(c), f)
     save(img, f"{BLOCK}/spring_top_{name}.png")
 
-# dash panel: yellow arrows on dark metal, pointing up (= north in the model)
-dp = new()
-dpp = dp.load()
-for y in range(16):
-    for x in range(16):
-        dpp[x, y] = (60, 60, 70, 255) if (x in (0, 15) or y in (0, 15)) else (90, 92, 104, 255)
-for start in (1, 8):
-    for i in range(6):
-        y = start + i
-        half = 5 - i if i < 5 else 0
-        for x in range(8 - 1 - half, 8 + 1 + half):
-            if 1 <= x <= 14 and (i < 3 or abs(x - 7.5) > half - 1.5):
-                dpp[x, y] = (255, 210, 30, 255) if i < 3 else (255, 160, 20, 255)
-save(dp, f"{BLOCK}/dash_panel.png")
+# dash panel: yellow chevrons on dark metal, scrolling toward the arrow (= north in the model), 8 frames
+def dash_frame(shift):
+    dp = new()
+    dpp = dp.load()
+    for y in range(16):
+        for x in range(16):
+            dpp[x, y] = (60, 60, 70, 255) if (x in (0, 15) or y in (0, 15)) else (90, 92, 104, 255)
+    for y in range(1, 15):
+        k = (y + shift) % 8  # chevron row within its period
+        for x in range(1, 15):
+            dx = abs(x - 7.5)
+            if k < 3 and abs(dx - k * 1.6 - 0.5) < 1.2:
+                dpp[x, y] = (255, 210, 30, 255) if k == 0 else (255, 175, 20, 255)
+    return dp
 
-# ring monitor
-ms = new()
-msp = ms.load()
-for y in range(16):
-    for x in range(16):
-        if x in (0, 15) or y in (0, 15) or y >= 12:
-            msp[x, y] = (150, 150, 160, 255) if y < 12 else (110, 110, 120, 255)
-        else:
-            msp[x, y] = (30, 40, 70, 255)
-ri = ring.resize((8, 8), Image.NEAREST)
-ms.alpha_composite(ri, (4, 2))
-for x in range(2, 14):
-    msp[x, 1] = (180, 220, 255, 255)
-save(ms, f"{BLOCK}/monitor_screen.png")
+
+dash = Image.new("RGBA", (16, 16 * 8))
+for i in range(8):
+    dash.alpha_composite(dash_frame(i), (0, i * 16))
+dash.save(f"{BLOCK}/dash_panel.png")
+with open(f"{BLOCK}/dash_panel.png.mcmeta", "w") as fh:
+    json.dump({"animation": {"frametime": 2}}, fh)
+
+# ring monitor: a spinning ring on a blue screen, with a scanline sweeping down
+mon = Image.new("RGBA", (16, 16 * 8))
+for fi in range(8):
+    ms = new()
+    msp = ms.load()
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15) or y >= 12:
+                msp[x, y] = (150, 150, 160, 255) if y < 12 else (110, 110, 120, 255)
+            else:
+                msp[x, y] = (30, 40, 70, 255) if y != 1 + (fi * 3) % 11 else (45, 60, 100, 255)
+    ms.alpha_composite(ring_frames[fi].resize((8, 8), Image.NEAREST), (4, 2))
+    for x in range(2, 14):
+        msp[x, 1] = (180, 220, 255, 255)
+    mon.alpha_composite(ms, (0, fi * 16))
+mon.save(f"{BLOCK}/monitor_screen.png")
+with open(f"{BLOCK}/monitor_screen.png.mcmeta", "w") as fh:
+    json.dump({"animation": {"frametime": 2}}, fh)
 save(noise_tex((150, 150, 160), 0.04, 11), f"{BLOCK}/monitor_side.png")
 save(noise_tex((170, 170, 180), 0.04, 12), f"{BLOCK}/monitor_top.png")
 
@@ -393,7 +398,15 @@ icon.alpha_composite(big, (36, 34))
 import math
 for i, (name, c) in enumerate(COLORS.items()):
     ang = -math.pi / 2 + i * 2 * math.pi / 7
-    g = gem(c).resize((30, 30), Image.NEAREST)
+    g = G.set_sprite("mania", name).resize((30, 30), Image.NEAREST)
     icon.alpha_composite(g, (int(64 + math.cos(ang) * 46 - 15), int(64 + math.sin(ang) * 46 - 15)))
 save(icon, f"{A}/icon.png")
+
+# ------------------------------------------------------------------ status effect icons (18x18)
+EFF = f"{A}/textures/mob_effect"
+os.makedirs(EFF, exist_ok=True)
+for name, src in (("super_form", G.set_sprite("mania", "yellow")), ("transforming", G.set_sprite("mania", "white"))):
+    e = Image.new("RGBA", (18, 18))
+    e.alpha_composite(src, (1, 1))
+    e.save(f"{EFF}/{name}.png")
 print("textures made")

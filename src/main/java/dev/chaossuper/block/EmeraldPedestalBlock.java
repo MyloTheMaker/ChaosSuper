@@ -1,36 +1,34 @@
 package dev.chaossuper.block;
 
 import com.mojang.serialization.MapCodec;
-import dev.chaossuper.item.EmeraldColor;
 import dev.chaossuper.item.ModItems;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.DustParticleEffect;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import org.joml.Vector3f;
 
-/** A shrine pedestal that displays one Chaos Emerald. Use it with an emerald to set it down, with an empty hand to take it back. */
-public class EmeraldPedestalBlock extends Block {
-    /** 0 = empty, 1..7 = EmeraldColor ordinal + 1. */
-    public static final IntProperty GEM = IntProperty.of("gem", 0, 7);
+/** A shrine pedestal: set any gem on it and it floats and turns above the stone. Empty hand to take it back. */
+public class EmeraldPedestalBlock extends BlockWithEntity {
+    public static final MapCodec<EmeraldPedestalBlock> CODEC = createCodec(EmeraldPedestalBlock::new);
+    public static final BooleanProperty LIT = BooleanProperty.of("lit");
     private static final VoxelShape SHAPE = VoxelShapes.union(
         Block.createCuboidShape(2, 0, 2, 14, 3, 14),
         Block.createCuboidShape(4, 3, 4, 12, 11, 12),
@@ -38,17 +36,27 @@ public class EmeraldPedestalBlock extends Block {
 
     public EmeraldPedestalBlock(Settings settings) {
         super(settings);
-        setDefaultState(getStateManager().getDefaultState().with(GEM, 0));
+        setDefaultState(getStateManager().getDefaultState().with(LIT, false));
     }
 
     @Override
-    protected MapCodec<? extends Block> getCodec() {
-        return createCodec(EmeraldPedestalBlock::new);
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return CODEC;
     }
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(GEM);
+        builder.add(LIT);
+    }
+
+    @Override
+    protected BlockRenderType getRenderType(BlockState state) {
+        return BlockRenderType.MODEL;
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new EmeraldPedestalBlockEntity(pos, state);
     }
 
     @Override
@@ -58,11 +66,13 @@ public class EmeraldPedestalBlock extends Block {
 
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        EmeraldColor c = ModItems.colorOf(stack);
-        if (c == null || state.get(GEM) != 0) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!ModItems.isGem(stack) || !(world.getBlockEntity(pos) instanceof EmeraldPedestalBlockEntity be) || !be.getStack().isEmpty()) {
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (!world.isClient) {
-            world.setBlockState(pos, state.with(GEM, c.ordinal() + 1));
+            be.setStack(stack.copyWithCount(1));
             stack.decrementUnlessCreative(1, player);
+            world.setBlockState(pos, state.with(LIT, true));
             world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1f, 1.4f);
         }
         return ItemActionResult.success(world.isClient);
@@ -70,12 +80,12 @@ public class EmeraldPedestalBlock extends Block {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        int g = state.get(GEM);
-        if (g == 0) return ActionResult.PASS;
+        if (!(world.getBlockEntity(pos) instanceof EmeraldPedestalBlockEntity be) || be.getStack().isEmpty()) return ActionResult.PASS;
         if (!world.isClient) {
-            ItemStack gem = new ItemStack(ModItems.EMERALDS.get(EmeraldColor.values()[g - 1]));
+            ItemStack gem = be.getStack().copy();
+            be.setStack(ItemStack.EMPTY);
             if (!player.giveItemStack(gem)) player.dropItem(gem, false);
-            world.setBlockState(pos, state.with(GEM, 0));
+            world.setBlockState(pos, state.with(LIT, false));
             world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 1f, 1f);
         }
         return ActionResult.success(world.isClient);
@@ -83,19 +93,9 @@ public class EmeraldPedestalBlock extends Block {
 
     @Override
     protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock()) && state.get(GEM) > 0 && world instanceof ServerWorld) {
-            ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
-                new ItemStack(ModItems.EMERALDS.get(EmeraldColor.values()[state.get(GEM) - 1])));
+        if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof EmeraldPedestalBlockEntity be && !be.getStack().isEmpty()) {
+            ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, be.getStack());
         }
         super.onStateReplaced(state, world, pos, newState, moved);
-    }
-
-    @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        int g = state.get(GEM);
-        if (g == 0) return;
-        EmeraldColor c = EmeraldColor.values()[g - 1];
-        world.addParticle(new DustParticleEffect(new Vector3f(c.r(), c.g(), c.b()), 0.8f),
-            pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 1.1 + random.nextDouble() * 0.4, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02, 0);
     }
 }

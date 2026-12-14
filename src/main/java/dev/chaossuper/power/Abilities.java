@@ -1,6 +1,7 @@
 package dev.chaossuper.power;
 
 import dev.chaossuper.config.Config;
+import dev.chaossuper.item.GemInventory;
 import dev.chaossuper.item.ModItems;
 import dev.chaossuper.net.Net;
 import java.util.HashMap;
@@ -30,7 +31,11 @@ import org.joml.Vector3f;
 public final class Abilities {
     private Abilities() {}
 
-    public static final int TIME_STOP = 0, WARP = 1, BLAST = 2;
+    public static final int TIME_STOP = 0, WARP = 1, BLAST = 2, TIME_WARP = 3, PHANTOM = 4;
+
+    /** Where a player was, for Time Warp. */
+    private record Snapshot(net.minecraft.registry.RegistryKey<World> world, Vec3d pos, float yaw, float pitch, float health) {}
+    private static final Map<UUID, java.util.ArrayDeque<Snapshot>> HISTORY = new HashMap<>();
 
     private record Homing(int targetId, int ticksLeft) {}
 
@@ -45,10 +50,11 @@ public final class Abilities {
     public static void forget(UUID id) {
         COOLDOWNS.remove(id);
         HOMING.remove(id);
+        HISTORY.remove(id);
     }
 
     private static boolean ready(ServerPlayerEntity p, int slot) {
-        long[] cd = COOLDOWNS.computeIfAbsent(p.getUuid(), u -> new long[4]);
+        long[] cd = COOLDOWNS.computeIfAbsent(p.getUuid(), u -> new long[6]);
         if (cd[slot] > now) {
             p.sendMessage(Text.translatable("message.chaossuper.ability_cooldown", (cd[slot] - now + 19) / 20).formatted(Formatting.GRAY), true);
             return false;
@@ -57,13 +63,12 @@ public final class Abilities {
     }
 
     private static void cooldown(ServerPlayerEntity p, int slot, int ticks, int hudSlot) {
-        COOLDOWNS.computeIfAbsent(p.getUuid(), u -> new long[4])[slot] = now + Math.max(0, ticks);
+        COOLDOWNS.computeIfAbsent(p.getUuid(), u -> new long[6])[slot] = now + Math.max(0, ticks);
         Net.sendCooldown(p, hudSlot, Math.max(0, ticks));
     }
 
     private static boolean holdingEmerald(ServerPlayerEntity p) {
-        return ModItems.colorOf(p.getMainHandStack()) != null || ModItems.colorOf(p.getOffHandStack()) != null
-            || p.getMainHandStack().isOf(ModItems.MASTER_EMERALD) || p.getOffHandStack().isOf(ModItems.MASTER_EMERALD);
+        return ModItems.isGem(p.getMainHandStack()) || ModItems.isGem(p.getOffHandStack());
     }
 
     // ------------------------------------------------------------------ Chaos Control
@@ -78,28 +83,56 @@ public final class Abilities {
             if (!active) { deny(p, "message.chaossuper.blast_needs_super"); return; }
             if (!ready(p, 2)) return;
             if (!SuperForms.takeRings(p, b.ringCost)) { deny(p, "message.chaossuper.ring_cost", b.ringCost); return; }
+            Net.sendAction(p, Net.ACTION_BLAST, 24);
             blast(p, power);
             cooldown(p, 2, b.cooldown, 1);
             return;
         }
         Config.ChaosControl c = Config.chaosControl();
+        GemInventory gems = GemInventory.of(p);
+        if (mode == PHANTOM) {
+            if (!c.phantomEnabled) { deny(p, "message.chaossuper.cc_off"); return; }
+            if (!gems.ruby) { deny(p, "message.chaossuper.needs_ruby"); return; }
+            if (!ready(p, 5)) return;
+            phantom(p);
+            cooldown(p, 5, c.phantomCooldown, 0);
+            return;
+        }
         if (!c.enabled) return;
         if (!active && !(c.worksWithHeldEmerald && holdingEmerald(p))) { deny(p, "message.chaossuper.cc_needs_emerald"); return; }
+        boolean stones = gems.allTimeStones();
+        if (mode == TIME_WARP) {
+            if (!c.timeWarpEnabled) { deny(p, "message.chaossuper.cc_off"); return; }
+            if (!stones && SuperForms.formOf(p) != SuperForms.OMEGA) { deny(p, "message.chaossuper.needs_time_stones"); return; }
+            if (!ready(p, 4)) return;
+            if (timeWarp(p)) {
+                shout(p);
+                cooldown(p, 4, c.timeWarpCooldown, 0);
+            }
+            return;
+        }
         if (mode == TIME_STOP) {
             if (!c.timeStopEnabled) { deny(p, "message.chaossuper.cc_off"); return; }
             if (!ready(p, 0)) return;
             if (active && !SuperForms.takeRings(p, c.timeStopRingCost)) { deny(p, "message.chaossuper.ring_cost", c.timeStopRingCost); return; }
-            int ticks = active ? Math.round(c.timeStopTicksSuper * Math.max(0.35f, power)) : c.timeStopTicksHeld;
-            double radius = active ? c.timeStopRadius * (0.5 + 0.5 * power) : c.timeStopRadius * 0.5;
+            int ticks = active ? Math.round(c.timeStopTicksSuper * Math.max(0.35f, Math.min(power, 2f))) : c.timeStopTicksHeld;
+            double radius = active ? c.timeStopRadius * (0.5 + 0.5 * Math.min(power, 2f)) : c.timeStopRadius * 0.5;
+            int cd = c.timeStopCooldown;
+            if (stones) {
+                ticks = (int) Math.round(ticks * c.timeStonesDurationMultiplier);
+                cd = (int) Math.round(cd * c.timeStonesCooldownMultiplier);
+            }
             shout(p);
+            Net.sendAction(p, Net.ACTION_CHAOS_CONTROL, 24);
             TimeStop.start(p, ticks, radius);
-            cooldown(p, 0, c.timeStopCooldown, 0);
+            cooldown(p, 0, cd, 0);
         } else if (mode == WARP) {
             if (!c.warpEnabled) { deny(p, "message.chaossuper.cc_off"); return; }
             if (!ready(p, 1)) return;
             if (active && !SuperForms.takeRings(p, c.warpRingCost)) { deny(p, "message.chaossuper.ring_cost", c.warpRingCost); return; }
             if (warp(p, active ? c.warpRange : c.warpRange * 0.5)) {
                 shout(p);
+                Net.sendAction(p, Net.ACTION_WARP, 12);
                 cooldown(p, 1, c.warpCooldown, 0);
             }
         }
@@ -194,17 +227,85 @@ public final class Abilities {
             Vec3d v = look.multiply(active ? 2.0 : 1.4);
             p.setVelocity(v.x, Math.max(v.y, 0.1), v.z);
             p.velocityModified = true;
+            Net.sendAction(p, Net.ACTION_HOMING, 10);
             w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_PHANTOM_FLAP, SoundCategory.PLAYERS, 1f, 1.6f);
             cooldown(p, 3, h.cooldown, 2);
             return;
         }
         HOMING.put(p.getUuid(), new Homing(best.getId(), 20));
+        Net.sendAction(p, Net.ACTION_HOMING, 20);
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_BREEZE_SHOOT, SoundCategory.PLAYERS, 1f, 1.4f);
         cooldown(p, 3, h.cooldown, 2);
     }
 
+    // ------------------------------------------------------------------ Time Warp
+
+    private static boolean timeWarp(ServerPlayerEntity p) {
+        java.util.ArrayDeque<Snapshot> h = HISTORY.get(p.getUuid());
+        if (h == null || h.isEmpty()) { deny(p, "message.chaossuper.warp_blocked"); return false; }
+        Snapshot target = h.peekFirst(); // the oldest kept = timeWarpTicks ago
+        if (!target.world().equals(p.getWorld().getRegistryKey())) { deny(p, "message.chaossuper.warp_blocked"); return false; }
+        ServerWorld w = p.getServerWorld();
+        burst(w, p.getPos().add(0, 1, 0));
+        p.requestTeleport(target.pos().x, target.pos().y, target.pos().z);
+        p.setYaw(target.yaw());
+        p.setPitch(target.pitch());
+        if (target.health() > p.getHealth()) p.setHealth(target.health());
+        p.fallDistance = 0;
+        p.setFireTicks(0);
+        h.clear();
+        burst(w, target.pos().add(0, 1, 0));
+        w.playSound(null, target.pos().x, target.pos().y, target.pos().z, SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.5f, 1.8f);
+        w.playSound(null, target.pos().x, target.pos().y, target.pos().z, SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, SoundCategory.PLAYERS, 1f, 0.6f);
+        Net.sendAction(p, Net.ACTION_TIME_WARP, 16);
+        return true;
+    }
+
+    private static void record(MinecraftServer server) {
+        int keep = Math.max(1, Config.chaosControl().timeWarpTicks);
+        if (now % 2 != 0) return; // one snapshot every 2 ticks is plenty
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (!Config.chaosControl().timeWarpEnabled) { HISTORY.clear(); return; }
+            boolean eligible = SuperForms.formOf(p) == SuperForms.OMEGA || (p.age % 20 == 0 ? GemInventory.of(p).allTimeStones() : HISTORY.containsKey(p.getUuid()));
+            if (!eligible) { HISTORY.remove(p.getUuid()); continue; }
+            java.util.ArrayDeque<Snapshot> h = HISTORY.computeIfAbsent(p.getUuid(), u -> new java.util.ArrayDeque<>());
+            h.addLast(new Snapshot(p.getWorld().getRegistryKey(), p.getPos(), p.getYaw(), p.getPitch(), p.getHealth()));
+            while (h.size() > keep / 2) h.removeFirst();
+        }
+    }
+
+    // ------------------------------------------------------------------ Phantom Ruby
+
+    private static void phantom(ServerPlayerEntity p) {
+        Config.ChaosControl c = Config.chaosControl();
+        ServerWorld w = p.getServerWorld();
+        double r = c.phantomRadius;
+        java.util.List<net.minecraft.entity.mob.MobEntity> mobs = w.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class,
+            p.getBoundingBox().expand(r), m -> m.isAlive() && m instanceof Monster);
+        java.util.Random rng = new java.util.Random();
+        for (net.minecraft.entity.mob.MobEntity m : mobs) {
+            if (mobs.size() > 1) {
+                net.minecraft.entity.mob.MobEntity other = mobs.get(rng.nextInt(mobs.size()));
+                if (other == m) other = mobs.get((mobs.indexOf(m) + 1) % mobs.size());
+                m.setTarget(other);
+            } else if (m.getTarget() == p) {
+                m.setTarget(null);
+            }
+            m.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.GLOWING, c.phantomTicks, 0));
+            w.spawnParticles(new DustParticleEffect(new Vector3f(0.9f, 0.1f, 0.45f), 1.4f), m.getX(), m.getBodyY(0.6), m.getZ(), 12, 0.3, 0.5, 0.3, 0);
+        }
+        p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.INVISIBILITY, c.phantomTicks, 0, false, false, true));
+        w.spawnParticles(new DustParticleEffect(new Vector3f(0.9f, 0.1f, 0.45f), 2.0f), p.getX(), p.getY() + 1, p.getZ(), 120, r * 0.25, 1.5, r * 0.25, 0);
+        w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 80, 0.6, 1.0, 0.6, 0.2);
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_ILLUSIONER_CAST_SPELL, SoundCategory.PLAYERS, 1.5f, 0.7f);
+        p.sendMessage(Text.translatable("message.chaossuper.phantom").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD, Formatting.ITALIC), true);
+        Net.sendAction(p, Net.ACTION_PHANTOM, 24);
+        dev.chaossuper.ChaosSuper.grant(p, "phantom_ruby");
+    }
+
     private static void tick(MinecraftServer server) {
         now = server.getTicks();
+        record(server);
         if (HOMING.isEmpty()) return;
         HOMING.entrySet().removeIf(en -> {
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(en.getKey());

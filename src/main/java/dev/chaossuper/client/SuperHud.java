@@ -41,17 +41,10 @@ public final class SuperHud {
         }
 
         if (!cfg.hud || mc.options.hudHidden) return;
-        PlayerInventory inv = mc.player.getInventory();
-        int rings = 0;
-        EnumSet<EmeraldColor> have = EnumSet.noneOf(EmeraldColor.class);
-        boolean master = false;
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack st = inv.getStack(i);
-            if (st.isOf(ModItems.RING)) rings += st.getCount();
-            EmeraldColor c = ModItems.colorOf(st);
-            if (c != null) have.add(c);
-            if (st.isOf(ModItems.MASTER_EMERALD)) master = true;
-        }
+        dev.chaossuper.item.GemInventory gems = dev.chaossuper.item.GemInventory.of(mc.player);
+        int rings = gems.rings;
+        EnumSet<EmeraldColor> have = gems.chaos;
+        boolean master = gems.master;
         ClientState.FormInfo f = ClientState.local();
         boolean anyCooldown = false;
         for (int i = 0; i < 4; i++) if (ClientState.cooldownUntil[i] > ClientState.ticks) anyCooldown = true;
@@ -82,6 +75,12 @@ public final class SuperHud {
                 ctx.getMatrices().pop();
                 if (!have.contains(c)) ctx.fill(ix, y, ix + 14, y + 14, 0xB0101010);
             }
+            int extra = 0;
+            if (!gems.fractured.isEmpty()) {
+                ctx.drawTextWithShadow(mc.textRenderer, Text.literal("Fractured " + gems.fractured.size() + "/" + dev.chaossuper.item.GemSet.values().length),
+                    x, y + 16, 0xFFD58CFF);
+                extra = 10;
+            }
             if (master) {
                 ctx.getMatrices().push();
                 ctx.getMatrices().translate(x + 7 * 15 + 2, y, 0);
@@ -89,7 +88,7 @@ public final class SuperHud {
                 ctx.drawItem(new ItemStack(ModItems.MASTER_EMERALD), 0, 0);
                 ctx.getMatrices().pop();
             }
-            y += 16;
+            y += 16 + extra;
         }
 
         // form badge
@@ -97,8 +96,16 @@ public final class SuperHud {
             String label;
             int col;
             if (f.transforming()) { label = "TRANSFORMING..."; col = 0xFFFFFFFF; }
-            else if (f.hyper()) { label = "HYPER  " + Math.round(f.power() * 100) + "%"; col = 0xFF000000 | SuperAuraFeature.formColor(f, now); }
-            else { label = "SUPER"; col = 0xFFFFD23C; }
+            else {
+                label = switch (f.form()) {
+                    case dev.chaossuper.power.SuperForms.HYPER -> "HYPER  " + Math.round(f.power() * 100) + "%";
+                    case dev.chaossuper.power.SuperForms.MASTER -> "MASTER SUPER";
+                    case dev.chaossuper.power.SuperForms.BURNING -> "BURNING SUPER";
+                    case dev.chaossuper.power.SuperForms.OMEGA -> "OMEGA";
+                    default -> "SUPER";
+                };
+                col = 0xFF000000 | SuperAuraFeature.formColor(f, now);
+            }
             ctx.drawTextWithShadow(tr, Text.literal(label), x, y, col);
             if (f.active()) {
                 String spd = String.format("%.0f m/s%s", SuperMovement.speed * 20, SuperMovement.boosting ? "  BOOST" : "");

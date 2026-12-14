@@ -1,0 +1,56 @@
+package dev.chaossuper.item;
+
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+
+/** What gems (and rings) a player is carrying. Used by the server to pick a form and by the client HUD. */
+public final class GemInventory {
+    public final EnumSet<EmeraldColor> chaos = EnumSet.noneOf(EmeraldColor.class);
+    public final Map<GemSet, EnumSet<EmeraldColor>> perSet = new EnumMap<>(GemSet.class);
+    public final EnumSet<GemSet> fractured = EnumSet.noneOf(GemSet.class);
+    public final EnumSet<EmeraldColor> sol = EnumSet.noneOf(EmeraldColor.class);
+    public final EnumSet<EmeraldColor> time = EnumSet.noneOf(EmeraldColor.class);
+    public boolean master;
+    public boolean ruby;
+    public int rings;
+
+    public static GemInventory of(PlayerEntity p) {
+        GemInventory g = new GemInventory();
+        PlayerInventory inv = p.getInventory();
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack st = inv.getStack(i);
+            if (st.isEmpty()) continue;
+            if (st.isOf(ModItems.RING)) g.rings += st.getCount();
+            else if (st.isOf(ModItems.MASTER_EMERALD)) g.master = true;
+            else if (st.getItem() instanceof GemItem gem) {
+                switch (gem.kind) {
+                    case CHAOS -> {
+                        g.chaos.add(gem.color);
+                        g.perSet.computeIfAbsent(gem.set, k -> EnumSet.noneOf(EmeraldColor.class)).add(gem.color);
+                    }
+                    case FRACTURED -> g.fractured.add(gem.set);
+                    case SOL -> g.sol.add(gem.color);
+                    case TIME -> g.time.add(gem.color);
+                    case RUBY -> g.ruby = true;
+                }
+            }
+        }
+        return g;
+    }
+
+    /** Distinct Chaos Emerald colours: across all sets, or (when sets mustn't mix) the most in any one set. */
+    public int chaosCount(boolean allowMixedSets) {
+        if (allowMixedSets) return chaos.size();
+        int best = 0;
+        for (EnumSet<EmeraldColor> s : perSet.values()) best = Math.max(best, s.size());
+        return best;
+    }
+
+    public boolean allTimeStones() {
+        return time.size() >= 7;
+    }
+}

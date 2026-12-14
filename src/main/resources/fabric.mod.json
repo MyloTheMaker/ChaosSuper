@@ -11,7 +11,7 @@
     "main": ["dev.chaossuper.ChaosSuper"],
     "client": ["dev.chaossuper.client.ChaosSuperClient"]
   },
-  "mixins": ["chaossuper.mixins.json"],
+  "mixins": ["chaossuper.mixins.json", "chaossuper.turnbattle.mixins.json", {"config": "chaossuper.client.mixins.json", "environment": "client"}],
   "depends": {
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",

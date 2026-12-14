@@ -1,12 +1,12 @@
 {
   "replace": false,
   "values": [
-    "chaossuper:green_chaos_emerald",
-    "chaossuper:red_chaos_emerald",
-    "chaossuper:blue_chaos_emerald",
-    "chaossuper:yellow_chaos_emerald",
-    "chaossuper:cyan_chaos_emerald",
-    "chaossuper:purple_chaos_emerald",
-    "chaossuper:white_chaos_emerald"
+    "#chaossuper:green_chaos_emeralds",
+    "#chaossuper:red_chaos_emeralds",
+    "#chaossuper:blue_chaos_emeralds",
+    "#chaossuper:yellow_chaos_emeralds",
+    "#chaossuper:cyan_chaos_emeralds",
+    "#chaossuper:purple_chaos_emeralds",
+    "#chaossuper:white_chaos_emeralds"
   ]
 }

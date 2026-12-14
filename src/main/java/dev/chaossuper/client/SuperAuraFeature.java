@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import dev.chaossuper.power.SuperForms;
 
 /**
  * Draws Super on a player: their skin tinted gold (rainbow for Hyper), a crackling energy aura, and — while
@@ -30,9 +31,13 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
     }
 
     public static int formColor(ClientState.FormInfo f, float time) {
-        if (f.hyper() && ClientConfig.v.hyperRainbow) return MathHelper.hsvToRgb((time % 60f) / 60f, 0.55f, 1f);
-        if (f.hyper()) return 0xE8F4FF;
-        return 0xFFD23C;
+        return switch (f.form()) {
+            case SuperForms.HYPER -> ClientConfig.v.hyperRainbow ? MathHelper.hsvToRgb((time % 60f) / 60f, 0.55f, 1f) : 0xE8F4FF;
+            case SuperForms.MASTER -> 0x50FF78;
+            case SuperForms.BURNING -> MathHelper.sin(time * 0.4f) > 0 ? 0xFF6A1A : 0xFF9A2A;
+            case SuperForms.OMEGA -> MathHelper.hsvToRgb(0.75f + 0.08f * MathHelper.sin(time * 0.15f), (time / 3) % 2 < 1 ? 0.15f : 0.75f, 1f);
+            default -> 0xFFD23C;
+        };
     }
 
     private static int argb(int alpha, int rgb) {
@@ -48,11 +53,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         float time = player.age + tickDelta;
         int rgb = formColor(f, time);
         PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
-        float build = 1f;
-        if (f.transforming()) {
-            float left = f.transformLeft() - ((ClientState.ticks - f.receivedAt()) + tickDelta);
-            build = MathHelper.clamp(1f - left / Math.max(1, f.transformTotal()), 0.05f, 1f);
-        }
+        float build = f.progress(tickDelta);
 
         if (cfg.goldTint) {
             int alpha = (int) (150 * build);
@@ -61,7 +62,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         }
 
         if (cfg.aura) {
-            float pulse = 1.08f + 0.025f * MathHelper.sin(time * 0.6f);
+            float pulse = (f.form() == SuperForms.OMEGA ? 1.16f : 1.08f) + 0.025f * MathHelper.sin(time * 0.6f);
             matrices.push();
             matrices.translate(0, 0.75, 0);
             matrices.scale(pulse, pulse, pulse);
@@ -74,8 +75,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         }
 
         if ((f.transforming() && cfg.transformOrbit) || (f.active() && cfg.orbitWhileActive)) {
-            int n = f.form() == dev.chaossuper.power.SuperForms.HYPER || f.form() == dev.chaossuper.power.SuperForms.TRANSFORM_HYPER
-                ? Math.max(1, Math.min(7, f.emeralds())) : 7;
+            int n = f.hyper() ? Math.max(1, Math.min(7, f.emeralds())) : 7;
             float radius = f.transforming() ? 1.3f - 0.8f * build : 1.1f;
             float height = f.transforming() ? 1.3f - 1.6f * build : 0.4f;
             float speed = f.transforming() ? 0.15f + 0.5f * build : 0.08f;
@@ -88,7 +88,13 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(time * 8 + i * 40));
                 matrices.scale(0.6f, 0.6f, 0.6f);
-                ir.renderItem(new ItemStack(ModItems.EMERALDS.get(c)), ModelTransformationMode.GROUND, LightmapTextureManager.MAX_LIGHT_COORDINATE,
+                ItemStack gem = switch (f.form()) {
+                    case SuperForms.BURNING -> new ItemStack(ModItems.SOL.get(c));
+                    case SuperForms.OMEGA -> new ItemStack(ModItems.FRACTURED.get(dev.chaossuper.item.GemSet.values()[i % dev.chaossuper.item.GemSet.values().length]));
+                    case SuperForms.MASTER -> new ItemStack(i == 0 ? ModItems.MASTER_EMERALD : ModItems.EMERALDS.get(c));
+                    default -> new ItemStack(ModItems.EMERALDS.get(c));
+                };
+                ir.renderItem(gem, ModelTransformationMode.GROUND, LightmapTextureManager.MAX_LIGHT_COORDINATE,
                     OverlayTexture.DEFAULT_UV, matrices, vcp, player.getWorld(), player.getId() * 7 + i);
                 matrices.pop();
             }

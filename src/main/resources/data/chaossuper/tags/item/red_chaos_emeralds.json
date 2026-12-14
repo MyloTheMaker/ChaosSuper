@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "chaossuper:red_chaos_emerald",
+    "chaossuper:classic_red_chaos_emerald",
+    "chaossuper:mega_red_chaos_emerald",
+    "chaossuper:advance_red_chaos_emerald",
+    "chaossuper:adventure_red_chaos_emerald",
+    "chaossuper:grand_red_chaos_emerald"
+  ]
+}

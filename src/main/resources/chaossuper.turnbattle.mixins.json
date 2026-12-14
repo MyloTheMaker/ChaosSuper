@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.chaossuper.mixin.turnbattle",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.chaossuper.mixin.turnbattle.TurnbattleMixinPlugin",
+  "mixins": ["BattleManagerStatsMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

@@ -32,22 +32,19 @@ public final class SuperCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(CommandManager.literal("chaossuper")
             .then(CommandManager.literal("status").executes(SuperCommands::status))
-            .then(CommandManager.literal("super").requires(s -> s.hasPermissionLevel(2))
-                .executes(c -> form(c, java.util.List.of(c.getSource().getPlayerOrThrow()), SuperForms.SUPER))
-                .then(CommandManager.argument("targets", EntityArgumentType.players())
-                    .executes(c -> form(c, EntityArgumentType.getPlayers(c, "targets"), SuperForms.SUPER))))
-            .then(CommandManager.literal("hyper").requires(s -> s.hasPermissionLevel(2))
-                .executes(c -> form(c, java.util.List.of(c.getSource().getPlayerOrThrow()), SuperForms.HYPER))
-                .then(CommandManager.argument("targets", EntityArgumentType.players())
-                    .executes(c -> form(c, EntityArgumentType.getPlayers(c, "targets"), SuperForms.HYPER))))
-            .then(CommandManager.literal("revert").requires(s -> s.hasPermissionLevel(2))
-                .executes(c -> form(c, java.util.List.of(c.getSource().getPlayerOrThrow()), SuperForms.NONE))
-                .then(CommandManager.argument("targets", EntityArgumentType.players())
-                    .executes(c -> form(c, EntityArgumentType.getPlayers(c, "targets"), SuperForms.NONE))))
+            .then(formCmd("super", SuperForms.SUPER))
+            .then(formCmd("hyper", SuperForms.HYPER))
+            .then(formCmd("master", SuperForms.MASTER))
+            .then(formCmd("burning", SuperForms.BURNING))
+            .then(formCmd("omega", SuperForms.OMEGA))
+            .then(formCmd("revert", SuperForms.NONE))
             .then(CommandManager.literal("emeralds").requires(s -> s.hasPermissionLevel(2))
-                .executes(c -> emeralds(c, java.util.List.of(c.getSource().getPlayerOrThrow())))
+                .executes(c -> emeralds(c, java.util.List.of(c.getSource().getPlayerOrThrow()), "mania"))
                 .then(CommandManager.argument("targets", EntityArgumentType.players())
-                    .executes(c -> emeralds(c, EntityArgumentType.getPlayers(c, "targets")))))
+                    .executes(c -> emeralds(c, EntityArgumentType.getPlayers(c, "targets"), "mania"))
+                    .then(CommandManager.argument("kind", StringArgumentType.word())
+                        .suggests((c, b) -> CommandSource.suggestMatching(KINDS, b))
+                        .executes(c -> emeralds(c, EntityArgumentType.getPlayers(c, "targets"), StringArgumentType.getString(c, "kind"))))))
             .then(CommandManager.literal("config").requires(s -> s.hasPermissionLevel(2))
                 .executes(SuperCommands::listConfig)
                 .then(CommandManager.literal("reload").executes(c -> {
@@ -75,22 +72,30 @@ public final class SuperCommands {
                     }))))));
     }
 
+    private static final java.util.List<String> KINDS = new java.util.ArrayList<>();
+    static {
+        for (dev.chaossuper.item.GemSet g : dev.chaossuper.item.GemSet.values()) KINDS.add(g.id);
+        KINDS.addAll(java.util.List.of("fractured", "sol", "time", "artifacts", "everything"));
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<ServerCommandSource> formCmd(String name, int form) {
+        return CommandManager.literal(name).requires(s -> s.hasPermissionLevel(2))
+            .executes(c -> form(c, java.util.List.of(c.getSource().getPlayerOrThrow()), form))
+            .then(CommandManager.argument("targets", EntityArgumentType.players())
+                .executes(c -> form(c, EntityArgumentType.getPlayers(c, "targets"), form)));
+    }
+
     private static int status(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
         ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
         SuperForms.Eligibility e = SuperForms.check(p);
         SuperForms.State s = SuperForms.get(p);
-        String form = s == null ? "normal" : switch (s.form) {
-            case SuperForms.SUPER -> "Super";
-            case SuperForms.HYPER -> "Hyper (" + Math.round(s.power * 100) + "% power)";
-            default -> "transforming";
-        };
-        String can = switch (e.form()) {
-            case SuperForms.SUPER -> "Super";
-            case SuperForms.HYPER -> "Hyper (" + Math.round(e.power() * 100) + "% power)";
-            default -> "nothing yet";
-        };
-        c.getSource().sendFeedback(() -> Text.literal("Chaos Emeralds: " + e.emeralds() + "/7" + (e.master() ? " + Master Emerald" : "")
-            + "  |  Rings: " + SuperForms.countRings(p) + "  |  Form: " + form + "  |  You can go: " + can).formatted(Formatting.YELLOW), false);
+        String form = s == null ? "normal" : (s.transforming ? "transforming into " : "") + SuperForms.name(s.form) + " (" + Math.round(s.power * 100) + "% power)";
+        String can = e.form() == SuperForms.NONE ? "nothing yet" : SuperForms.name(e.form()) + " (" + Math.round(e.power() * 100) + "% power)";
+        var g = e.gems();
+        c.getSource().sendFeedback(() -> Text.literal("Chaos Emeralds: " + e.emeralds() + "/7" + (g.master ? " + Master Emerald" : "")
+            + "  |  Fractured: " + g.fractured.size() + "/" + dev.chaossuper.item.GemSet.values().length
+            + "  |  Sol: " + g.sol.size() + "/7  |  Time Stones: " + g.time.size() + "/7" + (g.ruby ? "  |  Phantom Ruby" : "")
+            + "\nRings: " + g.rings + "  |  Form: " + form + "  |  You can go: " + can).formatted(Formatting.YELLOW), false);
         return 1;
     }
 
@@ -105,14 +110,26 @@ public final class SuperCommands {
         return n;
     }
 
-    private static int emeralds(CommandContext<ServerCommandSource> c, Collection<ServerPlayerEntity> players) {
+    private static int emeralds(CommandContext<ServerCommandSource> c, Collection<ServerPlayerEntity> players, String kind) {
+        java.util.List<net.minecraft.item.Item> items = new java.util.ArrayList<>();
+        for (dev.chaossuper.item.GemSet g : dev.chaossuper.item.GemSet.values()) {
+            if (kind.equals(g.id) || kind.equals("everything")) items.addAll(ModItems.SETS.get(g).values());
+        }
+        if (kind.equals("fractured") || kind.equals("everything")) items.addAll(ModItems.FRACTURED.values());
+        if (kind.equals("sol") || kind.equals("everything")) items.addAll(ModItems.SOL.values());
+        if (kind.equals("time") || kind.equals("everything")) items.addAll(ModItems.TIME_STONES.values());
+        if (kind.equals("artifacts") || kind.equals("everything")) { items.add(ModItems.PHANTOM_RUBY); items.add(ModItems.MASTER_EMERALD); }
+        if (items.isEmpty()) {
+            c.getSource().sendError(Text.literal("Unknown kind: " + kind + " (try " + String.join(", ", KINDS) + ")"));
+            return 0;
+        }
         for (ServerPlayerEntity p : players) {
-            for (EmeraldColor col : EmeraldColor.values()) {
-                ItemStack st = new ItemStack(ModItems.EMERALDS.get(col));
+            for (net.minecraft.item.Item it : items) {
+                ItemStack st = new ItemStack(it);
                 if (!p.giveItemStack(st)) p.dropItem(st, false);
             }
         }
-        c.getSource().sendFeedback(() -> Text.literal("Gave the seven Chaos Emeralds to " + players.size() + " player(s)."), true);
+        c.getSource().sendFeedback(() -> Text.literal("Gave " + items.size() + " gems (" + kind + ") to " + players.size() + " player(s)."), true);
         return players.size();
     }
 

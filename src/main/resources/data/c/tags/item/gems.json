@@ -1,13 +1,22 @@
 {
   "replace": false,
   "values": [
-    "chaossuper:green_chaos_emerald",
-    "chaossuper:red_chaos_emerald",
-    "chaossuper:blue_chaos_emerald",
-    "chaossuper:yellow_chaos_emerald",
-    "chaossuper:cyan_chaos_emerald",
-    "chaossuper:purple_chaos_emerald",
-    "chaossuper:white_chaos_emerald",
-    "chaossuper:chaos_shard"
+    "#chaossuper:chaos_emeralds",
+    "chaossuper:chaos_shard",
+    "chaossuper:phantom_ruby",
+    "chaossuper:green_sol_emerald",
+    "chaossuper:red_sol_emerald",
+    "chaossuper:blue_sol_emerald",
+    "chaossuper:yellow_sol_emerald",
+    "chaossuper:cyan_sol_emerald",
+    "chaossuper:purple_sol_emerald",
+    "chaossuper:white_sol_emerald",
+    "chaossuper:green_time_stone",
+    "chaossuper:red_time_stone",
+    "chaossuper:blue_time_stone",
+    "chaossuper:yellow_time_stone",
+    "chaossuper:cyan_time_stone",
+    "chaossuper:purple_time_stone",
+    "chaossuper:white_time_stone"
   ]
 }

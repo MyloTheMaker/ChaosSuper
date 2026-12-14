@@ -39,11 +39,13 @@ jobs:
             n=0
             for b in chaos_ore deepslate_chaos_ore chaos_crystal_block master_emerald shrine_stone shrine_bricks cracked_shrine_bricks \
                      chiseled_shrine_bricks shrine_tiles shrine_pillar shrine_brick_stairs shrine_brick_slab shrine_brick_wall \
-                     "emerald_pedestal[gem=3]" checkered_soil light_checkered_soil checkered_tiles yellow_spring red_spring \
+                     "emerald_pedestal[lit=true]" checkered_soil light_checkered_soil checkered_tiles yellow_spring red_spring \
                      "dash_panel[facing=east]" ring_monitor "goal_sign[face=2]"; do
               echo "setblock $n 100 0 chaossuper:$b"; n=$((n+2)); sleep 0.3
             done
             echo "summon zombie 0 102 4"; sleep 1
+            echo "chaossuper config compat.turnbattleStatBoost"; sleep 1
+            echo "chaossuper config forms.omegaPower 12"; sleep 1
             echo "recipe give @a *"; sleep 1
             echo "save-all flush"; sleep 5
             echo "stop"

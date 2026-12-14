@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "chaossuper:green_chaos_emeralds"
+  },
+  "result": {
+    "id": "chaossuper:adventure_green_chaos_emerald",
+    "count": 1
+  }
+}

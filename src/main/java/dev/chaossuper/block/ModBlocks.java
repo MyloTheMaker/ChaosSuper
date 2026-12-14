@@ -47,7 +47,10 @@ public final class ModBlocks {
     public static final Block SHRINE_BRICK_SLAB = add("shrine_brick_slab", new SlabBlock(stone()), false);
     public static final Block SHRINE_BRICK_WALL = add("shrine_brick_wall", new WallBlock(stone()), false);
     public static final Block EMERALD_PEDESTAL = add("emerald_pedestal", new EmeraldPedestalBlock(stone().nonOpaque()
-        .luminance(s -> s.get(EmeraldPedestalBlock.GEM) > 0 ? 12 : 0)), true);
+        .luminance(s -> s.get(EmeraldPedestalBlock.LIT) ? 12 : 0)), true);
+    public static final net.minecraft.block.entity.BlockEntityType<EmeraldPedestalBlockEntity> PEDESTAL_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("emerald_pedestal"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(EmeraldPedestalBlockEntity::new, EMERALD_PEDESTAL).build(null));
 
     // Green Hill
     public static final Block CHECKERED_SOIL = add("checkered_soil", new Block(AbstractBlock.Settings.copy(Blocks.DIRT).mapColor(MapColor.BROWN)), false);

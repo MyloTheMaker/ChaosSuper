@@ -1,0 +1,37 @@
+package dev.chaossuper;
+
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectCategory;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
+
+/**
+ * Status effects that mirror your form, so other mods and avatar scripts (Figura) can see it without any ChaosSuper
+ * API: {@code chaossuper:super_form} while transformed, its amplifier telling which form (see {@link #amplifierName}),
+ * and {@code chaossuper:transforming} during the transformation animation.
+ */
+public final class ModEffects {
+    private ModEffects() {}
+
+    public static RegistryEntry<StatusEffect> SUPER_FORM;
+    public static RegistryEntry<StatusEffect> TRANSFORMING;
+
+    /** Amplifier of super_form for each form id (SuperForms constants). */
+    public static final String[] AMPLIFIERS = {"super", "hyper", "master", "burning", "omega"};
+
+    public static String amplifierName(int amp) {
+        return amp >= 0 && amp < AMPLIFIERS.length ? AMPLIFIERS[amp] : "unknown";
+    }
+
+    private static final class FormEffect extends StatusEffect {
+        FormEffect(int color) {
+            super(StatusEffectCategory.BENEFICIAL, color);
+        }
+    }
+
+    public static void init() {
+        SUPER_FORM = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("super_form"), new FormEffect(0xFFD23C));
+        TRANSFORMING = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("transforming"), new FormEffect(0xFFFFFF));
+    }
+}
