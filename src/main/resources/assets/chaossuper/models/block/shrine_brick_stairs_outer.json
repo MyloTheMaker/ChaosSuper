@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "chaossuper:block/shrine_bricks",
+    "top": "chaossuper:block/shrine_bricks",
+    "side": "chaossuper:block/shrine_bricks"
+  }
+}

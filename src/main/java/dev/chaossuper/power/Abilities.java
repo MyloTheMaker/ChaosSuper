@@ -1,0 +1,237 @@
+package dev.chaossuper.power;
+
+import dev.chaossuper.config.Config;
+import dev.chaossuper.item.ModItems;
+import dev.chaossuper.net.Net;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import org.joml.Vector3f;
+
+/** Chaos Control (time stop, warp), Chaos Blast and the homing attack. */
+public final class Abilities {
+    private Abilities() {}
+
+    public static final int TIME_STOP = 0, WARP = 1, BLAST = 2;
+
+    private record Homing(int targetId, int ticksLeft) {}
+
+    private static final Map<UUID, long[]> COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Homing> HOMING = new HashMap<>();
+    private static long now;
+
+    public static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(Abilities::tick);
+    }
+
+    public static void forget(UUID id) {
+        COOLDOWNS.remove(id);
+        HOMING.remove(id);
+    }
+
+    private static boolean ready(ServerPlayerEntity p, int slot) {
+        long[] cd = COOLDOWNS.computeIfAbsent(p.getUuid(), u -> new long[4]);
+        if (cd[slot] > now) {
+            p.sendMessage(Text.translatable("message.chaossuper.ability_cooldown", (cd[slot] - now + 19) / 20).formatted(Formatting.GRAY), true);
+            return false;
+        }
+        return true;
+    }
+
+    private static void cooldown(ServerPlayerEntity p, int slot, int ticks, int hudSlot) {
+        COOLDOWNS.computeIfAbsent(p.getUuid(), u -> new long[4])[slot] = now + Math.max(0, ticks);
+        Net.sendCooldown(p, hudSlot, Math.max(0, ticks));
+    }
+
+    private static boolean holdingEmerald(ServerPlayerEntity p) {
+        return ModItems.colorOf(p.getMainHandStack()) != null || ModItems.colorOf(p.getOffHandStack()) != null
+            || p.getMainHandStack().isOf(ModItems.MASTER_EMERALD) || p.getOffHandStack().isOf(ModItems.MASTER_EMERALD);
+    }
+
+    // ------------------------------------------------------------------ Chaos Control
+
+    public static void chaosControl(ServerPlayerEntity p, int mode) {
+        if (p.isSpectator()) return;
+        boolean active = SuperForms.isActive(p);
+        float power = active ? SuperForms.power(p) : 0f;
+        if (mode == BLAST) {
+            Config.ChaosBlast b = Config.blast();
+            if (!b.enabled) return;
+            if (!active) { deny(p, "message.chaossuper.blast_needs_super"); return; }
+            if (!ready(p, 2)) return;
+            if (!SuperForms.takeRings(p, b.ringCost)) { deny(p, "message.chaossuper.ring_cost", b.ringCost); return; }
+            blast(p, power);
+            cooldown(p, 2, b.cooldown, 1);
+            return;
+        }
+        Config.ChaosControl c = Config.chaosControl();
+        if (!c.enabled) return;
+        if (!active && !(c.worksWithHeldEmerald && holdingEmerald(p))) { deny(p, "message.chaossuper.cc_needs_emerald"); return; }
+        if (mode == TIME_STOP) {
+            if (!c.timeStopEnabled) { deny(p, "message.chaossuper.cc_off"); return; }
+            if (!ready(p, 0)) return;
+            if (active && !SuperForms.takeRings(p, c.timeStopRingCost)) { deny(p, "message.chaossuper.ring_cost", c.timeStopRingCost); return; }
+            int ticks = active ? Math.round(c.timeStopTicksSuper * Math.max(0.35f, power)) : c.timeStopTicksHeld;
+            double radius = active ? c.timeStopRadius * (0.5 + 0.5 * power) : c.timeStopRadius * 0.5;
+            shout(p);
+            TimeStop.start(p, ticks, radius);
+            cooldown(p, 0, c.timeStopCooldown, 0);
+        } else if (mode == WARP) {
+            if (!c.warpEnabled) { deny(p, "message.chaossuper.cc_off"); return; }
+            if (!ready(p, 1)) return;
+            if (active && !SuperForms.takeRings(p, c.warpRingCost)) { deny(p, "message.chaossuper.ring_cost", c.warpRingCost); return; }
+            if (warp(p, active ? c.warpRange : c.warpRange * 0.5)) {
+                shout(p);
+                cooldown(p, 1, c.warpCooldown, 0);
+            }
+        }
+    }
+
+    private static void deny(ServerPlayerEntity p, String key, Object... args) {
+        p.sendMessage(Text.translatable(key, args).formatted(Formatting.RED), true);
+    }
+
+    private static void shout(ServerPlayerEntity p) {
+        p.sendMessage(Text.translatable("message.chaossuper.chaos_control").formatted(Formatting.AQUA, Formatting.BOLD, Formatting.ITALIC), true);
+    }
+
+    private static boolean warp(ServerPlayerEntity p, double range) {
+        ServerWorld w = p.getServerWorld();
+        HitResult hit = p.raycast(range, 1f, false);
+        Vec3d look = p.getRotationVec(1f);
+        Vec3d dest = hit.getType() == HitResult.Type.MISS ? p.getEyePos().add(look.multiply(range)) : hit.getPos().subtract(look.multiply(0.9));
+        dest = dest.subtract(0, p.getStandingEyeHeight() * 0.5, 0);
+        // back off along the look line until the player fits
+        Vec3d start = p.getPos();
+        Vec3d step = look.multiply(-0.5);
+        for (int i = 0; i < 40; i++) {
+            Box box = p.getBoundingBox().offset(dest.subtract(start));
+            if (w.isSpaceEmpty(p, box)) break;
+            dest = dest.add(step);
+            if (i == 39) { deny(p, "message.chaossuper.warp_blocked"); return false; }
+        }
+        burst(w, start.add(0, 1, 0));
+        p.requestTeleport(dest.x, dest.y, dest.z);
+        p.fallDistance = 0;
+        burst(w, dest.add(0, 1, 0));
+        w.playSound(null, start.x, start.y, start.z, SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, SoundCategory.PLAYERS, 1f, 1.2f);
+        w.playSound(null, dest.x, dest.y, dest.z, SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, SoundCategory.PLAYERS, 1f, 0.9f);
+        return true;
+    }
+
+    private static void burst(ServerWorld w, Vec3d at) {
+        w.spawnParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, 40, 0.3, 0.6, 0.3, 0.3);
+        w.spawnParticles(new DustParticleEffect(new Vector3f(0.3f, 1f, 1f), 1.5f), at.x, at.y, at.z, 30, 0.5, 0.8, 0.5, 0);
+    }
+
+    private static void blast(ServerPlayerEntity p, float power) {
+        Config.ChaosBlast b = Config.blast();
+        ServerWorld w = p.getServerWorld();
+        double r = b.radius * (0.5 + 0.5 * power);
+        float dmg = (float) (b.damage * Math.max(0.2, power));
+        Vec3d c = p.getPos().add(0, 1, 0);
+        p.sendMessage(Text.translatable("message.chaossuper.chaos_blast").formatted(Formatting.RED, Formatting.BOLD, Formatting.ITALIC), true);
+        w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 2, 0.5, 0.5, 0.5, 0);
+        w.spawnParticles(new DustParticleEffect(new Vector3f(1f, 0.2f, 0.2f), 2.5f), c.x, c.y, c.z, 200, r * 0.4, r * 0.3, r * 0.4, 0);
+        w.spawnParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+        w.playSound(null, c.x, c.y, c.z, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.PLAYERS, 3f, 0.7f);
+        w.playSound(null, c.x, c.y, c.z, SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 2f, 0.8f);
+        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(c, c).expand(r), e -> e != p && e.isAlive() && !e.isSpectator()
+            && !(e instanceof TameableEntity t && p.getUuid().equals(t.getOwnerUuid())))) {
+            double d = e.getPos().distanceTo(c);
+            if (d > r) continue;
+            e.damage(p.getDamageSources().playerAttack(p), (float) (dmg * (1 - 0.5 * d / r)));
+            Vec3d away = e.getPos().subtract(c).normalize().multiply(2.0 * (1 - d / r) + 0.4);
+            e.addVelocity(away.x, 0.5 + away.y * 0.3, away.z);
+            e.velocityModified = true;
+        }
+        if (b.breaksBlocks) w.createExplosion(p, c.x, c.y, c.z, (float) Math.min(12, r * 0.6), World.ExplosionSourceType.TNT);
+    }
+
+    // ------------------------------------------------------------------ homing attack
+
+    public static void homing(ServerPlayerEntity p) {
+        Config.Homing h = Config.homing();
+        if (!h.enabled || p.isSpectator()) return;
+        boolean active = SuperForms.isActive(p);
+        if (!active && !h.withoutSuper) return;
+        if (!ready(p, 3)) return;
+        double range = h.range * (active ? 1.0 : 0.6);
+        Vec3d eye = p.getEyePos(), look = p.getRotationVec(1f);
+        LivingEntity best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (LivingEntity e : p.getWorld().getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(range), e -> e != p && e.isAlive()
+            && !e.isSpectator() && (!h.hostileOnly || e instanceof Monster) && !(e instanceof TameableEntity t && p.getUuid().equals(t.getOwnerUuid())))) {
+            Vec3d to = e.getBoundingBox().getCenter().subtract(eye);
+            double dist = to.length();
+            if (dist > range || dist < 0.5) continue;
+            double dot = to.normalize().dotProduct(look);
+            if (dot < 0.55 || !p.canSee(e)) continue;
+            double score = dist * (2 - dot);
+            if (score < bestScore) { bestScore = score; best = e; }
+        }
+        ServerWorld w = p.getServerWorld();
+        if (best == null) {
+            // no target: Sonic's air dash, straight ahead
+            Vec3d v = look.multiply(active ? 2.0 : 1.4);
+            p.setVelocity(v.x, Math.max(v.y, 0.1), v.z);
+            p.velocityModified = true;
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_PHANTOM_FLAP, SoundCategory.PLAYERS, 1f, 1.6f);
+            cooldown(p, 3, h.cooldown, 2);
+            return;
+        }
+        HOMING.put(p.getUuid(), new Homing(best.getId(), 20));
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_BREEZE_SHOOT, SoundCategory.PLAYERS, 1f, 1.4f);
+        cooldown(p, 3, h.cooldown, 2);
+    }
+
+    private static void tick(MinecraftServer server) {
+        now = server.getTicks();
+        if (HOMING.isEmpty()) return;
+        HOMING.entrySet().removeIf(en -> {
+            ServerPlayerEntity p = server.getPlayerManager().getPlayer(en.getKey());
+            if (p == null || !p.isAlive()) return true;
+            Homing hm = en.getValue();
+            Entity t = p.getWorld().getEntityById(hm.targetId());
+            if (!(t instanceof LivingEntity target) || !target.isAlive() || hm.ticksLeft() <= 0) return true;
+            Vec3d to = target.getBoundingBox().getCenter().subtract(p.getPos().add(0, 0.9, 0));
+            ServerWorld w = p.getServerWorld();
+            w.spawnParticles(new DustParticleEffect(new Vector3f(0.3f, 0.6f, 1f), 1.4f), p.getX(), p.getY() + 0.9, p.getZ(), 3, 0.2, 0.2, 0.2, 0);
+            if (to.length() < 1.9) {
+                boolean active = SuperForms.isActive(p);
+                float dmg = (float) (Config.homing().damage * (active ? 1 + SuperForms.power(p) : 1));
+                target.damage(p.getDamageSources().playerAttack(p), dmg);
+                p.setVelocity(0, 0.85, 0);
+                p.velocityModified = true;
+                p.fallDistance = 0;
+                w.spawnParticles(ParticleTypes.CRIT, target.getX(), target.getBodyY(0.5), target.getZ(), 20, 0.4, 0.4, 0.4, 0.4);
+                w.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1.2f, 1.2f);
+                return true;
+            }
+            Vec3d v = to.normalize().multiply(Math.min(2.2, to.length()));
+            p.setVelocity(v);
+            p.velocityModified = true;
+            p.fallDistance = 0;
+            en.setValue(new Homing(hm.targetId(), hm.ticksLeft() - 1));
+            return false;
+        });
+    }
+}

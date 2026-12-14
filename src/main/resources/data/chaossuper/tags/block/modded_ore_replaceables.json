@@ -1,0 +1,95 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:stone_ore_replaceables",
+    "#minecraft:deepslate_ore_replaceables",
+    {
+      "id": "deltaitems:abyss_slate",
+      "required": false
+    },
+    {
+      "id": "deltaitems:board_tiles",
+      "required": false
+    },
+    {
+      "id": "deltaitems:card_tiles",
+      "required": false
+    },
+    {
+      "id": "deltaitems:castle_bricks",
+      "required": false
+    },
+    {
+      "id": "deltaitems:cliffrock",
+      "required": false
+    },
+    {
+      "id": "deltaitems:cobbled_cliffrock",
+      "required": false
+    },
+    {
+      "id": "deltaitems:cyber_panels",
+      "required": false
+    },
+    {
+      "id": "deltaitems:dark_marble",
+      "required": false
+    },
+    {
+      "id": "deltaitems:hopes_bricks",
+      "required": false
+    },
+    {
+      "id": "deltaitems:hymn_bricks",
+      "required": false
+    },
+    {
+      "id": "deltaitems:mansion_tiles",
+      "required": false
+    },
+    {
+      "id": "deltaitems:puzzle_bricks",
+      "required": false
+    },
+    {
+      "id": "deltaitems:rose_tiles",
+      "required": false
+    },
+    {
+      "id": "deltaitems:sanctuary_stone",
+      "required": false
+    },
+    {
+      "id": "deltaitems:scarlet_cobblestone",
+      "required": false
+    },
+    {
+      "id": "deltaitems:scarlet_marble",
+      "required": false
+    },
+    {
+      "id": "deltaitems:shadow_bricks",
+      "required": false
+    },
+    {
+      "id": "deltaitems:starlight_stone",
+      "required": false
+    },
+    {
+      "id": "deltaitems:static_stone",
+      "required": false
+    },
+    {
+      "id": "deltaitems:studio_bricks",
+      "required": false
+    },
+    {
+      "id": "deltaitems:tenebralith",
+      "required": false
+    },
+    {
+      "id": "deltaitems:umbrastone",
+      "required": false
+    }
+  ]
+}

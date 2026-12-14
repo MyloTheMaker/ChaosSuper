@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SDS",
+    "DGD",
+    "SDS"
+  ],
+  "key": {
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "D": {
+      "item": "minecraft:white_dye"
+    },
+    "G": {
+      "item": "minecraft:emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:white_chaos_emerald",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "chaossuper:block/shrine_pillar_side",
+    "end": "chaossuper:block/shrine_pillar_top"
+  }
+}

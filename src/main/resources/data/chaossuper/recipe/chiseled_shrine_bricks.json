@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "C",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "chaossuper:shrine_brick_slab"
+    },
+    "C": {
+      "item": "chaossuper:chaos_shard"
+    }
+  },
+  "result": {
+    "id": "chaossuper:chiseled_shrine_bricks",
+    "count": 2
+  }
+}

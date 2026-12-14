@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "chaossuper:chaos_ore"
+  },
+  "result": {
+    "id": "chaossuper:chaos_shard"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

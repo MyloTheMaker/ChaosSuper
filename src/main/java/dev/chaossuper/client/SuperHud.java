@@ -1,0 +1,124 @@
+package dev.chaossuper.client;
+
+import dev.chaossuper.item.EmeraldColor;
+import dev.chaossuper.item.ModItems;
+import java.util.EnumSet;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
+
+/** The ring counter, emerald tracker, form badge, cooldowns, and the screen effects for transforming and time stop. */
+public final class SuperHud {
+    private SuperHud() {}
+
+    private static final String[] COOLDOWN_NAMES = {"Chaos Control", "Chaos Blast", "Homing", "Transform"};
+    private static final int[] COOLDOWN_COLORS = {0xFF55FFFF, 0xFFFF5555, 0xFF5599FF, 0xFFFFD23C};
+
+    public static void render(DrawContext ctx, RenderTickCounter counter) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) return;
+        float delta = counter.getTickDelta(true);
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+        ClientConfig.Values cfg = ClientConfig.v;
+        float now = ClientState.ticks + delta;
+
+        // time stop: the world goes grey-blue, with a white snap at the start
+        if (cfg.timeStopOverlay && ClientState.timeStopUntil > ClientState.ticks
+            && mc.player.getPos().squaredDistanceTo(ClientState.timeStopCenter) <= ClientState.timeStopRadius * ClientState.timeStopRadius * 4) {
+            float since = now - ClientState.timeStopStart, left = ClientState.timeStopUntil - now;
+            float a = MathHelper.clamp(Math.min(since / 6f, left / 10f), 0f, 1f);
+            ctx.fill(0, 0, w, h, ((int) (a * 90) << 24) | 0x3A4A7A);
+            if (since < 5) ctx.fill(0, 0, w, h, ((int) ((1 - since / 5f) * 200) << 24) | 0xFFFFFF);
+        }
+        // transformation flash
+        if (cfg.screenFlash && ClientState.flashUntil > ClientState.ticks) {
+            float a = (ClientState.flashUntil - now) / 14f;
+            ctx.fill(0, 0, w, h, ((int) (MathHelper.clamp(a, 0, 1) * 220) << 24) | 0xFFF6D0);
+        }
+
+        if (!cfg.hud || mc.options.hudHidden) return;
+        PlayerInventory inv = mc.player.getInventory();
+        int rings = 0;
+        EnumSet<EmeraldColor> have = EnumSet.noneOf(EmeraldColor.class);
+        boolean master = false;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack st = inv.getStack(i);
+            if (st.isOf(ModItems.RING)) rings += st.getCount();
+            EmeraldColor c = ModItems.colorOf(st);
+            if (c != null) have.add(c);
+            if (st.isOf(ModItems.MASTER_EMERALD)) master = true;
+        }
+        ClientState.FormInfo f = ClientState.local();
+        boolean anyCooldown = false;
+        for (int i = 0; i < 4; i++) if (ClientState.cooldownUntil[i] > ClientState.ticks) anyCooldown = true;
+        if (rings == 0 && have.isEmpty() && !master && f == null && !anyCooldown) return;
+
+        int panelW = 128, lines = 2 + (cfg.cooldowns ? 4 : 0);
+        boolean right = cfg.hudCorner == 1 || cfg.hudCorner == 3, bottom = cfg.hudCorner >= 2;
+        int x = right ? w - panelW - 4 : 4;
+        int y = bottom ? h - 60 - lines * 2 - 40 : 4;
+        var tr = mc.textRenderer;
+
+        // rings
+        boolean low = f != null && f.active() && rings < 10;
+        int ringColor = low && (ClientState.ticks / 5) % 2 == 0 ? 0xFFFF4040 : 0xFFFFE040;
+        ctx.drawItem(new ItemStack(ModItems.RING), x, y);
+        ctx.drawTextWithShadow(tr, Text.literal("RINGS"), x + 18, y + 4, 0xFFFFE040);
+        ctx.drawTextWithShadow(tr, Text.literal(String.valueOf(rings)), x + 54, y + 4, ringColor);
+        y += 18;
+
+        // emeralds
+        if (cfg.emeraldTracker) {
+            for (EmeraldColor c : EmeraldColor.values()) {
+                int ix = x + c.ordinal() * 15;
+                ctx.getMatrices().push();
+                ctx.getMatrices().translate(ix, y, 0);
+                ctx.getMatrices().scale(0.85f, 0.85f, 1f);
+                ctx.drawItem(new ItemStack(ModItems.EMERALDS.get(c)), 0, 0);
+                ctx.getMatrices().pop();
+                if (!have.contains(c)) ctx.fill(ix, y, ix + 14, y + 14, 0xB0101010);
+            }
+            if (master) {
+                ctx.getMatrices().push();
+                ctx.getMatrices().translate(x + 7 * 15 + 2, y, 0);
+                ctx.getMatrices().scale(0.85f, 0.85f, 1f);
+                ctx.drawItem(new ItemStack(ModItems.MASTER_EMERALD), 0, 0);
+                ctx.getMatrices().pop();
+            }
+            y += 16;
+        }
+
+        // form badge
+        if (f != null) {
+            String label;
+            int col;
+            if (f.transforming()) { label = "TRANSFORMING..."; col = 0xFFFFFFFF; }
+            else if (f.hyper()) { label = "HYPER  " + Math.round(f.power() * 100) + "%"; col = 0xFF000000 | SuperAuraFeature.formColor(f, now); }
+            else { label = "SUPER"; col = 0xFFFFD23C; }
+            ctx.drawTextWithShadow(tr, Text.literal(label), x, y, col);
+            if (f.active()) {
+                String spd = String.format("%.0f m/s%s", SuperMovement.speed * 20, SuperMovement.boosting ? "  BOOST" : "");
+                ctx.drawTextWithShadow(tr, Text.literal(spd), x + 70, y, 0xFFAAAAAA);
+            }
+            y += 11;
+        }
+
+        // cooldowns
+        if (cfg.cooldowns) {
+            for (int i = 0; i < 4; i++) {
+                long until = ClientState.cooldownUntil[i];
+                if (until <= ClientState.ticks) continue;
+                float frac = MathHelper.clamp((until - now) / ClientState.cooldownTotal[i], 0f, 1f);
+                ctx.drawTextWithShadow(tr, Text.literal(COOLDOWN_NAMES[i]), x, y, 0xFFCCCCCC);
+                int bx = x + 72, bw = 52;
+                ctx.fill(bx, y + 2, bx + bw, y + 6, 0x80000000);
+                ctx.fill(bx, y + 2, bx + (int) (bw * frac), y + 6, COOLDOWN_COLORS[i]);
+                y += 10;
+            }
+        }
+    }
+}

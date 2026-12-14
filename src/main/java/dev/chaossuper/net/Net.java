@@ -1,0 +1,172 @@
+package dev.chaossuper.net;
+
+import dev.chaossuper.ChaosSuper;
+import dev.chaossuper.config.Config;
+import dev.chaossuper.power.Abilities;
+import dev.chaossuper.power.SuperForms;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+/** Every ChaosSuper packet. The server is in charge of forms and abilities; clients only ask and draw. */
+public final class Net {
+    private Net() {}
+
+    // ------------------------------------------------------------------ client -> server
+
+    /** Press of the Super key: transform (Super if you can, else Hyper) or revert. */
+    public record TogglePayload() implements CustomPayload {
+        public static final Id<TogglePayload> ID = new Id<>(ChaosSuper.id("toggle"));
+        public static final PacketCodec<RegistryByteBuf, TogglePayload> CODEC = PacketCodec.of((p, b) -> {}, b -> new TogglePayload());
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Chaos Control: mode 0 = time stop, 1 = warp, 2 = Chaos Blast. */
+    public record ChaosControlPayload(int mode) implements CustomPayload {
+        public static final Id<ChaosControlPayload> ID = new Id<>(ChaosSuper.id("chaos_control"));
+        public static final PacketCodec<RegistryByteBuf, ChaosControlPayload> CODEC =
+            PacketCodec.of((p, b) -> b.writeVarInt(p.mode()), b -> new ChaosControlPayload(b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public record HomingPayload() implements CustomPayload {
+        public static final Id<HomingPayload> ID = new Id<>(ChaosSuper.id("homing"));
+        public static final PacketCodec<RegistryByteBuf, HomingPayload> CODEC = PacketCodec.of((p, b) -> {}, b -> new HomingPayload());
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public record ConfigRequestPayload() implements CustomPayload {
+        public static final Id<ConfigRequestPayload> ID = new Id<>(ChaosSuper.id("config_request"));
+        public static final PacketCodec<RegistryByteBuf, ConfigRequestPayload> CODEC = PacketCodec.of((p, b) -> {}, b -> new ConfigRequestPayload());
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public record ConfigSetPayload(String key, String value) implements CustomPayload {
+        public static final Id<ConfigSetPayload> ID = new Id<>(ChaosSuper.id("config_set"));
+        public static final PacketCodec<RegistryByteBuf, ConfigSetPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeString(p.key()); b.writeString(p.value()); }, b -> new ConfigSetPayload(b.readString(), b.readString()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    // ------------------------------------------------------------------ server -> client
+
+    /** A player's form, for drawing (aura, orbiting emeralds) and for the local player's movement and HUD. */
+    public record FormPayload(int entityId, int form, int emeralds, float power, int transformLeft) implements CustomPayload {
+        public static final Id<FormPayload> ID = new Id<>(ChaosSuper.id("form"));
+        public static final PacketCodec<RegistryByteBuf, FormPayload> CODEC = PacketCodec.of((p, b) -> {
+            b.writeVarInt(p.entityId()); b.writeByte(p.form()); b.writeByte(p.emeralds()); b.writeFloat(p.power()); b.writeVarInt(p.transformLeft());
+        }, b -> new FormPayload(b.readVarInt(), b.readByte(), b.readByte(), b.readFloat(), b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** The server's movement numbers, which the client's Sonic-style controller needs. */
+    public record MovePayload(boolean flight, boolean dynamicAllowed, float flightSpeed, float boostSpeed, float runSpeed, float runAccel,
+                              boolean waterRun, float waterRunMin, float cap) implements CustomPayload {
+        public static final Id<MovePayload> ID = new Id<>(ChaosSuper.id("move"));
+        public static final PacketCodec<RegistryByteBuf, MovePayload> CODEC = PacketCodec.of((p, b) -> {
+            b.writeBoolean(p.flight()); b.writeBoolean(p.dynamicAllowed()); b.writeFloat(p.flightSpeed()); b.writeFloat(p.boostSpeed());
+            b.writeFloat(p.runSpeed()); b.writeFloat(p.runAccel()); b.writeBoolean(p.waterRun()); b.writeFloat(p.waterRunMin()); b.writeFloat(p.cap());
+        }, b -> new MovePayload(b.readBoolean(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readBoolean(),
+            b.readFloat(), b.readFloat()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Time stopped around (x, y, z) for this many ticks. */
+    public record TimeStopPayload(int ticks, double x, double y, double z, float radius) implements CustomPayload {
+        public static final Id<TimeStopPayload> ID = new Id<>(ChaosSuper.id("time_stop"));
+        public static final PacketCodec<RegistryByteBuf, TimeStopPayload> CODEC = PacketCodec.of((p, b) -> {
+            b.writeVarInt(p.ticks()); b.writeDouble(p.x()); b.writeDouble(p.y()); b.writeDouble(p.z()); b.writeFloat(p.radius());
+        }, b -> new TimeStopPayload(b.readVarInt(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** An ability went on cooldown (for the HUD). which: 0 chaos control, 1 blast, 2 homing, 3 transform. */
+    public record CooldownPayload(int which, int ticks) implements CustomPayload {
+        public static final Id<CooldownPayload> ID = new Id<>(ChaosSuper.id("cooldown"));
+        public static final PacketCodec<RegistryByteBuf, CooldownPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.which()); b.writeVarInt(p.ticks()); }, b -> new CooldownPayload(b.readVarInt(), b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** The full server config (ops only). */
+    public record ConfigDataPayload(List<String> keys, List<String> values) implements CustomPayload {
+        public static final Id<ConfigDataPayload> ID = new Id<>(ChaosSuper.id("config_data"));
+        public static final PacketCodec<RegistryByteBuf, ConfigDataPayload> CODEC = PacketCodec.of(
+            (p, b) -> { writeStrings(b, p.keys()); writeStrings(b, p.values()); }, b -> new ConfigDataPayload(readStrings(b), readStrings(b)));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    private static int sentRevision = -1;
+
+    public static void init() {
+        PayloadTypeRegistry.playC2S().register(TogglePayload.ID, TogglePayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ChaosControlPayload.ID, ChaosControlPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(HomingPayload.ID, HomingPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ConfigRequestPayload.ID, ConfigRequestPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ConfigSetPayload.ID, ConfigSetPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(FormPayload.ID, FormPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(MovePayload.ID, MovePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TimeStopPayload.ID, TimeStopPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CooldownPayload.ID, CooldownPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ConfigDataPayload.ID, ConfigDataPayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(TogglePayload.ID, (p, ctx) -> SuperForms.toggle(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(ChaosControlPayload.ID, (p, ctx) -> Abilities.chaosControl(ctx.player(), p.mode()));
+        ServerPlayNetworking.registerGlobalReceiver(HomingPayload.ID, (p, ctx) -> Abilities.homing(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(ConfigRequestPayload.ID, (p, ctx) -> sendConfig(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(ConfigSetPayload.ID, (p, ctx) -> {
+            if (!ctx.player().hasPermissionLevel(2)) return;
+            Config.set(p.key(), p.value());
+            sendConfig(ctx.player());
+        });
+
+        ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> sendMove(h.player));
+        ServerTickEvents.END_SERVER_TICK.register(Net::syncIfChanged);
+    }
+
+    private static void syncIfChanged(MinecraftServer server) {
+        if (sentRevision == Config.revision) return;
+        sentRevision = Config.revision;
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) sendMove(p);
+    }
+
+    public static void sendMove(ServerPlayerEntity p) {
+        if (!ServerPlayNetworking.canSend(p, MovePayload.ID)) return;
+        Config.Movement m = Config.movement();
+        float cap = (float) Math.min(9.0, Math.max(0.1, m.speedCap));
+        ServerPlayNetworking.send(p, new MovePayload(m.flight, m.dynamicAllowed, (float) Math.min(cap, m.flightSpeed),
+            (float) Math.min(cap, m.boostSpeed), (float) Math.min(cap, m.runSpeed), (float) m.runAcceleration, m.waterRunning,
+            (float) m.waterRunMinSpeed, cap));
+    }
+
+    public static void sendCooldown(ServerPlayerEntity p, int which, int ticks) {
+        if (ServerPlayNetworking.canSend(p, CooldownPayload.ID)) ServerPlayNetworking.send(p, new CooldownPayload(which, ticks));
+    }
+
+    public static void sendConfig(ServerPlayerEntity p) {
+        if (!p.hasPermissionLevel(2) || !ServerPlayNetworking.canSend(p, ConfigDataPayload.ID)) return;
+        List<String> keys = new ArrayList<>(), vals = new ArrayList<>();
+        Config.flatten().forEach((k, v) -> { keys.add(k); vals.add(v); });
+        ServerPlayNetworking.send(p, new ConfigDataPayload(keys, vals));
+    }
+
+    private static void writeStrings(RegistryByteBuf b, List<String> list) {
+        b.writeVarInt(list.size());
+        for (String s : list) b.writeString(s);
+    }
+
+    private static List<String> readStrings(RegistryByteBuf b) {
+        int n = b.readVarInt();
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < n; i++) out.add(b.readString());
+        return out;
+    }
+}

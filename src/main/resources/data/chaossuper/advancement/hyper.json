@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:cyan_chaos_emerald"
+    },
+    "title": "Half the Power, All the Style",
+    "description": "Go Hyper with fewer than seven emeralds.",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "chaossuper:first_emerald"
+}

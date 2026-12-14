@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "chaossuper",
+  "version": "${version}",
+  "name": "ChaosSuper",
+  "description": "Collect the seven Chaos Emeralds (or the Master Emerald) and go Super: golden aura, Sonic-style flight and running, near-infinite power, Chaos Control and a ring-hungry Hyper form. Fully configurable in-game.",
+  "authors": ["MyloTheMaker"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.chaossuper.ChaosSuper"],
+    "client": ["dev.chaossuper.client.ChaosSuperClient"]
+  },
+  "mixins": ["chaossuper.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "deltaitems": "*",
+    "turnbattle": "*"
+  },
+  "icon": "assets/chaossuper/icon.png",
+  "contact": {
+    "homepage": "https://github.com/MyloTheMaker/ChaosSuper",
+    "sources": "https://github.com/MyloTheMaker/ChaosSuper"
+  }
+}

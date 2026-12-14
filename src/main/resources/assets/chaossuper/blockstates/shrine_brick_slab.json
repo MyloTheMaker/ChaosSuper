@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "chaossuper:block/shrine_brick_slab"
+    },
+    "type=top": {
+      "model": "chaossuper:block/shrine_brick_slab_top"
+    },
+    "type=double": {
+      "model": "chaossuper:block/shrine_bricks"
+    }
+  }
+}

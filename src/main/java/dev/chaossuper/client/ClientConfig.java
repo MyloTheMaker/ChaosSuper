@@ -1,0 +1,68 @@
+package dev.chaossuper.client;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.chaossuper.ChaosSuper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+/** Each player's own look-and-feel settings (config/chaossuper-client.json), edited from the ChaosSuper menu. */
+public final class ClientConfig {
+    private ClientConfig() {}
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static Path file;
+    public static Values v = new Values();
+
+    public static final class Values {
+        // look
+        public boolean aura = true;
+        public float auraOpacity = 0.85f;
+        public boolean goldTint = true;
+        public boolean hyperRainbow = true;
+        public boolean transformOrbit = true;
+        public boolean orbitWhileActive = false;
+        public boolean screenFlash = true;
+        public boolean timeStopOverlay = true;
+        // hud
+        public boolean hud = true;
+        /** 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right. */
+        public int hudCorner = 0;
+        public boolean emeraldTracker = true;
+        public boolean cooldowns = true;
+        // controls
+        public boolean dynamicFlight = true;
+        public boolean dynamicRunning = true;
+        public boolean waterRunning = true;
+        /** Your own cap on the server's speeds (0.2 - 1.0). */
+        public float speedScale = 1.0f;
+        /** How quickly dynamic flight turns and reaches speed (0.04 - 0.4). */
+        public float flightResponsiveness = 0.14f;
+        /** What the Chaos Control key does: 0 = time stop, 1 = warp. Sneak + key = Chaos Blast. */
+        public int chaosControlMode = 0;
+    }
+
+    public static void load() {
+        file = FabricLoader.getInstance().getConfigDir().resolve("chaossuper-client.json");
+        try {
+            if (Files.exists(file)) {
+                Values loaded = GSON.fromJson(Files.readString(file), Values.class);
+                if (loaded != null) v = loaded;
+            }
+        } catch (Exception e) {
+            ChaosSuper.LOGGER.warn("[ChaosSuper] client config couldn't be read", e);
+        }
+        save();
+    }
+
+    public static void save() {
+        if (file == null) return;
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, GSON.toJson(v));
+        } catch (Exception e) {
+            ChaosSuper.LOGGER.warn("[ChaosSuper] client config couldn't be saved", e);
+        }
+    }
+}

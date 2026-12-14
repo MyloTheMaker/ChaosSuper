@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "chaossuper:shrine_bricks"
+    }
+  },
+  "result": {
+    "id": "chaossuper:shrine_brick_wall",
+    "count": 6
+  }
+}

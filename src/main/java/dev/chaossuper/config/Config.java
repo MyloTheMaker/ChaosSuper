@@ -1,0 +1,287 @@
+package dev.chaossuper.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.chaossuper.ChaosSuper;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.TreeMap;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * The server's gameplay settings (config/chaossuper.json). Ops edit them in-game from the ChaosSuper menu's Server tab,
+ * with {@code /chaossuper config}, or in the file (then {@code /chaossuper config reload}). Never throws: a bad file or
+ * value is logged and the default kept.
+ */
+public final class Config {
+    private Config() {}
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static Path file;
+    private static Values values = new Values();
+    /** Bumped on every change, so the network layer knows to resync movement settings. */
+    public static int revision = 0;
+
+    public static final class Values {
+        public Forms forms = new Forms();
+        public Rings rings = new Rings();
+        public Power power = new Power();
+        public Movement movement = new Movement();
+        public ChaosControl chaosControl = new ChaosControl();
+        public Homing homing = new Homing();
+        public ChaosBlast chaosBlast = new ChaosBlast();
+        public World world = new World();
+        public Compat compat = new Compat();
+    }
+
+    public static final class Forms {
+        /** Master switch: can anyone transform at all. */
+        public boolean superEnabled = true;
+        /** Holding all seven Chaos Emeralds lets you go Super. */
+        public boolean sevenEmeraldsGrantSuper = true;
+        /** Holding the Master Emerald lets you go Super on its own. */
+        public boolean masterEmeraldGrantsSuper = true;
+        /** Hyper: the partial-set form you get with fewer than seven emeralds. */
+        public boolean hyperEnabled = true;
+        /** Fewest emeralds Hyper needs. */
+        public int hyperMinEmeralds = 1;
+        /** Hyper's power with six emeralds, as a fraction of Super's (it scales down with fewer). */
+        public double hyperMaxPower = 0.5;
+        /** Hyper's power never drops below this fraction of Super's. */
+        public double hyperMinPower = 0.08;
+        /** Lose the form if the emeralds that powered it leave your inventory. */
+        public boolean requireEmeraldsWhileActive = true;
+        /** Length of the transformation animation, in ticks (20 = 1 second). 0 = instant. */
+        public int transformTicks = 40;
+        /** You're untouchable while transforming. */
+        public boolean invulnerableWhileTransforming = true;
+        /** Ticks after reverting before you can transform again. */
+        public int cooldownTicks = 60;
+        /** Revert when you die (always) and also when you change dimension. */
+        public boolean revertOnDimensionChange = false;
+        /** Only ops can transform (for servers that want it as an admin power). */
+        public boolean opsOnly = false;
+    }
+
+    public static final class Rings {
+        /** Super burns rings; off = infinite Super. */
+        public boolean drainEnabled = true;
+        /** Rings needed to transform (Sonic's classic 50). */
+        public int minRingsSuper = 50;
+        public int minRingsHyper = 25;
+        /** Ticks per ring burned (20 = one ring a second, like the games). */
+        public int drainTicksSuper = 20;
+        public int drainTicksHyper = 30;
+        /** Creative-mode players don't burn rings. */
+        public boolean creativeFreeRings = true;
+    }
+
+    public static final class Power {
+        /** Fraction of incoming damage you still take while Super (0 = none). Hyper scales toward 1. */
+        public double damageTaken = 0.0;
+        /** Out-of-world (void) and /kill damage still hurt you. */
+        public boolean voidStillKills = true;
+        /** Multiplier on all damage you deal while Super (Hyper scales toward 1). */
+        public double damageDealtMultiplier = 5.0;
+        /** Flat attack damage added while Super. */
+        public double attackDamageBonus = 20.0;
+        /** Extra attack speed. */
+        public double attackSpeedBonus = 2.0;
+        /** Fully healed every second while Super. */
+        public boolean regenerate = true;
+        public boolean noHunger = true;
+        public boolean fireImmune = true;
+        public boolean waterBreathing = true;
+        public boolean clearBadEffects = true;
+        public boolean noKnockback = true;
+        /** Mining speed bonus (multiplier added to base). */
+        public double miningSpeedBonus = 3.0;
+        /** Extra reach, blocks. */
+        public double reachBonus = 2.0;
+        /** Ramming: running or flying fast into a mob hits it. */
+        public boolean ramEnabled = true;
+        /** Speed (blocks/tick) you need to be going to ram. */
+        public double ramMinSpeed = 0.9;
+        public double ramDamage = 14.0;
+        /** Super lights up its surroundings with particles and glow. */
+        public boolean glowing = false;
+    }
+
+    public static final class Movement {
+        /** Flight while Super/Hyper. */
+        public boolean flight = true;
+        /** Allow the Sonic-style dynamic controls (each player can still pick creative-style flight in their own menu). */
+        public boolean dynamicAllowed = true;
+        /** Top cruising flight speed, blocks per tick (1 = 20 blocks/s). */
+        public double flightSpeed = 1.6;
+        /** Flight speed while holding sprint (boost). */
+        public double boostSpeed = 3.2;
+        /** Top running speed on the ground, blocks per tick. */
+        public double runSpeed = 1.3;
+        /** How fast you build up running speed (blocks/tick gained per tick). */
+        public double runAcceleration = 0.035;
+        /** Run across water when you're fast enough. */
+        public boolean waterRunning = true;
+        public double waterRunMinSpeed = 0.7;
+        /** Creative-style flight speed (vanilla creative is 0.05). */
+        public double creativeFlySpeed = 0.15;
+        /** Extra step height so you can run up hills. */
+        public double stepHeightBonus = 1.0;
+        /** Extra jump strength. */
+        public double jumpBonus = 0.35;
+        /** Hard cap for any speed setting (the server kicks players moving over 10 blocks/tick). */
+        public double speedCap = 6.0;
+    }
+
+    public static final class ChaosControl {
+        public boolean enabled = true;
+        /** Chaos Control works with just one Chaos Emerald held in your hand (like the games), not only while Super. */
+        public boolean worksWithHeldEmerald = true;
+        /** Time stop. */
+        public boolean timeStopEnabled = true;
+        public int timeStopTicksSuper = 140;
+        public int timeStopTicksHeld = 60;
+        public double timeStopRadius = 32.0;
+        public boolean timeStopAffectsPlayers = true;
+        public boolean timeStopFreezesProjectiles = true;
+        public int timeStopRingCost = 10;
+        public int timeStopCooldown = 300;
+        /** Warp (teleport where you look). */
+        public boolean warpEnabled = true;
+        public double warpRange = 64.0;
+        public int warpRingCost = 3;
+        public int warpCooldown = 30;
+    }
+
+    public static final class Homing {
+        public boolean enabled = true;
+        /** Homing attack outside Super too. */
+        public boolean withoutSuper = false;
+        public double range = 18.0;
+        public double damage = 16.0;
+        public int cooldown = 12;
+        /** Only lock on to hostile mobs (off = any creature, including players). */
+        public boolean hostileOnly = false;
+    }
+
+    public static final class ChaosBlast {
+        public boolean enabled = true;
+        public double radius = 9.0;
+        public double damage = 40.0;
+        public int ringCost = 20;
+        public int cooldown = 200;
+        public boolean breaksBlocks = false;
+    }
+
+    public static final class World {
+        /** Chaos ore in the Overworld (needs a restart). */
+        public boolean chaosOre = true;
+        /** Chaos ore in other mods' dimensions too (DeltaItems' Dark Worlds and any other modded biomes) (needs a restart). */
+        public boolean chaosOreInModdedDimensions = true;
+    }
+
+    public static final class Compat {
+        /** Soulbound: Turnbattle — you can't stay Super inside a turn-based battle (it would break the fight). */
+        public boolean turnbattleRevertInBattle = true;
+        /** Soulbound: Turnbattle — in a Dark World your rings drain half as fast (the Dark World feeds you). */
+        public boolean turnbattleDarkWorldBonus = true;
+        /** DeltaItems — its Dark World dimensions (the Cliffs, the Dark Expanse, the Deeper Depths) also count for the Dark World bonus. */
+        public boolean deltaitemsDimensionsAreDarkWorlds = true;
+    }
+
+    public static Values get() {
+        return values;
+    }
+
+    public static Forms forms() { return values.forms; }
+    public static Rings rings() { return values.rings; }
+    public static Power power() { return values.power; }
+    public static Movement movement() { return values.movement; }
+    public static ChaosControl chaosControl() { return values.chaosControl; }
+    public static Homing homing() { return values.homing; }
+    public static ChaosBlast blast() { return values.chaosBlast; }
+
+    public static void init() {
+        file = FabricLoader.getInstance().getConfigDir().resolve("chaossuper.json");
+        load();
+    }
+
+    public static synchronized void load() {
+        try {
+            if (file != null && Files.exists(file)) {
+                Values v = GSON.fromJson(Files.readString(file), Values.class);
+                if (v != null) values = sanitize(v);
+            }
+        } catch (Exception e) {
+            ChaosSuper.LOGGER.warn("[ChaosSuper] config couldn't be read; keeping current values", e);
+        }
+        revision++;
+        save();
+    }
+
+    private static Values sanitize(Values v) {
+        Values d = new Values();
+        if (v.forms == null) v.forms = d.forms;
+        if (v.rings == null) v.rings = d.rings;
+        if (v.power == null) v.power = d.power;
+        if (v.movement == null) v.movement = d.movement;
+        if (v.chaosControl == null) v.chaosControl = d.chaosControl;
+        if (v.homing == null) v.homing = d.homing;
+        if (v.chaosBlast == null) v.chaosBlast = d.chaosBlast;
+        if (v.world == null) v.world = d.world;
+        if (v.compat == null) v.compat = d.compat;
+        return v;
+    }
+
+    public static synchronized void save() {
+        if (file == null) return;
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, GSON.toJson(values));
+        } catch (Exception e) {
+            ChaosSuper.LOGGER.warn("[ChaosSuper] config couldn't be saved", e);
+        }
+    }
+
+    /** Every setting as "section.name" -> value, sorted. */
+    public static Map<String, String> flatten() {
+        Map<String, String> out = new TreeMap<>();
+        for (Field section : Values.class.getFields()) {
+            try {
+                Object o = section.get(values);
+                for (Field f : o.getClass().getFields()) out.put(section.getName() + "." + f.getName(), String.valueOf(f.get(o)));
+            } catch (IllegalAccessException ignored) {
+            }
+        }
+        return out;
+    }
+
+    /** Sets "section.name" from text. Returns an error message, or null when it worked. */
+    public static synchronized String set(String path, String raw) {
+        String[] parts = path.split("\\.");
+        if (parts.length != 2) return "No such setting: " + path;
+        try {
+            Object section = Values.class.getField(parts[0]).get(values);
+            Field f = section.getClass().getField(parts[1]);
+            Class<?> t = f.getType();
+            String r = raw.trim();
+            if (t == boolean.class) {
+                if (!r.equalsIgnoreCase("true") && !r.equalsIgnoreCase("false")) return "'" + raw + "' isn't true or false.";
+                f.setBoolean(section, Boolean.parseBoolean(r));
+            } else if (t == int.class) f.setInt(section, Integer.parseInt(r));
+            else if (t == double.class) f.setDouble(section, Double.parseDouble(r));
+            else f.set(section, raw);
+            revision++;
+            save();
+            return null;
+        } catch (NumberFormatException e) {
+            return "'" + raw + "' isn't a number.";
+        } catch (NoSuchFieldException e) {
+            return "No such setting: " + path;
+        } catch (Exception e) {
+            return "Couldn't set " + path + ": " + e.getMessage();
+        }
+    }
+}

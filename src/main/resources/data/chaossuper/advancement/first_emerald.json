@@ -1,0 +1,97 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:red_chaos_emerald"
+    },
+    "title": "Chaos is Power",
+    "description": "Craft a Chaos Emerald.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "green": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:green_chaos_emerald"
+          }
+        ]
+      }
+    },
+    "red": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:red_chaos_emerald"
+          }
+        ]
+      }
+    },
+    "blue": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:blue_chaos_emerald"
+          }
+        ]
+      }
+    },
+    "yellow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:yellow_chaos_emerald"
+          }
+        ]
+      }
+    },
+    "cyan": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:cyan_chaos_emerald"
+          }
+        ]
+      }
+    },
+    "purple": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:purple_chaos_emerald"
+          }
+        ]
+      }
+    },
+    "white": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:white_chaos_emerald"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:root",
+  "requirements": [
+    [
+      "green",
+      "red",
+      "blue",
+      "yellow",
+      "cyan",
+      "purple",
+      "white"
+    ]
+  ]
+}

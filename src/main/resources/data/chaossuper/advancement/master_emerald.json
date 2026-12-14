@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:master_emerald"
+    },
+    "title": "Guardian",
+    "description": "Make the Master Emerald.",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "get": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:master_emerald"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:root"
+}

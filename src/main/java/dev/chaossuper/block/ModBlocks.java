@@ -1,0 +1,85 @@
+package dev.chaossuper.block;
+
+import dev.chaossuper.ChaosSuper;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.ExperienceDroppingBlock;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.PillarBlock;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.WallBlock;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.math.intprovider.UniformIntProvider;
+
+public final class ModBlocks {
+    private ModBlocks() {}
+
+    /** Blocks that get a plain BlockItem (the Master Emerald has its own item). */
+    public static final List<Block> WITH_ITEM = new ArrayList<>();
+    /** Blocks drawn with the cutout render layer. */
+    public static final List<Block> CUTOUT = new ArrayList<>();
+
+    public static final Block CHAOS_ORE = add("chaos_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
+        AbstractBlock.Settings.copy(Blocks.DIAMOND_ORE).luminance(s -> 4)), true);
+    public static final Block DEEPSLATE_CHAOS_ORE = add("deepslate_chaos_ore", new ExperienceDroppingBlock(UniformIntProvider.create(3, 7),
+        AbstractBlock.Settings.copy(Blocks.DEEPSLATE_DIAMOND_ORE).luminance(s -> 4)), true);
+    public static final Block CHAOS_CRYSTAL_BLOCK = add("chaos_crystal_block", new Block(AbstractBlock.Settings.copy(Blocks.AMETHYST_BLOCK)
+        .mapColor(MapColor.EMERALD_GREEN).strength(3f, 6f).requiresTool().luminance(s -> 9).sounds(BlockSoundGroup.AMETHYST_BLOCK)), false);
+
+    public static final Block MASTER_EMERALD = reg("master_emerald", new MasterEmeraldBlock(AbstractBlock.Settings.create()
+        .mapColor(MapColor.EMERALD_GREEN).strength(50f, 1200f).requiresTool().luminance(s -> 15).nonOpaque()
+        .sounds(BlockSoundGroup.AMETHYST_BLOCK)));
+
+    // the Master Emerald shrine
+    public static final Block SHRINE_STONE = add("shrine_stone", new Block(stone()), false);
+    public static final Block SHRINE_BRICKS = add("shrine_bricks", new Block(stone()), false);
+    public static final Block CRACKED_SHRINE_BRICKS = add("cracked_shrine_bricks", new Block(stone()), false);
+    public static final Block CHISELED_SHRINE_BRICKS = add("chiseled_shrine_bricks", new Block(stone().luminance(s -> 6)), false);
+    public static final Block SHRINE_TILES = add("shrine_tiles", new Block(stone()), false);
+    public static final Block SHRINE_PILLAR = add("shrine_pillar", new PillarBlock(stone()), false);
+    public static final Block SHRINE_BRICK_STAIRS = add("shrine_brick_stairs", new StairsBlock(SHRINE_BRICKS.getDefaultState(), stone()), false);
+    public static final Block SHRINE_BRICK_SLAB = add("shrine_brick_slab", new SlabBlock(stone()), false);
+    public static final Block SHRINE_BRICK_WALL = add("shrine_brick_wall", new WallBlock(stone()), false);
+    public static final Block EMERALD_PEDESTAL = add("emerald_pedestal", new EmeraldPedestalBlock(stone().nonOpaque()
+        .luminance(s -> s.get(EmeraldPedestalBlock.GEM) > 0 ? 12 : 0)), true);
+
+    // Green Hill
+    public static final Block CHECKERED_SOIL = add("checkered_soil", new Block(AbstractBlock.Settings.copy(Blocks.DIRT).mapColor(MapColor.BROWN)), false);
+    public static final Block LIGHT_CHECKERED_SOIL = add("light_checkered_soil", new Block(AbstractBlock.Settings.copy(Blocks.DIRT).mapColor(MapColor.ORANGE)), false);
+    public static final Block CHECKERED_TILES = add("checkered_tiles", new Block(stone()), false);
+    public static final Block YELLOW_SPRING = add("yellow_spring", new SpringBlock(1.35, metal()), true);
+    public static final Block RED_SPRING = add("red_spring", new SpringBlock(2.1, metal()), true);
+    public static final Block DASH_PANEL = add("dash_panel", new DashPanelBlock(metal().luminance(s -> 5)), true);
+    public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
+        .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);
+    public static final Block GOAL_SIGN = add("goal_sign", new GoalSignBlock(metal().nonOpaque()), true);
+
+    private static AbstractBlock.Settings stone() {
+        return AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).mapColor(MapColor.DARK_GREEN);
+    }
+
+    private static AbstractBlock.Settings metal() {
+        return AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(2f, 6f).sounds(BlockSoundGroup.METAL).nonOpaque();
+    }
+
+    private static Block reg(String name, Block b) {
+        return Registry.register(Registries.BLOCK, ChaosSuper.id(name), b);
+    }
+
+    private static Block add(String name, Block b, boolean cutout) {
+        reg(name, b);
+        WITH_ITEM.add(b);
+        if (cutout) CUTOUT.add(b);
+        return b;
+    }
+
+    public static void init() {
+        CUTOUT.add(MASTER_EMERALD);
+    }
+}

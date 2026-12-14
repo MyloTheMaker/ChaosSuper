@@ -1,0 +1,44 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:white_chaos_emerald"
+    },
+    "title": "The Seven Chaos",
+    "description": "Carry all seven Chaos Emeralds at once.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "all": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:green_chaos_emerald"
+          },
+          {
+            "items": "chaossuper:red_chaos_emerald"
+          },
+          {
+            "items": "chaossuper:blue_chaos_emerald"
+          },
+          {
+            "items": "chaossuper:yellow_chaos_emerald"
+          },
+          {
+            "items": "chaossuper:cyan_chaos_emerald"
+          },
+          {
+            "items": "chaossuper:purple_chaos_emerald"
+          },
+          {
+            "items": "chaossuper:white_chaos_emerald"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:first_emerald"
+}

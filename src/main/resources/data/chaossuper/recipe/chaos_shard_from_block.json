@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chaossuper:chaos_crystal_block"
+    }
+  ],
+  "result": {
+    "id": "chaossuper:chaos_shard",
+    "count": 9
+  }
+}

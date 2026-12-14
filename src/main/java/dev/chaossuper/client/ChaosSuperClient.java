@@ -1,0 +1,74 @@
+package dev.chaossuper.client;
+
+import dev.chaossuper.block.ModBlocks;
+import dev.chaossuper.net.Net;
+import java.util.List;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.block.Block;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+public class ChaosSuperClient implements ClientModInitializer {
+    private static KeyBinding superKey, chaosKey, homingKey, menuKey;
+
+    public static List<KeyBinding> keys() {
+        return List.of(superKey, chaosKey, homingKey, menuKey);
+    }
+
+    private static KeyBinding key(String name, int code) {
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding("key.chaossuper." + name, InputUtil.Type.KEYSYM, code, "key.categories.chaossuper"));
+    }
+
+    @Override
+    public void onInitializeClient() {
+        ClientConfig.load();
+        superKey = key("transform", GLFW.GLFW_KEY_H);
+        chaosKey = key("chaos_control", GLFW.GLFW_KEY_Z);
+        homingKey = key("homing", GLFW.GLFW_KEY_B);
+        menuKey = key("menu", GLFW.GLFW_KEY_J);
+
+        for (Block b : ModBlocks.CUTOUT) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
+
+        ClientPlayNetworking.registerGlobalReceiver(Net.FormPayload.ID, (p, ctx) -> ClientState.onForm(p));
+        ClientPlayNetworking.registerGlobalReceiver(Net.MovePayload.ID, (p, ctx) -> ClientState.move = p);
+        ClientPlayNetworking.registerGlobalReceiver(Net.TimeStopPayload.ID, (p, ctx) -> ClientState.onTimeStop(p));
+        ClientPlayNetworking.registerGlobalReceiver(Net.CooldownPayload.ID, (p, ctx) -> ClientState.onCooldown(p));
+        ClientPlayNetworking.registerGlobalReceiver(Net.ConfigDataPayload.ID, (p, ctx) -> ServerConfigScreen.receive(p.keys(), p.values()));
+        ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> ClientState.clear());
+
+        ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            ClientState.ticks++;
+            boolean connected = mc.player != null && ClientPlayNetworking.canSend(Net.TogglePayload.ID);
+            while (menuKey.wasPressed()) mc.setScreen(new ChaosMenuScreen(mc.currentScreen));
+            while (superKey.wasPressed()) if (connected) ClientPlayNetworking.send(new Net.TogglePayload());
+            while (chaosKey.wasPressed()) {
+                if (!connected) continue;
+                boolean blast = mc.player.isSneaking();
+                int mode = blast ? 2 : Math.max(0, Math.min(1, ClientConfig.v.chaosControlMode));
+                if (mode == 1) SuperMovement.lock(4);
+                ClientPlayNetworking.send(new Net.ChaosControlPayload(mode));
+            }
+            while (homingKey.wasPressed()) {
+                if (!connected) continue;
+                SuperMovement.lock(22);
+                ClientPlayNetworking.send(new Net.HomingPayload());
+            }
+        });
+
+        HudRenderCallback.EVENT.register(SuperHud::render);
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof PlayerEntityRenderer pr) helper.register(new SuperAuraFeature(pr));
+        });
+    }
+}

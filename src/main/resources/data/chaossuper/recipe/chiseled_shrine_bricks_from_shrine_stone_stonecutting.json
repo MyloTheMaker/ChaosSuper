@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "chaossuper:shrine_stone"
+  },
+  "result": {
+    "id": "chaossuper:chiseled_shrine_bricks",
+    "count": 1
+  }
+}

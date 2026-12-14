@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "gem=0": {
+      "model": "chaossuper:block/emerald_pedestal_0"
+    },
+    "gem=1": {
+      "model": "chaossuper:block/emerald_pedestal_1"
+    },
+    "gem=2": {
+      "model": "chaossuper:block/emerald_pedestal_2"
+    },
+    "gem=3": {
+      "model": "chaossuper:block/emerald_pedestal_3"
+    },
+    "gem=4": {
+      "model": "chaossuper:block/emerald_pedestal_4"
+    },
+    "gem=5": {
+      "model": "chaossuper:block/emerald_pedestal_5"
+    },
+    "gem=6": {
+      "model": "chaossuper:block/emerald_pedestal_6"
+    },
+    "gem=7": {
+      "model": "chaossuper:block/emerald_pedestal_7"
+    }
+  }
+}

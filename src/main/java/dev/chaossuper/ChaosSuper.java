@@ -1,0 +1,48 @@
+package dev.chaossuper;
+
+import dev.chaossuper.block.ModBlocks;
+import dev.chaossuper.command.SuperCommands;
+import dev.chaossuper.compat.Compat;
+import dev.chaossuper.config.Config;
+import dev.chaossuper.item.ModItems;
+import dev.chaossuper.net.Net;
+import dev.chaossuper.power.Abilities;
+import dev.chaossuper.power.SuperForms;
+import dev.chaossuper.power.TimeStop;
+import dev.chaossuper.world.OreGen;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.util.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** ChaosSuper: the Chaos Emeralds, the Master Emerald, Super and Hyper forms, Chaos Control and some Sonic-flavoured blocks. */
+public class ChaosSuper implements ModInitializer {
+    public static final String MOD_ID = "chaossuper";
+    public static final Logger LOGGER = LoggerFactory.getLogger("ChaosSuper");
+
+    public static Identifier id(String path) {
+        return Identifier.of(MOD_ID, path);
+    }
+
+    /** Grants one of the code-triggered advancements (criterion "go"). */
+    public static void grant(net.minecraft.server.network.ServerPlayerEntity p, String name) {
+        if (p.getServer() == null) return;
+        net.minecraft.advancement.AdvancementEntry a = p.getServer().getAdvancementLoader().get(id(name));
+        if (a != null) p.getAdvancementTracker().grantCriterion(a, "go");
+    }
+
+    @Override
+    public void onInitialize() {
+        Config.init();
+        ModBlocks.init();
+        ModItems.init();
+        Net.init();
+        SuperForms.init();
+        Abilities.init();
+        TimeStop.init();
+        OreGen.init();
+        SuperCommands.init();
+        Compat.init();
+        LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");
+    }
+}

@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "face=0,facing=north": {
+      "model": "chaossuper:block/goal_sign_0"
+    },
+    "face=1,facing=north": {
+      "model": "chaossuper:block/goal_sign_1"
+    },
+    "face=2,facing=north": {
+      "model": "chaossuper:block/goal_sign_2"
+    },
+    "face=0,facing=east": {
+      "model": "chaossuper:block/goal_sign_0",
+      "y": 90
+    },
+    "face=1,facing=east": {
+      "model": "chaossuper:block/goal_sign_1",
+      "y": 90
+    },
+    "face=2,facing=east": {
+      "model": "chaossuper:block/goal_sign_2",
+      "y": 90
+    },
+    "face=0,facing=south": {
+      "model": "chaossuper:block/goal_sign_0",
+      "y": 180
+    },
+    "face=1,facing=south": {
+      "model": "chaossuper:block/goal_sign_1",
+      "y": 180
+    },
+    "face=2,facing=south": {
+      "model": "chaossuper:block/goal_sign_2",
+      "y": 180
+    },
+    "face=0,facing=west": {
+      "model": "chaossuper:block/goal_sign_0",
+      "y": 270
+    },
+    "face=1,facing=west": {
+      "model": "chaossuper:block/goal_sign_1",
+      "y": 270
+    },
+    "face=2,facing=west": {
+      "model": "chaossuper:block/goal_sign_2",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "chaossuper:chaos_ore",
+    "chaossuper:deepslate_chaos_ore",
+    "chaossuper:chaos_crystal_block",
+    "chaossuper:master_emerald",
+    "chaossuper:shrine_stone",
+    "chaossuper:shrine_bricks",
+    "chaossuper:cracked_shrine_bricks",
+    "chaossuper:chiseled_shrine_bricks",
+    "chaossuper:shrine_tiles",
+    "chaossuper:shrine_pillar",
+    "chaossuper:shrine_brick_stairs",
+    "chaossuper:shrine_brick_slab",
+    "chaossuper:shrine_brick_wall",
+    "chaossuper:emerald_pedestal",
+    "chaossuper:checkered_tiles",
+    "chaossuper:yellow_spring",
+    "chaossuper:red_spring",
+    "chaossuper:dash_panel",
+    "chaossuper:goal_sign"
+  ]
+}
