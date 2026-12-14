@@ -196,8 +196,11 @@ public class FormWheelScreen extends Screen {
         } else {
             ctx.drawCenteredTextWithShadow(textRenderer, getTitle(), cx, cy - 4, 0xFFFFD23C);
         }
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable(mergeEnabled ? "screen.chaossuper.wheel_hint_merge" : "screen.chaossuper.wheel_hint"),
-            cx, height - 20, 0xFFAAAAAA);
+        var hint = textRenderer.wrapLines(Text.translatable(mergeEnabled ? "screen.chaossuper.wheel_hint_merge" : "screen.chaossuper.wheel_hint"),
+            Math.max(120, width - 40));
+        for (int i = 0; i < hint.size(); i++) {
+            ctx.drawCenteredTextWithShadow(textRenderer, hint.get(i), cx, height - 12 - (hint.size() - i) * 10, 0xFFAAAAAA);
+        }
     }
 
     @Override
