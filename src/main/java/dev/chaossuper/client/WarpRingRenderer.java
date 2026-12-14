@@ -65,7 +65,8 @@ public class WarpRingRenderer implements BlockEntityRenderer<WarpRingBlockEntity
         // a slow wobble so it feels alive
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(t * 1.5f));
         torus(matrices, vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(GOLD)), full, t);
-        if (linked) disc(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(PORTAL)), full, t);
+        // additive glow that doesn't write depth, so the hologram behind it stays visible
+        if (linked) disc(matrices, vcp.getBuffer(RenderLayer.getEyes(PORTAL)), full, t);
         matrices.pop();
         matrices.pop();
     }
@@ -115,7 +116,8 @@ public class WarpRingRenderer implements BlockEntityRenderer<WarpRingBlockEntity
     }
 
     private static void pv(VertexConsumer vc, Matrix4f m, MatrixStack.Entry e, float x, float y, float u, float v, int alpha, int light) {
-        vc.vertex(m, x, y, 0).color(150, 230, 255, alpha).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, 0, 1);
+        // additive: brightness stands in for opacity
+        vc.vertex(m, x, y, 0).color(150 * alpha / 255, 230 * alpha / 255, 255 * alpha / 255, 255).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, 0, 1);
     }
 
     /** The partner's surroundings, turned to match this ring and shrunk to fit inside it. Only the far side shows. */

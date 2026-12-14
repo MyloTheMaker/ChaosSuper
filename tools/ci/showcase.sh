@@ -80,7 +80,6 @@ say "setblock 40 100 0 chaossuper:warp_ring[facing=north]{TargetWorld:\"minecraf
 say "tp Tester 0.5 100 -12.5 0 2"; shot 16_warp_ring_projection 6
 say "tp Tester 2.8 100.5 -9.5 30 8"; shot 16b_warp_ring_angle 3
 say "tp Tester 6.5 101 -5.5 90 5"; shot 16c_warp_ring_side 2
-say "tp Tester 0.5 106 -5.5 0 90"; shot 16d_warp_ring_top 2
 # walk through it
 say "tp Tester 0.5 100 -8.5 0 0"; sleep 1
 say "setblock 6 95 -12 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~0.35\"}"; sleep 2.5
@@ -98,13 +97,13 @@ say "damage Tester 4 minecraft:mob_attack"; shot 19_ring_loss 0.6
 say "clear Tester chaossuper:ring"
 # Speedy's own run (and spin jump), seen from the front
 say "chaossuper personality set Tester speedy"; say "effect give Tester speed 60 4 true"
-say "fill -40 99 -16 -9 99 -12 chaossuper:checkered_soil"; say "fill -40 100 -16 -9 104 -12 air"
+say "fill -110 99 -16 -9 99 -12 chaossuper:checkered_soil"; say "fill -110 100 -16 -9 104 -12 air"
 say "tp Tester -10.5 100 -13.5 90 5"; sleep 1.5
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null
 xdotool keydown ctrl keydown w; sleep 0.8; shot 20_speedy_run 0.4
 xdotool keydown space; shot 21_speedy_spin_jump 0.35; xdotool keyup space; sleep 0.4
 xdotool keyup w keyup ctrl; sleep 0.5
-say "effect clear Tester"
+say "effect clear Tester"; say "tp Tester 0.5 100 -12.5 0 10"; sleep 1
 # a snowy slope and the snowboard
 say "fill -8 99 20 8 99 40 minecraft:snow_block"; say "fill -8 100 20 8 115 40 air"
 for i in $(seq 0 12); do say "fill -3 $((112 - i)) $((22 + i)) 3 $((112 - i)) $((22 + i)) minecraft:snow_block"; done

@@ -33,18 +33,6 @@ public final class WarpViewClient {
         int[] raw = p.states();
         BlockState[] s = new BlockState[raw.length];
         for (int i = 0; i < raw.length; i++) s[i] = Block.getStateFromRawId(raw[i]);
-        if (v.states == null) {
-            // once per ring: what the snapshot holds, slice by slice (z = through the ring)
-            StringBuilder sb = new StringBuilder();
-            for (int z = -dev.chaossuper.sonic.WarpView.DEPTH; z <= dev.chaossuper.sonic.WarpView.DEPTH; z++) {
-                int n = 0;
-                for (int x = -dev.chaossuper.sonic.WarpView.HALF_W; x <= dev.chaossuper.sonic.WarpView.HALF_W; x++)
-                    for (int y = dev.chaossuper.sonic.WarpView.Y_MIN; y <= dev.chaossuper.sonic.WarpView.Y_MAX; y++)
-                        if (!s[dev.chaossuper.sonic.WarpView.index(x, y, z)].isAir()) n++;
-                sb.append(z).append(':').append(n).append(' ');
-            }
-            dev.chaossuper.ChaosSuper.LOGGER.info("[ChaosSuper] warp view for {}: {}", p.ring().toShortString(), sb);
-        }
         v.states = s;
     }
 
