@@ -190,6 +190,7 @@ public class SnowboardEntity extends Entity {
             }
             speed *= 0.3;
         }
+        fallDistance = 0;
         if (rider != null) rider.fallDistance = 0;
     }
 
@@ -209,6 +210,13 @@ public class SnowboardEntity extends Entity {
             // stand sideways on the board, like a snowboarder
             le.setBodyYaw(getYaw() - 70f);
         }
+    }
+
+    /** Dropping down a slope is the whole point: no fall damage for the board or its rider. */
+    @Override
+    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
+        this.fallDistance = 0;
+        return false;
     }
 
     @Override

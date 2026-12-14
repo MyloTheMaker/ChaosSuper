@@ -30,7 +30,7 @@ public class WarpRingRenderer implements BlockEntityRenderer<WarpRingBlockEntity
     private static final Identifier GOLD = ChaosSuper.id("textures/entity/warp_ring.png");
     private static final Identifier PORTAL = ChaosSuper.id("textures/entity/warp_portal.png");
     private static final float R = (float) WarpRingBlockEntity.RADIUS, TUBE = 0.15f;
-    private static final float SCALE = 0.3f;
+    private static final float SCALE = 0.36f;
     private static final int SEG = 40, SIDES = 8;
 
     public WarpRingRenderer(BlockEntityRendererFactory.Context ctx) {
@@ -105,9 +105,9 @@ public class WarpRingRenderer implements BlockEntityRenderer<WarpRingBlockEntity
         for (int i = 0; i < n; i++) {
             float a0 = i * MathHelper.TAU / n, a1 = (i + 1) * MathHelper.TAU / n;
             float pulse = 0.5f + 0.5f * MathHelper.sin(t * 0.15f);
-            int alpha = (int) (70 + 40 * pulse);
-            // centre, edge, edge, edge (a fan made of degenerate quads)
-            pv(vc, m, e, 0, 0, 0.5f + spin, 0.5f, alpha / 3, light);
+            // see-through in the middle (so the projection shows), a glowing swirl toward the rim
+            int alpha = (int) (55 + 30 * pulse);
+            pv(vc, m, e, 0, 0, 0.5f + spin, 0.5f, 0, light);
             pv(vc, m, e, MathHelper.cos(a0) * r, MathHelper.sin(a0) * r, 0.5f + MathHelper.cos(a0) * 0.5f + spin, 0.5f + MathHelper.sin(a0) * 0.5f, alpha, light);
             pv(vc, m, e, MathHelper.cos(a1) * r, MathHelper.sin(a1) * r, 0.5f + MathHelper.cos(a1) * 0.5f + spin, 0.5f + MathHelper.sin(a1) * 0.5f, alpha, light);
             pv(vc, m, e, MathHelper.cos(a1) * r, MathHelper.sin(a1) * r, 0.5f + MathHelper.cos(a1) * 0.5f + spin, 0.5f + MathHelper.sin(a1) * 0.5f, alpha, light);
