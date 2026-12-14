@@ -110,10 +110,10 @@ public class BrilliantGemModel implements UnbakedModel {
     }
 
     private static final ModelTransformation TRANSFORMS = new ModelTransformation(
-        t(0, 0, 0, 0, 3, 1, 0.55f),          // third person left
-        t(0, 0, 0, 0, 3, 1, 0.55f),          // third person right
-        t(0, 90, -25, 1.13f, 3.2f, 1.13f, 0.68f), // first person left
-        t(0, -90, 25, 1.13f, 3.2f, 1.13f, 0.68f), // first person right
+        t(0, 0, 0, 0, 2.5f, 1, 0.4f),        // third person left
+        t(0, 0, 0, 0, 2.5f, 1, 0.4f),        // third person right
+        t(10, 45, -10, 0, 2.5f, 0, 0.36f),   // first person left
+        t(10, -45, 10, 0, 2.5f, 0, 0.36f),   // first person right
         t(0, 180, 0, 0, 13, 7, 1f),          // head
         t(25, 30, 0, 0, 0, 0, 1f),           // gui (never used: inventories draw the flat sprite)
         t(0, 0, 0, 0, 2, 0, 0.5f),           // ground

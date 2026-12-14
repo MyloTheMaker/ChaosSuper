@@ -24,9 +24,9 @@ public class PedestalRenderer implements BlockEntityRenderer<EmeraldPedestalBloc
         if (stack.isEmpty() || be.getWorld() == null) return;
         float t = be.getWorld().getTime() + tickDelta + (be.getPos().asLong() % 100);
         matrices.push();
-        matrices.translate(0.5, 1.3 + 0.07 * MathHelper.sin(t * 0.08f), 0.5);
+        matrices.translate(0.5, 1.22 + 0.06 * MathHelper.sin(t * 0.08f), 0.5);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 2.2f));
-        matrices.scale(0.75f, 0.75f, 0.75f);
+        matrices.scale(0.55f, 0.55f, 0.55f);
         MinecraftClient.getInstance().getItemRenderer().renderItem(stack, ModelTransformationMode.FIXED, LightmapTextureManager.MAX_LIGHT_COORDINATE,
             OverlayTexture.DEFAULT_UV, matrices, vcp, be.getWorld(), (int) be.getPos().asLong());
         matrices.pop();
