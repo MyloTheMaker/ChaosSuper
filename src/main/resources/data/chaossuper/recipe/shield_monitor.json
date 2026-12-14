@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chaossuper:ring_monitor"
+    },
+    {
+      "item": "minecraft:shield"
+    }
+  ],
+  "result": {
+    "id": "chaossuper:shield_monitor",
+    "count": 1
+  }
+}

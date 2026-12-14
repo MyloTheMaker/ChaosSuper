@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:warp_ring"
+    },
+    "title": "Ring Warp",
+    "description": "Link two Warp Rings.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "chaossuper:root"
+}

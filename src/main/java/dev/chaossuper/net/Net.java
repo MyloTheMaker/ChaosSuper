@@ -71,6 +71,30 @@ public final class Net {
     public static final int ACTION_TRANSFORM = 0, ACTION_REVERT = 1, ACTION_CHAOS_CONTROL = 2, ACTION_BLAST = 3, ACTION_HOMING = 4,
         ACTION_WARP = 5, ACTION_TIME_WARP = 6, ACTION_PHANTOM = 7, ACTION_SCAN = 8;
 
+    /** Somebody's current personality (so everyone can see Speedy players run like Speedy players). */
+    public record PersonalityOfPayload(int entityId, String personality) implements CustomPayload {
+        public static final Id<PersonalityOfPayload> ID = new Id<>(ChaosSuper.id("personality_of"));
+        public static final PacketCodec<RegistryByteBuf, PersonalityOfPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.entityId()); b.writeString(p.personality()); }, b -> new PersonalityOfPayload(b.readVarInt(), b.readString()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** "Show me what's through this Warp Ring." */
+    public record WarpViewRequestPayload(net.minecraft.util.math.BlockPos ring) implements CustomPayload {
+        public static final Id<WarpViewRequestPayload> ID = new Id<>(ChaosSuper.id("warp_view_request"));
+        public static final PacketCodec<RegistryByteBuf, WarpViewRequestPayload> CODEC = PacketCodec.of(
+            (p, b) -> b.writeBlockPos(p.ring()), b -> new WarpViewRequestPayload(b.readBlockPos()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** The blocks around a Warp Ring's partner, turned so the partner faces north (see WarpView). */
+    public record WarpViewPayload(net.minecraft.util.math.BlockPos ring, int[] states) implements CustomPayload {
+        public static final Id<WarpViewPayload> ID = new Id<>(ChaosSuper.id("warp_view"));
+        public static final PacketCodec<RegistryByteBuf, WarpViewPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeBlockPos(p.ring()); b.writeIntArray(p.states()); }, b -> new WarpViewPayload(b.readBlockPos(), b.readIntArray()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     /** Your chosen personality, what you have right now (a Copycat's copy), ticks left on the copy, Speedy's strength. */
     public record PersonalityPayload(String chosen, String effective, int copyTicks, double speedyStrength, boolean anyoneCanPick) implements CustomPayload {
         public static final Id<PersonalityPayload> ID = new Id<>(ChaosSuper.id("personality"));
@@ -188,6 +212,10 @@ public final class Net {
         PayloadTypeRegistry.playS2C().register(FormPayload.ID, FormPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ActionPayload.ID, ActionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(PersonalityPayload.ID, PersonalityPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PersonalityOfPayload.ID, PersonalityOfPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(WarpViewPayload.ID, WarpViewPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(WarpViewRequestPayload.ID, WarpViewRequestPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(WarpViewRequestPayload.ID, (p, ctx) -> dev.chaossuper.sonic.WarpView.request(ctx.player(), p.ring()));
         PayloadTypeRegistry.playS2C().register(TeamPayload.ID, TeamPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(FormChoicesPayload.ID, FormChoicesPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ChooseFormPayload.ID, ChooseFormPayload.CODEC);

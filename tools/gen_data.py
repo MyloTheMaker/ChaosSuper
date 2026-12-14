@@ -711,5 +711,6 @@ L.update({
     "personality.chaossuper.copycat.perk": "No Chaos Control. Instead your Chaos Control key scans whoever (or whatever) you look at and copies their personality for a few minutes.",
     "effect.chaossuper.transforming": "Transforming",
 })
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_sonic.py")).read())
 w(f"{A}/lang/en_us.json", L)
 print("data generated")

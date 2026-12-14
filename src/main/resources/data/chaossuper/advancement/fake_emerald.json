@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:fake_green_chaos_emerald"
+    },
+    "title": "It's a Fake!",
+    "description": "Try to transform with a Fake Chaos Emerald.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "chaossuper:first_emerald"
+}

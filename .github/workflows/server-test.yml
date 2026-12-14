@@ -40,10 +40,17 @@ jobs:
             for b in chaos_ore deepslate_chaos_ore chaos_crystal_block master_emerald shrine_stone shrine_bricks cracked_shrine_bricks \
                      chiseled_shrine_bricks shrine_tiles shrine_pillar shrine_brick_stairs shrine_brick_slab shrine_brick_wall \
                      "emerald_pedestal[lit=true]" checkered_soil light_checkered_soil checkered_tiles yellow_spring red_spring \
-                     "dash_panel[facing=east]" ring_monitor "goal_sign[face=2]"; do
+                     "dash_panel[facing=east]" ring_monitor "goal_sign[face=2]" speed_monitor shield_monitor invincibility_monitor \
+                     life_monitor "star_post[active=true]" ring_pickup "warp_ring[facing=east]"; do
               echo "setblock $n 100 0 chaossuper:$b"; n=$((n+2)); sleep 0.3
             done
             echo "summon zombie 0 102 4"; sleep 1
+            echo "summon chaossuper:snowboard 4 101 4"; sleep 1
+            for st in emerald_shrine green_hill_outpost snowy_lodge; do
+              echo "place structure chaossuper:$st 300 100 300"; sleep 4
+            done
+            echo "chaossuper config sonic.ringLoss false"; sleep 1
+            echo "chaossuper config sonic.ringLoss true"; sleep 1
             echo "chaossuper config compat.turnbattleStatBoost"; sleep 1
             echo "chaossuper config forms.omegaPower 12"; sleep 1
             echo "recipe give @a *"; sleep 1
@@ -56,6 +63,9 @@ jobs:
             echo "::error::ChaosSuper logged problems"; exit 1
           fi
           grep -q "Changed the block" server.log || { echo "::error::setblock never worked"; exit 1; }
+          grep -c "Generated structure" server.log
+          if grep -q "Failed to place structure" server.log; then echo "::error::a structure didn't generate"; exit 1; fi
+          [ "$(grep -c 'Generated structure' server.log)" -ge 3 ] || { echo "::error::not every structure generated"; exit 1; }
           grep -q "ChaosSuper" server.log
       - uses: actions/upload-artifact@v4
         if: always()

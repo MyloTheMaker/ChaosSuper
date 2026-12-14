@@ -283,6 +283,7 @@ public final class SuperForms {
             revert(p, "message.chaossuper.revert");
             return;
         }
+        if (dev.chaossuper.sonic.FakeEmeralds.trap(p)) return;
         List<Option> opts = options(p);
         if (opts.size() == 1) {
             choose(p, opts.get(0).form(), NONE, opts.get(0).team());

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snowy_slopes",
+    "minecraft:snowy_plains",
+    "minecraft:grove",
+    "minecraft:snowy_taiga",
+    "minecraft:frozen_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:ice_spikes"
+  ]
+}

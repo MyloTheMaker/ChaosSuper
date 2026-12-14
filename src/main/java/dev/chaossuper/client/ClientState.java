@@ -65,6 +65,21 @@ public final class ClientState {
     public static double speedyStrength = 0.35;
     public static boolean anyoneCanPick;
 
+    /** Everyone's current personality (for the Speedy run). */
+    private static final java.util.Map<Integer, dev.chaossuper.personality.Personality> OTHERS = new java.util.HashMap<>();
+
+    public static void onPersonalityOf(Net.PersonalityOfPayload p) {
+        dev.chaossuper.personality.Personality per = dev.chaossuper.personality.Personality.byId(p.personality());
+        if (per == dev.chaossuper.personality.Personality.NONE) OTHERS.remove(p.entityId());
+        else OTHERS.put(p.entityId(), per);
+    }
+
+    public static dev.chaossuper.personality.Personality personalityOf(int entityId) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player != null && mc.player.getId() == entityId) return personality;
+        return OTHERS.getOrDefault(entityId, dev.chaossuper.personality.Personality.NONE);
+    }
+
     public static void onPersonality(Net.PersonalityPayload p) {
         chosenPersonality = dev.chaossuper.personality.Personality.byId(p.chosen());
         personality = dev.chaossuper.personality.Personality.byId(p.effective());
@@ -112,6 +127,7 @@ public final class ClientState {
 
     public static void clear() {
         FORMS.clear();
+        OTHERS.clear();
         ACTIONS.clear();
         chosenPersonality = dev.chaossuper.personality.Personality.NONE;
         personality = dev.chaossuper.personality.Personality.NONE;

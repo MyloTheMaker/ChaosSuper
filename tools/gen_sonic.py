@@ -1,0 +1,164 @@
+# Run from gen_data.py (exec'd just before the lang file is written): the "Sonic world" extras.
+# Uses gen_data's helpers (w, bs, model, item_model, item_block, item_flat, t, shaped, shapeless, adv, has, L, ...).
+
+# ------------------------------------------------------------------ item monitors
+MONITORS = {"speed_monitor": ("Speed Shoes Monitor", "minecraft:sugar"), "shield_monitor": ("Shield Monitor", "minecraft:shield"),
+            "invincibility_monitor": ("Invincibility Monitor", None), "life_monitor": ("1-Up Monitor", None)}
+for n, (title, extra) in MONITORS.items():
+    model(n, {"parent": "minecraft:block/block", "textures": {"screen": t(f"{n}_screen"), "top": t("monitor_top"), "particle": t("monitor_side")},
+              "elements": [{"from": [2, 0, 2], "to": [14, 15, 14], "faces": {
+                  "north": {"texture": "#screen"}, "south": {"texture": "#screen"}, "east": {"texture": "#screen"}, "west": {"texture": "#screen"},
+                  "up": {"texture": "#top"}, "down": {"texture": "#top", "cullface": "down"}}}]})
+    bs(n, {"": {"model": f"{NS}:block/{n}"}})
+    item_block(n)
+    # breaking one gives its power-up; only silk touch keeps the monitor
+    w(f"{D}/loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
+        {"type": "minecraft:item", "name": f"{NS}:{n}", "conditions": [SILK]}]}]})
+    L[f"block.chaossuper.{n}"] = title
+shapeless("speed_monitor", [f"{NS}:ring_monitor", "minecraft:sugar", "minecraft:feather"], f"{NS}:speed_monitor")
+shapeless("shield_monitor", [f"{NS}:ring_monitor", "minecraft:shield"], f"{NS}:shield_monitor")
+shapeless("invincibility_monitor", [f"{NS}:ring_monitor", "minecraft:golden_apple", "minecraft:glowstone_dust", "minecraft:blaze_powder"],
+          f"{NS}:invincibility_monitor")
+shapeless("life_monitor", [f"{NS}:ring_monitor", "minecraft:golden_apple"] + [f"{NS}:ring"] * 7, f"{NS}:life_monitor")
+
+# ------------------------------------------------------------------ star post
+for state in ("off", "on"):
+    lamp = "star_post_lamp_on" if state == "on" else "star_post_lamp_off"
+    model(f"star_post_{state}", {"parent": "minecraft:block/block", "textures": {"post": t("star_post"), "lamp": t(lamp), "particle": t("star_post")},
+                                 "elements": [
+                                     {"from": [7, 0, 7], "to": [9, 12, 9], "faces": {k: {"texture": "#post"} for k in ("north", "south", "east", "west", "up", "down")}},
+                                     {"from": [5.5, 0, 5.5], "to": [10.5, 1, 10.5], "faces": {k: {"texture": "#post"} for k in ("north", "south", "east", "west", "up", "down")}},
+                                     {"from": [6, 12, 6], "to": [10, 16, 10], "faces": {k: {"texture": "#lamp"} for k in ("north", "south", "east", "west", "up", "down")}},
+                                 ]})
+bs("star_post", {"active=false": {"model": f"{NS}:block/star_post_off"}, "active=true": {"model": f"{NS}:block/star_post_on"}})
+item_block("star_post", "star_post_off")
+loot_self("star_post")
+shaped("star_post", ["L", "I", "I"], {"L": "minecraft:light_blue_stained_glass", "I": "minecraft:iron_ingot"}, f"{NS}:star_post", 2)
+L["block.chaossuper.star_post"] = "Star Post"
+
+# ------------------------------------------------------------------ ring pickups
+model("ring_pickup", {"textures": {"particle": f"{NS}:item/ring"}})
+bs("ring_pickup", {"": {"model": f"{NS}:block/ring_pickup"}})
+item_flat("ring_pickup", "item/ring_pickup")
+loot_self("ring_pickup")
+shapeless("ring_pickup", [f"{NS}:ring", "minecraft:glass_pane"], f"{NS}:ring_pickup")
+L["block.chaossuper.ring_pickup"] = "Ring Pickup"
+
+# ------------------------------------------------------------------ warp rings
+model("warp_ring", {"parent": "minecraft:block/block", "textures": {"base": t("warp_ring_base"), "particle": t("warp_ring_base")},
+                    "elements": [
+                        {"from": [4, 0, 4], "to": [12, 1, 12], "faces": {k: {"texture": "#base"} for k in ("north", "south", "east", "west", "up")}
+                         | {"down": {"texture": "#base", "cullface": "down"}}},
+                        {"from": [5, 1, 5], "to": [11, 3, 11], "faces": {k: {"texture": "#base"} for k in ("north", "south", "east", "west", "up")}},
+                    ]})
+bs("warp_ring", {f"facing={f}": ({"model": f"{NS}:block/warp_ring", "y": y} if y else {"model": f"{NS}:block/warp_ring"})
+                 for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))})
+item_flat("warp_ring", "item/warp_ring")
+loot_self("warp_ring")
+shaped("warp_ring", ["GGG", "GEG", "GCG"], {"G": "minecraft:gold_ingot", "E": "minecraft:ender_eye", "C": f"{NS}:chaos_shard"}, f"{NS}:warp_ring")
+item_flat("warp_linker")
+shaped("warp_linker", ["  P", " G ", "G  "], {"P": "minecraft:ender_pearl", "G": "minecraft:gold_ingot"}, f"{NS}:warp_linker")
+L.update({
+    "block.chaossuper.warp_ring": "Warp Ring",
+    "item.chaossuper.warp_linker": "Warp Linker",
+    "tooltip.chaossuper.warp_linker": "Use on a Warp Ring, then on another, to link them. Sneak-use to unlink.",
+    "tooltip.chaossuper.warp_linker.pending": "Linking from %s, %s, %s",
+    "message.chaossuper.warp.first": "Ring marked. Now use the linker on another Warp Ring.",
+    "message.chaossuper.warp.linked": "Warp Rings linked!",
+    "message.chaossuper.warp.unlinked": "Warp Ring unlinked.",
+    "message.chaossuper.warp.same": "That's the same ring.",
+    "message.chaossuper.warp.gone": "The first ring isn't there any more.",
+    "message.chaossuper.warp.no_cross": "Warp Rings can't be linked across dimensions on this server.",
+})
+
+# ------------------------------------------------------------------ snowboard
+item_model("snowboard", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/snowboard"},
+                         "display": {"fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}}})
+shaped("snowboard", ["  S", "PPP", "S  "], {"P": "#minecraft:planks", "S": "minecraft:slime_ball"}, f"{NS}:snowboard")
+L.update({"item.chaossuper.snowboard": "Snowboard", "entity.chaossuper.snowboard": "Snowboard"})
+
+# ------------------------------------------------------------------ fake chaos emeralds
+for c in COLORS:
+    item_model(f"fake_{c}_chaos_emerald", {"parent": f"{NS}:item/{c}_chaos_emerald"})
+    shapeless(f"fake_{c}_chaos_emerald", ["minecraft:emerald", f"minecraft:{DYES[c]}", "minecraft:redstone"], f"{NS}:fake_{c}_chaos_emerald")
+    L[f"item.chaossuper.fake_{c}_chaos_emerald"] = f"Fake {c.capitalize()} Chaos Emerald"
+L.update({
+    "tooltip.chaossuper.fake_emerald": "A decoy. Eggman's handiwork, by the look of it.",
+    "message.chaossuper.fake_emerald": "It's a FAKE! One of your Chaos Emeralds was a decoy!",
+    "message.chaossuper.fake_scan": "Biodata scan: %s is carrying %s fake Chaos Emerald(s)!",
+})
+
+# ------------------------------------------------------------------ messages, effects
+L.update({
+    "message.chaossuper.one_up": "1-UP!",
+    "message.chaossuper.one_up_used": "Your extra life saves you!",
+    "message.chaossuper.star_post": "Checkpoint!",
+    "effect.chaossuper.extra_life": "Extra Life",
+})
+
+# ------------------------------------------------------------------ advancements
+adv("fake_emerald", f"{NS}:first_emerald", f"{NS}:fake_green_chaos_emerald", "It's a Fake!", "Try to transform with a Fake Chaos Emerald.",
+    {"go": {"trigger": "minecraft:impossible"}}, hidden=True)
+adv("warp_ring", f"{NS}:root", f"{NS}:warp_ring", "Ring Warp", "Link two Warp Rings.", {"go": {"trigger": "minecraft:impossible"}})
+adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Ride a snowboard.",
+    {"ride": {"trigger": "minecraft:started_riding", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
+                                                                                 "predicate": {"vehicle": {"type": f"{NS}:snowboard"}}}]}}})
+adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find an Emerald Shrine, a Green Hill Outpost or a Snowy Lodge.",
+    {s: {"trigger": "minecraft:location", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
+                                                                      "predicate": {"location": {"structures": f"{NS}:{s}"}}}]}}
+     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge")})
+w(f"{D}/advancement/structure.json", {**json.load(open(f"{D}/advancement/structure.json")),
+                                       "requirements": [["emerald_shrine", "green_hill_outpost", "snowy_lodge"]]})
+
+# ------------------------------------------------------------------ structures (the .nbt templates come from tools/gen_structures.py)
+WG = f"{D}/worldgen"
+STRUCTS = {
+    # name: (biome tag values, spacing, separation, salt, terrain adaptation)
+    "emerald_shrine": (["#minecraft:is_forest", "#minecraft:is_jungle", "#minecraft:is_taiga", "minecraft:plains", "minecraft:meadow",
+                        "minecraft:sunflower_plains", "#minecraft:is_savanna"], 56, 24, 71823311, "beard_thin"),
+    "green_hill_outpost": (["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:flower_forest",
+                            "#minecraft:is_savanna", "minecraft:cherry_grove"], 44, 18, 51122987, "beard_thin"),
+    "snowy_lodge": (["minecraft:snowy_slopes", "minecraft:snowy_plains", "minecraft:grove", "minecraft:snowy_taiga",
+                     "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:ice_spikes"], 40, 16, 99012377, "beard_thin"),
+}
+for name, (biomes, spacing, sep, salt, terrain) in STRUCTS.items():
+    w(f"{D}/tags/worldgen/biome/has_structure/{name}.json", {"replace": False, "values": biomes})
+    w(f"{WG}/structure/{name}.json", {
+        "type": "minecraft:jigsaw", "biomes": f"#{NS}:has_structure/{name}", "step": "surface_structures",
+        "terrain_adaptation": terrain, "spawn_overrides": {},
+        "start_pool": f"{NS}:{name}/start", "size": 1, "start_height": {"absolute": 0},
+        "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
+    w(f"{WG}/template_pool/{name}/start.json", {"fallback": "minecraft:empty", "elements": [
+        {"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": f"{NS}:{name}",
+                                  "projection": "rigid", "processors": "minecraft:empty"}}]})
+    w(f"{WG}/structure_set/{name}.json", {"structures": [{"structure": f"{NS}:{name}", "weight": 1}],
+                                          "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": sep, "salt": salt}})
+
+# chest loot
+def entry(item, weight, lo=1, hi=1):
+    e = {"type": "minecraft:item", "name": item, "weight": weight}
+    if hi > 1:
+        e["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]
+    return e
+
+
+w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "pools": [
+    # the prize: maybe a real Chaos Emerald... or one of Eggman's fakes
+    {"rolls": 1, "entries": [entry(f"{NS}:{c}_chaos_emerald", 2) for c in COLORS] + [entry(f"{NS}:fake_{c}_chaos_emerald", 3) for c in COLORS]
+     + [{"type": "minecraft:empty", "weight": 20}]},
+    {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+        entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
+        entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1)]}]})
+w(f"{D}/loot_table/chests/green_hill_outpost.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+        entry(f"{NS}:ring", 12, 5, 30), entry(f"{NS}:speed_monitor", 3), entry(f"{NS}:shield_monitor", 3), entry(f"{NS}:invincibility_monitor", 1),
+        entry(f"{NS}:life_monitor", 1), entry(f"{NS}:yellow_spring", 4, 1, 3), entry(f"{NS}:dash_panel", 4, 1, 3), entry(f"{NS}:chaos_shard", 3, 1, 2),
+        entry(f"{NS}:star_post", 2), entry("minecraft:apple", 6, 1, 4)]}]})
+w(f"{D}/loot_table/chests/snowy_lodge.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": 1, "entries": [entry(f"{NS}:snowboard", 1)]},
+    {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 5}, "entries": [
+        entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:snowball", 6, 4, 16), entry("minecraft:leather_boots", 2),
+        entry("minecraft:cooked_salmon", 6, 1, 4), entry(f"{NS}:chaos_shard", 3, 1, 2), entry(f"{NS}:warp_linker", 1)]}]})
+
+PICK += ["speed_monitor", "shield_monitor", "invincibility_monitor", "life_monitor", "star_post", "warp_ring"]
+w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})

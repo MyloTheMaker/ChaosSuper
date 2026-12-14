@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chaossuper:block/warp_ring"
+    },
+    "facing=east": {
+      "model": "chaossuper:block/warp_ring",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chaossuper:block/warp_ring",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chaossuper:block/warp_ring",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:green_chaos_emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:red_chaos_emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:blue_chaos_emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:yellow_chaos_emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:cyan_chaos_emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:purple_chaos_emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:white_chaos_emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:fake_green_chaos_emerald",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:fake_red_chaos_emerald",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:fake_blue_chaos_emerald",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:fake_yellow_chaos_emerald",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:fake_cyan_chaos_emerald",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:fake_purple_chaos_emerald",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:fake_white_chaos_emerald",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:chaos_shard",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:ring",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 5,
+                "max": 20
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:personality_quiz",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:warp_linker",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

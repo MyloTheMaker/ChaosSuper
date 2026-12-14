@@ -62,6 +62,24 @@ public final class ModBlocks {
     public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);
     public static final Block GOAL_SIGN = add("goal_sign", new GoalSignBlock(metal().nonOpaque()), true);
+    public static final Block SPEED_MONITOR = add("speed_monitor", new MonitorBlock(MonitorBlock.Kind.SPEED, monitor()), true);
+    public static final Block SHIELD_MONITOR = add("shield_monitor", new MonitorBlock(MonitorBlock.Kind.SHIELD, monitor()), true);
+    public static final Block INVINCIBILITY_MONITOR = add("invincibility_monitor", new MonitorBlock(MonitorBlock.Kind.INVINCIBLE, monitor()), true);
+    public static final Block LIFE_MONITOR = add("life_monitor", new MonitorBlock(MonitorBlock.Kind.ONE_UP, monitor()), true);
+    public static final Block STAR_POST = add("star_post", new StarPostBlock(metal().nonOpaque().luminance(s -> s.get(StarPostBlock.ACTIVE) ? 10 : 4)), true);
+    public static final Block RING_PICKUP = add("ring_pickup", new RingPickupBlock(AbstractBlock.Settings.create().noCollision().breakInstantly()
+        .nonOpaque().luminance(s -> 6).sounds(BlockSoundGroup.AMETHYST_CLUSTER)), true);
+    public static final net.minecraft.block.entity.BlockEntityType<RingPickupBlockEntity> RING_PICKUP_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("ring_pickup"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(RingPickupBlockEntity::new, RING_PICKUP).build(null));
+    public static final Block WARP_RING = add("warp_ring", new WarpRingBlock(metal().nonOpaque().luminance(s -> 12).strength(3f, 1200f)), true);
+    public static final net.minecraft.block.entity.BlockEntityType<WarpRingBlockEntity> WARP_RING_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("warp_ring"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(WarpRingBlockEntity::new, WARP_RING).build(null));
+
+    private static AbstractBlock.Settings monitor() {
+        return AbstractBlock.Settings.create().mapColor(MapColor.GRAY).strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS);
+    }
 
     private static AbstractBlock.Settings stone() {
         return AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).mapColor(MapColor.DARK_GREEN);

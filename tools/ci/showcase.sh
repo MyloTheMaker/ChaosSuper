@@ -68,4 +68,64 @@ say "clear Tester"; say "chaossuper emeralds Tester chaos"; say "chaossuper emer
 say "give Tester chaossuper:ring 99"; sleep 1
 key h; shot 15_form_wheel 1.5; key Escape; sleep 0.5
 say "chaossuper status Tester"
+# ---------------------------------------------------------------- Sonic world: warp rings, monitors, snowboard, speedy run, fakes
+say "clear Tester"; say "effect clear Tester"; say "gamemode survival Tester"
+say "fill -8 99 -14 8 99 -1 chaossuper:checkered_soil"; say "fill -8 100 -14 8 106 -1 air"
+# the far ring's surroundings: something easy to recognise through the portal
+say "forceload add 30 -10 50 10"
+say "fill 33 99 -6 47 99 8 minecraft:gold_block"; say "fill 33 100 -6 47 108 8 air"
+say "fill 36 100 3 37 103 3 minecraft:red_wool"; say "fill 43 100 3 44 103 3 minecraft:blue_wool"; say "fill 38 100 5 42 101 5 minecraft:emerald_block"
+say "setblock 40 100 2 minecraft:diamond_block"; say "setblock 39 100 1 minecraft:oak_log"; say "setblock 41 100 1 minecraft:oak_log"
+say "setblock 0 100 -6 chaossuper:warp_ring[facing=north]{TargetWorld:\"minecraft:overworld\",TargetPos:10995116277860L}"
+say "setblock 40 100 0 chaossuper:warp_ring[facing=north]{TargetWorld:\"minecraft:overworld\",TargetPos:274877882468L}"
+say "tp Tester 0.5 100 -12.5 0 2"; shot 16_warp_ring_projection 6
+say "tp Tester 2.8 100.5 -9.5 30 8"; shot 16b_warp_ring_angle 3
+# walk through it
+say "tp Tester 0.5 100 -8.5 0 0"; sleep 1
+say "setblock 6 95 -12 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~0.35\"}"; sleep 2.5
+say "setblock 6 95 -12 air"; shot 17_after_warp 1
+say "chaossuper status Tester"
+# monitors, star post and floating rings
+say "setblock -5 100 -10 chaossuper:speed_monitor"; say "setblock -4 100 -10 chaossuper:shield_monitor"
+say "setblock -3 100 -10 chaossuper:invincibility_monitor"; say "setblock -2 100 -10 chaossuper:life_monitor"
+say "setblock 3 100 -10 chaossuper:star_post"; say "setblock 4 100 -10 chaossuper:star_post[active=true]"
+for z in -12 -11 -10 -9; do say "setblock 6 101 $z chaossuper:ring_pickup"; done
+say "tp Tester 0.5 101 -14.5 0 15"; shot 18_monitors_starpost_rings 3
+# ring loss: rings scatter when hit
+say "give Tester chaossuper:ring 30"; say "tp Tester 0.5 100 -12.5 0 30"; sleep 1
+key F5; sleep 0.3; key F5
+say "damage Tester 4 minecraft:mob_attack"; shot 19_ring_loss 0.6
+say "clear Tester chaossuper:ring"
+# Speedy's own run (and spin jump), seen from the front
+say "chaossuper personality set Tester speedy"; say "effect give Tester speed 60 4 true"
+say "tp Tester 0.5 100 -13.5 0 5"; sleep 1.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null
+xdotool keydown ctrl keydown w; sleep 0.8; shot 20_speedy_run 0.4
+xdotool keydown space; shot 21_speedy_spin_jump 0.35; xdotool keyup space; sleep 0.4
+xdotool keyup w keyup ctrl; sleep 0.5
+say "effect clear Tester"
+# a snowy slope and the snowboard
+say "fill -8 99 20 8 99 40 minecraft:snow_block"; say "fill -8 100 20 8 115 40 air"
+for i in $(seq 0 12); do say "fill -3 $((112 - i)) $((22 + i)) 3 $((112 - i)) $((22 + i)) minecraft:snow_block"; done
+say "summon chaossuper:snowboard 0 113.1 22.5 {Rotation:[0f,0f]}"; sleep 1
+say "tp Tester 0 113.2 22.5 0 20"; sleep 0.5
+say "ride Tester mount @e[type=chaossuper:snowboard,limit=1,sort=nearest]"; shot 22_snowboard 1.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown w; shot 22b_snowboard_downhill 1.5; xdotool keyup w
+key shift; sleep 0.5
+# Fake Chaos Emerald: six real ones and one fake, then try to transform
+key F5; sleep 0.5
+say "clear Tester"; say "chaossuper personality clear Tester"
+for c in red blue yellow cyan purple white; do say "give Tester chaossuper:${c}_chaos_emerald"; done
+say "give Tester chaossuper:fake_green_chaos_emerald"; say "give Tester chaossuper:ring 99"
+say "tp Tester 0.5 100 -12.5 0 10"; sleep 1.5
+key h; shot 23_fake_emerald 0.6
+# the structures
+say "place structure chaossuper:emerald_shrine 200 100 0"; say "place structure chaossuper:green_hill_outpost 260 100 0"
+say "place structure chaossuper:snowy_lodge 320 100 0"; sleep 3
+for s in emerald_shrine green_hill_outpost snowy_lodge; do say "locate structure chaossuper:$s"; done
+say "gamemode spectator Tester"
+say "execute positioned 205 100 5 run tp Tester ~ ~12 ~-12 0 40"; shot 24_emerald_shrine 5
+say "execute positioned 267 100 4 run tp Tester ~ ~12 ~-14 0 40"; shot 25_green_hill_outpost 5
+say "execute positioned 324 100 4 run tp Tester ~-4 ~10 ~-12 15 35"; shot 26_snowy_lodge 5
+say "gamemode survival Tester"
 echo done

@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class LivingEntityDamageMixin {
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
     private float chaossuper$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
-        return SuperForms.modifyDamage((LivingEntity) (Object) this, source, amount);
+        float a = SuperForms.modifyDamage((LivingEntity) (Object) this, source, amount);
+        return dev.chaossuper.sonic.RingLoss.onHurt((LivingEntity) (Object) this, source, a);
     }
 }

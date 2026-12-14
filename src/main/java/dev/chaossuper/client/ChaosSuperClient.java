@@ -45,6 +45,8 @@ public class ChaosSuperClient implements ClientModInitializer {
             ClientState.onAction(p);
         });
         ClientPlayNetworking.registerGlobalReceiver(Net.PersonalityPayload.ID, (p, ctx) -> ClientState.onPersonality(p));
+        ClientPlayNetworking.registerGlobalReceiver(Net.PersonalityOfPayload.ID, (p, ctx) -> ClientState.onPersonalityOf(p));
+        ClientPlayNetworking.registerGlobalReceiver(Net.WarpViewPayload.ID, (p, ctx) -> WarpViewClient.receive(p));
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
         ClientPlayNetworking.registerGlobalReceiver(Net.TeamPayload.ID, (p, ctx) -> TeamFx.start(p));
@@ -54,11 +56,17 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Net.TimeStopPayload.ID, (p, ctx) -> ClientState.onTimeStop(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.CooldownPayload.ID, (p, ctx) -> ClientState.onCooldown(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.ConfigDataPayload.ID, (p, ctx) -> ServerConfigScreen.receive(p.keys(), p.values()));
-        ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> ClientState.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
+            ClientState.clear();
+            WarpViewClient.clear();
+        });
 
         ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(mc -> dev.chaossuper.sonic.SnowboardEntity.clientJump = mc.player != null
+            && mc.player.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity && mc.options.jumpKey.isPressed());
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             ClientState.ticks++;
+            WarpViewClient.tick(mc);
             boolean connected = mc.player != null && ClientPlayNetworking.canSend(Net.TogglePayload.ID);
             while (menuKey.wasPressed()) mc.setScreen(new ChaosMenuScreen(mc.currentScreen));
             while (superKey.wasPressed()) if (connected) ClientPlayNetworking.send(new Net.TogglePayload());
@@ -80,6 +88,9 @@ public class ChaosSuperClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(SuperHud::render);
         dev.chaossuper.client.model.GemModels.register();
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.PEDESTAL_ENTITY, PedestalRenderer::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.WARP_RING_ENTITY, WarpRingRenderer::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.SNOWBOARD, SnowboardRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer pr) helper.register(new SuperAuraFeature(pr));
         });

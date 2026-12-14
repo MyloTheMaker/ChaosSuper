@@ -55,6 +55,9 @@ public final class GemInventory {
                     case SOL -> g.sol.add(gem.color);
                     case TIME -> g.time.add(gem.color);
                     case RUBY -> g.ruby = true;
+                    case FAKE -> {
+                        // looks like one, counts for nothing
+                    }
                 }
             }
         }

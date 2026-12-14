@@ -462,4 +462,5 @@ for name, src in (("super_form", G.set_sprite("chaos", "yellow")), ("transformin
     e = Image.new("RGBA", (18, 18))
     e.alpha_composite(src, (1, 1))
     e.save(f"{EFF}/{name}.png")
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex_sonic.py")).read())
 print("textures made")

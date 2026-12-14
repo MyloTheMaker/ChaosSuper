@@ -19,6 +19,12 @@
     "chaossuper:yellow_spring",
     "chaossuper:red_spring",
     "chaossuper:dash_panel",
-    "chaossuper:goal_sign"
+    "chaossuper:goal_sign",
+    "chaossuper:speed_monitor",
+    "chaossuper:shield_monitor",
+    "chaossuper:invincibility_monitor",
+    "chaossuper:life_monitor",
+    "chaossuper:star_post",
+    "chaossuper:warp_ring"
   ]
 }

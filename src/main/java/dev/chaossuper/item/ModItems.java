@@ -27,6 +27,8 @@ public final class ModItems {
     public static final Map<EmeraldColor, GemItem> TIME_STONES = new EnumMap<>(EmeraldColor.class);
     /** Creative-only True Chaos Emeralds: each copy is tracked and announced when it changes hands. */
     public static final Map<EmeraldColor, GemItem> TRUE_EMERALDS = new EnumMap<>(EmeraldColor.class);
+    /** Fake Chaos Emeralds: identical to the real ones, until they blow up in your face. */
+    public static final Map<EmeraldColor, GemItem> FAKE_EMERALDS = new EnumMap<>(EmeraldColor.class);
     /** The (normal) Chaos Emeralds. */
     public static final Map<EmeraldColor, GemItem> EMERALDS;
 
@@ -49,10 +51,14 @@ public final class ModItems {
         for (EmeraldColor c : EmeraldColor.values()) TIME_STONES.put(c, (GemItem) add(c.name + "_time_stone", new GemItem(GemItem.Kind.TIME, null, c, gem(Rarity.RARE))));
         for (EmeraldColor c : EmeraldColor.values()) TRUE_EMERALDS.put(c, (GemItem) add("true_" + c.name + "_chaos_emerald",
             new GemItem(GemItem.Kind.TRUE, null, c, gem(Rarity.EPIC))));
+        for (EmeraldColor c : EmeraldColor.values()) FAKE_EMERALDS.put(c, (GemItem) add("fake_" + c.name + "_chaos_emerald",
+            new GemItem(GemItem.Kind.FAKE, null, c, gem(Rarity.EPIC))));
     }
 
     public static final Item PHANTOM_RUBY = add("phantom_ruby", new GemItem(GemItem.Kind.RUBY, null, null, gem(Rarity.EPIC)));
     public static final Item QUIZ_BOOK = add("personality_quiz", new QuizBookItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item SNOWBOARD = add("snowboard", new dev.chaossuper.sonic.SnowboardItem(new Item.Settings().maxCount(1)));
+    public static final Item WARP_LINKER = add("warp_linker", new dev.chaossuper.sonic.WarpLinkerItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item MASTER_EMERALD = add("master_emerald", new MasterEmeraldItem(ModBlocks.MASTER_EMERALD, gem(Rarity.EPIC)));
 
     private static Item add(String name, Item item) {

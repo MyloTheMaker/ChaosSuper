@@ -41,6 +41,7 @@ public final class GemModels {
             List<Identifier> extra = new ArrayList<>();
             for (Item i : ModItems.ALL) {
                 if (!(i instanceof GemItem) && i != ModItems.MASTER_EMERALD) continue;
+                if (i instanceof GemItem g && g.kind == GemItem.Kind.FAKE) continue;
                 Identifier id = Registries.ITEM.getId(i);
                 extra.add(flatId(id));
                 if (GemPalettes.UV.containsKey(id.getPath())) extra.add(brilliantId(id));
@@ -70,6 +71,12 @@ public final class GemModels {
     public static BakedModel swap(ItemStack stack, ModelTransformationMode mode, BakedModel model) {
         if (stack.isEmpty() || !(stack.getItem() instanceof GemItem || stack.isOf(ModItems.MASTER_EMERALD))) return model;
         Identifier item = Registries.ITEM.getId(stack.getItem());
+        if (stack.getItem() instanceof GemItem g && g.kind == GemItem.Kind.FAKE) {
+            // a fake wears the real emerald's models
+            item = Registries.ITEM.getId(ModItems.EMERALDS.get(g.color));
+            if (mode == ModelTransformationMode.GUI) return get(flatId(item), model);
+            return get(brilliantId(item), model);
+        }
         if (mode == ModelTransformationMode.GUI) return get(flatId(item), model);
         if (brilliant(stack)) return get(brilliantId(item), model);
         return model;

@@ -1,0 +1,71 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:shrine_bricks"
+    },
+    "title": "Zone Explorer",
+    "description": "Find an Emerald Shrine, a Green Hill Outpost or a Snowy Lodge.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "emerald_shrine": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:emerald_shrine"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "green_hill_outpost": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:green_hill_outpost"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "snowy_lodge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:snowy_lodge"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:root",
+  "requirements": [
+    [
+      "emerald_shrine",
+      "green_hill_outpost",
+      "snowy_lodge"
+    ]
+  ]
+}

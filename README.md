@@ -149,7 +149,7 @@ personality that fits. Ops can skip the quiz and pick one directly from the same
 
 | Personality | Perk |
 |---|---|
-| **Speedy** | +10% speed and Sonic-style momentum running, a weaker taste of Super (strength in `personality.speedyStrength`) |
+| **Speedy** | +10% speed and Sonic-style momentum running, a weaker taste of Super (strength in `personality.speedyStrength`). Speedy players have their **own run animation** everyone can see: arms whipped back and chin up past a sprint, legs blurring into a figure-eight peel-out flat out, and a **spin jump** when they jump at speed |
 | **Clever** | jump again in midair and hold to fly for ~3 s, Tails-style (a stamina bar shows); half fall damage |
 | **Tough** | +2 attack damage, +40% mining speed, jump again in midair to glide like Knuckles |
 | **Edgy** | Chaos Warp (16 blocks) with no emerald, and all Chaos Control recharges 25% faster |
@@ -232,6 +232,55 @@ It shows your emeralds, rings and form, and has these tabs:
   Chaos Control, homing, blast and ore. Changes apply live. You can also change them with
   `/chaossuper config <key> <value>` or in `config/chaossuper.json`.
 
+## Sonic world
+
+### Warp Rings
+
+Place a **Warp Ring** (gold, an Eye of Ender and a Chaos Shard). A giant golden ring stands over it, facing you. Use
+a **Warp Linker** on one ring, then on another, and they're a pair, even across dimensions. Sneak-use a ring to
+unlink it. Breaking a ring unlinks its partner.
+
+Anything that passes through a linked ring (players, mobs, dropped items, arrows) comes out of the other one. It
+keeps its speed and exits on the matching side. A linked ring fills with a shimmering portal and a **projection of the
+other side**: a hologram of the blocks around the partner ring, turned to match and shrunk to fit inside the ring. You
+see the side you'd come out on, so it changes as you walk around the ring.
+
+### Snowboard
+
+Craft one (planks and slime balls), place it and right-click to hop on. It picks up speed downhill, fastest on snow
+and ice. Look where you want to go, hold forward to push off or back to brake, jump to ollie, sneak to step off, and
+punch it to pick it up. You ride it standing sideways, arms out for balance.
+
+### Item monitors, Star Posts and rings
+
+- **Monitors**: break one for its power-up. **Speed Shoes** give Speed III for 20 s. **Shield** gives absorption.
+  **Invincibility** gives 15 s of near-immunity. A **1-Up** cancels your next death within 20 minutes. The Ring
+  Monitor still gives rings. Craft them from a Ring Monitor; only Silk Touch keeps the monitor itself.
+- **Star Post**: touch it (use it) to make it your checkpoint. The lamp turns from blue to red.
+- **Ring Pickups**: floating, spinning rings for building levels. Run through one to collect it.
+- **Ring loss**: get hit while you're not transformed and up to 20 of your rings burst out in two circles, and the hit
+  does half damage. Grab them back before they blink out (8 s). **Toggle it with `sonic.ringLoss`** (menu → Server →
+  `sonic`, or `/chaossuper config sonic.ringLoss false`). The amount, damage reduction, time and whether other
+  players' hits count are all settings too.
+
+### Fake Chaos Emeralds
+
+An emerald, a dye and some redstone make a **Fake Chaos Emerald**. It looks, reads and renders exactly like the real
+thing, but it never counts toward any form. Try to transform while carrying one and it blows up in your hands
+(`sonic.fakeEmeraldsExplode`, or set it to just fizzle). A Copycat's biodata scan exposes everyone's fakes. Once
+exposed, a fake is named as one. Shrine chests hide them alongside the real thing.
+
+### Rare structures
+
+- **Emerald Shrine** (forests, jungles, taigas, plains, meadows, savannas): a ruined shrine-brick altar with a pedestal.
+  Its chest may hold a real Chaos Emerald... or a fake.
+- **Green Hill Outpost** (plains, meadows, flower forests, savannas, cherry groves): a checkered course with a Star Post,
+  dash panels, a spring, an arc of rings, monitors and a goal sign. The chest has rings and power-ups.
+- **Snowy Lodge** (snowy slopes, plains, groves, taigas and peaks): a spruce cabin. A snowboard waits by the door and
+  another is in the chest.
+
+All three are rare (one per 40 to 56 chunks at most) and can be found with `/locate structure chaossuper:<name>`.
+
 ## Blocks
 
 - **Master Emerald Shrine**: Shrine Stone, Bricks, Cracked, Chiseled, Tiles, Pillar, Stairs, Slab and Wall.
@@ -239,6 +288,7 @@ It shows your emeralds, rings and form, and has these tabs:
 - Block of Chaos Crystal.
 - **Green Hill**: Checkered Soil (dark and light) and Checkered Tiles.
 - **Yellow and Red Springs**, a **Dash Panel**, a **Ring Monitor** and a spinning **Goal Sign**.
+- **Speed Shoes, Shield, Invincibility and 1-Up Monitors**, the **Star Post**, **Ring Pickups** and the **Warp Ring**.
 
 ## Commands
 

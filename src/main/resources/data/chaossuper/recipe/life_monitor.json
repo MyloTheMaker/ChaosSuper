@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chaossuper:ring_monitor"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "chaossuper:ring"
+    },
+    {
+      "item": "chaossuper:ring"
+    },
+    {
+      "item": "chaossuper:ring"
+    },
+    {
+      "item": "chaossuper:ring"
+    },
+    {
+      "item": "chaossuper:ring"
+    },
+    {
+      "item": "chaossuper:ring"
+    },
+    {
+      "item": "chaossuper:ring"
+    }
+  ],
+  "result": {
+    "id": "chaossuper:life_monitor",
+    "count": 1
+  }
+}

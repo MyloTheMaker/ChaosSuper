@@ -169,6 +169,7 @@ public final class Personalities {
         Entity target = hit.getEntity();
         Personality found;
         if (target instanceof ServerPlayerEntity tp) {
+            dev.chaossuper.sonic.FakeEmeralds.onScan(p, tp);
             found = chosen(tp);
             if (dev.chaossuper.power.SuperForms.isActive(tp) && !neoUnlocked(p) && Config.forms().neoEnabled) {
                 p.setAttached(NEO_UNLOCKED, true);
@@ -262,6 +263,16 @@ public final class Personalities {
         int left = c != null && c.until() > now ? (int) (c.until() - now) : 0;
         ServerPlayNetworking.send(p, new Net.PersonalityPayload(chosen(p).id, effective(p).id, left, Config.get().personality.speedyStrength,
             Config.get().personality.anyoneCanPickDirectly));
+        broadcast(p);
+    }
+
+    /** Tells everyone who can see this player which personality they have (for the Speedy run animation). */
+    public static void broadcast(ServerPlayerEntity p) {
+        Net.PersonalityOfPayload msg = new Net.PersonalityOfPayload(p.getId(), Config.get().personality.enabled ? effective(p).id : "none");
+        if (ServerPlayNetworking.canSend(p, Net.PersonalityOfPayload.ID)) ServerPlayNetworking.send(p, msg);
+        for (ServerPlayerEntity o : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(p)) {
+            if (o != p && ServerPlayNetworking.canSend(o, Net.PersonalityOfPayload.ID)) ServerPlayNetworking.send(o, msg);
+        }
     }
 
     private static void tick(MinecraftServer server) {
@@ -379,6 +390,11 @@ public final class Personalities {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Personalities::tick);
+        net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((tracked, watcher) -> {
+            if (tracked instanceof ServerPlayerEntity tp && ServerPlayNetworking.canSend(watcher, Net.PersonalityOfPayload.ID)) {
+                ServerPlayNetworking.send(watcher, new Net.PersonalityOfPayload(tp.getId(), Config.get().personality.enabled ? effective(tp).id : "none"));
+            }
+        });
         ServerPlayConnectionEvents.JOIN.register((h, s, server) -> onJoin(h.player));
         ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> {
             UUID id = h.player.getUuid();

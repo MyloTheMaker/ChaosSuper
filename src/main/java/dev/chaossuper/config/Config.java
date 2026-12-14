@@ -38,6 +38,29 @@ public final class Config {
         public Compat compat = new Compat();
         public Personality personality = new Personality();
         public TrueEmeralds trueEmeralds = new TrueEmeralds();
+        public Sonic sonic = new Sonic();
+    }
+
+    public static final class Sonic {
+        /** Classic ring loss: when you're hit (and not transformed) your rings scatter, and the hit is softened. Turn off to keep your rings. */
+        public boolean ringLoss = true;
+        /** The most rings one hit can knock loose. */
+        public int ringLossMax = 20;
+        /** How much damage gets through when you drop rings (0.5 = half). */
+        public double ringLossDamageMultiplier = 0.5;
+        /** Seconds before dropped rings blink out. */
+        public int ringLossSeconds = 8;
+        /** Ring loss from other players' hits too. */
+        public boolean ringLossFromPlayers = true;
+        /** Warp Rings teleport things that pass through them. */
+        public boolean warpRings = true;
+        /** Warp Rings may be linked across dimensions. */
+        public boolean warpRingsCrossDimension = true;
+        /** Linked Warp Rings show a hologram of the other side. */
+        public boolean warpRingProjection = true;
+        /** Fake Chaos Emeralds blow up when you try to transform with one (off: they just fizzle). */
+        public boolean fakeEmeraldsExplode = true;
+        public double fakeEmeraldExplosionPower = 2.0;
     }
 
     public static final class Personality {
@@ -303,6 +326,7 @@ public final class Config {
     public static ChaosControl chaosControl() { return values.chaosControl; }
     public static Homing homing() { return values.homing; }
     public static ChaosBlast blast() { return values.chaosBlast; }
+    public static Sonic sonic() { return values.sonic; }
 
     public static void init() {
         file = FabricLoader.getInstance().getConfigDir().resolve("chaossuper.json");
@@ -336,6 +360,7 @@ public final class Config {
         if (v.compat == null) v.compat = d.compat;
         if (v.personality == null) v.personality = d.personality;
         if (v.trueEmeralds == null) v.trueEmeralds = d.trueEmeralds;
+        if (v.sonic == null) v.sonic = d.sonic;
         if (v.version < 2) {
             // 1.0.0 reverted you when a Turnbattle battle started; now Super makes you stronger in battle instead
             v.compat.turnbattleRevertInBattle = false;

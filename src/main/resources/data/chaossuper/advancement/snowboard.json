@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:snowboard"
+    },
+    "title": "Gotta Board Fast",
+    "description": "Ride a snowboard.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ride": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "chaossuper:snowboard"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:root"
+}

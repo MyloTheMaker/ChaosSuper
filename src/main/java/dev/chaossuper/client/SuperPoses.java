@@ -68,10 +68,73 @@ public final class SuperPoses {
             transform(m, f.progress(delta), age);
         } else if (f != null && f.active()) {
             movement(m, e, limbAngle, limbDistance, age);
-        } else {
+        } else if (e.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity board) {
+            snowboard(m, board, age);
+        } else if (!speedy(m, e, limbAngle, limbDistance, age)) {
             return;
         }
         m.hat.copyTransform(m.head);
+    }
+
+    // ------------------------------------------------------------------ outside Super
+
+    private static boolean isSpeedy(LivingEntity e) {
+        return ClientState.personalityOf(e.getId()) == dev.chaossuper.personality.Personality.SPEEDY;
+    }
+
+    /** A Speedy player in mid-air at speed: Sonic's spin jump. */
+    private static boolean spinJumping(LivingEntity e) {
+        if (!isSpeedy(e) || e.isOnGround() || e.hasVehicle() || e.isTouchingWater() || e.isFallFlying()) return false;
+        if (e instanceof PlayerEntity p && p.getAbilities().flying) return false;
+        Vec3d v = motion(e);
+        return e.isSprinting() && Math.sqrt(v.x * v.x + v.z * v.z) > 0.18 && Math.abs(v.y) > 0.02;
+    }
+
+    /**
+     * Speedy's own run, not Super's: past a sprint the arms whip back behind them and the chin comes up; flat out,
+     * the legs turn into a figure-eight blur (the peel-out). In the air it curls into a spin jump.
+     */
+    private static boolean speedy(BipedEntityModel<?> m, LivingEntity e, float limbAngle, float limbDistance, float age) {
+        if (!isSpeedy(e) || e.isSneaking() || e.isSwimming() || e.hasVehicle()) return false;
+        if (spinJumping(e)) {
+            set(m.rightArm, -1.0f, 0f, -0.35f, 1f);
+            set(m.leftArm, -1.0f, 0f, 0.35f, 1f);
+            set(m.rightLeg, -1.65f, 0f, 0.1f, 1f);
+            set(m.leftLeg, -1.65f, 0f, -0.1f, 1f);
+            set(m.head, 0.6f, 0f, 0f, 1f);
+            return true;
+        }
+        if (!e.isOnGround()) return false;
+        Vec3d v = motion(e);
+        float speed = (float) Math.sqrt(v.x * v.x + v.z * v.z);
+        float run = smooth(0.2f, 0.32f, speed);
+        if (run <= 0f) return false;
+        float peel = smooth(0.42f, 0.62f, speed);
+        float stride = Math.min(1f, limbDistance * 1.4f);
+        float swing = MathHelper.cos(limbAngle * 0.95f) * 1.45f * stride;
+        float pump = MathHelper.cos(limbAngle * 0.95f) * 0.18f * stride;
+        // arms whipped back behind, elbows out
+        set(m.rightArm, 1.3f + pump, 0.15f, 0.42f, run);
+        set(m.leftArm, 1.3f - pump, -0.15f, -0.42f, run);
+        // long, springy strides...
+        set(m.rightLeg, swing, 0f, 0.04f, run * (1f - peel));
+        set(m.leftLeg, -swing, 0f, -0.04f, run * (1f - peel));
+        // ...that become the figure-eight peel-out
+        float ph = age * 1.9f;
+        set(m.rightLeg, MathHelper.sin(ph) * 1.5f, 0f, 0.12f + MathHelper.cos(ph) * 0.22f, peel);
+        set(m.leftLeg, MathHelper.sin(ph + PI) * 1.5f, 0f, -0.12f + MathHelper.cos(ph + PI) * 0.22f, peel);
+        set(m.head, -0.35f * run, m.head.yaw, 0f, run);
+        return true;
+    }
+
+    /** Standing sideways on the snowboard: feet apart, arms out for balance, leaning with the turns. */
+    private static void snowboard(BipedEntityModel<?> m, dev.chaossuper.sonic.SnowboardEntity board, float age) {
+        float wob = 0.08f * MathHelper.sin(age * 0.25f);
+        float carve = (float) MathHelper.clamp(board.speed() * 0.25, 0, 0.3);
+        set(m.rightLeg, -0.15f, 0f, 0.38f, 1f);
+        set(m.leftLeg, 0.15f, 0f, -0.38f, 1f);
+        set(m.rightArm, -0.35f + wob, 0f, 1.15f + carve, 1f);
+        set(m.leftArm, 0.25f - wob, 0f, -1.0f - carve, 1f);
     }
 
     private static void transform(BipedEntityModel<?> m, float t, float age) {
@@ -183,6 +246,26 @@ public final class SuperPoses {
 
     // ------------------------------------------------------------------ whole body (from the renderer's setupTransforms)
 
+    private static void speedyBody(LivingEntity e, MatrixStack matrices, float tickDelta) {
+        if (e.hasVehicle() || e.isSneaking() || e.isSwimming() || !isSpeedy(e)) return;
+        float height = e.getHeight() * 0.5f;
+        if (spinJumping(e)) {
+            matrices.translate(0, height, 0);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-(e.age + tickDelta) * 42f));
+            matrices.translate(0, -height, 0);
+            return;
+        }
+        if (!e.isOnGround()) return;
+        Vec3d v = motion(e);
+        float speed = (float) Math.sqrt(v.x * v.x + v.z * v.z);
+        float run = smooth(0.2f, 0.32f, speed);
+        if (run <= 0f) return;
+        float peel = smooth(0.42f, 0.62f, speed);
+        float bob = MathHelper.abs(MathHelper.sin((e.age + tickDelta) * 0.9f)) * 0.06f * run * (1f - peel);
+        matrices.translate(0, bob, 0);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-(18f + 10f * peel) * run));
+    }
+
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
         if (!ClientConfig.v.poses) return;
         ClientState.FormInfo f = ClientState.form(e.getId());
@@ -195,7 +278,10 @@ public final class SuperPoses {
             matrices.translate(0, -height, 0);
             return;
         }
-        if (f == null) return;
+        if (f == null || !f.transforming() && !f.active()) {
+            speedyBody(e, matrices, tickDelta);
+            return;
+        }
         if (f.transforming()) {
             float t = f.progress(tickDelta);
             // spin up while charging, settle after the burst
