@@ -270,6 +270,39 @@ thing, but it never counts toward any form. Try to transform while carrying one 
 (`sonic.fakeEmeraldsExplode`, or set it to just fizzle). A Copycat's biodata scan exposes everyone's fakes. Once
 exposed, a fake is named as one. Shrine chests hide them alongside the real thing.
 
+### Custom skins for every form
+
+Menu → Look → **Form skins...** Put 64x64 skin PNGs in `config/chaossuper/skins/` (there's an **Open skins folder**
+button), pick one for any of Super, Hyper, Master, Burning, Omega, Dark and Neo, choose classic or slim arms, and
+press **Apply**. The skin uploads to the server, which keeps it with the world and hands it to everyone. When you
+transform you change skin in the flash halfway through, and change back when you revert. Merged forms use the first
+form's skin (or the second's if the first has none).
+
+- Custom skins aren't tinted gold unless you turn on **Tint form skins**. **Show form skins** turns them all off on
+  your screen.
+- Server settings: `skins.enabled` and `skins.maxKilobytes`. Ops can wipe someone's with
+  `/chaossuper skin clear <players>`.
+
+### Spin Dash
+
+Speedy players and anyone in a Super form: crouch, tap jump to rev (up to 5 times), then let go of crouch to blast off
+as a spinning ball. You roll the way you look, and anything you hit takes damage (`sonic.spinDashDamage`, multiplied
+by form power when Super). Turn it off with `sonic.spinDash`.
+
+### Badniks
+
+**Motobugs** roll around plains, meadows, forests, savannas and cherry groves in broad daylight and ram anyone they
+see. They're weak: wreck one and the animal powering it pops out free (a chicken, rabbit, pig or parrot), along with a
+few rings. They never crowd an area (`sonic.badniks` turns them off).
+
+### Emerald Radar and Chili Dogs
+
+- **Emerald Radar** (iron, redstone, a Chaos Shard): hold it to go treasure hunting. It beeps faster the closer you
+  are to a Chaos Emerald (on the ground, on a pedestal or in someone's pockets; fakes fool it too). Failing that, it
+  picks up Chaos ore at half range. The action bar shows signal strength, never the exact spot. Range is
+  `sonic.radarRange`.
+- **Chili Dog** (bread, a cooked porkchop, a beetroot): hearty food that gives Speed II for 30 seconds.
+
 ### Rare structures
 
 - **Emerald Shrine** (forests, jungles, taigas, plains, meadows, savannas): a ruined shrine-brick altar with a pedestal.

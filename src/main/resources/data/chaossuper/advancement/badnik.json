@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:motobug_spawn_egg"
+    },
+    "title": "Badnik Buster",
+    "description": "Wreck a Motobug and free the animal inside.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "chaossuper:motobug"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:root"
+}

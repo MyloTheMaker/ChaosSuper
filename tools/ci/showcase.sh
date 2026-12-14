@@ -118,6 +118,30 @@ for c in red blue yellow cyan purple white; do say "give Tester chaossuper:${c}_
 say "give Tester chaossuper:fake_green_chaos_emerald"; say "give Tester chaossuper:ring 99"
 say "tp Tester 0.5 100 -12.5 0 10"; sleep 1.5
 key h; shot 23_fake_emerald 0.6
+# a custom form skin (pre-seeded for Neo), seen from the front
+say "clear Tester"; say "give Tester chaossuper:ring 99"; say "gamemode creative Tester"
+say "tp Tester 0.5 101 -12.5 0 10"; sleep 1
+say "chaossuper neo Tester"; shot 27_form_skin_neo 4.5
+say "chaossuper revert Tester"; shot 27b_normal_skin_again 3
+say "gamemode survival Tester"
+# a Motobug, the Emerald Radar and a Spin Dash
+say "summon chaossuper:motobug 2.5 100 -11.5 {NoAI:1b,Rotation:[150f,0f]}"; shot 28_motobug 2
+say "kill @e[type=chaossuper:motobug]"; shot 28b_motobug_freed 1
+say "give Tester chaossuper:emerald_radar"; say "item replace entity Tester weapon.mainhand with chaossuper:emerald_radar"
+say "summon item 0.5 100.5 25.5 {Item:{id:\"chaossuper:green_chaos_emerald\",count:1},PickupDelay:32767}"; sleep 1
+key F5; sleep 0.3
+say "tp Tester 0.5 100 -12.5 0 10"; shot 29_emerald_radar_far 2
+say "tp Tester 4.5 100 25.5 90 20"; shot 29b_emerald_radar_near 2
+key F5; sleep 0.3; key F5; sleep 0.3
+say "chaossuper personality set Tester speedy"; say "tp Tester -10.5 100 -13.5 90 5"; sleep 1.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null
+xdotool keydown shift; sleep 0.3
+for i in 1 2 3 4; do xdotool key space; sleep 0.15; done
+shot 30_spin_dash_charge 0.1
+xdotool keyup shift; shot 30b_spin_dash 0.35
+sleep 2
+say "chaossuper personality clear Tester"
+key F5; sleep 0.3
 # the structures
 say "forceload add 0 40 111 79"; sleep 6
 say "place structure chaossuper:emerald_shrine 20 100 50"; say "place structure chaossuper:green_hill_outpost 50 100 50"

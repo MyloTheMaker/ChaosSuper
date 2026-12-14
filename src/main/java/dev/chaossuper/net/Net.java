@@ -69,13 +69,40 @@ public final class Net {
     }
 
     public static final int ACTION_TRANSFORM = 0, ACTION_REVERT = 1, ACTION_CHAOS_CONTROL = 2, ACTION_BLAST = 3, ACTION_HOMING = 4,
-        ACTION_WARP = 5, ACTION_TIME_WARP = 6, ACTION_PHANTOM = 7, ACTION_SCAN = 8;
+        ACTION_WARP = 5, ACTION_TIME_WARP = 6, ACTION_PHANTOM = 7, ACTION_SCAN = 8,
+        ACTION_SPIN_CHARGE = 9, ACTION_SPIN_DASH = 10;
 
     /** Somebody's current personality (so everyone can see Speedy players run like Speedy players). */
     public record PersonalityOfPayload(int entityId, String personality) implements CustomPayload {
         public static final Id<PersonalityOfPayload> ID = new Id<>(ChaosSuper.id("personality_of"));
         public static final PacketCodec<RegistryByteBuf, PersonalityOfPayload> CODEC = PacketCodec.of(
             (p, b) -> { b.writeVarInt(p.entityId()); b.writeString(p.personality()); }, b -> new PersonalityOfPayload(b.readVarInt(), b.readString()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Upload (or, with no bytes, clear) the custom skin for one of your forms. */
+    public record SetFormSkinPayload(int form, boolean slim, byte[] png) implements CustomPayload {
+        public static final Id<SetFormSkinPayload> ID = new Id<>(ChaosSuper.id("set_form_skin"));
+        public static final PacketCodec<RegistryByteBuf, SetFormSkinPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeByte(p.form()); b.writeBoolean(p.slim()); b.writeByteArray(p.png()); },
+            b -> new SetFormSkinPayload(b.readByte(), b.readBoolean(), b.readByteArray(31000)));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Somebody's skin for one of their forms (no bytes = cleared). */
+    public record FormSkinPayload(java.util.UUID owner, int form, boolean slim, byte[] png) implements CustomPayload {
+        public static final Id<FormSkinPayload> ID = new Id<>(ChaosSuper.id("form_skin"));
+        public static final PacketCodec<RegistryByteBuf, FormSkinPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeUuid(p.owner()); b.writeByte(p.form()); b.writeBoolean(p.slim()); b.writeByteArray(p.png()); },
+            b -> new FormSkinPayload(b.readUuid(), b.readByte(), b.readBoolean(), b.readByteArray(200000)));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Spin Dash: phase 0 = a rev while charging, 1 = launch. */
+    public record SpinDashPayload(int phase, int charge) implements CustomPayload {
+        public static final Id<SpinDashPayload> ID = new Id<>(ChaosSuper.id("spin_dash"));
+        public static final PacketCodec<RegistryByteBuf, SpinDashPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeByte(p.phase()); b.writeByte(p.charge()); }, b -> new SpinDashPayload(b.readByte(), b.readByte()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
@@ -215,6 +242,11 @@ public final class Net {
         PayloadTypeRegistry.playS2C().register(PersonalityOfPayload.ID, PersonalityOfPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(WarpViewPayload.ID, WarpViewPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WarpViewRequestPayload.ID, WarpViewRequestPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SetFormSkinPayload.ID, SetFormSkinPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(FormSkinPayload.ID, FormSkinPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SpinDashPayload.ID, SpinDashPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SetFormSkinPayload.ID, (p, ctx) -> dev.chaossuper.skin.FormSkins.set(ctx.player(), p.form(), p.slim(), p.png()));
+        ServerPlayNetworking.registerGlobalReceiver(SpinDashPayload.ID, (p, ctx) -> dev.chaossuper.sonic.SpinDash.onPacket(ctx.player(), p.phase(), p.charge()));
         ServerPlayNetworking.registerGlobalReceiver(WarpViewRequestPayload.ID, (p, ctx) -> dev.chaossuper.sonic.WarpView.request(ctx.player(), p.ring()));
         PayloadTypeRegistry.playS2C().register(TeamPayload.ID, TeamPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(FormChoicesPayload.ID, FormChoicesPayload.CODEC);

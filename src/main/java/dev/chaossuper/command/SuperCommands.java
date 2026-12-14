@@ -32,6 +32,16 @@ public final class SuperCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(CommandManager.literal("chaossuper")
             .then(CommandManager.literal("status").executes(SuperCommands::status))
+            .then(CommandManager.literal("skin").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("clear").then(CommandManager.argument("targets", EntityArgumentType.players())
+                    .executes(c -> {
+                        var ps = EntityArgumentType.getPlayers(c, "targets");
+                        for (var t : ps) for (int f : dev.chaossuper.skin.FormSkins.FORMS) {
+                            dev.chaossuper.skin.FormSkins.store(c.getSource().getServer(), t.getUuid(), f, null);
+                        }
+                        c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Cleared the form skins of " + ps.size() + " player(s)."), true);
+                        return ps.size();
+                    }))))
             .then(formCmd("super", SuperForms.SUPER))
             .then(formCmd("hyper", SuperForms.HYPER))
             .then(formCmd("master", SuperForms.MASTER))

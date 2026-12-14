@@ -39,6 +39,14 @@ public final class Config {
         public Personality personality = new Personality();
         public TrueEmeralds trueEmeralds = new TrueEmeralds();
         public Sonic sonic = new Sonic();
+        public Skins skins = new Skins();
+    }
+
+    public static final class Skins {
+        /** Players may give each of their forms a custom skin (a 64x64 PNG they upload from the menu). */
+        public boolean enabled = true;
+        /** Largest skin file accepted, in kilobytes (the network caps it at 30). */
+        public int maxKilobytes = 30;
     }
 
     public static final class Sonic {
@@ -58,6 +66,14 @@ public final class Config {
         public boolean warpRingsCrossDimension = true;
         /** Linked Warp Rings show a hologram of the other side. */
         public boolean warpRingProjection = true;
+        /** Spin Dash: crouch, tap jump to rev, let go of crouch to launch (Speedy players and every Super form). */
+        public boolean spinDash = true;
+        /** Spin Dash damage (multiplied by form power while Super). */
+        public double spinDashDamage = 6.0;
+        /** Motobug Badniks roam grassy biomes in the day. Smash one and it frees an animal. */
+        public boolean badniks = true;
+        /** How far the Emerald Radar can sense Chaos Emeralds (blocks). Chaos ore shows up at half this range. */
+        public int radarRange = 64;
         /** Fake Chaos Emeralds blow up when you try to transform with one (off: they just fizzle). */
         public boolean fakeEmeraldsExplode = true;
         public double fakeEmeraldExplosionPower = 2.0;
@@ -361,6 +377,7 @@ public final class Config {
         if (v.personality == null) v.personality = d.personality;
         if (v.trueEmeralds == null) v.trueEmeralds = d.trueEmeralds;
         if (v.sonic == null) v.sonic = d.sonic;
+        if (v.skins == null) v.skins = d.skins;
         if (v.version < 2) {
             // 1.0.0 reverted you when a Turnbattle battle started; now Super makes you stronger in battle instead
             v.compat.turnbattleRevertInBattle = false;

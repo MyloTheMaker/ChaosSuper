@@ -266,5 +266,17 @@
   "message.chaossuper.one_up": "1-UP!",
   "message.chaossuper.one_up_used": "Your extra life saves you!",
   "message.chaossuper.star_post": "Checkpoint!",
-  "effect.chaossuper.extra_life": "Extra Life"
+  "effect.chaossuper.extra_life": "Extra Life",
+  "item.chaossuper.emerald_radar": "Emerald Radar",
+  "item.chaossuper.chili_dog": "Chili Dog",
+  "item.chaossuper.motobug_spawn_egg": "Motobug Spawn Egg",
+  "entity.chaossuper.motobug": "Motobug",
+  "radar.chaossuper.none": "No signal",
+  "radar.chaossuper.emerald": "Chaos Emerald",
+  "radar.chaossuper.ore": "Chaos ore",
+  "message.chaossuper.skin.set": "Custom skin set for %s",
+  "message.chaossuper.skin.cleared": "Custom skin removed for %s",
+  "message.chaossuper.skin.bad": "That isn't a 64x64 skin PNG.",
+  "message.chaossuper.skin.big": "That skin file is too big (the limit is %s KB).",
+  "message.chaossuper.skin.disabled": "Custom form skins are turned off on this server."
 }

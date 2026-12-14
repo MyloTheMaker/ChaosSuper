@@ -31,6 +31,10 @@ public final class ClientConfig {
         /** Use the brilliant-cut 3D gem (Emerald.bbmodel) for every gem, not just the Chaos and Dark Chaos Emeralds. */
         public boolean brilliantForAll = false;
         public boolean timeStopOverlay = true;
+        /** Show players' custom form skins. */
+        public boolean formSkins = true;
+        /** Still tint custom form skins gold (off: they show exactly as drawn). */
+        public boolean tintCustomSkins = false;
         // hud
         public boolean hud = true;
         /** 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right. */

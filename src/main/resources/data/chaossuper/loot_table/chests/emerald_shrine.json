@@ -156,6 +156,11 @@
           "type": "minecraft:item",
           "name": "chaossuper:warp_linker",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:emerald_radar",
+          "weight": 2
         }
       ]
     }

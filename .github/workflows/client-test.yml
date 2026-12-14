@@ -31,6 +31,9 @@ jobs:
           echo eula=true > eula.txt
           printf 'online-mode=false\nenforce-secure-profile=false\nenable-command-block=true\nlevel-type=minecraft\\:flat\nspawn-protection=0\nallow-flight=true\ngenerate-structures=false\n' > server.properties
           touch cmds.txt
+          # a custom Neo skin for Tester (offline UUID), to check form skins load and swap
+          mkdir -p world/chaossuper_skins
+          cp ../tools/ci/test_form_skin.png world/chaossuper_skins/f3d28cb0-7225-3cb1-baeb-2dadd2be89ae_7.png
       - name: Client options
         run: |
           mkdir -p run-ci

@@ -148,17 +148,52 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
      + [{"type": "minecraft:empty", "weight": 20}]},
     {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
         entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
-        entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1)]}]})
+        entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1),
+        entry(f"{NS}:emerald_radar", 2)]}]})
 w(f"{D}/loot_table/chests/green_hill_outpost.json", {"type": "minecraft:chest", "pools": [
     {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
         entry(f"{NS}:ring", 12, 5, 30), entry(f"{NS}:speed_monitor", 3), entry(f"{NS}:shield_monitor", 3), entry(f"{NS}:invincibility_monitor", 1),
         entry(f"{NS}:life_monitor", 1), entry(f"{NS}:yellow_spring", 4, 1, 3), entry(f"{NS}:dash_panel", 4, 1, 3), entry(f"{NS}:chaos_shard", 3, 1, 2),
-        entry(f"{NS}:star_post", 2), entry("minecraft:apple", 6, 1, 4)]}]})
+        entry(f"{NS}:star_post", 2), entry("minecraft:apple", 6, 1, 4), entry(f"{NS}:chili_dog", 6, 1, 3),
+        entry(f"{NS}:emerald_radar", 1)]}]})
 w(f"{D}/loot_table/chests/snowy_lodge.json", {"type": "minecraft:chest", "pools": [
     {"rolls": 1, "entries": [entry(f"{NS}:snowboard", 1)]},
     {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 5}, "entries": [
         entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:snowball", 6, 4, 16), entry("minecraft:leather_boots", 2),
         entry("minecraft:cooked_salmon", 6, 1, 4), entry(f"{NS}:chaos_shard", 3, 1, 2), entry(f"{NS}:warp_linker", 1)]}]})
+
+# ------------------------------------------------------------------ immersion pack 2: radar, chili dogs, Badniks, Spin Dash, form skins
+item_flat("emerald_radar")
+shaped("emerald_radar", [" R ", "ICI", " I "], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard"}, f"{NS}:emerald_radar")
+item_flat("chili_dog")
+shapeless("chili_dog", ["minecraft:bread", "minecraft:cooked_porkchop", "minecraft:beetroot"], f"{NS}:chili_dog", 2)
+item_model("motobug_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
+w(f"{D}/loot_table/entities/motobug.json", {"type": "minecraft:entity", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:ring", "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}},
+        {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:iron_nugget", "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 2}}]}]}]})
+adv("badnik", f"{NS}:root", f"{NS}:motobug_spawn_egg", "Badnik Buster", "Wreck a Motobug and free the animal inside.",
+    {"kill": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": [{"condition": "minecraft:entity_properties", "entity": "this",
+                                                                                       "predicate": {"type": f"{NS}:motobug"}}]}}})
+adv("spin_dash", f"{NS}:root", "minecraft:feather", "Rev It Up", "Rev a Spin Dash three times and let it rip.", {"go": {"trigger": "minecraft:impossible"}})
+adv("emerald_radar", f"{NS}:root", f"{NS}:emerald_radar", "Treasure Hunter", "Get the Emerald Radar's signal into the red.",
+    {"go": {"trigger": "minecraft:impossible"}})
+L.update({
+    "item.chaossuper.emerald_radar": "Emerald Radar",
+    "item.chaossuper.chili_dog": "Chili Dog",
+    "item.chaossuper.motobug_spawn_egg": "Motobug Spawn Egg",
+    "entity.chaossuper.motobug": "Motobug",
+    "radar.chaossuper.none": "No signal",
+    "radar.chaossuper.emerald": "Chaos Emerald",
+    "radar.chaossuper.ore": "Chaos ore",
+    "message.chaossuper.skin.set": "Custom skin set for %s",
+    "message.chaossuper.skin.cleared": "Custom skin removed for %s",
+    "message.chaossuper.skin.bad": "That isn't a 64x64 skin PNG.",
+    "message.chaossuper.skin.big": "That skin file is too big (the limit is %s KB).",
+    "message.chaossuper.skin.disabled": "Custom form skins are turned off on this server.",
+})
 
 PICK += ["speed_monitor", "shield_monitor", "invincibility_monitor", "life_monitor", "star_post", "warp_ring"]
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})

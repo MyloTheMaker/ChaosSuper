@@ -16,7 +16,17 @@ public final class Sonic {
         EntityType.Builder.<SnowboardEntity>create(SnowboardEntity::new, SpawnGroup.MISC).dimensions(1.2f, 0.2f).maxTrackingRange(10)
             .build("snowboard"));
 
+    public static final EntityType<MotobugEntity> MOTOBUG = Registry.register(Registries.ENTITY_TYPE, ChaosSuper.id("motobug"),
+        EntityType.Builder.<MotobugEntity>create(MotobugEntity::new, SpawnGroup.MONSTER).dimensions(0.8f, 0.75f).maxTrackingRange(8)
+            .build("motobug"));
+
     public static void init() {
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(MOTOBUG, MotobugEntity.createAttributes());
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addSpawn(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.includeByKey(
+                net.minecraft.world.biome.BiomeKeys.PLAINS, net.minecraft.world.biome.BiomeKeys.SUNFLOWER_PLAINS, net.minecraft.world.biome.BiomeKeys.MEADOW,
+                net.minecraft.world.biome.BiomeKeys.FOREST, net.minecraft.world.biome.BiomeKeys.FLOWER_FOREST, net.minecraft.world.biome.BiomeKeys.BIRCH_FOREST,
+                net.minecraft.world.biome.BiomeKeys.SAVANNA, net.minecraft.world.biome.BiomeKeys.CHERRY_GROVE),
+            SpawnGroup.MONSTER, MOTOBUG, 30, 1, 2);
         // a 1-Up: the next death is cancelled
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (!(entity instanceof net.minecraft.server.network.ServerPlayerEntity p) || !p.hasStatusEffect(dev.chaossuper.ModEffects.EXTRA_LIFE)) return true;
@@ -32,6 +42,8 @@ public final class Sonic {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             RingLoss.tick(server);
+            SpinDash.tick(server);
+            EmeraldRadar.tick(server);
             WarpRingBlockEntity.flush(server);
         });
     }

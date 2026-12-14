@@ -59,6 +59,12 @@ public final class ModItems {
     public static final Item QUIZ_BOOK = add("personality_quiz", new QuizBookItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item SNOWBOARD = add("snowboard", new dev.chaossuper.sonic.SnowboardItem(new Item.Settings().maxCount(1)));
     public static final Item WARP_LINKER = add("warp_linker", new dev.chaossuper.sonic.WarpLinkerItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item EMERALD_RADAR = add("emerald_radar", new Item(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item CHILI_DOG = add("chili_dog", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(8).saturationModifier(0.8f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f).build())));
+    public static final Item MOTOBUG_SPAWN_EGG = add("motobug_spawn_egg",
+        new net.minecraft.item.SpawnEggItem(dev.chaossuper.sonic.Sonic.MOTOBUG, 0xD02424, 0x2A3FA8, new Item.Settings()));
     public static final Item MASTER_EMERALD = add("master_emerald", new MasterEmeraldItem(ModBlocks.MASTER_EMERALD, gem(Rarity.EPIC)));
 
     private static Item add(String name, Item item) {

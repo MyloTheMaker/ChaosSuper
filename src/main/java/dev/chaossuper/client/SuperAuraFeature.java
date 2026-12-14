@@ -66,7 +66,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         float build = f.progress(tickDelta);
 
         boolean dark = f.has(SuperForms.DARK);
-        if (cfg.goldTint) {
+        if (cfg.goldTint && (cfg.tintCustomSkins || FormSkinsClient.active(player) == null)) {
             int alpha = (int) ((dark ? 190 : 150) * build);
             // Dark Super: the skin goes a deep navy-violet; everything else is tinted with the form's colour
             model.render(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture())),

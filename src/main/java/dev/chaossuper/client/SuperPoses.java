@@ -214,6 +214,14 @@ public final class SuperPoses {
                 set(m.leftLeg, 0f, 0f, -0.55f, out);
                 set(m.head, -0.5f, 0f, 0f, out);
             }
+            case Net.ACTION_SPIN_CHARGE, Net.ACTION_SPIN_DASH -> {
+                // curled into a ball (it spins in the renderer)
+                set(m.rightArm, -1.0f, 0f, -0.35f, 1f);
+                set(m.leftArm, -1.0f, 0f, 0.35f, 1f);
+                set(m.rightLeg, -1.65f, 0f, 0.1f, 1f);
+                set(m.leftLeg, -1.65f, 0f, -0.1f, 1f);
+                set(m.head, 0.6f, 0f, 0f, 1f);
+            }
             case Net.ACTION_HOMING -> {
                 // a tight spinning ball (the spin itself is in the renderer)
                 float ww = Math.min(1f, p * 6f) * (1f - smooth(0.85f, 1f, p));
@@ -271,6 +279,14 @@ public final class SuperPoses {
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
         float height = e.getHeight() * 0.5f;
+        if (a != null && (a.action() == Net.ACTION_SPIN_CHARGE || a.action() == Net.ACTION_SPIN_DASH)) {
+            // a fast spin around the waist, lower to the ground while revving
+            float t = (ClientState.ticks - a.start()) + tickDelta;
+            matrices.translate(0, height * (a.action() == Net.ACTION_SPIN_CHARGE ? 0.6f : 0.75f), 0);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-t * (a.action() == Net.ACTION_SPIN_CHARGE ? 70f : 50f)));
+            matrices.translate(0, -height, 0);
+            return;
+        }
         if (a != null && a.action() == Net.ACTION_HOMING) {
             float p = a.progress(tickDelta);
             matrices.translate(0, height, 0);

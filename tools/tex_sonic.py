@@ -138,3 +138,83 @@ ep = e.load()
 icon = monitor_icon("life").resize((16, 16), Image.NEAREST)
 e.alpha_composite(icon, (1, 1))
 e.save(f"{A}/textures/mob_effect/extra_life.png")
+
+# ---- emerald radar: a handheld scanner with a green screen and a red antenna light
+rd = Image.new("RGBA", (16, 16))
+rdp = rd.load()
+for y in range(4, 15):
+    for x in range(3, 13):
+        edge = x in (3, 12) or y in (4, 14)
+        rdp[x, y] = (70, 75, 90, 255) if edge else (120, 125, 140, 255)
+for y in range(6, 11):
+    for x in range(5, 11):
+        rdp[x, y] = (20, 70, 30, 255)
+for (x, y) in [(7, 8), (8, 8), (8, 7), (9, 9), (6, 9)]:
+    rdp[x, y] = (90, 255, 120, 255)
+for y in range(1, 4):
+    rdp[11, y] = (60, 60, 70, 255)
+rdp[11, 0] = (255, 50, 40, 255)
+for x in (5, 7, 9):
+    rdp[x, 12] = (230, 200, 40, 255)
+rd.save(f"{ITEM}/emerald_radar.png")
+
+# ---- chili dog
+cd = Image.new("RGBA", (16, 16))
+cdp = cd.load()
+for x in range(1, 15):
+    for y in range(7, 13):
+        if (x in (1, 14) and y in (7, 12)):
+            continue
+        cdp[x, y] = (215, 160, 85, 255) if y in (7, 8, 11, 12) else (190, 130, 60, 255)
+for x in range(2, 14):
+    cdp[x, 9] = (150, 60, 40, 255)
+    cdp[x, 10] = (150, 60, 40, 255)
+for x in range(2, 14):
+    cdp[x, 8 if x % 3 else 7] = (180, 40, 20, 255)
+    if x % 2 == 0:
+        cdp[x, 6] = (200, 50, 25, 255)
+for x in (4, 8, 11):
+    cdp[x, 6] = (90, 170, 60, 255)
+cd.save(f"{ITEM}/chili_dog.png")
+
+# ---- Motobug (64 x 32, matching MotobugModel's boxes)
+mb = Image.new("RGBA", (64, 32))
+mbp = mb.load()
+def box(u, v, w, h, d, side, top, bottom, front=None, back=None):
+    regions = [((u + d, v), (w, d), top), ((u + d + w, v), (w, d), bottom),
+               ((u, v + d), (d, h), side), ((u + d, v + d), (w, h), front or side),
+               ((u + d + w, v + d), (d, h), side), ((u + d + w + d, v + d), (w, h), back or side)]
+    for (x0, y0), (rw, rh), col in regions:
+        for yy in range(rh):
+            for xx in range(rw):
+                c = col(xx, yy, rw, rh) if callable(col) else col
+                mbp[x0 + xx, y0 + yy] = c
+def shell(x, y, w, h):
+    spot = (x - w // 2) ** 2 + (y - h // 2) ** 2 < 3 and (x + y) % 5 == 0
+    base = (205, 30, 30, 255)
+    if y == 0 or y == h - 1:
+        base = (160, 20, 20, 255)
+    return (30, 30, 35, 255) if spot else base
+def top(x, y, w, d):
+    if x in (w // 2 - 1, w // 2):
+        return (40, 40, 45, 255)  # the line between the wing cases
+    if (x, y) in ((1, 2), (5, 3), (2, 7), (6, 8), (1, 5)):
+        return (255, 255, 255, 255)
+    return (215, 35, 35, 255) if y > 0 else (170, 20, 20, 255)
+box(0, 0, 8, 7, 11, shell, top, (60, 60, 70, 255), front=(150, 155, 170, 255), back=(150, 155, 170, 255))
+def face(x, y, w, h):
+    if y in (1, 2) and x in (1, 4):
+        return (255, 255, 255, 255)
+    if y in (1, 2) and x in (2, 3):
+        return (20, 20, 25, 255)
+    if y == 4 and 1 <= x <= 4:
+        return (60, 60, 70, 255)
+    return (40, 80, 200, 255)
+box(0, 18, 6, 5, 3, (40, 80, 200, 255), (50, 95, 215, 255), (30, 60, 150, 255), front=face)
+def wheel(x, y, w, h):
+    return (35, 35, 40, 255) if (x + y) % 2 else (90, 90, 100, 255)
+box(18, 18, 2, 5, 5, wheel, (35, 35, 40, 255), (35, 35, 40, 255), front=(35, 35, 40, 255), back=(35, 35, 40, 255))
+box(32, 18, 2, 2, 3, (130, 130, 140, 255), (150, 150, 160, 255), (100, 100, 110, 255), back=(30, 30, 30, 255))
+for u in (38, 42):
+    box(u, 0, 1, 5, 1, (40, 40, 45, 255), (230, 200, 40, 255), (40, 40, 45, 255))
+mb.save(f"{A}/textures/entity/motobug.png")

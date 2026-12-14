@@ -47,6 +47,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Net.PersonalityPayload.ID, (p, ctx) -> ClientState.onPersonality(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.PersonalityOfPayload.ID, (p, ctx) -> ClientState.onPersonalityOf(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.WarpViewPayload.ID, (p, ctx) -> WarpViewClient.receive(p));
+        ClientPlayNetworking.registerGlobalReceiver(Net.FormSkinPayload.ID, (p, ctx) -> FormSkinsClient.receive(p));
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
         ClientPlayNetworking.registerGlobalReceiver(Net.TeamPayload.ID, (p, ctx) -> TeamFx.start(p));
@@ -59,9 +60,11 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
             ClientState.clear();
             WarpViewClient.clear();
+            FormSkinsClient.clear();
         });
 
         ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(SpinDashClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(mc -> dev.chaossuper.sonic.SnowboardEntity.clientJump = mc.player != null
             && mc.player.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity && mc.options.jumpKey.isPressed());
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -91,6 +94,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.WARP_RING_ENTITY, WarpRingRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.SNOWBOARD, SnowboardRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(MotobugModel.LAYER, MotobugModel::getTexturedModelData);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.MOTOBUG, MotobugRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer pr) helper.register(new SuperAuraFeature(pr));
         });
