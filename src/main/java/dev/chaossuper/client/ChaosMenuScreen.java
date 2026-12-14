@@ -161,6 +161,8 @@ public class ChaosMenuScreen extends Screen {
                 case dev.chaossuper.power.SuperForms.MASTER -> "Master Super";
                 case dev.chaossuper.power.SuperForms.BURNING -> "Burning Super";
                 case dev.chaossuper.power.SuperForms.OMEGA -> "OMEGA";
+                case dev.chaossuper.power.SuperForms.DARK -> "Dark Super";
+                case dev.chaossuper.power.SuperForms.NEO -> "Neo";
                 default -> "Super";
             };
         int sets = dev.chaossuper.item.GemSet.values().length;

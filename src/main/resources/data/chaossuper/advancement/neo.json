@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:cyan_chaos_emerald"
+    },
+    "title": "NEO",
+    "description": "Go Neo: Super, with no emeralds at all.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "chaossuper:neo_unlocked"
+}

@@ -9,7 +9,7 @@ import net.minecraft.util.Formatting;
 
 /** Every gem: Chaos Emeralds (one per set and colour), Fractured Emeralds, Sol Emeralds, Time Stones, the Phantom Ruby. */
 public class GemItem extends Item {
-    public enum Kind { CHAOS, FRACTURED, SOL, TIME, RUBY }
+    public enum Kind { CHAOS, FRACTURED, SOL, TIME, RUBY, TRUE }
 
     public final Kind kind;
     public final GemSet set;
@@ -30,6 +30,7 @@ public class GemItem extends Item {
             case SOL -> "sol_emerald";
             case TIME -> "time_stone";
             case RUBY -> "phantom_ruby";
+            case TRUE -> "true_emerald";
         };
         tooltip.add(Text.translatable("tooltip.chaossuper." + k).formatted(Formatting.GRAY));
         if (set != null) tooltip.add(Text.translatable("tooltip.chaossuper.set", Text.translatable("set.chaossuper." + set.id)).formatted(Formatting.DARK_GRAY));

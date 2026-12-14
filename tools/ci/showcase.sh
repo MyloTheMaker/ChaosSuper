@@ -52,6 +52,8 @@ say "chaossuper master Tester"; sleep 3.5; shot 08_master 0.5
 say "chaossuper revert Tester"; sleep 3
 say "chaossuper burning Tester"; sleep 3.5; shot 09_burning 0.5
 say "chaossuper revert Tester"; sleep 3
+say "chaossuper dark Tester"; sleep 3.5; shot 09b_dark 0.5
+say "chaossuper revert Tester"; sleep 3
 say "chaossuper omega Tester"; shot 10_omega_transform 2.5; sleep 3; shot 11_omega 0.5
 say "chaossuper revert Tester"; sleep 2
 key F5; sleep 0.5
@@ -61,5 +63,6 @@ say "chaossuper personality set Tester clever"; sleep 1
 say "item replace entity Tester weapon.mainhand with chaossuper:personality_quiz"; sleep 1
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; shot 13_quiz 1.5
 xdotool click --repeat 1 1; sleep 0.5; key Escape; shot 14_personality_hud 1
+say "chaossuper emeralds Tester true"; sleep 2
 say "chaossuper status Tester"
 echo done

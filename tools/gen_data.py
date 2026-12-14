@@ -131,6 +131,7 @@ for set_id in G.SETS:
 for c in COLORS:
     GEMS[f"{c}_sol_emerald"] = G.sol_emerald(c)
     GEMS[f"{c}_time_stone"] = G.time_stone(c)
+    GEMS[f"true_{c}_chaos_emerald"] = G.true_emerald(c)
 GEMS["phantom_ruby"] = G.phantom_ruby()
 for name, img in GEMS.items():
     # the item's own model is the 3D one; inventories draw item/flat/<name> (swapped in by the client)
@@ -391,7 +392,8 @@ for c in COLORS:
     shaped(f"{c}_chaos_emerald", ["SDS", "DGD", "SDS"], {"S": f"{NS}:chaos_shard", "D": f"minecraft:{DYES[c]}", "G": "minecraft:emerald"},
            f"{NS}:{c}_chaos_emerald")
 for c in COLORS:
-    w(f"{D}/tags/item/{c}_chaos_emeralds.json", {"replace": False, "values": [f"{NS}:{c}_chaos_emerald", f"{NS}:dark_{c}_chaos_emerald"]})
+    w(f"{D}/tags/item/{c}_chaos_emeralds.json", {"replace": False, "values": [f"{NS}:{c}_chaos_emerald", f"{NS}:dark_{c}_chaos_emerald",
+                                                                          f"{NS}:true_{c}_chaos_emerald"]})
     # Dark Chaos Emerald: a Chaos Emerald sealed in crying obsidian and ink
     shaped(f"dark_{c}_chaos_emerald", ["IOI", "OEO", "IOI"], {"I": "minecraft:ink_sac", "O": "minecraft:crying_obsidian",
                                                               "E": f"{NS}:{c}_chaos_emerald"}, f"{NS}:dark_{c}_chaos_emerald")
@@ -486,6 +488,14 @@ adv("personality", f"{NS}:root", f"{NS}:personality_quiz", "Know Thyself", "Find
     {"go": {"trigger": "minecraft:impossible"}})
 adv("copycat", f"{NS}:personality", f"{NS}:personality_quiz", "Biodata Acquired", "As a Copycat, copy someone's personality.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
+adv("dark", f"{NS}:first_emerald", f"{NS}:dark_purple_chaos_emerald", "Darkness Within", "Go Dark Super with the seven Dark Chaos Emeralds.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+adv("team", f"{NS}:first_emerald", f"{NS}:white_chaos_emerald", "Team Blast", "Go Team Super with your friends.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+adv("neo_unlocked", f"{NS}:copycat", f"{NS}:cyan_chaos_emerald", "Imitation of Power", "As a Copycat, biocopy someone in a Super form.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
+adv("neo", f"{NS}:neo_unlocked", f"{NS}:cyan_chaos_emerald", "NEO", "Go Neo: Super, with no emeralds at all.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("chaos_control", f"{NS}:first_emerald", f"{NS}:purple_chaos_emerald", "Chaos Control!", "Stop time.",
     {"go": {"trigger": "minecraft:impossible"}})
 
@@ -551,6 +561,7 @@ for c in COLORS:
     L[f"item.chaossuper.{c}_sol_emerald"] = f"{c.capitalize()} Sol Emerald"
     L[f"item.chaossuper.{c}_time_stone"] = f"{c.capitalize()} Time Stone"
     L[f"item.chaossuper.dark_{c}_chaos_emerald"] = f"Dark {c.capitalize()} Chaos Emerald"
+    L[f"item.chaossuper.true_{c}_chaos_emerald"] = f"True {c.capitalize()} Chaos Emerald"
 L["item.chaossuper.chaos_fractured_emerald"] = "Fractured Chaos Emerald"
 L["item.chaossuper.dark_fractured_emerald"] = "Fractured Dark Chaos Emerald"
 L["set.chaossuper.chaos"] = "Chaos Emeralds"
@@ -574,6 +585,37 @@ L.update({
     "message.chaossuper.needs_ruby": "You need the Phantom Ruby.",
     "message.chaossuper.needs_time_stones": "Time Warp needs all seven Time Stones (or Omega).",
     "effect.chaossuper.super_form": "Super Form",
+    "tooltip.chaossuper.true_emerald": "A True Chaos Emerald. The whole server hears when it changes hands.",
+    "tooltip.chaossuper.true_emerald.use": "Counts as a Chaos Emerald. Creative only.",
+    "message.chaossuper.dark": "DARK SUPER!",
+    "message.chaossuper.neo": "NEO!",
+    "message.chaossuper.team_super": "TEAM SUPER!",
+    "message.chaossuper.team.join_button": "Join",
+    "message.chaossuper.team.join_hover": "Join the Team Super (or press your Super key)",
+    "message.chaossuper.team.invite": "%s is calling for a Team Super! Press your Super key or click within %s s.",
+    "message.chaossuper.team.waiting": "Calling a Team Super... (%s nearby)",
+    "message.chaossuper.team.joined": "You're in!",
+    "message.chaossuper.team.none": "There's no Team Super to join.",
+    "message.chaossuper.team.failed": "The Team Super fell apart: not enough emeralds between you.",
+    "message.chaossuper.team.strayed": "You strayed too far from your team.",
+    "message.chaossuper.team.split": "Your team no longer holds all seven emeralds.",
+    "message.chaossuper.true.claimed": "%s has claimed the %s!",
+    "message.chaossuper.true.changed": "The %2$s is now in the hands of %1$s!",
+    "message.chaossuper.true.placed": "%s placed the %s on a pedestal.",
+    "message.chaossuper.true.placed_at": "%s placed the %s on a pedestal at %s, %s, %s.",
+    "message.chaossuper.true.taken": "%s took the %s from its pedestal!",
+    "message.chaossuper.true.taken_at": "%s took the %s from its pedestal at %s, %s, %s!",
+    "message.chaossuper.neo.unlocked": "You copied %s's Super biodata. NEO unlocked: you can go Super with no emeralds (at a heavy ring cost).",
+    "message.chaossuper.copycat.alert_super": "You sense %s in %s form, %s m away.",
+    "message.chaossuper.copycat.alert_emeralds": "You sense %s carrying %s Chaos Emerald(s), %s m away.",
+    "form.chaossuper.super": "Super",
+    "form.chaossuper.hyper": "Hyper",
+    "form.chaossuper.master": "Master Super",
+    "form.chaossuper.burning": "Burning Super",
+    "form.chaossuper.omega": "Omega",
+    "form.chaossuper.dark": "Dark Super",
+    "form.chaossuper.neo": "Neo",
+    "form.chaossuper.none": "normal",
     "effect.chaossuper.personality": "Personality",
     "item.chaossuper.personality_quiz": "Personality Quiz",
     "tooltip.chaossuper.personality_quiz": "Who are you, really? Use it to find out.",

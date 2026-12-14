@@ -54,6 +54,7 @@ jobs:
         run: |
           echo "==== client problems ===="; grep -iE "mixin|exception|error|failed|missing|chaossuper" client.log | grep -viE "realms|telemetry|narrator|Failed to (fetch|retrieve)|Missing sound" | head -120 || true
           echo "==== server problems ===="; grep -iE "exception|error|chaossuper" srv/server.log | head -60 || true
+          echo "==== true emerald announcements ===="; grep -iE "True .* Chaos Emerald" srv/server.log | head -10 || true
           if grep -iE "Mixin apply.*failed|InvalidInjection|---- Minecraft Crash Report|Missing textures in model" client.log; then exit 1; fi
       - name: Publish screenshots to the ci-screens branch
         if: always()

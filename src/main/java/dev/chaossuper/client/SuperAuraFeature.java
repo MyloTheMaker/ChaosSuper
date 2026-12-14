@@ -25,6 +25,8 @@ import dev.chaossuper.power.SuperForms;
  */
 public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
     private static final Identifier SWIRL = Identifier.of("chaossuper", "textures/entity/super_aura.png");
+    /** Dark Super's shell: smoky wisps, drawn normally (not additive) so it can actually be dark. */
+    private static final Identifier DARK_SHELL = Identifier.of("chaossuper", "textures/entity/dark_aura.png");
 
     public SuperAuraFeature(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> context) {
         super(context);
@@ -36,6 +38,8 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             case SuperForms.MASTER -> 0x50FF78;
             case SuperForms.BURNING -> MathHelper.sin(time * 0.4f) > 0 ? 0xFF6A1A : 0xFF9A2A;
             case SuperForms.OMEGA -> MathHelper.hsvToRgb(0.75f + 0.08f * MathHelper.sin(time * 0.15f), (time / 3) % 2 < 1 ? 0.15f : 0.75f, 1f);
+            case SuperForms.DARK -> 0x9A4DFF;
+            case SuperForms.NEO -> MathHelper.sin(time * 0.3f) > 0.6f ? 0xFFFFFF : 0x6FFFE8;
             default -> 0xFFD23C;
         };
     }
@@ -55,10 +59,23 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
         float build = f.progress(tickDelta);
 
+        boolean dark = f.form() == SuperForms.DARK;
         if (cfg.goldTint) {
-            int alpha = (int) (150 * build);
+            int alpha = (int) ((dark ? 190 : 150) * build);
+            // Dark Super: the skin goes a deep navy-violet; everything else is tinted with the form's colour
             model.render(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture())),
-                LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha, rgb));
+                dark ? light : LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha, dark ? 0x2A1A55 : rgb));
+        }
+        if (cfg.aura && dark) {
+            // a flickering shell of black smoke around the body
+            float flicker = 1.12f + 0.04f * MathHelper.sin(time * 1.7f) + 0.02f * MathHelper.sin(time * 4.3f);
+            matrices.push();
+            matrices.translate(0, 0.75, 0);
+            matrices.scale(flicker, flicker * 1.03f, flicker);
+            matrices.translate(0, -0.75, 0);
+            int a = (int) (200 * MathHelper.clamp(cfg.auraOpacity, 0f, 1f) * build);
+            model.render(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(DARK_SHELL)), light, OverlayTexture.DEFAULT_UV, argb(a, 0x140820));
+            matrices.pop();
         }
 
         if (cfg.aura) {
@@ -90,6 +107,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
                 matrices.scale(0.6f, 0.6f, 0.6f);
                 ItemStack gem = switch (f.form()) {
                     case SuperForms.BURNING -> new ItemStack(ModItems.SOL.get(c));
+                    case SuperForms.DARK -> new ItemStack(ModItems.SETS.get(dev.chaossuper.item.GemSet.DARK).get(c));
                     case SuperForms.OMEGA -> new ItemStack(ModItems.FRACTURED.get(dev.chaossuper.item.GemSet.values()[i % dev.chaossuper.item.GemSet.values().length]));
                     case SuperForms.MASTER -> new ItemStack(i == 0 ? ModItems.MASTER_EMERALD : ModItems.EMERALDS.get(c));
                     default -> new ItemStack(ModItems.EMERALDS.get(c));

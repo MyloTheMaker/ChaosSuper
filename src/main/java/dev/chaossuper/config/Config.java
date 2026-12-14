@@ -37,6 +37,7 @@ public final class Config {
         public World world = new World();
         public Compat compat = new Compat();
         public Personality personality = new Personality();
+        public TrueEmeralds trueEmeralds = new TrueEmeralds();
     }
 
     public static final class Personality {
@@ -56,6 +57,11 @@ public final class Config {
         public int scanCooldown = 400;
         /** Copycats can scan some mobs too (a fox is Sly, a blaze Fiery...). */
         public boolean copycatCanScanMobs = true;
+        /** Copycats sense nearby Super players and anyone carrying emeralds. */
+        public boolean copycatAlerts = true;
+        public double copycatAlertRange = 48.0;
+        /** Ticks before the same player is reported again. */
+        public int copycatAlertCooldown = 1200;
         /** Edgy: Chaos Warp works without any emerald, at this range; Chaos Control recharges this much faster. */
         public double edgyWarpRange = 16.0;
         public double edgyCooldownMultiplier = 0.75;
@@ -82,6 +88,22 @@ public final class Config {
         public double omegaPower = 10.0;
         /** How many different Fractured Emeralds Omega needs (there are 2: Chaos and Dark). */
         public int omegaFracturedRequired = 2;
+        /** All seven Dark Chaos Emeralds give Dark Super (its own aura). */
+        public boolean darkEnabled = true;
+        public double darkPower = 1.3;
+        /** Neo: a Copycat who has biocopied someone in a Super form can go Super with no emeralds at all, burning rings
+         * 7x faster (one step less per emerald colour carried). */
+        public boolean neoEnabled = true;
+        public double neoPower = 1.0;
+        /** Team Super: players near each other who hold all seven colours between them transform together. */
+        public boolean teamEnabled = true;
+        /** How close teammates must be to be invited (blocks). */
+        public double teamRange = 10.0;
+        /** Seconds the others have to join. */
+        public int teamInviteSeconds = 10;
+        /** The team stays Super while everyone stays this close to the group (blocks) and the set is still complete. */
+        public double teamKeepRange = 24.0;
+        public double teamPower = 1.0;
         /** Movement (speed, flight, step) stops scaling past this much power, so Omega stays controllable. */
         public double movementPowerCap = 2.0;
         /** Fewest emeralds Hyper needs. */
@@ -114,6 +136,9 @@ public final class Config {
         public int drainTicksSuper = 20;
         public int drainTicksHyper = 30;
         public int minRingsOmega = 100;
+        public int minRingsNeo = 70;
+        /** Each member of a Team Super needs this many rings. */
+        public int minRingsTeam = 20;
         /** Omega burns rings faster: one every this many ticks. */
         public int drainTicksOmega = 10;
         /** Creative-mode players don't burn rings. */
@@ -236,6 +261,13 @@ public final class Config {
         public boolean chaosOreInModdedDimensions = true;
     }
 
+    public static final class TrueEmeralds {
+        /** Announce in chat when a True Chaos Emerald changes hands or is placed on / taken from a pedestal. */
+        public boolean announce = true;
+        /** Include the coordinates in pedestal announcements. */
+        public boolean coordinates = true;
+    }
+
     public static final class Compat {
         /** Soulbound: Turnbattle — being Super makes you stronger in turn-based battles: these stat points are added per
          * 1.0 of form power (Super 1, Master 1.5, Burning 1.25, Omega 10; Hyper less). */
@@ -299,6 +331,7 @@ public final class Config {
         if (v.world == null) v.world = d.world;
         if (v.compat == null) v.compat = d.compat;
         if (v.personality == null) v.personality = d.personality;
+        if (v.trueEmeralds == null) v.trueEmeralds = d.trueEmeralds;
         if (v.version < 2) {
             // 1.0.0 reverted you when a Turnbattle battle started; now Super makes you stronger in battle instead
             v.compat.turnbattleRevertInBattle = false;

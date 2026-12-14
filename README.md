@@ -56,7 +56,29 @@ changes to match.
 | **Super** | all 7 Chaos Emeralds (Chaos and Dark can mix), 50 rings | 100% | gold |
 | **Burning Super** | all 7 Sol Emeralds, 50 rings | 125% | everything you hit catches fire; fire and lava can't hurt you |
 | **Master Super** | the Master Emerald, 50 rings | 150% | green aura |
+| **Dark Super** | all 7 Dark Chaos Emeralds, 50 rings | 130% | its own aura: dark-tinted skin, a flickering shell of black smoke, a violet crackle and black lightning |
+| **Neo** | Copycats only, once unlocked (see Personalities); **no emeralds needed**, 70 rings | 100% | burns rings **7× as fast**; every Chaos Emerald colour you carry cuts that by one step (to normal speed at six) |
 | **OMEGA** | both Fractured Emeralds, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
+
+### Team Super
+
+When you press H and can't go Super yourself, but you and the players within **10 blocks** hold all seven colours
+between you, everyone there is invited. They join by pressing their own Super key or clicking **[Join]** in chat,
+within 10 seconds. Everyone who joins transforms together. Beams of light link each player to the centre of the group
+while the seven emeralds gather overhead, circling wide, then tightening and climbing, until a burst finishes the
+transformation. The team stays Super as long as everyone stays within 24 blocks of the group and you still hold the
+full set between you. Each member needs 20 rings and burns their own. All of this can be changed under `forms.team*`.
+
+### True Chaos Emeralds
+
+Creative-only Chaos Emeralds: they're never craftable and only come from the creative tab or
+`/chaossuper emeralds <player> true`. They have a glowing white-gold outline. Each one counts as a Chaos Emerald.
+Every copy gets its own identity, and the **whole server is told in chat**:
+
+- when someone first picks one up,
+- whenever it changes hands,
+- whenever it's placed on or taken from an Emerald Pedestal (with coordinates, which you can turn off in
+  `trueEmeralds.coordinates`).
 
 **While transformed:**
 - **Flight**, Sonic-style: you fly where you look, build up speed and glide to a stop. **Sprint to boost.**
@@ -120,7 +142,7 @@ personality that fits. Ops can skip the quiz and pick one directly from the same
 | **Sly** | sneak and stand still for 2 s to turn invisible; +1 luck |
 | **Easygoing** | slower hunger, hold your breath twice as long, +1 luck |
 | **Mechanical** | +2 armor, never drown, poison and wither don't take |
-| **Copycat** | **can't use Chaos Control.** Instead the Chaos Control key **scans the biodata** of whoever you're looking at and copies their personality for 3 minutes (20 s cooldown). It works on mobs too: a fox is Sly, a blaze is Fiery, an iron golem is Tough, and so on. |
+| **Copycat** | **senses** transformed players and anyone carrying emeralds within 48 blocks (a chat alert, at most once a minute per player). Biocopying someone **while they're transformed** unlocks **Neo** for good. **Can't use Chaos Control.** Instead the Chaos Control key **scans the biodata** of whoever you're looking at and copies their personality for 3 minutes (20 s cooldown). It works on mobs too: a fox is Sly, a blaze is Fiery, an iron golem is Tough, and so on. |
 
 Server settings are in the menu's Server tab under `personality`. They cover whether the system is on, the free quiz
 on join, retakes, whether everyone can pick directly, Speedy's strength, the Copycat's scan range, copy length and
@@ -137,6 +159,8 @@ While you're transformed you have the status effect **`chaossuper:super_form`**.
 | 2 | Master |
 | 3 | Burning |
 | 4 | Omega |
+| 5 | Dark Super |
+| 6 | Neo |
 
 During the transformation animation you have **`chaossuper:transforming`** (same amplifiers). You always have the hidden
 **`chaossuper:personality`**: 0 Speedy, 1 Clever, 2 Tough, 3 Edgy, 4 Kind, 5 Fiery, 6 Psychic, 7 Sly, 8 Easygoing,
@@ -199,8 +223,9 @@ It shows your emeralds, rings and form, and has these tabs:
 ## Commands
 
 - `/chaossuper status`
-- `/chaossuper super|hyper|master|burning|omega|revert [players]` (op)
-- `/chaossuper emeralds [players] [chaos|dark|fractured|sol|time|artifacts|everything]` (op)
+- `/chaossuper super|hyper|master|burning|omega|dark|neo|revert [players]` (op)
+- `/chaossuper team join`: join a Team Super you've been invited to
+- `/chaossuper emeralds [players] [chaos|dark|fractured|sol|time|true|artifacts|everything]` (op)
 - `/chaossuper config [key [value]] | reload` (op)
 
 ## Compat (all optional)

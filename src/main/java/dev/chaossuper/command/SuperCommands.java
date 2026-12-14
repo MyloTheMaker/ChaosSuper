@@ -37,7 +37,13 @@ public final class SuperCommands {
             .then(formCmd("master", SuperForms.MASTER))
             .then(formCmd("burning", SuperForms.BURNING))
             .then(formCmd("omega", SuperForms.OMEGA))
+            .then(formCmd("dark", SuperForms.DARK))
+            .then(formCmd("neo", SuperForms.NEO))
             .then(formCmd("revert", SuperForms.NONE))
+            .then(CommandManager.literal("team").then(CommandManager.literal("join").executes(c -> {
+                dev.chaossuper.power.TeamSuper.accept(c.getSource().getPlayerOrThrow());
+                return 1;
+            })))
             .then(CommandManager.literal("personality")
                 .executes(c -> personality(c, c.getSource().getPlayerOrThrow()))
                 .then(CommandManager.literal("set").requires(s -> s.hasPermissionLevel(2))
@@ -98,7 +104,7 @@ public final class SuperCommands {
     private static final java.util.List<String> KINDS = new java.util.ArrayList<>();
     static {
         for (dev.chaossuper.item.GemSet g : dev.chaossuper.item.GemSet.values()) KINDS.add(g.id);
-        KINDS.addAll(java.util.List.of("fractured", "sol", "time", "artifacts", "everything"));
+        KINDS.addAll(java.util.List.of("fractured", "sol", "time", "true", "artifacts", "everything"));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<ServerCommandSource> formCmd(String name, int form) {
@@ -149,6 +155,7 @@ public final class SuperCommands {
         if (kind.equals("fractured") || kind.equals("everything")) items.addAll(ModItems.FRACTURED.values());
         if (kind.equals("sol") || kind.equals("everything")) items.addAll(ModItems.SOL.values());
         if (kind.equals("time") || kind.equals("everything")) items.addAll(ModItems.TIME_STONES.values());
+        if (kind.equals("true")) items.addAll(ModItems.TRUE_EMERALDS.values());
         if (kind.equals("artifacts") || kind.equals("everything")) { items.add(ModItems.PHANTOM_RUBY); items.add(ModItems.MASTER_EMERALD); }
         if (items.isEmpty()) {
             c.getSource().sendError(Text.literal("Unknown kind: " + kind + " (try " + String.join(", ", KINDS) + ")"));

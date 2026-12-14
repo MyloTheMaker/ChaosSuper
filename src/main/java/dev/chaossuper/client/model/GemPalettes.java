@@ -28,18 +28,25 @@ public final class GemPalettes {
         UV.put("dark_fractured_emerald", new float[] {0.4062f, 0.2812f, 0.7812f, 0.2812f, 0.2812f, 0.2812f, 0.5312f, 0.5312f, 0.6562f, 0.7812f});
         UV.put("green_sol_emerald", new float[] {0.4062f, 0.1562f, 0.0938f, 0.0938f, 0.6562f, 0.1562f, 0.3438f, 0.0938f, 0.2812f, 0.2188f});
         UV.put("green_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.9688f, 0.3438f, 0.7188f, 0.0938f, 0.7188f, 0.0312f});
+        UV.put("true_green_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.3438f, 0.0312f, 0.3438f, 0.7188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("red_sol_emerald", new float[] {0.4062f, 0.1562f, 0.0938f, 0.0938f, 0.6562f, 0.1562f, 0.3438f, 0.0938f, 0.2812f, 0.2188f});
         UV.put("red_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.3438f, 0.0312f, 0.7188f, 0.0938f, 0.7188f, 0.0312f});
+        UV.put("true_red_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.3438f, 0.0312f, 0.3438f, 0.7188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("blue_sol_emerald", new float[] {0.4062f, 0.1562f, 0.0938f, 0.0938f, 0.6562f, 0.1562f, 0.3438f, 0.0938f, 0.2812f, 0.2188f});
         UV.put("blue_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.3438f, 0.0312f, 0.7188f, 0.0938f, 0.7188f, 0.0312f});
+        UV.put("true_blue_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.3438f, 0.0312f, 0.3438f, 0.7188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("yellow_sol_emerald", new float[] {0.4062f, 0.1562f, 0.0938f, 0.0938f, 0.0312f, 0.0312f, 0.3438f, 0.0938f, 0.2812f, 0.2188f});
         UV.put("yellow_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.7188f, 0.0938f, 0.9688f, 0.3438f, 0.7188f, 0.0312f});
+        UV.put("true_yellow_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.4688f, 0.2188f, 0.3438f, 0.7188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("cyan_sol_emerald", new float[] {0.4062f, 0.1562f, 0.0938f, 0.0938f, 0.6562f, 0.1562f, 0.3438f, 0.0938f, 0.2812f, 0.2188f});
         UV.put("cyan_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.7188f, 0.0938f, 0.9688f, 0.3438f, 0.7188f, 0.0312f});
+        UV.put("true_cyan_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.3438f, 0.0312f, 0.3438f, 0.7188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("purple_sol_emerald", new float[] {0.4062f, 0.1562f, 0.0938f, 0.0938f, 0.6562f, 0.1562f, 0.3438f, 0.0938f, 0.2812f, 0.2188f});
         UV.put("purple_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.3438f, 0.0312f, 0.7188f, 0.0938f, 0.7188f, 0.0312f});
+        UV.put("true_purple_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.3438f, 0.0312f, 0.3438f, 0.7188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("white_sol_emerald", new float[] {0.4062f, 0.1562f, 0.6562f, 0.1562f, 0.3438f, 0.0938f, 0.0312f, 0.0312f, 0.2812f, 0.2188f});
         UV.put("white_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.7188f, 0.0938f, 0.7188f, 0.0312f, 0.9688f, 0.3438f});
+        UV.put("true_white_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.4062f, 0.0312f, 0.3438f, 0.0312f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("phantom_ruby", new float[] {0.5192f, 0.0469f, 0.4808f, 0.0156f, 0.5192f, 0.0156f, 0.4808f, 0.0781f, 0.9423f, 0.2656f});
         UV.put("master_emerald", new float[] {0.5192f, 0.0469f, 0.4808f, 0.0781f, 0.4808f, 0.0156f, 0.5192f, 0.0156f, 0.9423f, 0.2656f});
     }

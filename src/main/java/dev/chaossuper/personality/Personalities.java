@@ -58,7 +58,16 @@ public final class Personalities {
     public static final AttachmentType<Boolean> GOT_QUIZ = AttachmentRegistry.<Boolean>builder()
         .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(ChaosSuper.id("got_quiz"));
 
+    /** A Copycat who has biocopied someone in a Super form can go Neo. */
+    public static final AttachmentType<Boolean> NEO_UNLOCKED = AttachmentRegistry.<Boolean>builder()
+        .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(ChaosSuper.id("neo_unlocked"));
+
+    public static boolean neoUnlocked(PlayerEntity p) {
+        return Boolean.TRUE.equals(p.getAttached(NEO_UNLOCKED));
+    }
+
     private record Copy(Personality personality, long until) {}
+    private static final Map<String, Long> ALERTED = new HashMap<>();
 
     private static final Map<UUID, Copy> COPIES = new HashMap<>();
     private static final Map<UUID, Long> SCAN_COOLDOWN = new HashMap<>();
@@ -161,6 +170,12 @@ public final class Personalities {
         Personality found;
         if (target instanceof ServerPlayerEntity tp) {
             found = chosen(tp);
+            if (dev.chaossuper.power.SuperForms.isActive(tp) && !neoUnlocked(p) && Config.forms().neoEnabled) {
+                p.setAttached(NEO_UNLOCKED, true);
+                p.sendMessage(Text.translatable("message.chaossuper.neo.unlocked", tp.getDisplayName()).formatted(Formatting.AQUA, Formatting.BOLD), false);
+                p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1f, 1.2f);
+                ChaosSuper.grant(p, "neo_unlocked");
+            }
             if (found == Personality.COPYCAT) {
                 p.sendMessage(Text.translatable("message.chaossuper.scan.copycat").formatted(Formatting.YELLOW), true);
                 return;
@@ -262,8 +277,33 @@ public final class Personalities {
                 refresh(p);
             }
             if (p.age % 20 == 0 && eff != Personality.NONE && !p.hasStatusEffect(ModEffects.PERSONALITY)) refresh(p);
+            if (cfg.enabled && cfg.copycatAlerts && chosen(p) == Personality.COPYCAT && p.age % 40 == 0) alerts(p, cfg);
             if (eff == Personality.NONE || p.isSpectator()) continue;
             perks(p, eff, cfg);
+        }
+    }
+
+    /** Copycats sense transformed players and emerald carriers nearby. */
+    private static void alerts(ServerPlayerEntity p, Config.Personality cfg) {
+        double r = cfg.copycatAlertRange;
+        for (ServerPlayerEntity o : p.getServerWorld().getPlayers()) {
+            if (o == p || o.isSpectator() || o.squaredDistanceTo(p) > r * r) continue;
+            String key = p.getUuidAsString() + o.getUuidAsString();
+            Long last = ALERTED.get(key);
+            if (last != null && now - last < cfg.copycatAlertCooldown) continue;
+            int dist = (int) Math.round(o.distanceTo(p));
+            Text msg = null;
+            if (dev.chaossuper.power.SuperForms.isTransformingOrActive(o)) {
+                var st = dev.chaossuper.power.SuperForms.get(o);
+                msg = Text.translatable("message.chaossuper.copycat.alert_super", o.getDisplayName(),
+                    Text.translatable("form.chaossuper." + dev.chaossuper.power.SuperForms.name(st.form)), dist);
+            } else {
+                int n = dev.chaossuper.item.GemInventory.of(o).chaos.size();
+                if (n > 0) msg = Text.translatable("message.chaossuper.copycat.alert_emeralds", o.getDisplayName(), n, dist);
+            }
+            if (msg == null) continue;
+            ALERTED.put(key, now);
+            p.sendMessage(Text.literal("\u25C9 ").formatted(Formatting.YELLOW).append(msg.copy().formatted(Formatting.YELLOW, Formatting.ITALIC)), false);
         }
     }
 

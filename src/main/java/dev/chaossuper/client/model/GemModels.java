@@ -64,7 +64,7 @@ public final class GemModels {
 
     private static boolean brilliant(ItemStack stack) {
         if (!(stack.getItem() instanceof GemItem g)) return false;
-        return g.kind == GemItem.Kind.CHAOS || ClientConfig.v.brilliantForAll;
+        return g.kind == GemItem.Kind.CHAOS || g.kind == GemItem.Kind.TRUE || ClientConfig.v.brilliantForAll;
     }
 
     public static BakedModel swap(ItemStack stack, ModelTransformationMode mode, BakedModel model) {

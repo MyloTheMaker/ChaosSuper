@@ -25,6 +25,8 @@ public final class ModItems {
     public static final Map<GemSet, GemItem> FRACTURED = new EnumMap<>(GemSet.class);
     public static final Map<EmeraldColor, GemItem> SOL = new EnumMap<>(EmeraldColor.class);
     public static final Map<EmeraldColor, GemItem> TIME_STONES = new EnumMap<>(EmeraldColor.class);
+    /** Creative-only True Chaos Emeralds: each copy is tracked and announced when it changes hands. */
+    public static final Map<EmeraldColor, GemItem> TRUE_EMERALDS = new EnumMap<>(EmeraldColor.class);
     /** The (normal) Chaos Emeralds. */
     public static final Map<EmeraldColor, GemItem> EMERALDS;
 
@@ -45,6 +47,8 @@ public final class ModItems {
         for (GemSet s : GemSet.values()) FRACTURED.put(s, (GemItem) add(s.fracturedId(), new GemItem(GemItem.Kind.FRACTURED, s, null, gem(Rarity.EPIC))));
         for (EmeraldColor c : EmeraldColor.values()) SOL.put(c, (GemItem) add(c.name + "_sol_emerald", new GemItem(GemItem.Kind.SOL, null, c, gem(Rarity.EPIC))));
         for (EmeraldColor c : EmeraldColor.values()) TIME_STONES.put(c, (GemItem) add(c.name + "_time_stone", new GemItem(GemItem.Kind.TIME, null, c, gem(Rarity.RARE))));
+        for (EmeraldColor c : EmeraldColor.values()) TRUE_EMERALDS.put(c, (GemItem) add("true_" + c.name + "_chaos_emerald",
+            new GemItem(GemItem.Kind.TRUE, null, c, gem(Rarity.EPIC))));
     }
 
     public static final Item PHANTOM_RUBY = add("phantom_ruby", new GemItem(GemItem.Kind.RUBY, null, null, gem(Rarity.EPIC)));
@@ -70,7 +74,7 @@ public final class ModItems {
 
     /** A Chaos Emerald's colour (any set), or null. */
     public static EmeraldColor colorOf(ItemStack stack) {
-        return stack.getItem() instanceof GemItem g && g.kind == GemItem.Kind.CHAOS ? g.color : null;
+        return stack.getItem() instanceof GemItem g && (g.kind == GemItem.Kind.CHAOS || g.kind == GemItem.Kind.TRUE) ? g.color : null;
     }
 
     public static boolean isGem(ItemStack stack) {

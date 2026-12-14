@@ -70,6 +70,7 @@ for set_id in G.SETS:
 for c in G.COLORS:
     GEM_SPRITES[f"{c}_sol_emerald"] = G.sol_emerald(c)
     GEM_SPRITES[f"{c}_time_stone"] = G.time_stone(c)
+    GEM_SPRITES[f"true_{c}_chaos_emerald"] = G.true_emerald(c)
 GEM_SPRITES["phantom_ruby"] = G.phantom_ruby()
 GEM_SPRITES["master_emerald"] = G.master_emerald()
 for i, (name, img) in enumerate(GEM_SPRITES.items()):
@@ -435,6 +436,23 @@ for (x, y) in [(7, 4), (8, 4), (9, 5), (9, 6), (8, 7), (7, 8), (7, 9), (7, 11)]:
     qp[x, y] = (255, 210, 50, 255)
 qp[6, 5] = (255, 210, 50, 255)
 qb.save(f"{ITEM}/personality_quiz.png")
+
+# ------------------------------------------------------------------ Dark Super shell: white smoky wisps (tinted near-black in code)
+dk = Image.new("RGBA", (64, 64))
+dkp = dk.load()
+rr2 = _r.Random(23)
+for y in range(64):
+    for x in range(64):
+        v = (math.sin(x * 0.35 + rr2.random() * 0.6) + math.sin(y * 0.22 + x * 0.1) + math.sin((x + y) * 0.17)) / 3
+        if v > 0.05:
+            dkp[x, y] = (255, 255, 255, int(min(255, 80 + 400 * (v - 0.05))))
+for k in range(30):  # jagged wisps
+    x, y = rr2.randrange(64), rr2.randrange(64)
+    for i in range(rr2.randint(4, 10)):
+        x = (x + rr2.choice((-1, 0, 1))) % 64
+        y = (y - 1) % 64
+        dkp[x, y] = (255, 255, 255, 255)
+dk.save(f"{A}/textures/entity/dark_aura.png")
 
 # ------------------------------------------------------------------ status effect icons (18x18)
 EFF = f"{A}/textures/mob_effect"

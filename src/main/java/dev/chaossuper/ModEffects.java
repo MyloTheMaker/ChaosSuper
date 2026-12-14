@@ -21,7 +21,7 @@ public final class ModEffects {
     public static RegistryEntry<StatusEffect> PERSONALITY;
 
     /** Amplifier of super_form for each form id (SuperForms constants). */
-    public static final String[] AMPLIFIERS = {"super", "hyper", "master", "burning", "omega"};
+    public static final String[] AMPLIFIERS = {"super", "hyper", "master", "burning", "omega", "dark", "neo"};
 
     public static String amplifierName(int amp) {
         return amp >= 0 && amp < AMPLIFIERS.length ? AMPLIFIERS[amp] : "unknown";

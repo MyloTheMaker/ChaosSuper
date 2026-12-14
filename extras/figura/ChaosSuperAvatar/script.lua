@@ -1,21 +1,22 @@
 --[[ ChaosSuper base avatar for Figura
   ChaosSuper puts status effects on you that this script reads:
-    chaossuper:super_form    while transformed; amplifier = form   (0 super, 1 hyper, 2 master, 3 burning, 4 omega)
+    chaossuper:super_form    while transformed; amplifier = form   (0 super, 1 hyper, 2 master, 3 burning, 4 omega, 5 dark, 6 neo)
     chaossuper:transforming  during the transformation animation   (same amplifiers)
     chaossuper:personality   always, hidden; amplifier = personality (see PERSONALITIES; a Copycat shows its copy)
   Effects are only visible to you, so the host reads them and pings the result to everyone.
 
   Out of the box this works with NO model: a coloured nameplate, form particles and a glow.
   To go further, add a model.bbmodel to this folder and give it any of these (all optional):
-    bones:      SuperQuills, HyperQuills, DarkQuills, MasterAura, BurningFlames, OmegaWings, PersonalityBadge
+    bones:      SuperQuills, HyperQuills, DarkQuills, NeoVisor, MasterAura, BurningFlames, OmegaWings, PersonalityBadge
     animations: transform, super_idle, revert
   and edit the ON_* functions at the bottom. ]]
 
-local FORMS = {[0] = "super", "hyper", "master", "burning", "omega"}
+local FORMS = {[0] = "super", "hyper", "master", "burning", "omega", "dark", "neo"}
 local PERSONALITIES = {[0] = "speedy", "clever", "tough", "edgy", "kind", "fiery", "psychic", "sly", "easygoing", "mechanical", "copycat"}
-local FORM_COLOR = {none = "white", super = "gold", hyper = "light_purple", master = "green", burning = "red", omega = "dark_purple"}
+local FORM_COLOR = {none = "white", super = "gold", hyper = "light_purple", master = "green", burning = "red", omega = "dark_purple",
+                    dark = "dark_purple", neo = "aqua"}
 local FORM_PARTICLE = {super = "minecraft:end_rod", hyper = "minecraft:glow", master = "minecraft:happy_villager",
-                       burning = "minecraft:flame", omega = "minecraft:reverse_portal"}
+                       burning = "minecraft:flame", omega = "minecraft:reverse_portal", dark = "minecraft:smoke", neo = "minecraft:glow"}
 
 -- state everyone knows (set by pings)
 local state = {form = "none", transforming = false, personality = "none"}
@@ -44,6 +45,8 @@ local function ON_FORM(form, transforming)
   show("MasterAura", form == "master")
   show("BurningFlames", form == "burning")
   show("OmegaWings", form == "omega")
+  show("DarkQuills", form == "dark")
+  show("NeoVisor", form == "neo")
   if transforming then anim("transform", true) end
   if form ~= "none" and not transforming then anim("super_idle", true) else anim("super_idle", false) end
 end

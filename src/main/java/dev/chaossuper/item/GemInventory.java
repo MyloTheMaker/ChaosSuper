@@ -17,6 +17,19 @@ public final class GemInventory {
     public boolean master;
     public boolean ruby;
     public int rings;
+    public int trueCount;
+
+    /** Combines several players' gems (Team Super). */
+    public void addAll(GemInventory o) {
+        chaos.addAll(o.chaos);
+        o.perSet.forEach((k, v) -> perSet.computeIfAbsent(k, x -> EnumSet.noneOf(EmeraldColor.class)).addAll(v));
+        fractured.addAll(o.fractured);
+        sol.addAll(o.sol);
+        time.addAll(o.time);
+        master |= o.master;
+        ruby |= o.ruby;
+        rings += o.rings;
+    }
 
     public static GemInventory of(PlayerEntity p) {
         GemInventory g = new GemInventory();
@@ -31,6 +44,12 @@ public final class GemInventory {
                     case CHAOS -> {
                         g.chaos.add(gem.color);
                         g.perSet.computeIfAbsent(gem.set, k -> EnumSet.noneOf(EmeraldColor.class)).add(gem.color);
+                    }
+                    case TRUE -> {
+                        // a True Chaos Emerald is a Chaos Emerald (of the normal set)
+                        g.chaos.add(gem.color);
+                        g.perSet.computeIfAbsent(GemSet.CHAOS, k -> EnumSet.noneOf(EmeraldColor.class)).add(gem.color);
+                        g.trueCount++;
                     }
                     case FRACTURED -> g.fractured.add(gem.set);
                     case SOL -> g.sol.add(gem.color);

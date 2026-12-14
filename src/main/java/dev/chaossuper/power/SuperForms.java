@@ -69,8 +69,8 @@ import org.joml.Vector3f;
 public final class SuperForms {
     private SuperForms() {}
 
-    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5;
-    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega"};
+    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7;
+    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo"};
 
     public static String name(int form) {
         return form >= 0 && form < NAMES.length ? NAMES[form] : "none";
@@ -87,8 +87,12 @@ public final class SuperForms {
         public Vec3d lastPos;
         public double speed;
         public int boomCooldown;
-        /** Given by a command: keeps its form whatever you carry. */
+        /** Given by a command or a team: keeps its form whatever you carry. */
         public boolean forced;
+        /** Team Super id (-1 = solo), the group's centre, and whether this player leads the team's effects. */
+        public int team = -1;
+        public Vec3d teamCenter;
+        public boolean teamLeader;
 
         public boolean active() {
             return form != NONE && !transforming;
@@ -120,6 +124,11 @@ public final class SuperForms {
         return s != null && s.active() ? s.power : 0f;
     }
 
+    /** Everyone currently in a team (for TeamSuper's checks). */
+    public static Map<UUID, State> states() {
+        return STATES;
+    }
+
     /** Power of an active form by player UUID (0 when not transformed). Used by Turnbattle compat. */
     public static float powerOf(UUID id) {
         State s = STATES.get(id);
@@ -148,7 +157,13 @@ public final class SuperForms {
         if (f.omegaEnabled && g.fractured.size() >= Math.max(1, Math.min(f.omegaFracturedRequired, dev.chaossuper.item.GemSet.values().length))) { best = OMEGA; bestPower = (float) f.omegaPower; }
         if (f.masterEmeraldGrantsSuper && g.master && f.masterPower > bestPower) { best = MASTER; bestPower = (float) f.masterPower; }
         if (f.burningEnabled && g.sol.size() >= 7 && f.burningPower > bestPower) { best = BURNING; bestPower = (float) f.burningPower; }
+        if (f.darkEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.DARK, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7
+            && f.darkPower > bestPower) { best = DARK; bestPower = (float) f.darkPower; }
         if (f.sevenEmeraldsGrantSuper && n >= 7 && 1f > bestPower) { best = SUPER; bestPower = 1f; }
+        if ((best == NONE || bestPower < f.neoPower) && f.neoEnabled && dev.chaossuper.personality.Personalities.isCopycat(p)
+            && dev.chaossuper.personality.Personalities.neoUnlocked(p)) {
+            return new Eligibility(NEO, n, (float) f.neoPower, g);
+        }
         if (best == NONE && f.hyperEnabled && n >= Math.max(1, f.hyperMinEmeralds)) {
             best = HYPER;
             bestPower = (float) MathHelper.clamp(f.hyperMaxPower * n / 6.0, f.hyperMinPower, f.hyperMaxPower);
@@ -184,6 +199,7 @@ public final class SuperForms {
         return switch (form) {
             case HYPER -> r.minRingsHyper;
             case OMEGA -> r.minRingsOmega;
+            case NEO -> r.minRingsNeo;
             default -> r.minRingsSuper;
         };
     }
@@ -193,6 +209,7 @@ public final class SuperForms {
         return switch (form) {
             case HYPER -> r.drainTicksHyper;
             case OMEGA -> r.drainTicksOmega;
+            case NEO -> r.drainTicksSuper; // divided by the Neo multiplier in tickActive
             default -> r.drainTicksSuper;
         };
     }
@@ -200,12 +217,38 @@ public final class SuperForms {
     // ------------------------------------------------------------------ toggling
 
     public static void toggle(ServerPlayerEntity p) {
+        if (TeamSuper.hasInvite(p)) {
+            TeamSuper.accept(p);
+            return;
+        }
         State s = STATES.get(p.getUuid());
         if (s != null && s.form != NONE) {
             revert(p, "message.chaossuper.revert");
             return;
         }
+        // can't go (properly) Super alone? If the players around you hold the full set between you, call a Team Super
+        Eligibility solo = check(p);
+        if (Config.forms().teamEnabled && (solo.form() == NONE || solo.form() == HYPER) && TeamSuper.tryStart(p)) return;
         tryTransform(p, false, -1);
+    }
+
+    /** Starts one member's part of a Team Super (the TeamSuper class checks everything first). */
+    public static void startTeam(ServerPlayerEntity p, int teamId, Vec3d center, boolean leader, int ticks) {
+        State s = STATES.computeIfAbsent(p.getUuid(), u -> new State());
+        s.forced = true;
+        s.team = teamId;
+        s.teamCenter = center;
+        s.teamLeader = leader;
+        s.form = SUPER;
+        s.emeralds = 7;
+        s.power = (float) Config.forms().teamPower;
+        s.drainTimer = 0;
+        s.lastPos = p.getPos();
+        s.transforming = true;
+        s.transformLeft = ticks;
+        p.addStatusEffect(new StatusEffectInstance(ModEffects.TRANSFORMING, ticks + 5, 0, true, false, true));
+        Net.sendAction(p, Net.ACTION_TRANSFORM, ticks);
+        sync(p);
     }
 
     /** @param force skip ring/emerald checks (commands); @param forceForm a form to use, or -1 for automatic */
@@ -227,6 +270,8 @@ public final class SuperForms {
             case MASTER -> (float) f.masterPower;
             case BURNING -> (float) f.burningPower;
             case OMEGA -> (float) f.omegaPower;
+            case DARK -> (float) f.darkPower;
+            case NEO -> (float) f.neoPower;
             default -> 1f;
         };
         if (form == NONE) {
@@ -272,6 +317,8 @@ public final class SuperForms {
             case MASTER -> Formatting.GREEN;
             case BURNING -> Formatting.RED;
             case OMEGA -> Formatting.DARK_PURPLE;
+            case DARK -> Formatting.DARK_PURPLE;
+            case NEO -> Formatting.AQUA;
             default -> Formatting.GOLD;
         };
     }
@@ -293,8 +340,14 @@ public final class SuperForms {
         w.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), s.form == OMEGA ? 300 : 80, 0.2, 0.4, 0.2, s.form == OMEGA ? 1.2 : 0.5);
         if (s.form == BURNING) w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 120, 0.3, 0.6, 0.3, 0.3);
         if (s.form == OMEGA) w.spawnParticles(ParticleTypes.SONIC_BOOM, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
-        p.sendMessage(Text.translatable("message.chaossuper." + name(s.form), Math.round(s.power * 100))
+        if (s.form == DARK) {
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.PLAYERS, 0.6f, 1.6f);
+            w.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.7, 0.4, 0.2);
+        }
+        if (s.form == NEO) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.2f, 2f);
+        p.sendMessage(Text.translatable(s.team >= 0 ? "message.chaossuper.team_super" : "message.chaossuper." + name(s.form), Math.round(s.power * 100))
             .formatted(color(s.form), Formatting.BOLD), true);
+        if (s.team >= 0) ChaosSuper.grant(p, "team");
         sync(p);
     }
 
@@ -331,6 +384,7 @@ public final class SuperForms {
         w.spawnParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.5, 0.3, 0.05);
         if (messageKey != null) p.sendMessage(Text.translatable(messageKey).formatted(Formatting.GRAY), true);
         sendForm(p, NONE, false, 0, 0f, 0);
+        if (s.team >= 0) TeamSuper.left(p, s.team);
     }
 
     // ------------------------------------------------------------------ attributes
@@ -427,6 +481,10 @@ public final class SuperForms {
 
     private static void tickTransform(ServerPlayerEntity p, State s) {
         ServerWorld w = p.getServerWorld();
+        if (s.team >= 0 && s.teamCenter != null) {
+            tickTeamTransform(p, s, w);
+            return;
+        }
         int total = Math.max(1, Config.forms().transformTicks * (s.form == OMEGA ? 2 : 1));
         float t = 1f - s.transformLeft / (float) total;
         p.setVelocity(0, 0.06 * (1 - t), 0);
@@ -452,6 +510,39 @@ public final class SuperForms {
         }
         if (--s.transformLeft <= 0) finish(p, s);
         else if (s.transformLeft % 10 == 0) sync(p);
+    }
+
+    /** Team Super: everyone rises toward the group while beams of light link them to the centre, where the seven
+     * emeralds spin (the client draws the emeralds themselves). */
+    private static void tickTeamTransform(ServerPlayerEntity p, State s, ServerWorld w) {
+        int total = Math.max(1, (int) (Config.forms().transformTicks * 1.5));
+        float t = 1f - s.transformLeft / (float) total;
+        p.setVelocity(0, 0.07 * (1 - t), 0);
+        p.velocityModified = true;
+        p.fallDistance = 0;
+        Vec3d from = p.getPos().add(0, 1.1, 0), to = s.teamCenter.add(0, 1.5 + 2.0 * t, 0);
+        if (s.transformLeft % 2 == 0) {
+            int steps = (int) Math.max(4, from.distanceTo(to) * 3);
+            for (int i = 0; i <= steps; i++) {
+                Vec3d at = from.lerp(to, i / (double) steps);
+                w.spawnParticles(new DustParticleEffect(new Vector3f(1f, 0.92f, 0.45f), 0.7f), at.x, at.y, at.z, 1, 0, 0, 0, 0);
+            }
+        }
+        if (s.teamLeader && s.transformLeft % 4 == 0) {
+            w.spawnParticles(ParticleTypes.END_ROD, to.x, to.y, to.z, 6, 0.4, 0.4, 0.4, 0.05);
+        }
+        if (s.teamLeader && s.transformLeft == total / 2) {
+            w.playSound(null, to.x, to.y, to.z, SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 2f, 0.8f);
+        }
+        if (--s.transformLeft <= 0) {
+            if (s.teamLeader) {
+                w.spawnParticles(ParticleTypes.FLASH, to.x, to.y, to.z, 2, 0.5, 0.5, 0.5, 0);
+                w.spawnParticles(ParticleTypes.FIREWORK, to.x, to.y, to.z, 120, 0.5, 0.5, 0.5, 0.6);
+            }
+            finish(p, s);
+        } else if (s.transformLeft % 10 == 0) {
+            sync(p);
+        }
     }
 
     private static void tickActive(ServerPlayerEntity p, State s) {
@@ -480,6 +571,7 @@ public final class SuperForms {
         boolean inBattle = Compat.turnbattle && Compat.inBattle(p);
         if (!freeRings(p) && !(inBattle && Config.get().compat.turnbattlePauseDrainInBattle)) {
             int per = drainTicks(s.form);
+            if (s.form == NEO) per = Math.max(1, per / Math.max(1, 7 - s.emeralds)); // 7x the burn, less per emerald carried
             if (Config.get().compat.turnbattleDarkWorldBonus && Compat.isDarkWorld(w.getRegistryKey())) per *= 2;
             if (++s.drainTimer >= Math.max(1, per)) {
                 s.drainTimer = 0;
@@ -539,6 +631,8 @@ public final class SuperForms {
             case MASTER -> new Vector3f(0.25f, 1f, 0.45f);
             case BURNING -> new Vector3f(1f, 0.35f + 0.25f * (float) Math.abs(Math.sin(age * 0.2)), 0.05f);
             case OMEGA -> (age / 4) % 2 == 0 ? new Vector3f(1f, 1f, 1f) : new Vector3f(0.55f, 0.1f, 0.9f);
+            case DARK -> (age / 3) % 3 == 0 ? new Vector3f(0.05f, 0.0f, 0.1f) : new Vector3f(0.42f, 0.1f, 0.7f);
+            case NEO -> new Vector3f(0.45f, 1f, 0.92f);
             default -> new Vector3f(1f, 0.85f, 0.2f);
         };
     }
@@ -552,6 +646,23 @@ public final class SuperForms {
         if (s.form == BURNING) {
             w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 0.8, p.getZ(), 3, 0.3, 0.6, 0.3, 0.01);
             if (s.speed > 0.4) w.spawnParticles(ParticleTypes.LAVA, p.getX(), p.getY() + 0.5, p.getZ(), 1, 0.2, 0.2, 0.2, 0);
+        }
+        if (s.form == DARK) {
+            w.spawnParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 0.9, p.getZ(), 2, 0.3, 0.6, 0.3, 0.01);
+            if (p.age % 14 == 0) {
+                // black lightning: a jagged dark streak up the body
+                double x = p.getX(), y = p.getY() + 0.1, z = p.getZ();
+                for (int i = 0; i < 9; i++) {
+                    x += (w.random.nextDouble() - 0.5) * 0.35;
+                    z += (w.random.nextDouble() - 0.5) * 0.35;
+                    y += 0.22;
+                    w.spawnParticles(new DustParticleEffect(new Vector3f(0.08f, 0f, 0.12f), 1.1f), x, y, z, 1, 0, 0, 0, 0);
+                }
+                w.spawnParticles(new DustParticleEffect(new Vector3f(0.6f, 0.2f, 1f), 0.8f), x, y, z, 4, 0.1, 0.1, 0.1, 0);
+            }
+        }
+        if (s.form == NEO && p.age % 4 == 0) {
+            w.spawnParticles(ParticleTypes.GLOW, p.getX(), p.getY() + 1, p.getZ(), 1, 0.4, 0.6, 0.4, 0);
         }
         if (s.form == OMEGA && p.age % 6 == 0) {
             w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.6, 0.9, 0.6, 0.05);

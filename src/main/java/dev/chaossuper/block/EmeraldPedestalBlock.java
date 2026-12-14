@@ -70,6 +70,7 @@ public class EmeraldPedestalBlock extends BlockWithEntity {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!world.isClient) {
+            if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) dev.chaossuper.item.TrueEmeralds.placedOnPedestal(sp, stack, pos);
             be.setStack(stack.copyWithCount(1));
             stack.decrementUnlessCreative(1, player);
             world.setBlockState(pos, state.with(LIT, true));
@@ -83,6 +84,7 @@ public class EmeraldPedestalBlock extends BlockWithEntity {
         if (!(world.getBlockEntity(pos) instanceof EmeraldPedestalBlockEntity be) || be.getStack().isEmpty()) return ActionResult.PASS;
         if (!world.isClient) {
             ItemStack gem = be.getStack().copy();
+            if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) dev.chaossuper.item.TrueEmeralds.takenFromPedestal(sp, gem, pos);
             be.setStack(ItemStack.EMPTY);
             if (!player.giveItemStack(gem)) player.dropItem(gem, false);
             world.setBlockState(pos, state.with(LIT, false));

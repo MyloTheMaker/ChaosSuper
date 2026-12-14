@@ -81,6 +81,15 @@ public final class Net {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** A Team Super is starting: the group's centre, how long it takes, and who's in it (for the client's effects). */
+    public record TeamPayload(double x, double y, double z, int ticks, int[] members) implements CustomPayload {
+        public static final Id<TeamPayload> ID = new Id<>(ChaosSuper.id("team"));
+        public static final PacketCodec<RegistryByteBuf, TeamPayload> CODEC = PacketCodec.of((p, b) -> {
+            b.writeDouble(p.x()); b.writeDouble(p.y()); b.writeDouble(p.z()); b.writeVarInt(p.ticks()); b.writeIntArray(p.members());
+        }, b -> new TeamPayload(b.readDouble(), b.readDouble(), b.readDouble(), b.readVarInt(), b.readIntArray()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     /** The quiz's result (or a direct pick). */
     public record ChoosePersonalityPayload(String id, boolean direct) implements CustomPayload {
         public static final Id<ChoosePersonalityPayload> ID = new Id<>(ChaosSuper.id("choose_personality"));
@@ -154,6 +163,7 @@ public final class Net {
         PayloadTypeRegistry.playS2C().register(FormPayload.ID, FormPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ActionPayload.ID, ActionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(PersonalityPayload.ID, PersonalityPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TeamPayload.ID, TeamPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ChoosePersonalityPayload.ID, ChoosePersonalityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MovePayload.ID, MovePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TimeStopPayload.ID, TimeStopPayload.CODEC);

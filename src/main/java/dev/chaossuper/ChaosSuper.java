@@ -45,6 +45,8 @@ public class ChaosSuper implements ModInitializer {
         SuperCommands.init();
         Compat.init();
         dev.chaossuper.personality.Personalities.init();
+        dev.chaossuper.power.TeamSuper.init();
+        dev.chaossuper.item.TrueEmeralds.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");
     }
 }

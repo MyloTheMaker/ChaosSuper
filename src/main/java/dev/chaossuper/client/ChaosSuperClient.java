@@ -47,6 +47,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Net.PersonalityPayload.ID, (p, ctx) -> ClientState.onPersonality(p));
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
+        ClientPlayNetworking.registerGlobalReceiver(Net.TeamPayload.ID, (p, ctx) -> TeamFx.start(p));
+        TeamFx.register();
         ClientPlayNetworking.registerGlobalReceiver(Net.MovePayload.ID, (p, ctx) -> ClientState.move = p);
         ClientPlayNetworking.registerGlobalReceiver(Net.TimeStopPayload.ID, (p, ctx) -> ClientState.onTimeStop(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.CooldownPayload.ID, (p, ctx) -> ClientState.onCooldown(p));

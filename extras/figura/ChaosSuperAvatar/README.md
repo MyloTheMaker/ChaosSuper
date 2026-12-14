@@ -7,15 +7,16 @@ upload it so other players see it too.
 
 ## What it does out of the box (no model needed)
 
-- **Nameplate:** shows your form (SUPER, HYPER, MASTER, BURNING, OMEGA in its colour) and your personality.
+- **Nameplate:** shows your form (SUPER, HYPER, MASTER, BURNING, OMEGA, DARK, NEO in its colour) and your personality.
 - **Particles:** each form has its own trail: end rods for Super, glow for Hyper, green sparks for Master, flames for
-  Burning, portal swirls for Omega.
+  Burning, portal swirls for Omega, smoke for Dark, glow for Neo.
 
 ## Adding your own model
 
 Drop a `model.bbmodel` into the folder. Any of these optional bones and animations are switched automatically:
 
-- **Bones:** `SuperQuills`, `HyperQuills`, `MasterAura`, `BurningFlames`, `OmegaWings`, `PersonalityBadge`
+- **Bones:** `SuperQuills`, `HyperQuills`, `DarkQuills`, `NeoVisor`, `MasterAura`, `BurningFlames`, `OmegaWings`,
+  `PersonalityBadge`
 - **Animations:** `transform`, `super_idle`, `revert`
 
 Edit `ON_FORM`, `ON_REVERT` and `ON_PERSONALITY` in `script.lua` to do anything else.

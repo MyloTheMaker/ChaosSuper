@@ -135,6 +135,24 @@ def outline_recolor(img, rgb):
     return out
 
 
+def true_emerald(color):
+    """True Chaos Emeralds: the Chaos Emerald, ringed by a glowing white-gold outline."""
+    g = recolor(source("mania.png"), color, "green")
+    w, h = g.size
+    out = Image.new("RGBA", (w, h))
+    out.alpha_composite(g)
+    p = out.load()
+    src = g.load()
+    for y in range(h):
+        for x in range(w):
+            if src[x, y][3]:
+                continue
+            n = sum(1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < w and 0 <= y + dy < h and src[x + dx, y + dy][3])
+            if n:
+                p[x, y] = (255, 236, 150, 255) if (x + y) % 2 else (255, 255, 230, 255)
+    return out
+
+
 def sol_emerald(color):
     """Sol Emeralds: the Classic cut, ringed in sun-gold, with four rays."""
     g = recolor(source("classic.png"), color, "green")
