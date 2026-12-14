@@ -29,7 +29,7 @@ jobs:
           curl -sSLo mods/fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.6%2B1.21.1/fabric-api-0.116.6%2B1.21.1.jar"
           cp ../build/libs/chaossuper-*[0-9].jar mods/
           echo eula=true > eula.txt
-          printf 'online-mode=false\nenforce-secure-profile=false\nenable-command-block=true\nlevel-type=minecraft\\:flat\nspawn-protection=0\ngenerate-structures=false\n' > server.properties
+          printf 'online-mode=false\nenforce-secure-profile=false\nenable-command-block=true\nlevel-type=minecraft\\:flat\nspawn-protection=0\nallow-flight=true\ngenerate-structures=false\n' > server.properties
           touch cmds.txt
       - name: Client options
         run: |

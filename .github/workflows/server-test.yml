@@ -46,8 +46,13 @@ jobs:
             done
             echo "summon zombie 0 102 4"; sleep 1
             echo "summon chaossuper:snowboard 4 101 4"; sleep 1
+            echo "forceload add -48 32 63 63"; sleep 8
+            sx=-40
             for st in emerald_shrine green_hill_outpost snowy_lodge; do
-              echo "place structure chaossuper:$st 300 100 300"; sleep 4
+              echo "place structure chaossuper:$st $sx 100 40"; sleep 4; sx=$((sx+36))
+            done
+            for st in emerald_shrine green_hill_outpost snowy_lodge; do
+              echo "locate structure chaossuper:$st"; sleep 20
             done
             echo "chaossuper config sonic.ringLoss false"; sleep 1
             echo "chaossuper config sonic.ringLoss true"; sleep 1
@@ -56,7 +61,7 @@ jobs:
             echo "recipe give @a *"; sleep 1
             echo "save-all flush"; sleep 5
             echo "stop"
-          } | timeout 400 java -Xmx3G -jar fabric-server-launch.jar nogui | tee server.log
+          } | timeout 500 java -Xmx3G -jar fabric-server-launch.jar nogui | tee server.log
           echo "---- problems ----"
           grep -iE "error|exception|failed|couldn't|invalid|missing|unknown" server.log | grep -viE "Failed to (fetch|retrieve) profile" | head -60 || true
           if grep -iE "chaossuper.*(error|exception|failed to|couldn't parse|invalid)|(error|exception|parse).*chaossuper" server.log | grep -viE "isn't a number"; then
@@ -64,6 +69,7 @@ jobs:
           fi
           grep -q "Changed the block" server.log || { echo "::error::setblock never worked"; exit 1; }
           grep -c "Generated structure" server.log
+          grep -E "The nearest chaossuper|Could not find a structure" server.log || true
           if grep -q "Failed to place structure" server.log; then echo "::error::a structure didn't generate"; exit 1; fi
           [ "$(grep -c 'Generated structure' server.log)" -ge 3 ] || { echo "::error::not every structure generated"; exit 1; }
           grep -q "ChaosSuper" server.log

@@ -67,7 +67,6 @@ say "chaossuper emeralds Tester true"; sleep 2
 say "clear Tester"; say "chaossuper emeralds Tester chaos"; say "chaossuper emeralds Tester dark"; say "chaossuper emeralds Tester sol"
 say "give Tester chaossuper:ring 99"; sleep 1
 key h; shot 15_form_wheel 1.5; key Escape; sleep 0.5
-say "chaossuper status Tester"
 # ---------------------------------------------------------------- Sonic world: warp rings, monitors, snowboard, speedy run, fakes
 say "clear Tester"; say "effect clear Tester"; say "gamemode survival Tester"
 say "fill -8 99 -14 8 99 -1 chaossuper:checkered_soil"; say "fill -8 100 -14 8 106 -1 air"
@@ -84,7 +83,6 @@ say "tp Tester 2.8 100.5 -9.5 30 8"; shot 16b_warp_ring_angle 3
 say "tp Tester 0.5 100 -8.5 0 0"; sleep 1
 say "setblock 6 95 -12 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~0.35\"}"; sleep 2.5
 say "setblock 6 95 -12 air"; shot 17_after_warp 1
-say "chaossuper status Tester"
 # monitors, star post and floating rings
 say "setblock -5 100 -10 chaossuper:speed_monitor"; say "setblock -4 100 -10 chaossuper:shield_monitor"
 say "setblock -3 100 -10 chaossuper:invincibility_monitor"; say "setblock -2 100 -10 chaossuper:life_monitor"
@@ -120,6 +118,7 @@ say "give Tester chaossuper:fake_green_chaos_emerald"; say "give Tester chaossup
 say "tp Tester 0.5 100 -12.5 0 10"; sleep 1.5
 key h; shot 23_fake_emerald 0.6
 # the structures
+say "forceload add 190 -16 345 31"; sleep 8
 say "place structure chaossuper:emerald_shrine 200 100 0"; say "place structure chaossuper:green_hill_outpost 260 100 0"
 say "place structure chaossuper:snowy_lodge 320 100 0"; sleep 3
 for s in emerald_shrine green_hill_outpost snowy_lodge; do say "locate structure chaossuper:$s"; done
