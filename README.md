@@ -31,7 +31,8 @@ show the 2D sprite. Every gem has a shine that sweeps across it every few second
 - **Dark Chaos Emerald** = a Chaos Emerald of that colour + 4 crying obsidian + 4 ink sacs.
 - **Fractured Emerald**: all seven of a set, crafted together. There are two: **Fractured Chaos Emerald** and
   **Fractured Dark Chaos Emerald**.
-- **Master Emerald** = 8 Blocks of Chaos Crystal (9 shards each) around a Block of Emerald.
+- **Master Emerald** = 8 Blocks of Chaos Crystal (9 shards each) around a Block of Emerald. It's the same brilliant cut,
+  much bigger. Placed, it stands on its point, about 1.5 blocks across.
 - **Rings**: 1 gold nugget makes 20 rings. Ring Monitors drop 8–12. With DeltaItems, 1 Dark Dollar makes 10.
 
 Chaos and Dark Chaos Emeralds count together toward the seven for Super (`forms.allowMixedSets`).
@@ -80,7 +81,7 @@ changes to match.
   - Chaos Blast curls up, then explodes outward.
   - The homing attack is a spinning ball.
   - Warp, Time Warp and Phantom are a two-handed cast.
-  - Reverting is a tired slump.
+  - Reverting flings your arms up as the gems burst away from you and streak up into the sky, then you slump.
 - **Gems**:
   - Gems on **Emerald Pedestals** float, bob and turn (any gem works, including the Master Emerald).
   - Every gem has a shine sweep.
@@ -100,6 +101,31 @@ changes to match.
 - **Chaos Blast (sneak + Z)**
 - **Homing Attack (B)**
 
+## Personalities
+
+Every player can have a personality: a small, always-on taste of a Super gimmick. Use the **Personality Quiz** (a book
+you get on first join, or craft from a book, a Chaos Shard and a feather). It asks eight questions and gives you the
+personality that fits. Ops can skip the quiz and pick one directly from the same screen, or use
+`/chaossuper personality set <player> <id>`.
+
+| Personality | Perk |
+|---|---|
+| **Speedy** | +10% speed and Sonic-style momentum running, a weaker taste of Super (strength in `personality.speedyStrength`) |
+| **Clever** | jump again in midair and hold to fly for ~3 s, Tails-style (a stamina bar shows); half fall damage |
+| **Tough** | +2 attack damage, +40% mining speed, jump again in midair to glide like Knuckles |
+| **Edgy** | Chaos Warp (16 blocks) with no emerald, and all Chaos Control recharges 25% faster |
+| **Kind** | slowly heals every player near you; your hits knock back harder |
+| **Fiery** | fire and lava can't hurt you; your hits set things alight |
+| **Psychic** | items float to you from 7 blocks away; sneak in midair to drift down |
+| **Sly** | sneak and stand still for 2 s to turn invisible; +1 luck |
+| **Easygoing** | slower hunger, hold your breath twice as long, +1 luck |
+| **Mechanical** | +2 armor, never drown, poison and wither don't take |
+| **Copycat** | **can't use Chaos Control.** Instead the Chaos Control key **scans the biodata** of whoever you're looking at and copies their personality for 3 minutes (20 s cooldown). It works on mobs too: a fox is Sly, a blaze is Fiery, an iron golem is Tough, and so on. |
+
+Server settings are in the menu's Server tab under `personality`. They cover whether the system is on, the free quiz
+on join, retakes, whether everyone can pick directly, Speedy's strength, the Copycat's scan range, copy length and
+cooldown, mob scanning, and Edgy's warp range and recharge.
+
 ## Figura (and other scripts)
 
 While you're transformed you have the status effect **`chaossuper:super_form`**. Its amplifier is the form:
@@ -112,7 +138,10 @@ While you're transformed you have the status effect **`chaossuper:super_form`**.
 | 3 | Burning |
 | 4 | Omega |
 
-During the transformation animation you have **`chaossuper:transforming`** (same amplifiers). Status effects are only
+During the transformation animation you have **`chaossuper:transforming`** (same amplifiers). You always have the hidden
+**`chaossuper:personality`**: 0 Speedy, 1 Clever, 2 Tough, 3 Edgy, 4 Kind, 5 Fiery, 6 Psychic, 7 Sly, 8 Easygoing,
+9 Mechanical, 10 Copycat. A Copycat shows the personality it is copying. A ready-made avatar is in
+[`extras/figura`](extras/figura). Status effects are only
 visible to the player who has them, so in Figura, read it on the host and ping it to everyone:
 
 ```lua
