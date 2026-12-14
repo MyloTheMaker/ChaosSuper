@@ -122,6 +122,11 @@ public class SnowboardEntity extends Entity {
     public void tick() {
         super.tick();
         if (jumpCooldown > 0) jumpCooldown--;
+        if (getWorld().isClient && hasPassengers() && age % 10 == 0) {
+            dev.chaossuper.ChaosSuper.LOGGER.info("[ChaosSuper] board dbg logical={} ground={} speed={} fwd={} pos={} vel={}",
+                isLogicalSideForUpdatingMovement(), isOnGround(), speed,
+                getControllingPassenger() != null ? getControllingPassenger().forwardSpeed : -9, getPos(), getVelocity());
+        }
         if (isLogicalSideForUpdatingMovement()) {
             lerpTicks = 0;
             physics();
