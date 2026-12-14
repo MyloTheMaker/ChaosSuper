@@ -11,9 +11,11 @@ import net.minecraft.util.math.Vec3d;
 public final class ClientState {
     private ClientState() {}
 
-    public record FormInfo(int form, boolean transforming, int emeralds, float power, int transformLeft, long receivedAt, int transformTotal) {
+    public record FormInfo(int form, int form2, boolean transforming, int emeralds, float power, int transformLeft, long receivedAt, int transformTotal) {
         public boolean active() { return form != SuperForms.NONE && !transforming; }
-        public boolean hyper() { return form == SuperForms.HYPER; }
+        public boolean hyper() { return form == SuperForms.HYPER && form2 == SuperForms.NONE; }
+        public boolean has(int f) { return form == f || (form2 == f && f != SuperForms.NONE); }
+        public boolean merged() { return form2 != SuperForms.NONE; }
         /** 0..1 progress of the transformation (1 when done). */
         public float progress(float tickDelta) {
             if (!transforming) return 1f;
@@ -86,7 +88,7 @@ public final class ClientState {
         if (p.form() == SuperForms.NONE) FORMS.remove(p.entityId());
         else {
             int total = p.transforming() && old != null && old.transforming() ? old.transformTotal() : Math.max(1, p.transformLeft());
-            FORMS.put(p.entityId(), new FormInfo(p.form(), p.transforming(), p.emeralds(), p.power(), p.transformLeft(), ticks, total));
+            FORMS.put(p.entityId(), new FormInfo(p.form(), p.form2(), p.transforming(), p.emeralds(), p.power(), p.transformLeft(), ticks, total));
         }
         boolean nowActive = p.form() != SuperForms.NONE && !p.transforming();
         if (mc.player != null && p.entityId() == mc.player.getId() && nowActive && (old == null || old.transforming())) {

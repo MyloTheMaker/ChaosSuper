@@ -33,7 +33,13 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
     }
 
     public static int formColor(ClientState.FormInfo f, float time) {
-        return switch (f.form()) {
+        // merged forms alternate between their two colours
+        int form = f.merged() && ((int) (time / 10)) % 2 == 1 ? f.form2() : f.form();
+        return formColor(form, time);
+    }
+
+    public static int formColor(int form, float time) {
+        return switch (form) {
             case SuperForms.HYPER -> ClientConfig.v.hyperRainbow ? MathHelper.hsvToRgb((time % 60f) / 60f, 0.55f, 1f) : 0xE8F4FF;
             case SuperForms.MASTER -> 0x50FF78;
             case SuperForms.BURNING -> MathHelper.sin(time * 0.4f) > 0 ? 0xFF6A1A : 0xFF9A2A;
@@ -59,7 +65,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
         float build = f.progress(tickDelta);
 
-        boolean dark = f.form() == SuperForms.DARK;
+        boolean dark = f.has(SuperForms.DARK);
         if (cfg.goldTint) {
             int alpha = (int) ((dark ? 190 : 150) * build);
             // Dark Super: the skin goes a deep navy-violet; everything else is tinted with the form's colour
@@ -79,7 +85,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         }
 
         if (cfg.aura) {
-            float pulse = (f.form() == SuperForms.OMEGA ? 1.16f : 1.08f) + 0.025f * MathHelper.sin(time * 0.6f);
+            float pulse = (f.has(SuperForms.OMEGA) ? 1.16f : 1.08f) + 0.025f * MathHelper.sin(time * 0.6f);
             matrices.push();
             matrices.translate(0, 0.75, 0);
             matrices.scale(pulse, pulse, pulse);

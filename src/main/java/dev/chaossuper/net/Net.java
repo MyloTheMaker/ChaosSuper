@@ -59,12 +59,12 @@ public final class Net {
     // ------------------------------------------------------------------ server -> client
 
     /** A player's form, for drawing (aura, orbiting emeralds) and for the local player's movement and HUD. */
-    public record FormPayload(int entityId, int form, boolean transforming, int emeralds, float power, int transformLeft) implements CustomPayload {
+    public record FormPayload(int entityId, int form, int form2, boolean transforming, int emeralds, float power, int transformLeft) implements CustomPayload {
         public static final Id<FormPayload> ID = new Id<>(ChaosSuper.id("form"));
         public static final PacketCodec<RegistryByteBuf, FormPayload> CODEC = PacketCodec.of((p, b) -> {
-            b.writeVarInt(p.entityId()); b.writeByte(p.form()); b.writeBoolean(p.transforming()); b.writeByte(p.emeralds());
+            b.writeVarInt(p.entityId()); b.writeByte(p.form()); b.writeByte(p.form2()); b.writeBoolean(p.transforming()); b.writeByte(p.emeralds());
             b.writeFloat(p.power()); b.writeVarInt(p.transformLeft());
-        }, b -> new FormPayload(b.readVarInt(), b.readByte(), b.readBoolean(), b.readByte(), b.readFloat(), b.readVarInt()));
+        }, b -> new FormPayload(b.readVarInt(), b.readByte(), b.readByte(), b.readBoolean(), b.readByte(), b.readFloat(), b.readVarInt()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
@@ -87,6 +87,31 @@ public final class Net {
         public static final PacketCodec<RegistryByteBuf, TeamPayload> CODEC = PacketCodec.of((p, b) -> {
             b.writeDouble(p.x()); b.writeDouble(p.y()); b.writeDouble(p.z()); b.writeVarInt(p.ticks()); b.writeIntArray(p.members());
         }, b -> new TeamPayload(b.readDouble(), b.readDouble(), b.readDouble(), b.readVarInt(), b.readIntArray()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** The form wheel's choices (form ids, their power, whether each is a team form). */
+    public record FormChoicesPayload(int[] forms, float[] powers, boolean[] team, boolean mergeEnabled, float mergeMultiplier) implements CustomPayload {
+        public static final Id<FormChoicesPayload> ID = new Id<>(ChaosSuper.id("form_choices"));
+        public static final PacketCodec<RegistryByteBuf, FormChoicesPayload> CODEC = PacketCodec.of((p, b) -> {
+            b.writeVarInt(p.forms().length);
+            for (int i = 0; i < p.forms().length; i++) { b.writeVarInt(p.forms()[i]); b.writeFloat(p.powers()[i]); b.writeBoolean(p.team()[i]); }
+            b.writeBoolean(p.mergeEnabled()); b.writeFloat(p.mergeMultiplier());
+        }, b -> {
+            int n = b.readVarInt();
+            int[] f = new int[n]; float[] pw = new float[n]; boolean[] t = new boolean[n];
+            for (int i = 0; i < n; i++) { f[i] = b.readVarInt(); pw[i] = b.readFloat(); t[i] = b.readBoolean(); }
+            return new FormChoicesPayload(f, pw, t, b.readBoolean(), b.readFloat());
+        });
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Picked on the form wheel. */
+    public record ChooseFormPayload(int form, int form2, boolean team) implements CustomPayload {
+        public static final Id<ChooseFormPayload> ID = new Id<>(ChaosSuper.id("choose_form"));
+        public static final PacketCodec<RegistryByteBuf, ChooseFormPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.form()); b.writeVarInt(p.form2()); b.writeBoolean(p.team()); },
+            b -> new ChooseFormPayload(b.readVarInt(), b.readVarInt(), b.readBoolean()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
@@ -164,6 +189,8 @@ public final class Net {
         PayloadTypeRegistry.playS2C().register(ActionPayload.ID, ActionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(PersonalityPayload.ID, PersonalityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TeamPayload.ID, TeamPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(FormChoicesPayload.ID, FormChoicesPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ChooseFormPayload.ID, ChooseFormPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ChoosePersonalityPayload.ID, ChoosePersonalityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MovePayload.ID, MovePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TimeStopPayload.ID, TimeStopPayload.CODEC);
@@ -173,6 +200,7 @@ public final class Net {
         ServerPlayNetworking.registerGlobalReceiver(TogglePayload.ID, (p, ctx) -> SuperForms.toggle(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(ChaosControlPayload.ID, (p, ctx) -> Abilities.chaosControl(ctx.player(), p.mode()));
         ServerPlayNetworking.registerGlobalReceiver(HomingPayload.ID, (p, ctx) -> Abilities.homing(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(ChooseFormPayload.ID, (p, ctx) -> SuperForms.choose(ctx.player(), p.form(), p.form2(), p.team()));
         ServerPlayNetworking.registerGlobalReceiver(ChoosePersonalityPayload.ID, (p, ctx) ->
             dev.chaossuper.personality.Personalities.choose(ctx.player(), dev.chaossuper.personality.Personality.byId(p.id()), p.direct()));
         ServerPlayNetworking.registerGlobalReceiver(ConfigRequestPayload.ID, (p, ctx) -> sendConfig(ctx.player()));

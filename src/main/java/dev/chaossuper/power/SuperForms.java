@@ -78,7 +78,14 @@ public final class SuperForms {
 
     public static final class State {
         public int form = NONE;
+        /** A second form merged with the first (NONE = not merged). */
+        public int form2 = NONE;
         public boolean transforming;
+
+        /** Whether this is (or is merged with) a form. */
+        public boolean has(int f) {
+            return form == f || (form2 == f && f != NONE);
+        }
         public int emeralds;
         public float power = 1f;
         public int transformLeft;
@@ -145,30 +152,74 @@ public final class SuperForms {
         return (float) Math.min(power, Config.forms().movementPowerCap);
     }
 
-    /** What a player's inventory would allow: the strongest form available. */
-    public record Eligibility(int form, int emeralds, float power, GemInventory gems) {}
+    /** What a player's inventory would allow: the strongest form, and every form available (form -> power). */
+    public record Eligibility(int form, int emeralds, float power, GemInventory gems, java.util.LinkedHashMap<Integer, Float> avail) {}
+
+    /** Every form some gems allow (strongest first on ties). Neo only for an unlocked Copycat. */
+    public static java.util.LinkedHashMap<Integer, Float> forms(GemInventory g, boolean neo) {
+        Config.Forms f = Config.forms();
+        int n = g.chaosCount(f.allowMixedSets);
+        var m = new java.util.LinkedHashMap<Integer, Float>();
+        if (f.omegaEnabled && g.fractured.size() >= Math.max(1, Math.min(f.omegaFracturedRequired, dev.chaossuper.item.GemSet.values().length))) {
+            m.put(OMEGA, (float) f.omegaPower);
+        }
+        if (f.masterEmeraldGrantsSuper && g.master) m.put(MASTER, (float) f.masterPower);
+        if (f.darkEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.DARK, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) {
+            m.put(DARK, (float) f.darkPower);
+        }
+        if (f.burningEnabled && g.sol.size() >= 7) m.put(BURNING, (float) f.burningPower);
+        if (f.sevenEmeraldsGrantSuper && n >= 7) m.put(SUPER, 1f);
+        if (neo && f.neoEnabled) m.put(NEO, (float) f.neoPower);
+        // Hyper is the partial-set form: offered while you don't have the full seven
+        if (f.hyperEnabled && n >= Math.max(1, f.hyperMinEmeralds) && n < 7) {
+            m.put(HYPER, (float) MathHelper.clamp(f.hyperMaxPower * n / 6.0, f.hyperMinPower, f.hyperMaxPower));
+        }
+        return m;
+    }
 
     public static Eligibility check(ServerPlayerEntity p) {
         GemInventory g = GemInventory.of(p);
-        Config.Forms f = Config.forms();
-        int n = g.chaosCount(f.allowMixedSets);
+        int n = g.chaosCount(Config.forms().allowMixedSets);
+        boolean neo = dev.chaossuper.personality.Personalities.isCopycat(p) && dev.chaossuper.personality.Personalities.neoUnlocked(p);
+        var avail = forms(g, neo);
         int best = NONE;
         float bestPower = 0f;
-        if (f.omegaEnabled && g.fractured.size() >= Math.max(1, Math.min(f.omegaFracturedRequired, dev.chaossuper.item.GemSet.values().length))) { best = OMEGA; bestPower = (float) f.omegaPower; }
-        if (f.masterEmeraldGrantsSuper && g.master && f.masterPower > bestPower) { best = MASTER; bestPower = (float) f.masterPower; }
-        if (f.burningEnabled && g.sol.size() >= 7 && f.burningPower > bestPower) { best = BURNING; bestPower = (float) f.burningPower; }
-        if (f.darkEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.DARK, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7
-            && f.darkPower > bestPower) { best = DARK; bestPower = (float) f.darkPower; }
-        if (f.sevenEmeraldsGrantSuper && n >= 7 && 1f > bestPower) { best = SUPER; bestPower = 1f; }
-        if ((best == NONE || bestPower < f.neoPower) && f.neoEnabled && dev.chaossuper.personality.Personalities.isCopycat(p)
-            && dev.chaossuper.personality.Personalities.neoUnlocked(p)) {
-            return new Eligibility(NEO, n, (float) f.neoPower, g);
+        for (var e : avail.entrySet()) {
+            if (e.getValue() > bestPower) {
+                best = e.getKey();
+                bestPower = e.getValue();
+            }
         }
-        if (best == NONE && f.hyperEnabled && n >= Math.max(1, f.hyperMinEmeralds)) {
-            best = HYPER;
-            bestPower = (float) MathHelper.clamp(f.hyperMaxPower * n / 6.0, f.hyperMinPower, f.hyperMaxPower);
+        return new Eligibility(best, n, bestPower, g, avail);
+    }
+
+    /** One choice on the form wheel. */
+    public record Option(int form, float power, boolean team) {}
+
+    /** A merged form's power. */
+    public static float mergedPower(float a, float b) {
+        return (float) ((a + b) * Config.forms().mergePowerMultiplier);
+    }
+
+    /** Everything this player could become right now: their own forms, and (with friends nearby) team forms. */
+    public static List<Option> options(ServerPlayerEntity p) {
+        List<Option> out = new ArrayList<>();
+        check(p).avail().forEach((form, power) -> out.add(new Option(form, power, false)));
+        if (Config.forms().teamEnabled) {
+            TeamSuper.groupForms(p).forEach((form, power) -> out.add(new Option(form, power, true)));
         }
-        return new Eligibility(best, n, bestPower, g);
+        return out;
+    }
+
+    /** Picked on the form wheel (or the only option). */
+    public static void choose(ServerPlayerEntity p, int form, int form2, boolean team) {
+        if (isTransformingOrActive(p)) return;
+        if (form2 == form || (form2 != NONE && !Config.forms().mergeEnabled)) form2 = NONE;
+        if (team) {
+            if (!TeamSuper.tryStart(p, form, form2)) fail(p, "message.chaossuper.team.failed");
+        } else {
+            tryTransform(p, false, form, form2);
+        }
     }
 
     public static int countRings(ServerPlayerEntity p) {
@@ -204,6 +255,12 @@ public final class SuperForms {
         };
     }
 
+    /** Ticks per ring for a form; Neo burns 7x as fast, one step less per emerald colour carried. */
+    private static int burnTicks(int form, int emeralds) {
+        int per = Math.max(1, drainTicks(form));
+        return form == NEO ? Math.max(1, per / Math.max(1, 7 - emeralds)) : per;
+    }
+
     private static int drainTicks(int form) {
         Config.Rings r = Config.rings();
         return switch (form) {
@@ -226,33 +283,53 @@ public final class SuperForms {
             revert(p, "message.chaossuper.revert");
             return;
         }
-        // can't go (properly) Super alone? If the players around you hold the full set between you, call a Team Super
-        Eligibility solo = check(p);
-        if (Config.forms().teamEnabled && (solo.form() == NONE || solo.form() == HYPER) && TeamSuper.tryStart(p)) return;
-        tryTransform(p, false, -1);
+        List<Option> opts = options(p);
+        if (opts.size() == 1) {
+            choose(p, opts.get(0).form(), NONE, opts.get(0).team());
+        } else if (opts.size() > 1 && ServerPlayNetworking.canSend(p, Net.FormChoicesPayload.ID)) {
+            // several forms on offer: let them pick on the form wheel
+            int[] forms = new int[opts.size()];
+            float[] powers = new float[opts.size()];
+            boolean[] team = new boolean[opts.size()];
+            for (int i = 0; i < opts.size(); i++) {
+                forms[i] = opts.get(i).form();
+                powers[i] = opts.get(i).power();
+                team[i] = opts.get(i).team();
+            }
+            ServerPlayNetworking.send(p, new Net.FormChoicesPayload(forms, powers, team, Config.forms().mergeEnabled,
+                (float) Config.forms().mergePowerMultiplier));
+        } else {
+            tryTransform(p, false, -1);
+        }
     }
 
     /** Starts one member's part of a Team Super (the TeamSuper class checks everything first). */
-    public static void startTeam(ServerPlayerEntity p, int teamId, Vec3d center, boolean leader, int ticks) {
+    public static void startTeam(ServerPlayerEntity p, int teamId, Vec3d center, boolean leader, int ticks, int form, int form2, float power) {
         State s = STATES.computeIfAbsent(p.getUuid(), u -> new State());
         s.forced = true;
         s.team = teamId;
         s.teamCenter = center;
         s.teamLeader = leader;
-        s.form = SUPER;
+        s.form = form;
+        s.form2 = form2;
         s.emeralds = 7;
-        s.power = (float) Config.forms().teamPower;
+        s.power = power * (float) Config.forms().teamPower;
         s.drainTimer = 0;
         s.lastPos = p.getPos();
         s.transforming = true;
         s.transformLeft = ticks;
-        p.addStatusEffect(new StatusEffectInstance(ModEffects.TRANSFORMING, ticks + 5, 0, true, false, true));
+        p.addStatusEffect(new StatusEffectInstance(ModEffects.TRANSFORMING, ticks + 5, form - 1, true, false, true));
         Net.sendAction(p, Net.ACTION_TRANSFORM, ticks);
         sync(p);
     }
 
     /** @param force skip ring/emerald checks (commands); @param forceForm a form to use, or -1 for automatic */
     public static boolean tryTransform(ServerPlayerEntity p, boolean force, int forceForm) {
+        return tryTransform(p, force, forceForm, NONE);
+    }
+
+    /** @param form2 a second form to merge with the first (NONE for a single form) */
+    public static boolean tryTransform(ServerPlayerEntity p, boolean force, int forceForm, int form2) {
         Config.Forms f = Config.forms();
         if (!force) {
             if (!f.superEnabled) return fail(p, "message.chaossuper.disabled");
@@ -265,7 +342,17 @@ public final class SuperForms {
         Eligibility e = check(p);
         int form = forceForm >= 0 ? forceForm : e.form();
         float power = e.power();
-        if (forceForm >= 0) power = switch (forceForm) {
+        if (!force && forceForm >= 0) {
+            // a form picked on the wheel: it must really be available
+            Float pw = e.avail().get(forceForm);
+            if (pw == null) return fail(p, "message.chaossuper.form_unavailable");
+            power = pw;
+            if (form2 != NONE) {
+                Float pw2 = e.avail().get(form2);
+                if (pw2 == null) return fail(p, "message.chaossuper.form_unavailable");
+                power = mergedPower(pw, pw2);
+            }
+        } else if (forceForm >= 0) power = switch (forceForm) {
             case HYPER -> e.form() == HYPER ? e.power() : (float) f.hyperMaxPower;
             case MASTER -> (float) f.masterPower;
             case BURNING -> (float) f.burningPower;
@@ -278,13 +365,16 @@ public final class SuperForms {
             if (force) { form = SUPER; power = 1f; }
             else return fail(p, e.emeralds() == 0 && !e.gems().master ? "message.chaossuper.no_emeralds" : "message.chaossuper.not_enough_emeralds");
         }
-        if (!force && !freeRings(p) && countRings(p) < minRings(form)) {
-            p.sendMessage(Text.translatable("message.chaossuper.need_rings", minRings(form)).formatted(Formatting.GOLD), true);
+        int need = minRings(form) + (form2 != NONE ? minRings(form2) : 0);
+        if (!force && !freeRings(p) && countRings(p) < need) {
+            p.sendMessage(Text.translatable("message.chaossuper.need_rings", need).formatted(Formatting.GOLD), true);
             return false;
         }
         State s = STATES.computeIfAbsent(p.getUuid(), u -> new State());
         s.forced = force;
         s.form = form;
+        s.form2 = form == NONE ? NONE : form2;
+        s.team = -1;
         s.emeralds = e.emeralds();
         s.power = power;
         s.drainTimer = 0;
@@ -333,26 +423,36 @@ public final class SuperForms {
         updateFlight(p, s, true);
         ChaosSuper.grant(p, name(s.form));
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 1.0f, s.form == HYPER ? 1.7f : 1.4f);
-        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, s.form == OMEGA ? 1.5f : 0.5f, 1.8f);
-        if (s.form == OMEGA) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 2f, 0.6f);
-        if (s.form == BURNING) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 1.5f, 0.8f);
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, s.has(OMEGA) ? 1.5f : 0.5f, 1.8f);
+        if (s.has(OMEGA)) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 2f, 0.6f);
+        if (s.has(BURNING)) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 1.5f, 0.8f);
         w.spawnParticles(ParticleTypes.FLASH, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
-        w.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), s.form == OMEGA ? 300 : 80, 0.2, 0.4, 0.2, s.form == OMEGA ? 1.2 : 0.5);
-        if (s.form == BURNING) w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 120, 0.3, 0.6, 0.3, 0.3);
-        if (s.form == OMEGA) w.spawnParticles(ParticleTypes.SONIC_BOOM, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
-        if (s.form == DARK) {
+        w.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), s.has(OMEGA) ? 300 : 80, 0.2, 0.4, 0.2, s.has(OMEGA) ? 1.2 : 0.5);
+        if (s.has(BURNING)) w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 120, 0.3, 0.6, 0.3, 0.3);
+        if (s.has(OMEGA)) w.spawnParticles(ParticleTypes.SONIC_BOOM, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
+        if (s.has(DARK)) {
             w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.PLAYERS, 0.6f, 1.6f);
             w.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.7, 0.4, 0.2);
         }
-        if (s.form == NEO) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.2f, 2f);
-        p.sendMessage(Text.translatable(s.team >= 0 ? "message.chaossuper.team_super" : "message.chaossuper." + name(s.form), Math.round(s.power * 100))
-            .formatted(color(s.form), Formatting.BOLD), true);
+        if (s.has(NEO)) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.2f, 2f);
+        Text title = s.form2 != NONE
+            ? Text.translatable("message.chaossuper.merged", Text.translatable("form.chaossuper." + name(s.form)), Text.translatable("form.chaossuper." + name(s.form2)))
+            : Text.translatable(s.team >= 0 ? "message.chaossuper.team_super" : "message.chaossuper." + name(s.form), Math.round(s.power * 100));
+        if (s.team >= 0 && s.form2 != NONE) title = Text.translatable("message.chaossuper.team_merged", title);
+        p.sendMessage(title.copy().formatted(color(s.form), Formatting.BOLD), true);
         if (s.team >= 0) ChaosSuper.grant(p, "team");
         sync(p);
     }
 
     /** The Figura/automation trigger: chaossuper:super_form, amplifier = form - 1 (super 0, hyper 1, master 2, burning 3, omega 4). */
     private static void applyFormEffect(ServerPlayerEntity p, State s) {
+        StatusEffectInstance m = p.getStatusEffect(ModEffects.MERGED_FORM);
+        if (s.form2 == NONE) {
+            if (m != null) p.removeStatusEffect(ModEffects.MERGED_FORM);
+        } else if (m == null || m.getAmplifier() != s.form2 - 1) {
+            p.removeStatusEffect(ModEffects.MERGED_FORM);
+            p.addStatusEffect(new StatusEffectInstance(ModEffects.MERGED_FORM, StatusEffectInstance.INFINITE, s.form2 - 1, true, false, false));
+        }
         StatusEffectInstance cur = p.getStatusEffect(ModEffects.SUPER_FORM);
         if (cur != null && cur.getAmplifier() == s.form - 1) return;
         p.removeStatusEffect(ModEffects.SUPER_FORM);
@@ -364,6 +464,7 @@ public final class SuperForms {
         if (s == null) return;
         removeAttributes(p);
         p.removeStatusEffect(ModEffects.SUPER_FORM);
+        p.removeStatusEffect(ModEffects.MERGED_FORM);
         p.removeStatusEffect(ModEffects.TRANSFORMING);
         if (s.gaveFlight && !p.isCreative() && !p.isSpectator()) {
             PlayerAbilities a = p.getAbilities();
@@ -383,7 +484,7 @@ public final class SuperForms {
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 1.2f, 1.2f);
         w.spawnParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.5, 0.3, 0.05);
         if (messageKey != null) p.sendMessage(Text.translatable(messageKey).formatted(Formatting.GRAY), true);
-        sendForm(p, NONE, false, 0, 0f, 0);
+        sendForm(p, NONE, NONE, false, 0, 0f, 0);
         if (s.team >= 0) TeamSuper.left(p, s.team);
     }
 
@@ -485,7 +586,7 @@ public final class SuperForms {
             tickTeamTransform(p, s, w);
             return;
         }
-        int total = Math.max(1, Config.forms().transformTicks * (s.form == OMEGA ? 2 : 1));
+        int total = Math.max(1, Config.forms().transformTicks * (s.has(OMEGA) ? 2 : 1));
         float t = 1f - s.transformLeft / (float) total;
         p.setVelocity(0, 0.06 * (1 - t), 0);
         p.velocityModified = true;
@@ -494,7 +595,7 @@ public final class SuperForms {
         int shown = s.form == HYPER ? Math.max(1, s.emeralds) : 7;
         for (int i = 0; i < shown; i++) {
             EmeraldColor c = EmeraldColor.values()[i];
-            Vector3f col = s.form == BURNING ? new Vector3f(1f, 0.45f + 0.07f * i, 0.1f)
+            Vector3f col = s.has(BURNING) ? new Vector3f(1f, 0.45f + 0.07f * i, 0.1f)
                 : s.form == MASTER ? new Vector3f(0.2f, 1f, 0.4f) : new Vector3f(c.r(), c.g(), c.b());
             double ang = t * 14.0 + i * (Math.PI * 2 / shown);
             double x = p.getX() + Math.cos(ang) * radius, z = p.getZ() + Math.sin(ang) * radius;
@@ -502,9 +603,9 @@ public final class SuperForms {
             if ((s.transformLeft + i) % 3 == 0) w.spawnParticles(new DustParticleEffect(col, 1.0f), x, y, z, 1, 0, 0, 0, 0);
         }
         if (s.transformLeft % 6 == 0) {
-            w.spawnParticles(s.form == BURNING ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 3, 0.3, 0.6, 0.3, 0.15);
+            w.spawnParticles(s.has(BURNING) ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 3, 0.3, 0.6, 0.3, 0.15);
         }
-        if (s.form == OMEGA && s.transformLeft % 10 == 0) {
+        if (s.has(OMEGA) && s.transformLeft % 10 == 0) {
             w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 25, 1.5, 1.5, 1.5, 0.4);
             w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.PLAYERS, 1f, 0.5f + t);
         }
@@ -550,7 +651,7 @@ public final class SuperForms {
         ServerWorld w = p.getServerWorld();
         updateFlight(p, s, false);
         p.fallDistance = 0;
-        if (pw.fireImmune || s.form == BURNING) p.extinguish();
+        if (pw.fireImmune || s.has(BURNING)) p.extinguish();
         if (pw.waterBreathing) p.setAir(p.getMaxAir());
         if (p.age % 20 == 0) {
             applyFormEffect(p, s);
@@ -570,8 +671,12 @@ public final class SuperForms {
         // rings
         boolean inBattle = Compat.turnbattle && Compat.inBattle(p);
         if (!freeRings(p) && !(inBattle && Config.get().compat.turnbattlePauseDrainInBattle)) {
-            int per = drainTicks(s.form);
-            if (s.form == NEO) per = Math.max(1, per / Math.max(1, 7 - s.emeralds)); // 7x the burn, less per emerald carried
+            int per = burnTicks(s.form, s.emeralds);
+            if (s.form2 != NONE) {
+                // merged: both forms burn at once
+                int per2 = burnTicks(s.form2, s.emeralds);
+                per = (int) Math.max(1, Math.round(1.0 / (1.0 / per + 1.0 / per2)));
+            }
             if (Config.get().compat.turnbattleDarkWorldBonus && Compat.isDarkWorld(w.getRegistryKey())) per *= 2;
             if (++s.drainTimer >= Math.max(1, per)) {
                 s.drainTimer = 0;
@@ -594,10 +699,20 @@ public final class SuperForms {
                     revert(p, "message.chaossuper.lost_emeralds");
                     return;
                 }
-                if (e.form() != s.form || Math.abs(e.power() - s.power) > 1e-3 || e.emeralds() != s.emeralds) {
+                // keep the form you picked while you can; if you lose what it needs, drop to the best you still have
+                Float kept = e.avail().get(s.form);
+                Float kept2 = s.form2 != NONE ? e.avail().get(s.form2) : null;
+                int newForm, newForm2 = NONE;
+                float newPower;
+                if (kept != null && kept2 != null) { newForm = s.form; newForm2 = s.form2; newPower = mergedPower(kept, kept2); }
+                else if (kept != null) { newForm = s.form; newPower = kept; }
+                else if (kept2 != null) { newForm = s.form2; newPower = kept2; }
+                else { newForm = e.form(); newPower = e.power(); }
+                if (newForm != s.form || newForm2 != s.form2 || Math.abs(newPower - s.power) > 1e-3 || e.emeralds() != s.emeralds) {
                     int old = s.form;
-                    s.form = e.form();
-                    s.power = e.power();
+                    s.form = newForm;
+                    s.form2 = newForm2;
+                    s.power = newPower;
                     s.emeralds = e.emeralds();
                     applyAttributes(p, s);
                     applyFormEffect(p, s);
@@ -639,15 +754,15 @@ public final class SuperForms {
 
     private static void aura(ServerPlayerEntity p, State s, ServerWorld w) {
         if (p.age % 2 != 0) return;
-        Vector3f col = auraColor(s.form, p.age);
-        float size = s.form == OMEGA ? 1.6f : 1.0f;
-        w.spawnParticles(new DustParticleEffect(col, size * 0.8f), p.getX(), p.getY() + 1, p.getZ(), s.form == OMEGA ? 5 : 2, 0.4, 0.7, 0.4, 0);
+        Vector3f col = auraColor(s.form2 != NONE && (p.age / 10) % 2 == 1 ? s.form2 : s.form, p.age);
+        float size = s.has(OMEGA) ? 1.6f : 1.0f;
+        w.spawnParticles(new DustParticleEffect(col, size * 0.8f), p.getX(), p.getY() + 1, p.getZ(), s.has(OMEGA) ? 5 : 2, 0.4, 0.7, 0.4, 0);
         if (s.speed > 0.5) w.spawnParticles(new DustParticleEffect(col, 1.2f), p.getX(), p.getY() + 0.9, p.getZ(), 2, 0.1, 0.3, 0.1, 0);
-        if (s.form == BURNING) {
+        if (s.has(BURNING)) {
             w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 0.8, p.getZ(), 3, 0.3, 0.6, 0.3, 0.01);
             if (s.speed > 0.4) w.spawnParticles(ParticleTypes.LAVA, p.getX(), p.getY() + 0.5, p.getZ(), 1, 0.2, 0.2, 0.2, 0);
         }
-        if (s.form == DARK) {
+        if (s.has(DARK)) {
             w.spawnParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 0.9, p.getZ(), 2, 0.3, 0.6, 0.3, 0.01);
             if (p.age % 14 == 0) {
                 // black lightning: a jagged dark streak up the body
@@ -661,10 +776,10 @@ public final class SuperForms {
                 w.spawnParticles(new DustParticleEffect(new Vector3f(0.6f, 0.2f, 1f), 0.8f), x, y, z, 4, 0.1, 0.1, 0.1, 0);
             }
         }
-        if (s.form == NEO && p.age % 4 == 0) {
+        if (s.has(NEO) && p.age % 4 == 0) {
             w.spawnParticles(ParticleTypes.GLOW, p.getX(), p.getY() + 1, p.getZ(), 1, 0.4, 0.6, 0.4, 0);
         }
-        if (s.form == OMEGA && p.age % 6 == 0) {
+        if (s.has(OMEGA) && p.age % 6 == 0) {
             w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.6, 0.9, 0.6, 0.05);
             w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 6, 0.5, 0.8, 0.5, 0.2);
         }
@@ -707,7 +822,7 @@ public final class SuperForms {
             State s = STATES.get(sp.getUuid());
             if (s != null && s.active()) {
                 amount *= (float) (1 + (Config.power().damageDealtMultiplier - 1) * s.power);
-                if (s.form == BURNING || s.form == OMEGA) target.setOnFireFor(s.form == OMEGA ? 8 : 5);
+                if (s.has(BURNING) || s.has(OMEGA)) target.setOnFireFor(s.has(OMEGA) ? 8 : 5);
             }
         }
         if (target instanceof ServerPlayerEntity tp && !bypasses(source)) {
@@ -724,7 +839,7 @@ public final class SuperForms {
         if (s == null || bypasses(source)) return true;
         if (s.transforming) return !Config.forms().invulnerableWhileTransforming;
         if (s.form == NONE) return true;
-        if ((Config.power().fireImmune || s.form == BURNING) && source.isIn(DamageTypeTags.IS_FIRE)) return false;
+        if ((Config.power().fireImmune || s.has(BURNING)) && source.isIn(DamageTypeTags.IS_FIRE)) return false;
         if (source.isIn(DamageTypeTags.IS_FALL)) return false;
         return takenFactor(s.power) > 1e-4;
     }
@@ -733,12 +848,12 @@ public final class SuperForms {
 
     public static void sync(ServerPlayerEntity p) {
         State s = STATES.get(p.getUuid());
-        if (s == null) sendForm(p, NONE, false, 0, 0f, 0);
-        else sendForm(p, s.form, s.transforming, s.emeralds, s.power, s.transformLeft);
+        if (s == null) sendForm(p, NONE, NONE, false, 0, 0f, 0);
+        else sendForm(p, s.form, s.form2, s.transforming, s.emeralds, s.power, s.transformLeft);
     }
 
-    private static void sendForm(ServerPlayerEntity p, int form, boolean transforming, int emeralds, float power, int left) {
-        Net.FormPayload payload = new Net.FormPayload(p.getId(), form, transforming, emeralds, power, left);
+    private static void sendForm(ServerPlayerEntity p, int form, int form2, boolean transforming, int emeralds, float power, int left) {
+        Net.FormPayload payload = new Net.FormPayload(p.getId(), form, form2, transforming, emeralds, power, left);
         if (ServerPlayNetworking.canSend(p, Net.FormPayload.ID)) ServerPlayNetworking.send(p, payload);
         for (ServerPlayerEntity other : PlayerLookup.tracking(p)) {
             if (other != p && ServerPlayNetworking.canSend(other, Net.FormPayload.ID)) ServerPlayNetworking.send(other, payload);
@@ -763,7 +878,7 @@ public final class SuperForms {
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> {
             STATES.remove(newP.getUuid());
-            sendForm(newP, NONE, false, 0, 0f, 0);
+            sendForm(newP, NONE, NONE, false, 0, 0f, 0);
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((p, from, to) -> {
             State s = STATES.get(p.getUuid());
@@ -779,7 +894,7 @@ public final class SuperForms {
             if (tracked instanceof ServerPlayerEntity sp) {
                 State s = STATES.get(sp.getUuid());
                 if (s != null && ServerPlayNetworking.canSend(player, Net.FormPayload.ID)) {
-                    ServerPlayNetworking.send(player, new Net.FormPayload(sp.getId(), s.form, s.transforming, s.emeralds, s.power, s.transformLeft));
+                    ServerPlayNetworking.send(player, new Net.FormPayload(sp.getId(), s.form, s.form2, s.transforming, s.emeralds, s.power, s.transformLeft));
                 }
             }
         });

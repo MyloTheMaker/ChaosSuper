@@ -16,6 +16,8 @@ public final class ModEffects {
 
     public static RegistryEntry<StatusEffect> SUPER_FORM;
     public static RegistryEntry<StatusEffect> TRANSFORMING;
+    /** Hidden: when two forms are merged, the second one (same amplifiers as super_form). */
+    public static RegistryEntry<StatusEffect> MERGED_FORM;
     /** Hidden: amplifier = personality (0 speedy, 1 clever, 2 tough, 3 edgy, 4 kind, 5 fiery, 6 psychic, 7 sly,
      * 8 easygoing, 9 mechanical, 10 copycat). A Copycat shows what it's copying. */
     public static RegistryEntry<StatusEffect> PERSONALITY;
@@ -36,6 +38,7 @@ public final class ModEffects {
     public static void init() {
         SUPER_FORM = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("super_form"), new FormEffect(0xFFD23C));
         TRANSFORMING = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("transforming"), new FormEffect(0xFFFFFF));
+        MERGED_FORM = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("merged_form"), new FormEffect(0xFF66CC));
         PERSONALITY = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("personality"), new FormEffect(0x55CCFF));
     }
 }

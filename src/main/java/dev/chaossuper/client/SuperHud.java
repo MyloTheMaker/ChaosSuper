@@ -97,7 +97,10 @@ public final class SuperHud {
             String label;
             int col;
             if (f.transforming()) { label = "TRANSFORMING..."; col = 0xFFFFFFFF; }
-            else {
+            else if (f.merged()) {
+                label = (FormWheelScreen.label(f.form()) + " + " + FormWheelScreen.label(f.form2())).toUpperCase();
+                col = 0xFF000000 | SuperAuraFeature.formColor(f, now);
+            } else {
                 label = switch (f.form()) {
                     case dev.chaossuper.power.SuperForms.HYPER -> "HYPER  " + Math.round(f.power() * 100) + "%";
                     case dev.chaossuper.power.SuperForms.MASTER -> "MASTER SUPER";

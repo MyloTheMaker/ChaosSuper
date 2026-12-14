@@ -39,11 +39,14 @@ public final class TeamSuper {
         final Set<UUID> invited = new LinkedHashSet<>();
         final Set<UUID> joined = new LinkedHashSet<>();
         final long expires;
+        final int form, form2;
 
-        Invite(int id, UUID leader, long expires) {
+        Invite(int id, UUID leader, long expires, int form, int form2) {
             this.id = id;
             this.leader = leader;
             this.expires = expires;
+            this.form = form;
+            this.form2 = form2;
         }
     }
 
@@ -65,15 +68,23 @@ public final class TeamSuper {
         return inviteOf(p) != null;
     }
 
-    private static boolean fullSet(List<ServerPlayerEntity> members) {
+    /** The forms a group's combined gems allow (Neo is personal, so never a team form). */
+    private static java.util.LinkedHashMap<Integer, Float> forms(List<ServerPlayerEntity> members) {
         GemInventory all = new GemInventory();
         for (ServerPlayerEntity m : members) all.addAll(GemInventory.of(m));
-        return all.chaosCount(Config.forms().allowMixedSets) >= 7;
+        return SuperForms.forms(all, false);
     }
 
-    /** Pressed Super without the set: invite everyone nearby if the group holds all seven between them. */
-    public static boolean tryStart(ServerPlayerEntity leader) {
-        server = leader.getServer();
+    private static Float power(List<ServerPlayerEntity> members, int form, int form2) {
+        var f = forms(members);
+        Float a = f.get(form);
+        if (a == null) return null;
+        if (form2 == SuperForms.NONE) return a;
+        Float b = f.get(form2);
+        return b == null ? null : SuperForms.mergedPower(a, b);
+    }
+
+    private static List<ServerPlayerEntity> nearby(ServerPlayerEntity leader) {
         double r = Config.forms().teamRange;
         List<ServerPlayerEntity> near = new ArrayList<>();
         for (ServerPlayerEntity o : leader.getServerWorld().getPlayers()) {
@@ -82,8 +93,21 @@ public final class TeamSuper {
             if (o != leader && inviteOf(o) != null) continue;
             near.add(o);
         }
-        if (near.size() < 2 || !fullSet(near)) return false;
-        Invite inv = new Invite(nextId++, leader.getUuid(), now + Config.forms().teamInviteSeconds * 20L);
+        return near;
+    }
+
+    /** Team forms on offer to this player (empty when nobody's around). */
+    public static java.util.Map<Integer, Float> groupForms(ServerPlayerEntity leader) {
+        List<ServerPlayerEntity> near = nearby(leader);
+        return near.size() < 2 ? java.util.Map.of() : forms(near);
+    }
+
+    /** Invite everyone nearby to transform together into a form (or a merged pair) their combined gems allow. */
+    public static boolean tryStart(ServerPlayerEntity leader, int form, int form2) {
+        server = leader.getServer();
+        List<ServerPlayerEntity> near = nearby(leader);
+        if (near.size() < 2 || power(near, form, form2) == null) return false;
+        Invite inv = new Invite(nextId++, leader.getUuid(), now + Config.forms().teamInviteSeconds * 20L, form, form2);
         for (ServerPlayerEntity o : near) inv.invited.add(o.getUuid());
         inv.joined.add(leader.getUuid());
         INVITES.put(inv.id, inv);
@@ -95,7 +119,10 @@ public final class TeamSuper {
             if (o == leader) {
                 o.sendMessage(Text.translatable("message.chaossuper.team.waiting", near.size() - 1).formatted(Formatting.YELLOW), true);
             } else {
-                o.sendMessage(Text.translatable("message.chaossuper.team.invite", leader.getDisplayName(), Config.forms().teamInviteSeconds)
+                Text formName = form2 == SuperForms.NONE ? Text.translatable("form.chaossuper." + SuperForms.name(form))
+                    : Text.translatable("message.chaossuper.merged", Text.translatable("form.chaossuper." + SuperForms.name(form)),
+                        Text.translatable("form.chaossuper." + SuperForms.name(form2)));
+                o.sendMessage(Text.translatable("message.chaossuper.team.invite", leader.getDisplayName(), formName, Config.forms().teamInviteSeconds)
                     .formatted(Formatting.YELLOW).append(" ").append(join), false);
                 o.getServerWorld().playSound(null, o.getX(), o.getY(), o.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1f, 1.5f);
             }
@@ -136,7 +163,8 @@ public final class TeamSuper {
             members.add(m);
         }
         ServerPlayerEntity leader = server.getPlayerManager().getPlayer(inv.leader);
-        if (members.size() < 2 || !fullSet(members)) {
+        Float teamPower = power(members, inv.form, inv.form2);
+        if (members.size() < 2 || teamPower == null) {
             for (ServerPlayerEntity m : members) m.sendMessage(Text.translatable("message.chaossuper.team.failed").formatted(Formatting.RED), true);
             if (leader != null && !members.contains(leader)) leader.sendMessage(Text.translatable("message.chaossuper.team.failed").formatted(Formatting.RED), true);
             return;
@@ -153,7 +181,7 @@ public final class TeamSuper {
             if (v.squaredDistanceTo(center) < 128 * 128 && ServerPlayNetworking.canSend(v, Net.TeamPayload.ID)) ServerPlayNetworking.send(v, payload);
         }
         w.playSound(null, center.x, center.y, center.z, SoundEvents.BLOCK_CONDUIT_ACTIVATE, SoundCategory.PLAYERS, 2f, 0.7f);
-        for (ServerPlayerEntity m : members) SuperForms.startTeam(m, inv.id, center, m == lead, ticks);
+        for (ServerPlayerEntity m : members) SuperForms.startTeam(m, inv.id, center, m == lead, ticks, inv.form, inv.form2, teamPower);
     }
 
     /** The team stays Super only while it sticks together and still holds the full set. */
@@ -177,7 +205,8 @@ public final class TeamSuper {
                     stay.add(m);
                 }
             }
-            if (stay.size() >= 1 && !fullSet(stay)) {
+            SuperForms.State st = stay.isEmpty() ? null : SuperForms.get(stay.get(0));
+            if (st != null && power(stay, st.form, st.form2) == null) {
                 for (ServerPlayerEntity m : stay) SuperForms.revert(m, "message.chaossuper.team.split");
             }
         }

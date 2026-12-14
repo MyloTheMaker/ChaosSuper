@@ -2,6 +2,7 @@
   ChaosSuper puts status effects on you that this script reads:
     chaossuper:super_form    while transformed; amplifier = form   (0 super, 1 hyper, 2 master, 3 burning, 4 omega, 5 dark, 6 neo)
     chaossuper:transforming  during the transformation animation   (same amplifiers)
+    chaossuper:merged_form   hidden, when two forms are merged; amplifier = the second form (same numbers)
     chaossuper:personality   always, hidden; amplifier = personality (see PERSONALITIES; a Copycat shows its copy)
   Effects are only visible to you, so the host reads them and pings the result to everyone.
 
@@ -19,7 +20,7 @@ local FORM_PARTICLE = {super = "minecraft:end_rod", hyper = "minecraft:glow", ma
                        burning = "minecraft:flame", omega = "minecraft:reverse_portal", dark = "minecraft:smoke", neo = "minecraft:glow"}
 
 -- state everyone knows (set by pings)
-local state = {form = "none", transforming = false, personality = "none"}
+local state = {form = "none", form2 = "none", transforming = false, personality = "none"}
 
 -- ---------------------------------------------------------------- helpers
 local function bone(name)
@@ -39,14 +40,15 @@ local function particle(id, pos, vel)
 end
 
 -- ---------------------------------------------------------------- what to do (edit these!)
-local function ON_FORM(form, transforming)
-  show("SuperQuills", form == "super" or form == "master")
-  show("HyperQuills", form == "hyper")
-  show("MasterAura", form == "master")
-  show("BurningFlames", form == "burning")
-  show("OmegaWings", form == "omega")
-  show("DarkQuills", form == "dark")
-  show("NeoVisor", form == "neo")
+local function ON_FORM(form, transforming, form2)
+  local function is(f) return form == f or form2 == f end
+  show("SuperQuills", is("super") or is("master"))
+  show("HyperQuills", is("hyper"))
+  show("MasterAura", is("master"))
+  show("BurningFlames", is("burning"))
+  show("OmegaWings", is("omega"))
+  show("DarkQuills", is("dark"))
+  show("NeoVisor", is("neo"))
   if transforming then anim("transform", true) end
   if form ~= "none" and not transforming then anim("super_idle", true) else anim("super_idle", false) end
 end
@@ -63,7 +65,8 @@ local function nameplateText()
   local name = player:getName()
   local parts = {{text = name}}
   if state.form ~= "none" then
-    table.insert(parts, {text = " \u{2726} " .. (state.transforming and "..." or state.form:upper()), color = FORM_COLOR[state.form], bold = true})
+    local label = state.form:upper() .. (state.form2 ~= "none" and (" + " .. state.form2:upper()) or "")
+    table.insert(parts, {text = " \u{2726} " .. (state.transforming and "..." or label), color = FORM_COLOR[state.form], bold = true})
   end
   if state.personality ~= "none" then
     table.insert(parts, {text = " [" .. state.personality .. "]", color = "gray"})
@@ -72,11 +75,11 @@ local function nameplateText()
 end
 
 -- ---------------------------------------------------------------- syncing (host reads effects, pings everyone)
-function pings.chaos(form, transforming, personality)
+function pings.chaos(form, transforming, personality, form2)
   local was = state.form
-  state.form, state.transforming, state.personality = form, transforming, personality
+  state.form, state.transforming, state.personality, state.form2 = form, transforming, personality, form2 or "none"
   if was ~= "none" and form == "none" then ON_REVERT() end
-  ON_FORM(form, transforming)
+  ON_FORM(form, transforming, state.form2)
   ON_PERSONALITY(personality)
   nameplate.ENTITY:setText(nameplateText())
 end
@@ -86,26 +89,28 @@ local resync = 0
 function events.tick()
   if not player:isLoaded() then return end
   if host:isHost() then
-    local form, transforming, personality = "none", false, "none"
+    local form, transforming, personality, form2 = "none", false, "none", "none"
     for _, e in ipairs(player:getStatusEffects()) do
       local n = tostring(e.name)
       if n:find("super_form") then form = FORMS[e.amplifier] or "super" end
       if n:find("chaossuper.transforming") or n:find("chaossuper:transforming") then transforming = true; form = FORMS[e.amplifier] or form end
       if n:find("chaossuper.personality") or n:find("chaossuper:personality") then personality = PERSONALITIES[e.amplifier] or "none" end
+      if n:find("merged_form") then form2 = FORMS[e.amplifier] or "none" end
     end
-    local key = form .. tostring(transforming) .. personality
+    local key = form .. form2 .. tostring(transforming) .. personality
     resync = resync + 1
     -- ping on change, and re-send every 10 s so people who join later see you right
     if key ~= last or resync >= 200 then
       last, resync = key, 0
-      pings.chaos(form, transforming, personality)
+      pings.chaos(form, transforming, personality, form2)
     end
   end
 
   -- effects everyone sees
   if state.form ~= "none" then
     local pos = player:getPos() + vec(0, 1, 0)
-    local id = FORM_PARTICLE[state.form] or "minecraft:end_rod"
+    local f = (state.form2 ~= "none" and world.getTime() % 20 >= 10) and state.form2 or state.form
+    local id = FORM_PARTICLE[f] or "minecraft:end_rod"
     if world.getTime() % 3 == 0 then
       particle(id, pos + vec(math.random() - 0.5, math.random() * 1.2 - 0.5, math.random() - 0.5))
     end

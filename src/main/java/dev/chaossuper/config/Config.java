@@ -104,6 +104,10 @@ public final class Config {
         /** The team stays Super while everyone stays this close to the group (blocks) and the set is still complete. */
         public double teamKeepRange = 24.0;
         public double teamPower = 1.0;
+        /** Merged forms: with two forms available, pick both on the form wheel (right-click two) to fuse them. */
+        public boolean mergeEnabled = true;
+        /** A merged form's power = (first + second) x this. */
+        public double mergePowerMultiplier = 1.0;
         /** Movement (speed, flight, step) stops scaling past this much power, so Omega stays controllable. */
         public double movementPowerCap = 2.0;
         /** Fewest emeralds Hyper needs. */

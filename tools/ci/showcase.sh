@@ -64,5 +64,8 @@ say "item replace entity Tester weapon.mainhand with chaossuper:personality_quiz
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; shot 13_quiz 1.5
 xdotool click --repeat 1 1; sleep 0.5; key Escape; shot 14_personality_hud 1
 say "chaossuper emeralds Tester true"; sleep 2
+say "clear Tester"; say "chaossuper emeralds Tester chaos"; say "chaossuper emeralds Tester dark"; say "chaossuper emeralds Tester sol"
+say "give Tester chaossuper:ring 99"; sleep 1
+key h; shot 15_form_wheel 1.5; key Escape; sleep 0.5
 say "chaossuper status Tester"
 echo done

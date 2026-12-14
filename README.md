@@ -60,14 +60,31 @@ changes to match.
 | **Neo** | Copycats only, once unlocked (see Personalities); **no emeralds needed**, 70 rings | 100% | burns rings **7× as fast**; every Chaos Emerald colour you carry cuts that by one step (to normal speed at six) |
 | **OMEGA** | both Fractured Emeralds, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
 
+### The form wheel and merged forms
+
+When you press H and more than one form is open to you, a **form wheel** pops up. It shows every form your own gems
+allow, plus **team** versions when other players are nearby. Click a form (or press its number) to become it. The form
+you pick sticks: it won't auto-switch to your strongest one while you're transformed. With only one option, H
+transforms you straight away.
+
+**Merging:** right-click any two forms (both solo, or both team), then click **MERGE** in the centre (or press Enter).
+You become both at once, for example **Dark + Burning**:
+
+- **Power:** the two powers added together (`forms.mergePowerMultiplier`).
+- **Rings:** both forms burn rings at the same time.
+- **Extras:** you get both forms' perks, so Dark + Burning has the black-smoke aura and sets things on fire.
+- **Aura:** alternates between the two colours.
+
 ### Team Super
 
-When you press H and can't go Super yourself, but you and the players within **10 blocks** hold all seven colours
-between you, everyone there is invited. They join by pressing their own Super key or clicking **[Join]** in chat,
+Team transformations work for **any form your group's combined gems allow**: Super, Hyper, Dark, Burning, Master,
+Omega, or a merge of two. If players are within **10 blocks**, the form wheel offers team versions. Pick one and
+everyone there is invited. If your group's gems allow only a single team form and nothing solo, the invite goes out
+straight away. They join by pressing their own Super key or clicking **[Join]** in chat,
 within 10 seconds. Everyone who joins transforms together. Beams of light link each player to the centre of the group
 while the seven emeralds gather overhead, circling wide, then tightening and climbing, until a burst finishes the
-transformation. The team stays Super as long as everyone stays within 24 blocks of the group and you still hold the
-full set between you. Each member needs 20 rings and burns their own. All of this can be changed under `forms.team*`.
+transformation. The team keeps its form as long as everyone stays within 24 blocks of the group and you still hold the
+gems for it between you. Neo is personal, so it can't be a team form. Each member needs 20 rings and burns their own. All of this can be changed under `forms.team*`.
 
 ### True Chaos Emeralds
 
@@ -161,6 +178,9 @@ While you're transformed you have the status effect **`chaossuper:super_form`**.
 | 4 | Omega |
 | 5 | Dark Super |
 | 6 | Neo |
+
+When two forms are merged you also have the hidden **`chaossuper:merged_form`**. Its amplifier is the second form
+(same numbers).
 
 During the transformation animation you have **`chaossuper:transforming`** (same amplifiers). You always have the hidden
 **`chaossuper:personality`**: 0 Speedy, 1 Clever, 2 Tough, 3 Edgy, 4 Kind, 5 Fiery, 6 Psychic, 7 Sly, 8 Easygoing,

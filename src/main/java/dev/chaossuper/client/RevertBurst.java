@@ -39,7 +39,13 @@ public final class RevertBurst {
         ClientState.FormInfo f = ClientState.form(entityId);
         if (e == null || f == null) return;
         List<ItemStack> gems = new ArrayList<>();
-        switch (f.form()) {
+        addGems(gems, f.form(), f);
+        if (f.merged()) addGems(gems, f.form2(), f);
+        BURSTS.add(new Burst(e.getPos().add(0, 1.1, 0), ClientState.ticks, gems, e.age * 0.37f));
+    }
+
+    private static void addGems(List<ItemStack> gems, int form, ClientState.FormInfo f) {
+        switch (form) {
             case SuperForms.HYPER -> {
                 for (int i = 0; i < Math.max(1, Math.min(7, f.emeralds())); i++) gems.add(new ItemStack(ModItems.EMERALDS.get(EmeraldColor.values()[i])));
             }
@@ -61,7 +67,6 @@ public final class RevertBurst {
                 for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.EMERALDS.get(c)));
             }
         }
-        BURSTS.add(new Burst(e.getPos().add(0, 1.1, 0), ClientState.ticks, gems, e.age * 0.37f));
     }
 
     /** Where gem i of a burst is, t ticks in. The Master Emerald (index 0 of a Master burst) goes straight up. */
