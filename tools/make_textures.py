@@ -64,7 +64,7 @@ def save_gem(img, name, hold=70):
 GEM_SPRITES = {}
 for set_id in G.SETS:
     for c in G.COLORS:
-        name = (f"{c}_chaos_emerald" if set_id == "mania" else f"{set_id}_{c}_chaos_emerald")
+        name = (f"{c}_chaos_emerald" if set_id == "chaos" else f"{set_id}_{c}_chaos_emerald")
         GEM_SPRITES[name] = G.set_sprite(set_id, c)
     GEM_SPRITES[f"{set_id}_fractured_emerald"] = G.fractured(set_id)
 for c in G.COLORS:
@@ -78,7 +78,7 @@ m = GEM_SPRITES["master_emerald"]
 
 
 def gem(color, *_):
-    return G.set_sprite("mania", color if isinstance(color, str) else "green")
+    return G.set_sprite("chaos", color if isinstance(color, str) else "green")
 
 
 # ------------------------------------------------------------------ Ring: spins like the classic games (8 frames)
@@ -398,7 +398,7 @@ icon.alpha_composite(big, (36, 34))
 import math
 for i, (name, c) in enumerate(COLORS.items()):
     ang = -math.pi / 2 + i * 2 * math.pi / 7
-    g = G.set_sprite("mania", name).resize((30, 30), Image.NEAREST)
+    g = G.set_sprite("chaos", name).resize((30, 30), Image.NEAREST)
     icon.alpha_composite(g, (int(64 + math.cos(ang) * 46 - 15), int(64 + math.sin(ang) * 46 - 15)))
 save(icon, f"{A}/icon.png")
 
@@ -423,7 +423,7 @@ aura.save(f"{A}/textures/entity/super_aura.png")
 # ------------------------------------------------------------------ status effect icons (18x18)
 EFF = f"{A}/textures/mob_effect"
 os.makedirs(EFF, exist_ok=True)
-for name, src in (("super_form", G.set_sprite("mania", "yellow")), ("transforming", G.set_sprite("mania", "white"))):
+for name, src in (("super_form", G.set_sprite("chaos", "yellow")), ("transforming", G.set_sprite("chaos", "white"))):
     e = Image.new("RGBA", (18, 18))
     e.alpha_composite(src, (1, 1))
     e.save(f"{EFF}/{name}.png")

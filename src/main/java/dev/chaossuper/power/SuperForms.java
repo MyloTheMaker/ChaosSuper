@@ -145,7 +145,7 @@ public final class SuperForms {
         int n = g.chaosCount(f.allowMixedSets);
         int best = NONE;
         float bestPower = 0f;
-        if (f.omegaEnabled && g.fractured.size() >= Math.max(1, f.omegaFracturedRequired)) { best = OMEGA; bestPower = (float) f.omegaPower; }
+        if (f.omegaEnabled && g.fractured.size() >= Math.max(1, Math.min(f.omegaFracturedRequired, dev.chaossuper.item.GemSet.values().length))) { best = OMEGA; bestPower = (float) f.omegaPower; }
         if (f.masterEmeraldGrantsSuper && g.master && f.masterPower > bestPower) { best = MASTER; bestPower = (float) f.masterPower; }
         if (f.burningEnabled && g.sol.size() >= 7 && f.burningPower > bestPower) { best = BURNING; bestPower = (float) f.burningPower; }
         if (f.sevenEmeraldsGrantSuper && n >= 7 && 1f > bestPower) { best = SUPER; bestPower = 1f; }

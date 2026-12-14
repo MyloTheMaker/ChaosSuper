@@ -54,7 +54,7 @@ public class ChaosMenuScreen extends Screen {
                 addDrawableChild(new FloatSlider(col(1), y + 72, 150, "Aura opacity", 0f, 1f, c.auraOpacity, v -> c.auraOpacity = v));
                 toggle(0, y + 96, "Super poses", "Flying, boosting, running, homing, Chaos Control and transformation animations.", () -> c.poses, b -> c.poses = b);
                 toggle(1, y + 96, "Flight lean", "Lean your whole body into the direction you fly.", () -> c.flightLean, b -> c.flightLean = b);
-                toggle(0, y + 120, "Brilliant gems", "Use the brilliant-cut 3D gem for every set in hand and on pedestals (the Adventure set always does).",
+                toggle(0, y + 120, "Brilliant gems", "Chaos Emeralds always use the brilliant-cut 3D gem; this uses it for Sol Emeralds, Time Stones, Fractured Emeralds and the Phantom Ruby too.",
                     () -> c.brilliantForAll, b -> c.brilliantForAll = b);
             }
             case 1 -> {

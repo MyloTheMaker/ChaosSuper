@@ -12,31 +12,29 @@ Put it on the server and on every client.
 
 ## Gems
 
-### Chaos Emeralds: six sets
+### Chaos Emeralds and Dark Chaos Emeralds
 
-There are seven Chaos Emeralds (green, red, blue, yellow, cyan, purple, white), each in six cuts:
+There are two sets of seven (green, red, blue, yellow, cyan, purple, white):
 
-| Set | Look |
-|---|---|
-| **Mania** | the hexagon cut (the original items, ids `green_chaos_emerald`...) |
-| **Classic** | 14×14, bold black outline |
-| **Mega** | 16×16, bright and outlined |
-| **Advance** | 16×16, soft rounded cut |
-| **Adventure** | 22×16 brilliant cut, which also uses the brilliant-cut 3D mesh from `Emerald.bbmodel` |
-| **Grand** | 26×32 large faceted cut |
+- **Chaos Emeralds** (ids `green_chaos_emerald`...): the hexagon sprites.
+- **Dark Chaos Emeralds** (ids `dark_green_chaos_emerald`...): the same gems, drained to a deep violet-black.
 
-All recolours come from the hand-drawn sprites in `tools/sprites/` by swapping hue only. Every pixel keeps its exact
-position, shade and saturation, and black outlines and white highlights stay as drawn. Every gem has a shine that
-sweeps across it every few seconds.
+In 3D (in your hand, on the ground, in item frames, on pedestals and in the transformation orbit) every Chaos and
+Dark Chaos Emerald is the **brilliant-cut gem from `Emerald.bbmodel`**: a 12-sided stone with a flat table, a ring of
+crown facets and a pointed pavilion. Each facet takes a colour from that emerald's own sprite. Inventories and the HUD
+show the 2D sprite. Every gem has a shine that sweeps across it every few seconds.
 
 - **Chaos Ore** (and Deepslate Chaos Ore) is found underground in the Overworld. It also generates in modded
   dimensions, including DeltaItems' Dark World stones. Mine it with an iron pickaxe or better for **Chaos Shards**
   (Fortune works).
-- **Chaos Emerald** (Mania cut) = 4 Chaos Shards + 4 dye of its colour around a vanilla emerald.
-- **Re-cutting**: put any Chaos Emerald in a **stonecutter** to turn it into the same colour in any other set.
-- **Fractured Emerald**: all seven of one set's emeralds, crafted together. There's one per set, so six in all.
+- **Chaos Emerald** = 4 Chaos Shards + 4 dye of its colour around a vanilla emerald.
+- **Dark Chaos Emerald** = a Chaos Emerald of that colour + 4 crying obsidian + 4 ink sacs.
+- **Fractured Emerald**: all seven of a set, crafted together. There are two: **Fractured Chaos Emerald** and
+  **Fractured Dark Chaos Emerald**.
 - **Master Emerald** = 8 Blocks of Chaos Crystal (9 shards each) around a Block of Emerald.
 - **Rings**: 1 gold nugget makes 20 rings. Ring Monitors drop 8–12. With DeltaItems, 1 Dark Dollar makes 10.
+
+Chaos and Dark Chaos Emeralds count together toward the seven for Super (`forms.allowMixedSets`).
 
 ### Artifacts
 
@@ -54,10 +52,10 @@ changes to match.
 | Form | Needs | Power | Extras |
 |---|---|---|---|
 | **Hyper** | 1–6 Chaos Emeralds, 25 rings | 8–50% | rainbow aura |
-| **Super** | all 7 Chaos Emeralds (sets can mix), 50 rings | 100% | gold |
+| **Super** | all 7 Chaos Emeralds (Chaos and Dark can mix), 50 rings | 100% | gold |
 | **Burning Super** | all 7 Sol Emeralds, 50 rings | 125% | everything you hit catches fire; fire and lava can't hurt you |
 | **Master Super** | the Master Emerald, 50 rings | 150% | green aura |
-| **OMEGA** | one Fractured Emerald from every set, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
+| **OMEGA** | both Fractured Emeralds, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
 
 **While transformed:**
 - **Flight**, Sonic-style: you fly where you look, build up speed and glide to a stop. **Sprint to boost.**
@@ -87,9 +85,10 @@ changes to match.
   - Gems on **Emerald Pedestals** float, bob and turn (any gem works, including the Master Emerald).
   - Every gem has a shine sweep.
   - The ring spins, the dash panel's arrows scroll, the monitor's ring spins, and the Master Emerald block pulses.
-- **3D gems**: inventories show the 2D sprite. In your hand, on the ground, in frames and on pedestals, each gem is a
-  3D model shaped from its own sprite. The Adventure set uses the brilliant-cut mesh from `Emerald.bbmodel`, and the
-  menu can switch every set to it.
+- **3D gems**: inventories show the 2D sprite. In your hand, on the ground, in frames and on pedestals, every Chaos
+  and Dark Chaos Emerald is the `Emerald.bbmodel` brilliant cut. Other gems (Sol Emeralds, Time Stones, the Phantom
+  Ruby and the Fractured Emeralds) are 3D models shaped from their own sprites. The menu option "Brilliant gems" puts
+  those on the brilliant cut too.
 
 ## Abilities
 
@@ -172,7 +171,7 @@ It shows your emeralds, rings and form, and has these tabs:
 
 - `/chaossuper status`
 - `/chaossuper super|hyper|master|burning|omega|revert [players]` (op)
-- `/chaossuper emeralds [players] [mania|classic|mega|advance|adventure|grand|fractured|sol|time|artifacts|everything]` (op)
+- `/chaossuper emeralds [players] [chaos|dark|fractured|sol|time|artifacts|everything]` (op)
 - `/chaossuper config [key [value]] | reload` (op)
 
 ## Compat (all optional)

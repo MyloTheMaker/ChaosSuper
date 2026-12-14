@@ -28,7 +28,7 @@ public final class ClientConfig {
         public boolean poses = true;
         /** Lean your whole body into the direction you fly. */
         public boolean flightLean = true;
-        /** Use the brilliant-cut 3D gem (Emerald.bbmodel) for every set, not just the Adventure set. */
+        /** Use the brilliant-cut 3D gem (Emerald.bbmodel) for every gem, not just the Chaos and Dark Chaos Emeralds. */
         public boolean brilliantForAll = false;
         public boolean timeStopOverlay = true;
         // hud

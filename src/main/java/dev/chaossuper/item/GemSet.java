@@ -1,13 +1,11 @@
 package dev.chaossuper.item;
 
-/** The emerald sets: each is the same seven Chaos Emeralds in a different cut. */
+/** The emerald sets: the Chaos Emeralds and the Dark Chaos Emeralds, seven colours each. */
 public enum GemSet {
-    MANIA("mania", true),
-    CLASSIC("classic", false),
-    MEGA("mega", false),
-    ADVANCE("advance", false),
-    ADVENTURE("adventure", false),
-    GRAND("grand", false);
+    /** The Chaos Emeralds (ids "green_chaos_emerald"...). */
+    CHAOS("chaos", true),
+    /** The Dark Chaos Emeralds (ids "dark_green_chaos_emerald"...). */
+    DARK("dark", false);
 
     public final String id;
     /** The original set keeps the item ids it shipped with ("green_chaos_emerald"). */

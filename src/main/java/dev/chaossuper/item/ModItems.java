@@ -25,7 +25,7 @@ public final class ModItems {
     public static final Map<GemSet, GemItem> FRACTURED = new EnumMap<>(GemSet.class);
     public static final Map<EmeraldColor, GemItem> SOL = new EnumMap<>(EmeraldColor.class);
     public static final Map<EmeraldColor, GemItem> TIME_STONES = new EnumMap<>(EmeraldColor.class);
-    /** The Mania set, the "default" Chaos Emeralds. */
+    /** The (normal) Chaos Emeralds. */
     public static final Map<EmeraldColor, GemItem> EMERALDS;
 
     public static final Item RING = add("ring", new Item(new Item.Settings().maxCount(99)));
@@ -41,7 +41,7 @@ public final class ModItems {
             for (EmeraldColor c : EmeraldColor.values()) m.put(c, (GemItem) add(s.emeraldId(c), new GemItem(GemItem.Kind.CHAOS, s, c, gem(Rarity.EPIC))));
             SETS.put(s, m);
         }
-        EMERALDS = SETS.get(GemSet.MANIA);
+        EMERALDS = SETS.get(GemSet.CHAOS);
         for (GemSet s : GemSet.values()) FRACTURED.put(s, (GemItem) add(s.fracturedId(), new GemItem(GemItem.Kind.FRACTURED, s, null, gem(Rarity.EPIC))));
         for (EmeraldColor c : EmeraldColor.values()) SOL.put(c, (GemItem) add(c.name + "_sol_emerald", new GemItem(GemItem.Kind.SOL, null, c, gem(Rarity.EPIC))));
         for (EmeraldColor c : EmeraldColor.values()) TIME_STONES.put(c, (GemItem) add(c.name + "_time_stone", new GemItem(GemItem.Kind.TIME, null, c, gem(Rarity.RARE))));

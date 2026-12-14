@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "chaossuper:item/adventure_fractured_emerald"
-  }
-}

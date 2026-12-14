@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IOI",
+    "OEO",
+    "IOI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:ink_sac"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "E": {
+      "item": "chaossuper:cyan_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:dark_cyan_chaos_emerald",
+    "count": 1
+  }
+}

@@ -2,10 +2,6 @@
   "replace": false,
   "values": [
     "chaossuper:white_chaos_emerald",
-    "chaossuper:classic_white_chaos_emerald",
-    "chaossuper:mega_white_chaos_emerald",
-    "chaossuper:advance_white_chaos_emerald",
-    "chaossuper:adventure_white_chaos_emerald",
-    "chaossuper:grand_white_chaos_emerald"
+    "chaossuper:dark_white_chaos_emerald"
   ]
 }

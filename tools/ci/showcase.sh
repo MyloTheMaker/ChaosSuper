@@ -7,8 +7,8 @@ shot() { sleep "${2:-1}"; import -window root "shots/$1.png" && echo "shot $1"; 
 key() { xdotool search --name "Minecraft" windowactivate --sync key --clearmodifiers "$@" 2>/dev/null || xdotool key "$@"; }
 mkdir -p shots
 
-GEMS=(green_chaos_emerald classic_red_chaos_emerald mega_blue_chaos_emerald advance_yellow_chaos_emerald adventure_cyan_chaos_emerald
-      grand_purple_chaos_emerald grand_fractured_emerald red_sol_emerald phantom_ruby)
+GEMS=(green_chaos_emerald red_chaos_emerald blue_chaos_emerald yellow_chaos_emerald dark_cyan_chaos_emerald
+      dark_purple_chaos_emerald white_chaos_emerald chaos_fractured_emerald master_emerald)
 say "op Tester"; say "gamerule doDaylightCycle false"; say "time set noon"; say "weather clear"; say "gamerule doMobSpawning false"
 say "gamemode survival Tester"
 say "fill -8 99 -8 8 99 12 chaossuper:checkered_soil"; say "fill -8 100 -8 8 110 12 air"; say "fill -8 99 6 8 99 12 chaossuper:shrine_tiles"
@@ -20,18 +20,20 @@ say "setblock 0 100 7 chaossuper:master_emerald"
 say "setblock -2 100 7 chaossuper:yellow_spring"; say "setblock 2 100 7 chaossuper:red_spring"; say "setblock 4 100 6 chaossuper:dash_panel[facing=north]"
 say "setblock -4 100 7 chaossuper:ring_monitor"; say "setblock 5 100 7 chaossuper:goal_sign[face=1]"
 x=-3
-for g in grand_green_chaos_emerald classic_yellow_chaos_emerald mega_red_chaos_emerald adventure_purple_chaos_emerald white_time_stone; do
+for g in dark_green_chaos_emerald cyan_chaos_emerald dark_red_chaos_emerald purple_chaos_emerald red_sol_emerald; do
   say "summon item $x 100.2 5 {Item:{id:\"chaossuper:$g\",count:1},PickupDelay:32767,Age:-32768}"; x=$((x+1))
 done
 say "clear Tester"
 i=0
-for g in grand_red_chaos_emerald classic_green_chaos_emerald mega_cyan_chaos_emerald advance_white_chaos_emerald adventure_blue_chaos_emerald mania_fractured_emerald blue_sol_emerald phantom_ruby ring; do
+for g in red_chaos_emerald dark_blue_chaos_emerald yellow_chaos_emerald dark_white_chaos_emerald cyan_chaos_emerald dark_fractured_emerald blue_sol_emerald phantom_ruby ring; do
   say "item replace entity Tester hotbar.$i with chaossuper:$g"; i=$((i+1))
 done
-say "chaossuper emeralds Tester mania"; say "give Tester chaossuper:ring 99"
+say "chaossuper emeralds Tester chaos"; say "chaossuper emeralds Tester dark"; say "give Tester chaossuper:ring 99"
 say "tp Tester 0.5 100 -1.5 0 25"
 sleep 12
 shot 01_pedestals_and_hand 2
+say "tp Tester 0.5 100.3 1.2 0 18"; shot 01b_pedestal_closeup 2
+say "tp Tester 0.5 100 -1.5 0 25"; sleep 1
 key e; shot 02_inventory_flat_sprites 2; key Escape; sleep 1
 # third-person front view
 key F5; sleep 0.5; key F5

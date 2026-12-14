@@ -47,7 +47,7 @@ public final class Config {
         public boolean masterEmeraldGrantsSuper = true;
         /** Hyper: the partial-set form you get with fewer than seven emeralds. */
         public boolean hyperEnabled = true;
-        /** Chaos Emeralds from different sets (Mania, Classic, Mega...) count together toward the seven. */
+        /** Chaos Emeralds and Dark Chaos Emeralds count together toward the seven. */
         public boolean allowMixedSets = true;
         /** Carrying the Master Emerald gives Master Super, stronger than Super. Its power relative to Super (1.0). */
         public double masterPower = 1.5;
@@ -57,8 +57,8 @@ public final class Config {
         /** Every set's Fractured Emerald gives Omega. */
         public boolean omegaEnabled = true;
         public double omegaPower = 10.0;
-        /** How many different Fractured Emeralds Omega needs (there are 6 sets). */
-        public int omegaFracturedRequired = 6;
+        /** How many different Fractured Emeralds Omega needs (there are 2: Chaos and Dark). */
+        public int omegaFracturedRequired = 2;
         /** Movement (speed, flight, step) stops scaling past this much power, so Omega stays controllable. */
         public double movementPowerCap = 2.0;
         /** Fewest emeralds Hyper needs. */

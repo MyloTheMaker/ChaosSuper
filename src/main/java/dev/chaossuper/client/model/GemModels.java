@@ -3,7 +3,6 @@ package dev.chaossuper.client.model;
 import dev.chaossuper.ChaosSuper;
 import dev.chaossuper.client.ClientConfig;
 import dev.chaossuper.item.GemItem;
-import dev.chaossuper.item.GemSet;
 import dev.chaossuper.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,8 +21,8 @@ import net.minecraft.util.Identifier;
  * <ul>
  *   <li>Inventories and HUD: the flat 2D sprite ({@code item/flat/<gem>}).</li>
  *   <li>Hands, the ground, item frames, pedestals, orbits: a 3D model. Normally the one shaped from the sprite itself
- *   (the item's own model); the Adventure set (and every set, if you turn it on) uses the brilliant-cut mesh from
- *   Emerald.bbmodel instead ({@code gem_brilliant/<gem>}).</li>
+ *   (the item's own model). Every Chaos Emerald and Dark Chaos Emerald (and every other gem, if you turn it on)
+ *   uses the brilliant-cut mesh from Emerald.bbmodel instead ({@code gem_brilliant/<gem>}).</li>
  * </ul>
  */
 public final class GemModels {
@@ -59,7 +58,7 @@ public final class GemModels {
 
     private static boolean brilliant(ItemStack stack) {
         if (!(stack.getItem() instanceof GemItem g)) return false;
-        return g.set == GemSet.ADVENTURE || ClientConfig.v.brilliantForAll;
+        return g.kind == GemItem.Kind.CHAOS || ClientConfig.v.brilliantForAll;
     }
 
     public static BakedModel swap(ItemStack stack, ModelTransformationMode mode, BakedModel model) {

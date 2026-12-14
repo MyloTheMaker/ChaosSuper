@@ -115,7 +115,7 @@ def cube(frm, to, tex, faces="nsewud", uv=None, tint=None):
 
 
 # ------------------------------------------------------------------ items
-for d in (f"{A}/models/item", f"{A}/models/block"):
+for d in (f"{A}/models/item", f"{A}/models/block", f"{D}/recipe", f"{D}/advancement", f"{D}/tags/item"):
     if os.path.isdir(d):
         shutil.rmtree(d)
 item_flat("ring")
@@ -125,7 +125,7 @@ GEMS = {}  # item id -> sprite (frame 0)
 SET_NAMES = {k: v[0] for k, v in G.SETS.items()}
 for set_id in G.SETS:
     for c in COLORS:
-        GEMS[f"{c}_chaos_emerald" if set_id == "mania" else f"{set_id}_{c}_chaos_emerald"] = G.set_sprite(set_id, c)
+        GEMS[f"{c}_chaos_emerald" if set_id == "chaos" else f"{set_id}_{c}_chaos_emerald"] = G.set_sprite(set_id, c)
     GEMS[f"{set_id}_fractured_emerald"] = G.fractured(set_id)
 for c in COLORS:
     GEMS[f"{c}_sol_emerald"] = G.sol_emerald(c)
@@ -389,18 +389,15 @@ shapeless("ring", ["minecraft:gold_nugget"], f"{NS}:ring", 20)
 for c in COLORS:
     shaped(f"{c}_chaos_emerald", ["SDS", "DGD", "SDS"], {"S": f"{NS}:chaos_shard", "D": f"minecraft:{DYES[c]}", "G": "minecraft:emerald"},
            f"{NS}:{c}_chaos_emerald")
-# every set's emerald of a colour can be re-cut into any other set's on a stonecutter
 for c in COLORS:
-    for set_id in G.SETS:
-        target = f"{c}_chaos_emerald" if set_id == "mania" else f"{set_id}_{c}_chaos_emerald"
-        w(f"{D}/recipe/{target}_from_stonecutting.json", {"type": "minecraft:stonecutting", "ingredient": {"tag": f"{NS}:{c}_chaos_emeralds"},
-                                                          "result": {"id": f"{NS}:{target}", "count": 1}})
-    w(f"{D}/tags/item/{c}_chaos_emeralds.json", {"replace": False, "values":
-        [f"{NS}:{c}_chaos_emerald"] + [f"{NS}:{s}_{c}_chaos_emerald" for s in G.SETS if s != "mania"]})
+    w(f"{D}/tags/item/{c}_chaos_emeralds.json", {"replace": False, "values": [f"{NS}:{c}_chaos_emerald", f"{NS}:dark_{c}_chaos_emerald"]})
+    # Dark Chaos Emerald: a Chaos Emerald sealed in crying obsidian and ink
+    shaped(f"dark_{c}_chaos_emerald", ["IOI", "OEO", "IOI"], {"I": "minecraft:ink_sac", "O": "minecraft:crying_obsidian",
+                                                              "E": f"{NS}:{c}_chaos_emerald"}, f"{NS}:dark_{c}_chaos_emerald")
 # a set's seven emeralds fuse into its Fractured Emerald
 for set_id in G.SETS:
     shapeless(f"{set_id}_fractured_emerald",
-              [f"{NS}:{c}_chaos_emerald" if set_id == "mania" else f"{NS}:{set_id}_{c}_chaos_emerald" for c in COLORS],
+              [f"{NS}:{c}_chaos_emerald" if set_id == "chaos" else f"{NS}:{set_id}_{c}_chaos_emerald" for c in COLORS],
               f"{NS}:{set_id}_fractured_emerald")
 # Sol Emeralds: a Chaos Emerald of the colour, steeped in fire
 for c in COLORS:
@@ -474,10 +471,10 @@ adv("hyper", f"{NS}:first_emerald", f"{NS}:cyan_chaos_emerald", "Half the Power,
     {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
 adv("master", f"{NS}:master_emerald", f"{NS}:master_emerald", "Guardian's Might", "Go Master Super with the Master Emerald.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
-adv("fractured", f"{NS}:all_seven", f"{NS}:mania_fractured_emerald", "Shattered", "Fuse a set's seven emeralds into a Fractured Emerald.",
+adv("fractured", f"{NS}:all_seven", f"{NS}:chaos_fractured_emerald", "Shattered", "Fuse a set's seven emeralds into a Fractured Emerald.",
     {s: has(f"{NS}:{s}_fractured_emerald") for s in G.SETS})
 w(f"{D}/advancement/fractured.json", {**json.load(open(f"{D}/advancement/fractured.json")), "requirements": [list(G.SETS)]})
-adv("omega", f"{NS}:fractured", f"{NS}:grand_fractured_emerald", "OMEGA", "Carry every set's Fractured Emerald and go Omega.",
+adv("omega", f"{NS}:fractured", f"{NS}:dark_fractured_emerald", "OMEGA", "Carry every set's Fractured Emerald and go Omega.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("burning", f"{NS}:first_emerald", f"{NS}:red_sol_emerald", "Burning Bright", "Go Burning Super with the seven Sol Emeralds.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
@@ -547,17 +544,16 @@ for c in COLORS:
     L[f"item.chaossuper.{c}_chaos_emerald"] = f"{c.capitalize()} Chaos Emerald"
     L[f"item.chaossuper.{c}_sol_emerald"] = f"{c.capitalize()} Sol Emerald"
     L[f"item.chaossuper.{c}_time_stone"] = f"{c.capitalize()} Time Stone"
-    for set_id, (nm, _, _) in G.SETS.items():
-        if set_id != "mania":
-            L[f"item.chaossuper.{set_id}_{c}_chaos_emerald"] = f"{nm} {c.capitalize()} Chaos Emerald"
-for set_id, (nm, _, _) in G.SETS.items():
-    L[f"item.chaossuper.{set_id}_fractured_emerald"] = f"{nm} Fractured Emerald"
-    L[f"set.chaossuper.{set_id}"] = nm
+    L[f"item.chaossuper.dark_{c}_chaos_emerald"] = f"Dark {c.capitalize()} Chaos Emerald"
+L["item.chaossuper.chaos_fractured_emerald"] = "Fractured Chaos Emerald"
+L["item.chaossuper.dark_fractured_emerald"] = "Fractured Dark Chaos Emerald"
+L["set.chaossuper.chaos"] = "Chaos Emeralds"
+L["set.chaossuper.dark"] = "Dark Chaos Emeralds"
 L.update({
     "item.chaossuper.phantom_ruby": "Phantom Ruby",
-    "tooltip.chaossuper.set": "%s cut",
-    "tooltip.chaossuper.chaos_emerald.use": "Hold one and press Chaos Control (Z). Re-cut into another set on a stonecutter.",
-    "tooltip.chaossuper.fractured_emerald": "A whole set's seven emeralds, fused and cracked. Carry one from every set to go Omega.",
+    "tooltip.chaossuper.set": "%s",
+    "tooltip.chaossuper.chaos_emerald.use": "Hold one and press Chaos Control (Z).",
+    "tooltip.chaossuper.fractured_emerald": "A whole set's seven emeralds, fused and cracked. Carry both Fractured Emeralds to go Omega.",
     "tooltip.chaossuper.fractured_emerald.use": "Omega: ten times the power of Super.",
     "tooltip.chaossuper.sol_emerald": "An emerald from another world, burning with its sun. Carry all seven for Burning Super.",
     "tooltip.chaossuper.sol_emerald.use": "Burning Super sets everything you hit on fire.",

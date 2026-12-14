@@ -18,13 +18,27 @@ HUES = {"green": 125, "red": 358, "blue": 228, "yellow": 52, "cyan": 184, "purpl
 
 # set id -> (display name, source sprite, the colour the source is already in)
 SETS = {
-    "mania": ("Mania", "mania.png", "green"),
-    "classic": ("Classic", "classic.png", "green"),
-    "mega": ("Mega", "mega.png", "green"),
-    "advance": ("Advance", "advance.png", "green"),
-    "adventure": ("Adventure", "adventure.png", "green"),
-    "grand": ("Grand", "grand.png", "blue"),
+    "chaos": ("Chaos", "mania.png", "green"),
+    "dark": ("Dark", "mania.png", "green"),
 }
+
+
+def darken(img):
+    """Dark Chaos Emeralds: the same gem, drained toward a deep violet-black. Shading order is kept, highlights dim."""
+    out = img.copy()
+    p = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = p[x, y]
+            if a == 0:
+                continue
+            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if s < 0.12:  # highlights and outlines -> a cold violet glint
+                nr, ng, nb = colorsys.hsv_to_rgb(0.76, 0.45, 0.12 + 0.55 * v ** 2)
+            else:
+                nr, ng, nb = colorsys.hsv_to_rgb(h, min(1, s * 1.05 + 0.1), 0.05 + 0.45 * v ** 1.6)
+            p[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), a)
+    return out
 
 
 def source(name):
@@ -69,7 +83,8 @@ def recolor(img, target, native=None):
 
 def set_sprite(set_id, color):
     name, file, native = SETS[set_id]
-    return recolor(source(file), color, native)
+    img = recolor(source(file), color, native)
+    return darken(img) if set_id == "dark" else img
 
 
 def fractured(set_id):
@@ -99,7 +114,7 @@ def fractured(set_id):
             if crack and not _neutral(*src[x, y][:3]):
                 px = (max(0, px[0] // 3), max(0, px[1] // 3), max(0, px[2] // 3), 255)
             p[x, y] = px
-    return out
+    return darken(out) if set_id == "dark" else out
 
 
 def outline_recolor(img, rgb):
