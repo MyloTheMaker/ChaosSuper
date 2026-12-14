@@ -420,10 +420,27 @@ for y in range(64):
 os.makedirs(f"{A}/textures/entity", exist_ok=True)
 aura.save(f"{A}/textures/entity/super_aura.png")
 
+# ------------------------------------------------------------------ Personality Quiz: a blue book with a gold question mark
+qb = new()
+qp = qb.load()
+for y in range(2, 15):
+    for x in range(3, 13):
+        qp[x, y] = (40, 70, 170, 255)
+    qp[2, y] = (25, 40, 110, 255)
+    qp[13, y] = (235, 230, 215, 255)  # page edges
+for x in range(3, 13):
+    qp[x, 2] = (70, 110, 220, 255)
+    qp[x, 14] = (25, 40, 110, 255)
+for (x, y) in [(7, 4), (8, 4), (9, 5), (9, 6), (8, 7), (7, 8), (7, 9), (7, 11)]:
+    qp[x, y] = (255, 210, 50, 255)
+qp[6, 5] = (255, 210, 50, 255)
+qb.save(f"{ITEM}/personality_quiz.png")
+
 # ------------------------------------------------------------------ status effect icons (18x18)
 EFF = f"{A}/textures/mob_effect"
 os.makedirs(EFF, exist_ok=True)
-for name, src in (("super_form", G.set_sprite("chaos", "yellow")), ("transforming", G.set_sprite("chaos", "white"))):
+for name, src in (("super_form", G.set_sprite("chaos", "yellow")), ("transforming", G.set_sprite("chaos", "white")),
+                  ("personality", G.set_sprite("chaos", "blue"))):
     e = Image.new("RGBA", (18, 18))
     e.alpha_composite(src, (1, 1))
     e.save(f"{EFF}/{name}.png")

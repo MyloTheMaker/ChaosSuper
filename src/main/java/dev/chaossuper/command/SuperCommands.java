@@ -38,6 +38,29 @@ public final class SuperCommands {
             .then(formCmd("burning", SuperForms.BURNING))
             .then(formCmd("omega", SuperForms.OMEGA))
             .then(formCmd("revert", SuperForms.NONE))
+            .then(CommandManager.literal("personality")
+                .executes(c -> personality(c, c.getSource().getPlayerOrThrow()))
+                .then(CommandManager.literal("set").requires(s -> s.hasPermissionLevel(2))
+                    .then(CommandManager.argument("targets", EntityArgumentType.players())
+                        .then(CommandManager.argument("personality", StringArgumentType.word())
+                            .suggests((c, b) -> CommandSource.suggestMatching(java.util.Arrays.stream(dev.chaossuper.personality.Personality.choosable())
+                                .map(x -> x.id).toList(), b))
+                            .executes(c -> {
+                                var per = dev.chaossuper.personality.Personality.byId(StringArgumentType.getString(c, "personality"));
+                                var ps = EntityArgumentType.getPlayers(c, "targets");
+                                for (ServerPlayerEntity p : ps) dev.chaossuper.personality.Personalities.set(p, per);
+                                c.getSource().sendFeedback(() -> Text.literal("Personality set to " + per.id + " for " + ps.size() + " player(s)."), true);
+                                return ps.size();
+                            }))))
+                .then(CommandManager.literal("clear").requires(s -> s.hasPermissionLevel(2))
+                    .then(CommandManager.argument("targets", EntityArgumentType.players()).executes(c -> {
+                        var ps = EntityArgumentType.getPlayers(c, "targets");
+                        for (ServerPlayerEntity p : ps) dev.chaossuper.personality.Personalities.set(p, dev.chaossuper.personality.Personality.NONE);
+                        c.getSource().sendFeedback(() -> Text.literal("Personality cleared for " + ps.size() + " player(s)."), true);
+                        return ps.size();
+                    })))
+                .then(CommandManager.argument("target", EntityArgumentType.player()).requires(s -> s.hasPermissionLevel(2))
+                    .executes(c -> personality(c, EntityArgumentType.getPlayer(c, "target")))))
             .then(CommandManager.literal("emeralds").requires(s -> s.hasPermissionLevel(2))
                 .executes(c -> emeralds(c, java.util.List.of(c.getSource().getPlayerOrThrow()), "chaos"))
                 .then(CommandManager.argument("targets", EntityArgumentType.players())
@@ -83,6 +106,14 @@ public final class SuperCommands {
             .executes(c -> form(c, java.util.List.of(c.getSource().getPlayerOrThrow()), form))
             .then(CommandManager.argument("targets", EntityArgumentType.players())
                 .executes(c -> form(c, EntityArgumentType.getPlayers(c, "targets"), form)));
+    }
+
+    private static int personality(CommandContext<ServerCommandSource> c, ServerPlayerEntity p) {
+        var chosen = dev.chaossuper.personality.Personalities.chosen(p);
+        var eff = dev.chaossuper.personality.Personalities.effective(p);
+        c.getSource().sendFeedback(() -> Text.literal(p.getName().getString() + ": ").append(Text.translatable(chosen.key()).formatted(chosen.color))
+            .append(eff != chosen ? Text.literal(" (copying ").append(Text.translatable(eff.key()).formatted(eff.color)).append(")") : Text.empty()), false);
+        return 1;
     }
 
     private static int status(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {

@@ -57,6 +57,20 @@ public final class ClientState {
 
     public static long flashUntil = -1;
 
+    public static dev.chaossuper.personality.Personality chosenPersonality = dev.chaossuper.personality.Personality.NONE;
+    public static dev.chaossuper.personality.Personality personality = dev.chaossuper.personality.Personality.NONE;
+    public static long copyUntil;
+    public static double speedyStrength = 0.35;
+    public static boolean anyoneCanPick;
+
+    public static void onPersonality(Net.PersonalityPayload p) {
+        chosenPersonality = dev.chaossuper.personality.Personality.byId(p.chosen());
+        personality = dev.chaossuper.personality.Personality.byId(p.effective());
+        copyUntil = p.copyTicks() > 0 ? ticks + p.copyTicks() : 0;
+        speedyStrength = p.speedyStrength();
+        anyoneCanPick = p.anyoneCanPick();
+    }
+
     public static FormInfo form(int entityId) {
         return FORMS.get(entityId);
     }
@@ -97,6 +111,8 @@ public final class ClientState {
     public static void clear() {
         FORMS.clear();
         ACTIONS.clear();
+        chosenPersonality = dev.chaossuper.personality.Personality.NONE;
+        personality = dev.chaossuper.personality.Personality.NONE;
         timeStopUntil = -1;
         flashUntil = -1;
         for (int i = 0; i < 4; i++) cooldownUntil[i] = 0;

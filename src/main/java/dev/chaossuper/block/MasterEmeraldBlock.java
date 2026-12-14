@@ -16,10 +16,11 @@ import org.joml.Vector3f;
 /** The Master Emerald: a big glowing gem that sheds green sparkles. */
 public class MasterEmeraldBlock extends Block {
     public static final MapCodec<MasterEmeraldBlock> CODEC = createCodec(MasterEmeraldBlock::new);
+    /** The gem stands on its point and spreads wider than the block above. */
     private static final VoxelShape SHAPE = VoxelShapes.union(
-        Block.createCuboidShape(3, 0, 3, 13, 4, 13),
-        Block.createCuboidShape(1, 4, 1, 15, 10, 15),
-        Block.createCuboidShape(3, 10, 3, 13, 15, 13));
+        Block.createCuboidShape(5, 0, 5, 11, 5, 11),
+        Block.createCuboidShape(1, 5, 1, 15, 9, 15),
+        Block.createCuboidShape(0, 9, 0, 16, 16, 16));
 
     public MasterEmeraldBlock(Settings settings) {
         super(settings);

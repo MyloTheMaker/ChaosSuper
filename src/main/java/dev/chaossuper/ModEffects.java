@@ -16,6 +16,9 @@ public final class ModEffects {
 
     public static RegistryEntry<StatusEffect> SUPER_FORM;
     public static RegistryEntry<StatusEffect> TRANSFORMING;
+    /** Hidden: amplifier = personality (0 speedy, 1 clever, 2 tough, 3 edgy, 4 kind, 5 fiery, 6 psychic, 7 sly,
+     * 8 easygoing, 9 mechanical, 10 copycat). A Copycat shows what it's copying. */
+    public static RegistryEntry<StatusEffect> PERSONALITY;
 
     /** Amplifier of super_form for each form id (SuperForms constants). */
     public static final String[] AMPLIFIERS = {"super", "hyper", "master", "burning", "omega"};
@@ -33,5 +36,6 @@ public final class ModEffects {
     public static void init() {
         SUPER_FORM = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("super_form"), new FormEffect(0xFFD23C));
         TRANSFORMING = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("transforming"), new FormEffect(0xFFFFFF));
+        PERSONALITY = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("personality"), new FormEffect(0x55CCFF));
     }
 }

@@ -48,6 +48,7 @@ public final class ModItems {
     }
 
     public static final Item PHANTOM_RUBY = add("phantom_ruby", new GemItem(GemItem.Kind.RUBY, null, null, gem(Rarity.EPIC)));
+    public static final Item QUIZ_BOOK = add("personality_quiz", new QuizBookItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item MASTER_EMERALD = add("master_emerald", new MasterEmeraldItem(ModBlocks.MASTER_EMERALD, gem(Rarity.EPIC)));
 
     private static Item add(String name, Item item) {

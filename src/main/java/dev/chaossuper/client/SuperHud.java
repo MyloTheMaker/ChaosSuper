@@ -48,7 +48,8 @@ public final class SuperHud {
         ClientState.FormInfo f = ClientState.local();
         boolean anyCooldown = false;
         for (int i = 0; i < 4; i++) if (ClientState.cooldownUntil[i] > ClientState.ticks) anyCooldown = true;
-        if (rings == 0 && have.isEmpty() && !master && f == null && !anyCooldown) return;
+        if (rings == 0 && have.isEmpty() && !master && f == null && !anyCooldown
+            && ClientState.personality == dev.chaossuper.personality.Personality.NONE) return;
 
         int panelW = 128, lines = 2 + (cfg.cooldowns ? 4 : 0);
         boolean right = cfg.hudCorner == 1 || cfg.hudCorner == 3, bottom = cfg.hudCorner >= 2;
@@ -112,6 +113,26 @@ public final class SuperHud {
                 ctx.drawTextWithShadow(tr, Text.literal(spd), x + 70, y, 0xFFAAAAAA);
             }
             y += 11;
+        }
+
+        // personality (and a Copycat's copy timer, Tails' flight stamina)
+        var per = ClientState.personality;
+        if (per != dev.chaossuper.personality.Personality.NONE) {
+            Text line = Text.translatable(per.key()).formatted(per.color);
+            if (ClientState.chosenPersonality == dev.chaossuper.personality.Personality.COPYCAT && per != ClientState.chosenPersonality
+                && ClientState.copyUntil > ClientState.ticks) {
+                long left = (ClientState.copyUntil - ClientState.ticks) / 20;
+                line = Text.translatable("hud.chaossuper.copying", line, String.format("%d:%02d", left / 60, left % 60));
+            }
+            ctx.drawTextWithShadow(tr, line, x, y, 0xFFFFFFFF);
+            y += 10;
+            if (per == dev.chaossuper.personality.Personality.CLEVER && !mc.player.isOnGround()
+                && SuperMovement.stamina() < SuperMovement.TAILS_STAMINA) {
+                int bw = 52;
+                ctx.fill(x, y, x + bw, y + 3, 0x80000000);
+                ctx.fill(x, y, x + bw * SuperMovement.stamina() / SuperMovement.TAILS_STAMINA, y + 3, 0xFFFFB030);
+                y += 6;
+            }
         }
 
         // cooldowns

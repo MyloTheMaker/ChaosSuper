@@ -44,6 +44,7 @@ public class ChaosSuper implements ModInitializer {
         OreGen.init();
         SuperCommands.init();
         Compat.init();
+        dev.chaossuper.personality.Personalities.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");
     }
 }

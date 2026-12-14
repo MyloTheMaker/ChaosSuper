@@ -160,15 +160,21 @@ public final class SuperPoses {
                 set(m.leftLeg, -1.65f, 0f, -0.1f, ww);
                 set(m.head, 0.6f, 0f, 0f, ww);
             }
-            case Net.ACTION_WARP, Net.ACTION_TIME_WARP, Net.ACTION_PHANTOM -> {
+            case Net.ACTION_WARP, Net.ACTION_TIME_WARP, Net.ACTION_PHANTOM, Net.ACTION_SCAN -> {
                 float sway = 0.08f * MathHelper.sin(age * 0.9f);
                 set(m.rightArm, -1.45f + sway, -0.25f, 0f, w);
                 set(m.leftArm, -1.45f - sway, 0.25f, 0f, w);
             }
             case Net.ACTION_REVERT -> {
-                set(m.rightArm, 0.15f, 0f, 0.08f, w);
-                set(m.leftArm, 0.15f, 0f, -0.08f, w);
-                set(m.head, 0.6f, m.head.yaw, 0f, w);
+                // the gems burst away: arms flung up and out, head back, then a tired slump
+                float fling = pulse(Math.min(1f, p * 2.2f));
+                float slump = smooth(0.45f, 0.7f, p) * (1f - smooth(0.85f, 1f, p));
+                set(m.rightArm, -2.6f, 0f, 0.5f, fling);
+                set(m.leftArm, -2.6f, 0f, -0.5f, fling);
+                set(m.head, -0.7f, m.head.yaw, 0f, fling);
+                set(m.rightArm, 0.15f, 0f, 0.08f, slump);
+                set(m.leftArm, 0.15f, 0f, -0.08f, slump);
+                set(m.head, 0.6f, m.head.yaw, 0f, slump);
             }
             default -> {
             }

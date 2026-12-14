@@ -325,7 +325,7 @@ public final class SuperForms {
         p.fallDistance = 0;
         COOLDOWN.put(p.getUuid(), now + Math.max(0, Config.forms().cooldownTicks));
         Net.sendCooldown(p, 3, Math.max(0, Config.forms().cooldownTicks));
-        Net.sendAction(p, Net.ACTION_REVERT, 20);
+        Net.sendAction(p, Net.ACTION_REVERT, 36);
         ServerWorld w = p.getServerWorld();
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 1.2f, 1.2f);
         w.spawnParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.5, 0.3, 0.05);
@@ -586,8 +586,12 @@ public final class SuperForms {
 
     /** Called from the damage mixin with every hit on any living entity: forms hit harder and take less. */
     public static float modifyDamage(LivingEntity target, DamageSource source, float amount) {
-        if (target.getWorld().isClient || STATES.isEmpty()) return amount;
+        if (target.getWorld().isClient) return amount;
         Entity attacker = source.getAttacker();
+        if (attacker != target && attacker instanceof ServerPlayerEntity fp
+            && dev.chaossuper.personality.Personalities.is(fp, dev.chaossuper.personality.Personality.FIERY) && source.isDirect()) {
+            target.setOnFireFor(3);
+        }
         if (attacker != target && attacker instanceof ServerPlayerEntity sp) {
             State s = STATES.get(sp.getUuid());
             if (s != null && s.active()) {
@@ -604,6 +608,7 @@ public final class SuperForms {
 
     private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
         if (!(entity instanceof ServerPlayerEntity p)) return true;
+        if (source.isIn(DamageTypeTags.IS_FIRE) && dev.chaossuper.personality.Personalities.is(p, dev.chaossuper.personality.Personality.FIERY)) return false;
         State s = STATES.get(p.getUuid());
         if (s == null || bypasses(source)) return true;
         if (s.transforming) return !Config.forms().invulnerableWhileTransforming;

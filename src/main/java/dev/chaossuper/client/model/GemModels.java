@@ -48,7 +48,13 @@ public final class GemModels {
             ctx.addModels(extra);
             ctx.resolveModel().register(c -> {
                 Identifier id = c.id();
-                if (!id.getNamespace().equals(ChaosSuper.MOD_ID) || !id.getPath().startsWith("gem_brilliant/")) return null;
+                if (!id.getNamespace().equals(ChaosSuper.MOD_ID)) return null;
+                // the Master Emerald: the same brilliant cut, much bigger; placed, it stands on its point
+                Identifier masterTex = Identifier.of(ChaosSuper.MOD_ID, "item/master_emerald");
+                float[] masterUv = GemPalettes.UV.get("master_emerald");
+                if (id.getPath().equals("block/master_emerald") && masterUv != null) return new BrilliantGemModel(masterTex, masterUv, 1.45f, true);
+                if (id.getPath().equals("item/master_emerald") && masterUv != null) return new BrilliantGemModel(masterTex, masterUv, 1.2f, false);
+                if (!id.getPath().startsWith("gem_brilliant/")) return null;
                 String gem = id.getPath().substring("gem_brilliant/".length());
                 float[] uv = GemPalettes.UV.get(gem);
                 return uv == null ? null : new BrilliantGemModel(Identifier.of(ChaosSuper.MOD_ID, "item/" + gem), uv);

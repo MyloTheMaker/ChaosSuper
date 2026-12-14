@@ -36,6 +36,29 @@ public final class Config {
         public ChaosBlast chaosBlast = new ChaosBlast();
         public World world = new World();
         public Compat compat = new Compat();
+        public Personality personality = new Personality();
+    }
+
+    public static final class Personality {
+        /** The personality system (Personality Quiz book, perks, Copycat). */
+        public boolean enabled = true;
+        /** New players get a Personality Quiz book the first time they join. */
+        public boolean giveQuizOnJoin = true;
+        /** Players may retake the quiz and change personality. */
+        public boolean allowRetake = true;
+        /** Everyone (not just ops) may skip the quiz and pick a personality from the list. */
+        public boolean anyoneCanPickDirectly = false;
+        /** Speedy's running: this fraction of Super's Sonic-style running. */
+        public double speedyStrength = 0.35;
+        /** Copycat: how far a biodata scan reaches, how long a copy lasts and the scan cooldown (ticks). */
+        public double scanRange = 16.0;
+        public int copyTicks = 3600;
+        public int scanCooldown = 400;
+        /** Copycats can scan some mobs too (a fox is Sly, a blaze Fiery...). */
+        public boolean copycatCanScanMobs = true;
+        /** Edgy: Chaos Warp works without any emerald, at this range; Chaos Control recharges this much faster. */
+        public double edgyWarpRange = 16.0;
+        public double edgyCooldownMultiplier = 0.75;
     }
 
     public static final class Forms {
@@ -275,6 +298,7 @@ public final class Config {
         if (v.chaosBlast == null) v.chaosBlast = d.chaosBlast;
         if (v.world == null) v.world = d.world;
         if (v.compat == null) v.compat = d.compat;
+        if (v.personality == null) v.personality = d.personality;
         if (v.version < 2) {
             // 1.0.0 reverted you when a Turnbattle battle started; now Super makes you stronger in battle instead
             v.compat.turnbattleRevertInBattle = false;

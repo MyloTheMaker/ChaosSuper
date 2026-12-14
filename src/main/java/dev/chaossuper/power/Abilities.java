@@ -63,6 +63,9 @@ public final class Abilities {
     }
 
     private static void cooldown(ServerPlayerEntity p, int slot, int ticks, int hudSlot) {
+        if (slot != 3 && dev.chaossuper.personality.Personalities.is(p, dev.chaossuper.personality.Personality.EDGY)) {
+            ticks = (int) Math.round(ticks * Config.get().personality.edgyCooldownMultiplier);
+        }
         COOLDOWNS.computeIfAbsent(p.getUuid(), u -> new long[6])[slot] = now + Math.max(0, ticks);
         Net.sendCooldown(p, hudSlot, Math.max(0, ticks));
     }
@@ -75,6 +78,11 @@ public final class Abilities {
 
     public static void chaosControl(ServerPlayerEntity p, int mode) {
         if (p.isSpectator()) return;
+        if (dev.chaossuper.personality.Personalities.isCopycat(p)) {
+            // Copycats can't use Chaos Control: the key scans biodata instead
+            dev.chaossuper.personality.Personalities.scan(p);
+            return;
+        }
         boolean active = SuperForms.isActive(p);
         float power = active ? SuperForms.power(p) : 0f;
         if (mode == BLAST) {
@@ -99,7 +107,21 @@ public final class Abilities {
             return;
         }
         if (!c.enabled) return;
-        if (!active && !(c.worksWithHeldEmerald && holdingEmerald(p))) { deny(p, "message.chaossuper.cc_needs_emerald"); return; }
+        boolean edgy = dev.chaossuper.personality.Personalities.is(p, dev.chaossuper.personality.Personality.EDGY);
+        if (!active && !(c.worksWithHeldEmerald && holdingEmerald(p))) {
+            if (edgy && mode == WARP && c.warpEnabled) {
+                // Edgy: a short Chaos Warp with no emerald at all
+                if (!ready(p, 1)) return;
+                if (warp(p, Config.get().personality.edgyWarpRange)) {
+                    shout(p);
+                    Net.sendAction(p, Net.ACTION_WARP, 12);
+                    cooldown(p, 1, (int) (c.warpCooldown * 2 * Config.get().personality.edgyCooldownMultiplier), 0);
+                }
+                return;
+            }
+            deny(p, "message.chaossuper.cc_needs_emerald");
+            return;
+        }
         boolean stones = gems.allTimeStones();
         if (mode == TIME_WARP) {
             if (!c.timeWarpEnabled) { deny(p, "message.chaossuper.cc_off"); return; }

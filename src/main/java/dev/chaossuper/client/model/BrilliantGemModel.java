@@ -34,10 +34,20 @@ public class BrilliantGemModel implements UnbakedModel {
     private final Identifier texture;
     /** Five UV points (u0,v0 .. u4,v4) in the sprite, lightest to darkest. */
     private final float[] uv;
+    /** Width across the girdle, in blocks. */
+    private final float width;
+    /** Placed-block version: stands on its point at the bottom of the block instead of being centred. */
+    private final boolean block;
 
     public BrilliantGemModel(Identifier texture, float[] uv) {
+        this(texture, uv, 0.9f, false);
+    }
+
+    public BrilliantGemModel(Identifier texture, float[] uv, float width, boolean block) {
         this.texture = texture;
         this.uv = uv;
+        this.width = width;
+        this.block = block;
     }
 
     @Override
@@ -68,17 +78,18 @@ public class BrilliantGemModel implements UnbakedModel {
             quads.add(quad(sprite, i % 2 == 0 ? 1 : 2, girdle[i], girdle[j], table[j], table[i])); // crown
             quads.add(quad(sprite, i % 4 == 0 ? 4 : (i % 2 == 0 ? 2 : 3), point, girdle[j], girdle[i], girdle[i])); // pavilion
         }
-        return new Baked(quads, sprite);
+        return new Baked(quads, sprite, block ? BLOCK_TRANSFORMS : TRANSFORMS);
     }
 
-    /** Blockbench units to model space: about 0.9 blocks wide, centred in the block. */
-    private static Vector3f p(double x, double y, double z) {
-        float s = 0.9f / 16.5644f;
-        return new Vector3f(0.5f + (float) x * s, 0.5f + (float) (y + 3) * s, 0.5f + (float) z * s);
+    /** Blockbench units to model space: {@link #width} blocks wide; centred, or (as a block) standing on its point. */
+    private Vector3f p(double x, double y, double z) {
+        float s = width / 16.5644f;
+        float cy = block ? 0.02f + (float) (y + 8) * s : 0.5f + (float) (y + 3) * s;
+        return new Vector3f(0.5f + (float) x * s, cy, 0.5f + (float) z * s);
     }
 
     private BakedQuad quad(Sprite sprite, int shade, Vector3f a, Vector3f b, Vector3f c, Vector3f d) {
-        Vector3f center = new Vector3f(0.5f, 0.5f + (-1f + 3f) * (0.9f / 16.5644f), 0.5f);
+        Vector3f center = p(0, -1, 0);
         // vanilla quads wind counter-clockwise seen from outside, so (b-a) x (c-a) points out
         Vector3f n = new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a));
         Vector3f mid = new Vector3f(a).add(b).add(c).add(d).div(4f).sub(center);
@@ -119,7 +130,9 @@ public class BrilliantGemModel implements UnbakedModel {
         t(0, 0, 0, 0, 2, 0, 0.5f),           // ground
         t(0, 180, 0, 0, 0, 0, 1f));          // fixed
 
-    private record Baked(List<BakedQuad> quads, Sprite sprite) implements BakedModel {
+    private static final ModelTransformation BLOCK_TRANSFORMS = ModelTransformation.NONE;
+
+    private record Baked(List<BakedQuad> quads, Sprite sprite, ModelTransformation transforms) implements BakedModel {
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, Random random) {
             return face == null ? quads : List.of();
         }
@@ -128,7 +141,7 @@ public class BrilliantGemModel implements UnbakedModel {
         @Override public boolean isSideLit() { return true; }
         @Override public boolean isBuiltin() { return false; }
         @Override public Sprite getParticleSprite() { return sprite; }
-        @Override public ModelTransformation getTransformation() { return TRANSFORMS; }
+        @Override public ModelTransformation getTransformation() { return transforms; }
         @Override public ModelOverrideList getOverrides() { return ModelOverrideList.EMPTY; }
     }
 }

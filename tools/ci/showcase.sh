@@ -39,6 +39,8 @@ key e; shot 02_inventory_flat_sprites 2; key Escape; sleep 1
 key F5; sleep 0.5; key F5
 say "tp Tester 0.5 103 -1.5 180 10"; sleep 2
 say "chaossuper super Tester"; shot 03_transform_curl 1.2; shot 04_transform_burst 1.0; shot 05_super_hover 2
+say "chaossuper revert Tester"; shot 05b_revert_burst 0.4; shot 05c_revert_sky 0.9; sleep 3
+say "chaossuper super Tester"; sleep 3
 # fly forward with a repeating command block so the cruise/boost poses and lean show
 # move sideways (relative to where Tester faces) so the front camera sees the flight pose and lean side-on
 say "tp Tester -20 104 30 180 10"; sleep 1
@@ -54,5 +56,10 @@ say "chaossuper omega Tester"; shot 10_omega_transform 2.5; sleep 3; shot 11_ome
 say "chaossuper revert Tester"; sleep 2
 key F5; sleep 0.5
 say "tp Tester 0.5 100 -1.5 0 40"; shot 12_pedestals_close 2
+say "tp Tester 0.5 100.5 4.6 0 28"; shot 12b_master_emerald_block 2
+say "chaossuper personality set Tester clever"; sleep 1
+say "item replace entity Tester weapon.mainhand with chaossuper:personality_quiz"; sleep 1
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; shot 13_quiz 1.5
+xdotool click --repeat 1 1; sleep 0.5; key Escape; shot 14_personality_hud 1
 say "chaossuper status Tester"
 echo done

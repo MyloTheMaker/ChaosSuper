@@ -69,7 +69,25 @@ public final class Net {
     }
 
     public static final int ACTION_TRANSFORM = 0, ACTION_REVERT = 1, ACTION_CHAOS_CONTROL = 2, ACTION_BLAST = 3, ACTION_HOMING = 4,
-        ACTION_WARP = 5, ACTION_TIME_WARP = 6, ACTION_PHANTOM = 7;
+        ACTION_WARP = 5, ACTION_TIME_WARP = 6, ACTION_PHANTOM = 7, ACTION_SCAN = 8;
+
+    /** Your chosen personality, what you have right now (a Copycat's copy), ticks left on the copy, Speedy's strength. */
+    public record PersonalityPayload(String chosen, String effective, int copyTicks, double speedyStrength, boolean anyoneCanPick) implements CustomPayload {
+        public static final Id<PersonalityPayload> ID = new Id<>(ChaosSuper.id("personality"));
+        public static final PacketCodec<RegistryByteBuf, PersonalityPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeString(p.chosen()); b.writeString(p.effective()); b.writeVarInt(p.copyTicks()); b.writeDouble(p.speedyStrength());
+                b.writeBoolean(p.anyoneCanPick()); },
+            b -> new PersonalityPayload(b.readString(), b.readString(), b.readVarInt(), b.readDouble(), b.readBoolean()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** The quiz's result (or a direct pick). */
+    public record ChoosePersonalityPayload(String id, boolean direct) implements CustomPayload {
+        public static final Id<ChoosePersonalityPayload> ID = new Id<>(ChaosSuper.id("choose_personality"));
+        public static final PacketCodec<RegistryByteBuf, ChoosePersonalityPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeString(p.id()); b.writeBoolean(p.direct()); }, b -> new ChoosePersonalityPayload(b.readString(), b.readBoolean()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
 
     /** A player did something worth animating (everyone nearby sees the pose). */
     public record ActionPayload(int entityId, int action, int ticks) implements CustomPayload {
@@ -135,6 +153,8 @@ public final class Net {
         PayloadTypeRegistry.playC2S().register(ConfigSetPayload.ID, ConfigSetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(FormPayload.ID, FormPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ActionPayload.ID, ActionPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PersonalityPayload.ID, PersonalityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ChoosePersonalityPayload.ID, ChoosePersonalityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MovePayload.ID, MovePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TimeStopPayload.ID, TimeStopPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CooldownPayload.ID, CooldownPayload.CODEC);
@@ -143,6 +163,8 @@ public final class Net {
         ServerPlayNetworking.registerGlobalReceiver(TogglePayload.ID, (p, ctx) -> SuperForms.toggle(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(ChaosControlPayload.ID, (p, ctx) -> Abilities.chaosControl(ctx.player(), p.mode()));
         ServerPlayNetworking.registerGlobalReceiver(HomingPayload.ID, (p, ctx) -> Abilities.homing(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(ChoosePersonalityPayload.ID, (p, ctx) ->
+            dev.chaossuper.personality.Personalities.choose(ctx.player(), dev.chaossuper.personality.Personality.byId(p.id()), p.direct()));
         ServerPlayNetworking.registerGlobalReceiver(ConfigRequestPayload.ID, (p, ctx) -> sendConfig(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(ConfigSetPayload.ID, (p, ctx) -> {
             if (!ctx.player().hasPermissionLevel(2)) return;

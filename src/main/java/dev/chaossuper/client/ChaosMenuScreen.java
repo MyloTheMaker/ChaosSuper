@@ -97,6 +97,8 @@ public class ChaosMenuScreen extends Screen {
                     .tooltip(Tooltip.of(Text.literal("Sneak + Chaos Control. A burst that hits everything around you. Super/Hyper only, costs rings."))).build());
             }
             default -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Personality Quiz..."), b -> client.setScreen(new QuizScreen()))
+                    .dimensions(cx - 100, y + 24, 200, 20).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Open server settings (op)"), b -> client.setScreen(new ServerConfigScreen(this)))
                     .dimensions(cx - 100, y, 200, 20).tooltip(Tooltip.of(Text.literal(
                         "Every gameplay number: ring drain, power, speeds, Chaos Control, ore... Only server operators can change these."))).build());
@@ -164,6 +166,10 @@ public class ChaosMenuScreen extends Screen {
         int sets = dev.chaossuper.item.GemSet.values().length;
         String ready = gems.fractured.size() >= sets ? "Omega ready" : master ? "Master Super ready" : gems.sol.size() >= 7 ? "Burning Super ready"
             : have.size() == 7 ? "Super ready" : have.isEmpty() ? "Find a Chaos Emerald" : "Hyper ready (" + have.size() + "/7)";
+        var per = ClientState.personality;
+        if (per != dev.chaossuper.personality.Personality.NONE) {
+            ctx.drawTextWithShadow(textRenderer, Text.translatable(per.key()).formatted(per.color), 6, 6, 0xFFFFFFFF);
+        }
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Fractured " + gems.fractured.size() + "/" + sets + "   Sol " + gems.sol.size()
             + "/7   Time Stones " + gems.time.size() + "/7" + (gems.ruby ? "   Phantom Ruby" : "")), cx, 54, 0xFFBBBBBB);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Rings: " + rings + "   |   Form: " + form + "   |   " + ready), cx, 44, 0xFFFFFFFF);
