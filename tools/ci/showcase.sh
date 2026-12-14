@@ -79,6 +79,8 @@ say "setblock 0 100 -6 chaossuper:warp_ring[facing=north]{TargetWorld:\"minecraf
 say "setblock 40 100 0 chaossuper:warp_ring[facing=north]{TargetWorld:\"minecraft:overworld\",TargetPos:274877882468L}"
 say "tp Tester 0.5 100 -12.5 0 2"; shot 16_warp_ring_projection 6
 say "tp Tester 2.8 100.5 -9.5 30 8"; shot 16b_warp_ring_angle 3
+say "tp Tester 6.5 101 -5.5 90 5"; shot 16c_warp_ring_side 2
+say "tp Tester 0.5 106 -5.5 0 90"; shot 16d_warp_ring_top 2
 # walk through it
 say "tp Tester 0.5 100 -8.5 0 0"; sleep 1
 say "setblock 6 95 -12 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~0.35\"}"; sleep 2.5
