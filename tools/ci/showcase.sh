@@ -123,7 +123,7 @@ say "forceload add 0 40 111 79"; sleep 6
 say "place structure chaossuper:emerald_shrine 20 100 50"; say "place structure chaossuper:green_hill_outpost 50 100 50"
 say "place structure chaossuper:snowy_lodge 85 100 50"; sleep 3
 for s in emerald_shrine green_hill_outpost snowy_lodge; do say "locate structure chaossuper:$s"; done
-say "gamemode spectator Tester"
+say "gamemode spectator Tester"; key F5; sleep 0.5
 # (the test world is superflat: structures sit on its surface at y -60)
 say "tp Tester 25.5 -50 43.5 0 45"; shot 24_emerald_shrine 7
 say "tp Tester 57.5 -50 42.5 0 45"; shot 25_green_hill_outpost 5
