@@ -402,6 +402,24 @@ for i, (name, c) in enumerate(COLORS.items()):
     icon.alpha_composite(g, (int(64 + math.cos(ang) * 46 - 15), int(64 + math.sin(ang) * 46 - 15)))
 save(icon, f"{A}/icon.png")
 
+# ------------------------------------------------------------------ Super aura: white crackling streaks (tinted per form in code)
+import random as _r
+aura = Image.new("RGBA", (64, 64))
+ap = aura.load()
+rr = _r.Random(11)
+for k in range(46):
+    x, y = rr.randrange(64), rr.randrange(64)
+    length = rr.randint(3, 9)
+    for i in range(length):
+        a = int(255 * (1 - i / length))
+        ap[(x + i) % 64, (y + i // 2) % 64] = (255, 255, 255, max(ap[(x + i) % 64, (y + i // 2) % 64][3], a))
+for y in range(64):
+    for x in range(64):
+        if ap[x, y][3] == 0 and rr.random() < 0.05:
+            ap[x, y] = (255, 255, 255, 90)
+os.makedirs(f"{A}/textures/entity", exist_ok=True)
+aura.save(f"{A}/textures/entity/super_aura.png")
+
 # ------------------------------------------------------------------ status effect icons (18x18)
 EFF = f"{A}/textures/mob_effect"
 os.makedirs(EFF, exist_ok=True)

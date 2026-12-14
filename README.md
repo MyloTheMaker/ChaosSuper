@@ -10,52 +10,148 @@ for both but doesn't need either.
 **Download:** the jar from the [latest release](https://github.com/MyloTheMaker/ChaosSuper/releases/tag/latest).
 Put it on the server and on every client.
 
-## Getting the emeralds
+## Gems
 
-- **Chaos Ore** (and Deepslate Chaos Ore) is found underground in the Overworld. It also generates in modded dimensions:
-  DeltaItems' Dark World stones (Cliffs, Dark Expanse...) count as host rock. Mine it for **Chaos Shards**
-  (Fortune works, iron pickaxe or better).
-- **Chaos Emerald** = 4 Chaos Shards + 4 dye of its colour around a vanilla emerald. There are seven: green, red, blue,
-  yellow, cyan (light blue dye), purple and white.
+### Chaos Emeralds: six sets
+
+There are seven Chaos Emeralds (green, red, blue, yellow, cyan, purple, white), each in six cuts:
+
+| Set | Look |
+|---|---|
+| **Mania** | the hexagon cut (the original items, ids `green_chaos_emerald`...) |
+| **Classic** | 14×14, bold black outline |
+| **Mega** | 16×16, bright and outlined |
+| **Advance** | 16×16, soft rounded cut |
+| **Adventure** | 22×16 brilliant cut, which also uses the brilliant-cut 3D mesh from `Emerald.bbmodel` |
+| **Grand** | 26×32 large faceted cut |
+
+All recolours come from the hand-drawn sprites in `tools/sprites/` by swapping hue only. Every pixel keeps its exact
+position, shade and saturation, and black outlines and white highlights stay as drawn. Every gem has a shine that
+sweeps across it every few seconds.
+
+- **Chaos Ore** (and Deepslate Chaos Ore) is found underground in the Overworld. It also generates in modded
+  dimensions, including DeltaItems' Dark World stones. Mine it with an iron pickaxe or better for **Chaos Shards**
+  (Fortune works).
+- **Chaos Emerald** (Mania cut) = 4 Chaos Shards + 4 dye of its colour around a vanilla emerald.
+- **Re-cutting**: put any Chaos Emerald in a **stonecutter** to turn it into the same colour in any other set.
+- **Fractured Emerald**: all seven of one set's emeralds, crafted together. There's one per set, so six in all.
 - **Master Emerald** = 8 Blocks of Chaos Crystal (9 shards each) around a Block of Emerald.
-- **Rings**: 1 gold nugget makes 20 rings. Ring Monitors drop 8-12 when broken. With DeltaItems installed, 1 Dark Dollar
-  makes 10 rings.
+- **Rings**: 1 gold nugget makes 20 rings. Ring Monitors drop 8–12. With DeltaItems, 1 Dark Dollar makes 10.
 
-## Going Super (H)
+### Artifacts
 
-| Form | Needs | Power |
+| Artifact | Recipe | What it does |
 |---|---|---|
-| **Super** | all 7 Chaos Emeralds **or** the Master Emerald, plus 50 rings | full |
-| **Hyper** | 1-6 emeralds plus 25 rings | 8%-50%, scaling with how many emeralds you carry |
+| **Sol Emeralds** (7) | a Chaos Emerald of that colour + 4 blaze powder + 4 magma cream | all seven unlock **Burning Super** |
+| **Time Stones** (7) | a Chaos Emerald of that colour + 4 clocks + 4 amethyst shards | with all seven, time stops last 2× as long and recharge 2× faster, and you unlock **Time Warp** (rewind yourself 5 seconds, including position and health) |
+| **Phantom Ruby** | a red Chaos Emerald + 4 echo shards + 4 Chaos Shards | **Phantom**: monsters nearby turn on each other and glow, and you turn invisible |
 
-The same key transforms (Super if you qualify, otherwise Hyper) and reverts. Transforming plays an animation: the
-emeralds spiral around you, then there's a flash and a burst. **Super burns one ring a second** (Hyper is slower), and
-when the rings run out, you change back. If you pick up more emeralds while Hyper, it gets stronger right away, and
-once you have all seven it becomes Super.
+## Forms (H)
 
-**While Super:**
-- **Flight** (you come out of the transformation already flying; double-tap jump to take off again), Sonic-style: you fly where you look, build up speed and glide to a stop. **Sprint to boost.**
-- **Running**: speed builds the longer you run, carries through jumps, and lets you **run across water**. Higher step
-  height lets you run up hills.
-- **Near-infinite health**: no damage by default (the void and /kill still work), plus no fall damage, fire, drowning,
-  hunger or bad effects.
-- **Huge damage**: x5 damage and +20 attack damage, plus faster attacks, faster mining and longer reach.
-- **Ramming**: hitting mobs at speed damages them. Above 40 m/s you set off a sonic boom.
-- A gold-tinted skin and an energy aura that everyone sees. Hyper cycles through the rainbow instead.
+You get the strongest form your inventory allows. Every form burns rings, and as you gain or lose gems your form
+changes to match.
+
+| Form | Needs | Power | Extras |
+|---|---|---|---|
+| **Hyper** | 1–6 Chaos Emeralds, 25 rings | 8–50% | rainbow aura |
+| **Super** | all 7 Chaos Emeralds (sets can mix), 50 rings | 100% | gold |
+| **Burning Super** | all 7 Sol Emeralds, 50 rings | 125% | everything you hit catches fire; fire and lava can't hurt you |
+| **Master Super** | the Master Emerald, 50 rings | 150% | green aura |
+| **OMEGA** | one Fractured Emerald from every set, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
+
+**While transformed:**
+- **Flight**, Sonic-style: you fly where you look, build up speed and glide to a stop. **Sprint to boost.**
+- **Running**: speed builds the longer you run, carries through jumps, and lets you run across water.
+- **Damage**: none by default (the void and /kill still work). No fall damage, fire, drowning, hunger or bad effects.
+- **Huge damage**: dealt damage scales with power, plus faster attacks, faster mining, longer reach and ramming.
+  Movement scales only up to 2× power, so Omega is still controllable.
+
+## Animations
+
+- **Flight** blends with your speed:
+  - a hover with loose arms and a bent knee,
+  - the classic one-arm-forward cruise,
+  - a boost with both arms swept back.
+
+  Your whole body leans into the direction you're flying.
+- **Running fast**: arms swept back, legs a blur, a forward lean.
+- **Transformation**: you curl up while the gems spiral in and you spin faster and faster, then burst open. The orbit
+  shows Sol Emeralds for Burning and Fractured Emeralds for Omega.
+- **Abilities**:
+  - Chaos Control raises an emerald overhead.
+  - Chaos Blast curls up, then explodes outward.
+  - The homing attack is a spinning ball.
+  - Warp, Time Warp and Phantom are a two-handed cast.
+  - Reverting is a tired slump.
+- **Gems**:
+  - Gems on **Emerald Pedestals** float, bob and turn (any gem works, including the Master Emerald).
+  - Every gem has a shine sweep.
+  - The ring spins, the dash panel's arrows scroll, the monitor's ring spins, and the Master Emerald block pulses.
+- **3D gems**: inventories show the 2D sprite. In your hand, on the ground, in frames and on pedestals, each gem is a
+  3D model shaped from its own sprite. The Adventure set uses the brilliant-cut mesh from `Emerald.bbmodel`, and the
+  menu can switch every set to it.
 
 ## Abilities
 
-- **Chaos Control (Z)** works while Super, or just by holding one Chaos Emerald. Pick the mode in the menu:
-  - **Time stop**: everything nearby freezes in mid-air (mobs, players and projectiles). Other Super players keep moving.
-  - **Warp**: teleport to where you're looking.
-- **Chaos Blast (sneak + Z)**: a big damaging shockwave. Super/Hyper only, costs rings.
-- **Homing Attack (B)**: lock on to the nearest creature you're looking at and slam into it. With no target, it's an
-  air dash.
+- **Chaos Control (Z)** works while transformed, or just by holding any gem. Pick its mode in the menu:
+  - **Time stop**
+  - **Warp**
+  - **Time Warp** (needs the Time Stones or Omega)
+  - **Phantom** (needs the Phantom Ruby)
+- **Chaos Blast (sneak + Z)**
+- **Homing Attack (B)**
+
+## Figura (and other scripts)
+
+While you're transformed you have the status effect **`chaossuper:super_form`**. Its amplifier is the form:
+
+| Amplifier | Form |
+|---|---|
+| 0 | Super |
+| 1 | Hyper |
+| 2 | Master |
+| 3 | Burning |
+| 4 | Omega |
+
+During the transformation animation you have **`chaossuper:transforming`** (same amplifiers). Status effects are only
+visible to the player who has them, so in Figura, read it on the host and ping it to everyone:
+
+```lua
+local FORMS = {[0] = "super", "hyper", "master", "burning", "omega"}
+local current = "none"
+function events.tick()
+  if not host:isHost() then return end
+  local form = "none"
+  for _, e in ipairs(player:getStatusEffects()) do
+    if e.name == "effect.chaossuper.super_form" then form = FORMS[e.amplifier] or "super" end
+  end
+  if form ~= current then current = form; pings.chaosForm(form) end
+end
+function pings.chaosForm(form)
+  -- e.g. show golden quills: models.model.SuperQuills:setVisible(form ~= "none")
+end
+```
+
+## Soulbound: Turnbattle
+
+Being transformed now makes you **stronger in turn-based battles**. Each 1.0 of form power adds:
+
+- +25 Offense
+- +20 Defense
+- +25 Magic
+- +20 Vitality (more max HP)
+- +10 IQ
+- +5 Luck
+
+Turnbattle's stat caps rise with your power, so the boost isn't wasted. Super adds those amounts once, Master 1.5×,
+and Omega 10×. Rings don't drain during a battle. The numbers are in the menu's Server tab under `compat`. Rings still
+drain half as fast in a Dark World.
 
 ## The menu (J)
 
 It shows your emeralds, rings and form, and has these tabs:
-- **Look**: aura, gold skin, Hyper rainbow, emerald orbit, screen flash, time-stop tint, aura opacity.
+- **Look**: aura, gold skin, Hyper rainbow, emerald orbit, screen flash, time-stop tint, aura opacity, Super poses,
+  flight lean, and brilliant 3D gems for every set.
 - **HUD**: ring counter, emerald tracker, cooldown bars, which corner.
 - **Controls**: Sonic flight or creative flight, Sonic running, water running, your own speed cap, turn response,
   keybinds.
@@ -75,18 +171,19 @@ It shows your emeralds, rings and form, and has these tabs:
 ## Commands
 
 - `/chaossuper status`
-- `/chaossuper super|hyper|revert [players]` (op)
-- `/chaossuper emeralds [players]` (op)
+- `/chaossuper super|hyper|master|burning|omega|revert [players]` (op)
+- `/chaossuper emeralds [players] [mania|classic|mega|advance|adventure|grand|fractured|sol|time|artifacts|everything]` (op)
 - `/chaossuper config [key [value]] | reload` (op)
 
 ## Compat (all optional)
 
-- **Soulbound: Turnbattle**: you can't stay Super during a turn-based battle. You change back when one starts, and you
-  can't transform during one. Rings drain half as fast in a Dark World.
+- **Soulbound: Turnbattle**: the stat boost above. Turning back into normal at the start of a battle is now off by
+  default; turn on `compat.turnbattleRevertInBattle` if you want it back.
 - **DeltaItems**: Chaos Ore generates in its Dark World stones. Its dimensions count as Dark Worlds for the ring bonus.
   Dark Dollars can be crafted into rings.
 
 ## Building
 
-GitHub Actions builds every push to `main` and publishes the jar as the `latest` release. To regenerate the assets, run
+GitHub Actions builds every push to `main` and publishes the jar as the `latest` release. It also boots a server and
+a real client, runs a scripted showcase, and pushes screenshots to the `ci-screens` branch. To regenerate the assets, run
 `python3 tools/gen_data.py` (JSON) and `python3 tools/make_textures.py` (textures).

@@ -24,7 +24,7 @@ import dev.chaossuper.power.SuperForms;
  * transforming — the Chaos Emeralds spinning around them.
  */
 public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
-    private static final Identifier SWIRL = Identifier.ofVanilla("textures/entity/creeper/creeper_armor.png");
+    private static final Identifier SWIRL = Identifier.of("chaossuper", "textures/entity/super_aura.png");
 
     public SuperAuraFeature(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> context) {
         super(context);

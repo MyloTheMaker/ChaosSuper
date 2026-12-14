@@ -87,6 +87,8 @@ public final class SuperForms {
         public Vec3d lastPos;
         public double speed;
         public int boomCooldown;
+        /** Given by a command: keeps its form whatever you carry. */
+        public boolean forced;
 
         public boolean active() {
             return form != NONE && !transforming;
@@ -236,6 +238,7 @@ public final class SuperForms {
             return false;
         }
         State s = STATES.computeIfAbsent(p.getUuid(), u -> new State());
+        s.forced = force;
         s.form = form;
         s.emeralds = e.emeralds();
         s.power = power;
@@ -438,13 +441,13 @@ public final class SuperForms {
             double ang = t * 14.0 + i * (Math.PI * 2 / shown);
             double x = p.getX() + Math.cos(ang) * radius, z = p.getZ() + Math.sin(ang) * radius;
             double y = p.getY() + 0.2 + t * 1.6;
-            w.spawnParticles(new DustParticleEffect(col, 1.6f), x, y, z, 2, 0.02, 0.02, 0.02, 0);
+            if ((s.transformLeft + i) % 3 == 0) w.spawnParticles(new DustParticleEffect(col, 1.0f), x, y, z, 1, 0, 0, 0, 0);
         }
-        if (s.transformLeft % 4 == 0) {
-            w.spawnParticles(s.form == BURNING ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 6, 0.3, 0.6, 0.3, 0.15);
+        if (s.transformLeft % 6 == 0) {
+            w.spawnParticles(s.form == BURNING ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 3, 0.3, 0.6, 0.3, 0.15);
         }
         if (s.form == OMEGA && s.transformLeft % 10 == 0) {
-            w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 60, 1.5, 1.5, 1.5, 0.4);
+            w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 25, 1.5, 1.5, 1.5, 0.4);
             w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.PLAYERS, 1f, 0.5f + t);
         }
         if (--s.transformLeft <= 0) finish(p, s);
@@ -493,7 +496,7 @@ public final class SuperForms {
                 revert(p, "message.chaossuper.battle");
                 return;
             }
-            if (Config.forms().requireEmeraldsWhileActive && !p.isCreative()) {
+            if (Config.forms().requireEmeraldsWhileActive && !p.isCreative() && !s.forced) {
                 Eligibility e = check(p);
                 if (e.form() == NONE) {
                     revert(p, "message.chaossuper.lost_emeralds");
@@ -544,8 +547,8 @@ public final class SuperForms {
         if (p.age % 2 != 0) return;
         Vector3f col = auraColor(s.form, p.age);
         float size = s.form == OMEGA ? 1.6f : 1.0f;
-        w.spawnParticles(new DustParticleEffect(col, size), p.getX(), p.getY() + 1, p.getZ(), s.form == OMEGA ? 8 : 3, 0.35, 0.6, 0.35, 0);
-        if (s.speed > 0.5) w.spawnParticles(new DustParticleEffect(col, 1.6f), p.getX(), p.getY() + 0.9, p.getZ(), 4, 0.1, 0.3, 0.1, 0);
+        w.spawnParticles(new DustParticleEffect(col, size * 0.8f), p.getX(), p.getY() + 1, p.getZ(), s.form == OMEGA ? 5 : 2, 0.4, 0.7, 0.4, 0);
+        if (s.speed > 0.5) w.spawnParticles(new DustParticleEffect(col, 1.2f), p.getX(), p.getY() + 0.9, p.getZ(), 2, 0.1, 0.3, 0.1, 0);
         if (s.form == BURNING) {
             w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 0.8, p.getZ(), 3, 0.3, 0.6, 0.3, 0.01);
             if (s.speed > 0.4) w.spawnParticles(ParticleTypes.LAVA, p.getX(), p.getY() + 0.5, p.getZ(), 1, 0.2, 0.2, 0.2, 0);

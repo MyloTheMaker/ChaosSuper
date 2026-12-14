@@ -200,7 +200,7 @@ def glint(img, hold=70):
     strip = Image.new("RGBA", (w, h * len(frames)))
     for i, f in enumerate(frames):
         strip.alpha_composite(f, (0, i * h))
-    mcmeta = {"animation": {"frametime": 1, "interpolate": False,
+    mcmeta = {"animation": {"frametime": 1, "interpolate": False, "width": w, "height": h,
                             "frames": [{"index": 0, "time": hold}] + list(range(1, len(frames)))}}
     return strip, mcmeta
 

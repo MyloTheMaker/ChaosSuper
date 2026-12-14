@@ -26,9 +26,9 @@ done
 say "clear Tester"
 i=0
 for g in grand_red_chaos_emerald classic_green_chaos_emerald mega_cyan_chaos_emerald advance_white_chaos_emerald adventure_blue_chaos_emerald mania_fractured_emerald blue_sol_emerald phantom_ruby ring; do
-  say "item replace entity Tester hotbar.$i with chaossuper:$g 64"; i=$((i+1))
+  say "item replace entity Tester hotbar.$i with chaossuper:$g"; i=$((i+1))
 done
-say "chaossuper emeralds Tester everything"
+say "chaossuper emeralds Tester mania"; say "give Tester chaossuper:ring 99"
 say "tp Tester 0.5 100 -1.5 0 25"
 sleep 12
 shot 01_pedestals_and_hand 2
@@ -38,8 +38,10 @@ key F5; sleep 0.5; key F5
 say "tp Tester 0.5 103 -1.5 180 10"; sleep 2
 say "chaossuper super Tester"; shot 03_transform_curl 1.2; shot 04_transform_burst 1.0; shot 05_super_hover 2
 # fly forward with a repeating command block so the cruise/boost poses and lean show
-say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~0.55\"}"; shot 06_super_cruise 2.5
-say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~1.9\"}"; shot 07_super_boost 1.5
+# move sideways (relative to where Tester faces) so the front camera sees the flight pose and lean side-on
+say "tp Tester -20 104 30 180 10"; sleep 1
+say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~0.45 ~ ~\"}"; shot 06_super_cruise 2.5
+say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~1.5 ~ ~\"}"; shot 07_super_boost 1.5
 say "setblock 6 95 -6 air"; say "tp Tester 0.5 103 -1.5 180 10"; sleep 1
 say "chaossuper revert Tester"; sleep 3
 say "chaossuper master Tester"; sleep 3.5; shot 08_master 0.5
