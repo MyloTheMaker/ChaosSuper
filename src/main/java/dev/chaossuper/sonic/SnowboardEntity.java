@@ -35,6 +35,8 @@ public class SnowboardEntity extends Entity {
     public static boolean clientJump;
 
     private double speed;
+    /** Whether the last ground it touched was snow or ice (so a hop between steps keeps snow speed). */
+    private boolean lastSlick = true;
     private double lastY;
     private int jumpCooldown;
     // smoothing for everyone who isn't riding it
@@ -122,11 +124,6 @@ public class SnowboardEntity extends Entity {
     public void tick() {
         super.tick();
         if (jumpCooldown > 0) jumpCooldown--;
-        if (getWorld().isClient && hasPassengers() && age % 10 == 0) {
-            dev.chaossuper.ChaosSuper.LOGGER.info("[ChaosSuper] board dbg logical={} ground={} speed={} fwd={} pos={} vel={}",
-                isLogicalSideForUpdatingMovement(), isOnGround(), speed,
-                getControllingPassenger() != null ? getControllingPassenger().forwardSpeed : -9, getPos(), getVelocity());
-        }
         if (isLogicalSideForUpdatingMovement()) {
             lerpTicks = 0;
             physics();
@@ -157,7 +154,8 @@ public class SnowboardEntity extends Entity {
         LivingEntity rider = getControllingPassenger();
         BlockState under = getWorld().getBlockState(getSteppingPos());
         boolean ground = isOnGround();
-        boolean slick = snowy(under) || under.getBlock().getSlipperiness() > 0.7f;
+        boolean slick = ground ? snowy(under) || under.getBlock().getSlipperiness() > 0.7f : lastSlick;
+        if (ground) lastSlick = slick;
         double maxSpeed = slick ? 1.6 : 0.7;
         // steer toward where the rider looks; harder to turn the faster you go
         if (rider != null) {
