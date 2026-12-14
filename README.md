@@ -34,7 +34,7 @@ when the rings run out, you change back. If you pick up more emeralds while Hype
 once you have all seven it becomes Super.
 
 **While Super:**
-- **Flight**, Sonic-style: you fly where you look, build up speed and glide to a stop. **Sprint to boost.**
+- **Flight** (you come out of the transformation already flying; double-tap jump to take off again), Sonic-style: you fly where you look, build up speed and glide to a stop. **Sprint to boost.**
 - **Running**: speed builds the longer you run, carries through jumps, and lets you **run across water**. Higher step
   height lets you run up hills.
 - **Near-infinite health**: no damage by default (the void and /kill still work), plus no fall damage, fire, drowning,

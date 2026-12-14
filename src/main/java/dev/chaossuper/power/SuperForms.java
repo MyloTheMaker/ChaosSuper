@@ -227,6 +227,7 @@ public final class SuperForms {
     private static void finish(ServerPlayerEntity p, State s) {
         ServerWorld w = p.getServerWorld();
         applyAttributes(p, s);
+        if (Config.movement().flight && !p.isOnGround()) p.getAbilities().flying = true; // you finish the transformation airborne
         updateFlight(p, s, true);
         ChaosSuper.grant(p, s.form == SUPER ? "super" : "hyper");
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 1.0f, s.form == SUPER ? 1.4f : 1.7f);
