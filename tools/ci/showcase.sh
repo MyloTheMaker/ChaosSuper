@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Drives the client-test workflow: a local server (commands via srv/cmds.txt) and a real client (Xvfb :99).
+set -u
+cmd() { echo "$*" >> srv/cmds.txt; sleep "${2:-0}"; }
+say() { echo "$1" >> srv/cmds.txt; }
+shot() { sleep "${2:-1}"; import -window root "shots/$1.png" && echo "shot $1"; }
+key() { xdotool search --name "Minecraft" windowactivate --sync key --clearmodifiers "$@" 2>/dev/null || xdotool key "$@"; }
+mkdir -p shots
+
+GEMS=(green_chaos_emerald classic_red_chaos_emerald mega_blue_chaos_emerald advance_yellow_chaos_emerald adventure_cyan_chaos_emerald
+      grand_purple_chaos_emerald grand_fractured_emerald red_sol_emerald phantom_ruby)
+say "op Tester"; say "gamerule doDaylightCycle false"; say "time set noon"; say "weather clear"; say "gamerule doMobSpawning false"
+say "gamemode survival Tester"
+say "fill -8 99 -8 8 99 12 chaossuper:checkered_soil"; say "fill -8 100 -8 8 110 12 air"; say "fill -8 99 6 8 99 12 chaossuper:shrine_tiles"
+x=-4
+for g in "${GEMS[@]}"; do
+  say "setblock $x 100 3 chaossuper:emerald_pedestal[lit=true]{Gem:{id:\"chaossuper:$g\",count:1}}"; x=$((x+1))
+done
+say "setblock 0 100 7 chaossuper:master_emerald"
+say "setblock -2 100 7 chaossuper:yellow_spring"; say "setblock 2 100 7 chaossuper:red_spring"; say "setblock 4 100 6 chaossuper:dash_panel[facing=north]"
+say "setblock -4 100 7 chaossuper:ring_monitor"; say "setblock 5 100 7 chaossuper:goal_sign[face=1]"
+x=-3
+for g in grand_green_chaos_emerald classic_yellow_chaos_emerald mega_red_chaos_emerald adventure_purple_chaos_emerald white_time_stone; do
+  say "summon item $x 100.2 5 {Item:{id:\"chaossuper:$g\",count:1},PickupDelay:32767,Age:-32768}"; x=$((x+1))
+done
+say "clear Tester"
+i=0
+for g in grand_red_chaos_emerald classic_green_chaos_emerald mega_cyan_chaos_emerald advance_white_chaos_emerald adventure_blue_chaos_emerald mania_fractured_emerald blue_sol_emerald phantom_ruby ring; do
+  say "item replace entity Tester hotbar.$i with chaossuper:$g 64"; i=$((i+1))
+done
+say "chaossuper emeralds Tester everything"
+say "tp Tester 0.5 100 -1.5 0 25"
+sleep 12
+shot 01_pedestals_and_hand 2
+key e; shot 02_inventory_flat_sprites 2; key Escape; sleep 1
+# third-person front view
+key F5; sleep 0.5; key F5
+say "tp Tester 0.5 103 -1.5 180 10"; sleep 2
+say "chaossuper super Tester"; shot 03_transform_curl 1.2; shot 04_transform_burst 1.0; shot 05_super_hover 2
+# fly forward with a repeating command block so the cruise/boost poses and lean show
+say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~0.55\"}"; shot 06_super_cruise 2.5
+say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~1.9\"}"; shot 07_super_boost 1.5
+say "setblock 6 95 -6 air"; say "tp Tester 0.5 103 -1.5 180 10"; sleep 1
+say "chaossuper revert Tester"; sleep 3
+say "chaossuper master Tester"; sleep 3.5; shot 08_master 0.5
+say "chaossuper revert Tester"; sleep 3
+say "chaossuper burning Tester"; sleep 3.5; shot 09_burning 0.5
+say "chaossuper revert Tester"; sleep 3
+say "chaossuper omega Tester"; shot 10_omega_transform 2.5; sleep 3; shot 11_omega 0.5
+say "chaossuper revert Tester"; sleep 2
+key F5; sleep 0.5
+say "tp Tester 0.5 100 -1.5 0 40"; shot 12_pedestals_close 2
+say "chaossuper status Tester"
+echo done

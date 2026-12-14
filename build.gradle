@@ -19,6 +19,17 @@ dependencies {
     // optional compat, never bundled
     modCompileOnly 'maven.modrinth:soulbound-turnbattle:2.1.13'
 }
+loom {
+    runs {
+        // used by the client-test workflow: joins a local server as "Tester"
+        ciClient {
+            client()
+            name = 'CI Client'
+            runDir = 'run-ci'
+            programArgs '--username', 'Tester', '--quickPlayMultiplayer', 'localhost:25565'
+        }
+    }
+}
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
 processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
