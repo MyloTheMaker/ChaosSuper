@@ -1,0 +1,29 @@
+name: inspect-turnbattle
+on:
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: regex to search the decompiled source for
+        default: "damage|Damage|attack|Attack|offense|Offense"
+      show:
+        description: space-separated class names to print in full
+        default: ""
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Decompile Turnbattle
+        run: |
+          curl -sSLo tb.jar https://api.modrinth.com/maven/maven/modrinth/soulbound-turnbattle/2.1.13/soulbound-turnbattle-2.1.13.jar
+          curl -sSLo cfr.jar https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar
+          java -jar cfr.jar tb.jar --outputdir src --silent true >/dev/null 2>&1 || true
+          cd src
+          echo "==== classes ===="; find . -name '*.java' | sed 's|^\./||' | sort | head -400
+          echo "==== grep ===="; grep -rnE "${{ github.event.inputs.grep }}" --include=*.java . | cut -c1-220 | head -600
+          for c in ${{ github.event.inputs.show }}; do
+            f=$(find . -name "$c.java" | head -1); echo "==== $f ===="; cat "$f"
+          done
