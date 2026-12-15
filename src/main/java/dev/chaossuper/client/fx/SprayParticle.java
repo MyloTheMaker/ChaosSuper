@@ -29,8 +29,10 @@ public class SprayParticle extends SpriteBillboardParticle {
             this.velocityMultiplier = 0.985f;
             this.scale = 0.1f + random.nextFloat() * 0.2f;
             this.alpha = 0.85f;
-            float w = 0.75f + random.nextFloat() * 0.25f;
-            setColor(0.65f * w, 0.82f * w, 1f);
+            // mostly white foam, some clear blue water
+            float w = random.nextFloat();
+            if (w < 0.6f) setColor(0.92f + w * 0.1f, 0.96f, 1f);
+            else setColor(0.6f, 0.78f, 0.98f);
         }
         this.startScale = scale;
     }

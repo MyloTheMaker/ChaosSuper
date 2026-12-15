@@ -168,9 +168,17 @@ say "tp Tester 2 100.6 60 -90 0"; sleep 1
 say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~1.6 100.6 ~\"}"
 shot 33_speed_lines 1
 say "setblock 6 95 -6 air"; key F5; sleep 0.4
+say "gamemode survival Tester"; say "effect give Tester resistance 20 4 true"
 say "tp Tester 0.5 100 -12.5 0 40"; sleep 1.5
-say "tp Tester 0.5 135 -12.5 0 40"
+say "tp Tester 0.5 128 -12.5 0 40"
 shot 34_landing_a 2.3; shot 34b_landing_b 0.25; shot 34c_landing_c 0.25; shot 34d_landing_d 0.25
 key F5; sleep 0.3; key F5; sleep 0.3
+# particle check: our streak and ring particles straight in front of the camera
+say "tp Tester 0.5 100 -12.5 0 0"; sleep 1
+say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"particle chaossuper:shockwave 0.5 101.6 -8.5 0 0 -2.5 1 0 force\"}"
+say "setblock 7 95 -6 repeating_command_block{auto:1b,Command:\"particle chaossuper:wind -0.5 101.2 -9.5 0.8 0.2 0 1 0 force\"}"
+say "setblock 8 95 -6 repeating_command_block{auto:1b,Command:\"particle chaossuper:spray 1.5 101.6 -9.5 0 0.4 0 1 0 force\"}"
+shot 35_particle_check 1.5
+say "fill 6 95 -6 8 95 -6 air"
 say "gamemode survival Tester"; say "gamerule sendCommandFeedback true"
 echo done
