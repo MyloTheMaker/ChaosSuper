@@ -66,9 +66,12 @@ public final class Gear {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Gear::tick);
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+            !(source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FALL) && boardSafe(entity)));
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
             AIRBORNE_SAFE.remove(h.player.getUuid());
             HAMMER_JUMP.remove(h.player.getUuid());
+            BOARDED.remove(h.player.getUuid());
         });
         ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> {
             ServerPlayerEntity p = h.getPlayer();
@@ -134,6 +137,17 @@ public final class Gear {
         else if (!on && has) inst.removeModifier(id);
     }
 
+    /** When each player last rode the snowboard (server ticks). */
+    private static final java.util.Map<java.util.UUID, Long> BOARDED = new java.util.HashMap<>();
+
+    /** Riding the board (or within a second of stepping off) you land everything. */
+    private static boolean boardSafe(net.minecraft.entity.LivingEntity e) {
+        if (!(e instanceof ServerPlayerEntity p) || !Config.get().gear.snowboardNoFallDamage) return false;
+        if (dev.chaossuper.sonic.Boarding.isBoarding(p)) return true;
+        Long t = BOARDED.get(p.getUuid());
+        return t != null && p.getServer() != null && p.getServer().getTicks() - t < 30;
+    }
+
     private static void tick(MinecraftServer server) {
         long now = server.getTicks();
         Config.Gear c = Config.get().gear;
@@ -147,6 +161,10 @@ public final class Gear {
             boolean set = fullChaosArmor(p);
             modifier(p, EntityAttributes.GENERIC_MOVEMENT_SPEED, CHAOS_SPEED, 0.1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE, set);
 
+            if (dev.chaossuper.sonic.Boarding.isBoarding(p)) {
+                BOARDED.put(p.getUuid(), now);
+                if (c.snowboardNoFallDamage) p.fallDistance = 0;
+            }
             // no fall damage while hovering, gliding or climbing, or coming down from a Hammer Jump
             if (shoes && c.airShoesNoFallDamage) p.fallDistance = 0;
             if (AIRBORNE_SAFE.contains(p.getUuid())) p.fallDistance = 0;

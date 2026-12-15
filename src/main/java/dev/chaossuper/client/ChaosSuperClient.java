@@ -57,6 +57,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         dev.chaossuper.gear.GuideBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new GuideScreen());
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
+        TrueSwirl.register();
         ClientPlayNetworking.registerGlobalReceiver(Net.TeamPayload.ID, (p, ctx) -> TeamFx.start(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.FormChoicesPayload.ID, (p, ctx) -> ctx.client().setScreen(new FormWheelScreen(p)));
         TeamFx.register();
@@ -129,6 +130,10 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.SNOWBOARD, SnowboardRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(MotobugModel.LAYER, MotobugModel::getTexturedModelData);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.MOTOBUG, MotobugRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(DroneModel.LAYER, DroneModel::getTexturedModelData);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.DRONE, DroneRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.PORTAL_RING,
+            net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.gear.Gear.RING_BOMB,
             net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

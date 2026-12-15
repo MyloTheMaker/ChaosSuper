@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:eggman_drone_spawn_egg"
+    },
+    "title": "Drone Down",
+    "description": "Bring down one of Robotnik's drones.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "chaossuper:eggman_drone"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:badnik"
+}

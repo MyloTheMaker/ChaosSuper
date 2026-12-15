@@ -127,6 +127,16 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:sonic_quill",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:eggman_drone_spawn_egg",
+          "weight": 1
         }
       ]
     },

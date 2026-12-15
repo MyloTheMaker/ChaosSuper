@@ -29,7 +29,7 @@ public class GuideScreen extends Screen {
             + "Copycats who biocopy a Super can go Neo. Pick two forms on the wheel to merge them. Nearby players with a full set "
             + "between them can go Team Super together. Super burns rings: run out and you revert."),
         new Page("Moving like Sonic", "Super: fly with dynamic Sonic-style flight, run on water, boost. Crouch and tap jump to rev a Spin Dash, "
-            + "then let go of crouch. Speedy players get a lighter version of all this. Hold a snowboard to ride it down snowy slopes. "
+            + "then let go of crouch. Speedy players get a lighter version of all this. Hold a snowboard to ride it down snowy slopes (no fall damage while you ride). "
             + "Springs and Dash Panels launch you; Warp Rings (linked with a Warp Linker) take you to their partner, and show you "
             + "what's on the other side."),
         new Page("Chaos Control", "Z uses Chaos Control: stop time, warp to where you look, Time Warp, or the Phantom Ruby's illusions "
@@ -48,6 +48,10 @@ public class GuideScreen extends Screen {
         new Page("The world", "Look for Emerald Shrines, Green Hill Outposts, Snowy Lodges, Hidden Palace Altars (one emerald still on its pedestal), Chaos Crystal Geodes deep underground, Ruined Emerald Towers (is the emerald on top real?) the very rare Angel Island Altar, home of a Master Emerald, Eggman Badnik Bases, Giant Rings and, floating high in the sky, the Sky Sanctuary. A Zone Compass (or /chaossuper zone) points to the nearest one nobody has looted yet. Motobugs roll around grassy places in "
             + "the day: wreck one to free the animal inside. Break item monitors for Speed Shoes, a Shield, Invincibility or a 1-Up. "
             + "Touch a Star Post to set your checkpoint. Chili dogs make you fast."),
+        new Page("From the movies", "Ring Bag: sneak-use to remember a spot, then use to throw a ring (it costs one) that opens a "
+            + "golden portal back there for 10 seconds. Sonic's Quill: a burst of blue lightning that strikes hostile mobs around you "
+            + "and wrecks Badniks. Watch out for Eggman Drones in open country: when one's eye glows red, a laser is coming. "
+            + "Donuts give a quick burst of speed."),
         new Page("Looks", "Give each form its own skin in the menu (Look > Form skins...). The Effects tab controls wind, speed lines, "
             + "sonic booms, landing impacts and water spray. Figura users: the mod exposes your form and personality as effects.")
     );

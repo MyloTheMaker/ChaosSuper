@@ -479,7 +479,9 @@ def eggman_base():
                         "SpawnCount": Int(2), "MaxNearbyEntities": Int(4), "RequiredPlayerRange": Int(16),
                         "MinSpawnDelay": Int(200), "MaxSpawnDelay": Int(600)})
     t.set(5, 1, 6, "spawner", None, spawner)
-    t.set(11, 1, 6, "spawner", None, Compound(dict(spawner)))
+    drone = Compound(dict(spawner))
+    drone["SpawnData"] = Compound({"entity": Compound({"id": String(f"{NS}:eggman_drone")})})
+    t.set(11, 1, 6, "spawner", None, drone)
     t.set(8, 1, 6, f"{NS}:ring_monitor")
     place(t, 8, 1, 2, chest("eggman_base", "south"))
     t.set(3, 1, 2, "redstone_block")

@@ -446,3 +446,66 @@ for x in range(8, 12):
         pp[x, y] = (25, 25, 30, 255)  # soles
 im.save(f"{ARM}/air_shoes_layer_1.png")
 im.save(f"{ARM}/air_shoes_layer_2.png")
+
+# ================================================================== the movies
+# Ring Bag: a brown drawstring sack with a gold ring peeking out
+img = Image.new("RGBA", (16, 16))
+sack = [(x, y) for x in range(16) for y in range(16) if ((x - 7.5) / 5.6) ** 2 + ((y - 10) / 5.2) ** 2 <= 1 and y >= 6]
+sack += [(x, y) for x in range(6, 10) for y in range(4, 7)]
+shade_mask(img, sack, (140, 95, 55, 255))
+pp = img.load()
+for x in range(5, 11):
+    pp[x, 6] = (90, 55, 30, 255)  # the drawstring
+for (x, y) in annulus(1.4, 2.6, (11.5, 3.5)):
+    if 0 <= x < 16 and 0 <= y < 16:
+        pp[x, y] = (250, 205, 60, 255) if (x + y) % 3 else (255, 240, 150, 255)
+for (x, y) in [(6, 11), (9, 12), (7, 14)]:
+    pp[x, y] = (175, 125, 75, 255)
+img.save(f"{ITEM}/ring_bag.png")
+
+# Sonic's Quill: a long blue spike crackling with light
+img = Image.new("RGBA", (16, 16))
+quill = []
+for i in range(13):
+    x, y = 2 + i, 13 - i
+    quill += [(x, y), (x, y + 1), (x + 1, y + 1)] + ([(x - 1, y + 1), (x, y + 2)] if i < 8 else [])
+shade_mask(img, quill, (40, 110, 235, 255))
+pp = img.load()
+for i in range(3, 12, 2):
+    pp[2 + i, 13 - i] = (160, 215, 255, 255)
+for (x, y) in [(13, 2), (14, 0), (12, 5), (4, 8), (9, 1), (15, 4)]:
+    pp[x, y] = (210, 245, 255, 255)
+img.save(f"{ITEM}/sonic_quill.png")
+
+# Donut: pink icing and sprinkles
+img = Image.new("RGBA", (16, 16))
+shade_mask(img, annulus(2.0, 6.8), (205, 150, 85, 255))
+pp = img.load()
+for (x, y) in annulus(2.6, 6.0):
+    if y <= 9 or (x + y) % 4:
+        pp[x, y] = (245, 120, 175, 255) if (x * 3 + y) % 5 else (255, 170, 210, 255)
+for (x, y), c in zip([(5, 4), (10, 4), (12, 8), (4, 9), (8, 11), (11, 11), (7, 3)],
+                     [(255, 255, 255, 255), (90, 170, 255, 255), (255, 230, 60, 255), (120, 220, 120, 255),
+                      (255, 255, 255, 255), (90, 170, 255, 255), (255, 230, 60, 255)]):
+    pp[x, y] = c
+img.save(f"{ITEM}/donut.png")
+
+# Eggman drone (64 x 32, matching DroneModel): white pod, a dark band round the middle, red eye
+dr = Image.new("RGBA", (64, 32))
+mbp = dr.load()
+def pod(x, y, w, h):
+    if h > 2 and y in (h // 2, h // 2 - 1):
+        return (45, 45, 55, 255)
+    if (x + y) % 7 == 0:
+        return (205, 205, 215, 255)
+    return (235, 235, 242, 255)
+def podface(x, y, w, h):
+    return (45, 45, 55, 255) if y in (h // 2, h // 2 - 1) else (235, 235, 242, 255)
+box(0, 0, 8, 8, 8, pod, (245, 245, 250, 255), (160, 160, 170, 255), front=podface)
+def eye(x, y, w, h):
+    return (255, 240, 220, 255) if (x, y) in ((1, 1), (2, 1)) else (225, 25, 20, 255)
+box(32, 0, 4, 3, 1, (150, 15, 15, 255), (190, 20, 20, 255), (120, 10, 10, 255), front=eye)
+box(32, 4, 1, 3, 1, (90, 90, 100, 255), (230, 30, 30, 255), (90, 90, 100, 255))
+for u in (0, 14):
+    box(u, 16, 3, 4, 4, (110, 110, 122, 255), (140, 140, 150, 255), (60, 60, 70, 255), front=(70, 70, 80, 255))
+dr.save(f"{A}/textures/entity/eggman_drone.png")

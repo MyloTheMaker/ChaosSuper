@@ -57,6 +57,8 @@ public final class Config {
         /** Air Shoes: extra walking speed (0.35 = +35%), and no fall damage while you wear them. */
         public double airShoesSpeed = 0.35;
         public boolean airShoesNoFallDamage = true;
+        /** No fall damage while riding the snowboard (and for a moment after stepping off). */
+        public boolean snowboardNoFallDamage = true;
         /** Full Chaos Shard armor: Super burns rings this many times slower (and rings don't scatter when you're hit). */
         public double chaosArmorDrainMultiplier = 2.0;
         /** Loose rings within this many blocks fly to you (doubled while Super or in Chaos armor). 0 = off. */
@@ -102,6 +104,17 @@ public final class Config {
         /** Fake Chaos Emeralds blow up when you try to transform with one (off: they just fizzle). */
         public boolean fakeEmeraldsExplode = true;
         public double fakeEmeraldExplosionPower = 2.0;
+        /** Movie extras: the Ring Bag's portals stay open this many seconds. */
+        public int ringBagPortalSeconds = 10;
+        /** Ring Bag portals may lead to another dimension. */
+        public boolean ringBagCrossDimension = true;
+        /** Sonic's Quill: blue lightning damage, radius (blocks) and cooldown (seconds). */
+        public double quillDamage = 6.0;
+        public double quillRadius = 8.0;
+        public int quillCooldownSeconds = 10;
+        /** Eggman's drones (from the movies) fly around open country and fire lasers. */
+        public boolean drones = true;
+        public double droneLaserDamage = 4.0;
     }
 
     public static final class Personality {

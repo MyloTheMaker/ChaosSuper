@@ -86,6 +86,15 @@ public final class ModItems {
             tooltip.add(net.minecraft.text.Text.translatable("tooltip.chaossuper.air_shoes").formatted(net.minecraft.util.Formatting.GRAY));
         }
     });
+    // the movies
+    public static final Item RING_BAG = add("ring_bag", new dev.chaossuper.movie.RingBagItem(new Item.Settings().maxCount(1)));
+    public static final Item SONIC_QUILL = add("sonic_quill", new dev.chaossuper.movie.SonicQuillItem(new Item.Settings().maxDamage(64)
+        .rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item DONUT = add("donut", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(5).saturationModifier(0.5f).snack()
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 300, 0), 1f).build())));
+    public static final Item EGGMAN_DRONE_SPAWN_EGG = add("eggman_drone_spawn_egg",
+        new net.minecraft.item.SpawnEggItem(dev.chaossuper.movie.Movie.DRONE, 0xE8E8EE, 0xD01818, new Item.Settings()));
     public static final Item DUMMY_RING_BOMB = add("dummy_ring_bomb", new dev.chaossuper.gear.DummyRingBombItem(new Item.Settings().maxCount(16)));
     public static final Item INHIBITOR_RING = add("inhibitor_ring", new dev.chaossuper.gear.InhibitorRingItem(new Item.Settings().maxCount(1)
         .rarity(Rarity.RARE)));

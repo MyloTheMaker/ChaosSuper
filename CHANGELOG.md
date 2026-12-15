@@ -3,6 +3,26 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.3] - 2026-12-14
+
+### Added
+- **TRUE Super has its own transformation**: all 23 emeralds that power it swirl around you. The seven Chaos, seven
+  Sol and seven Dark Chaos Emeralds form three tilted rings spinning different ways like an atom, and the two
+  Fractured Emeralds loop through the middle. Each gem leaves a trail in its set's colour. The swirl speeds up and
+  closes in, then every gem dives into you in a burst of fireworks. When you revert, all 23 scatter into the sky.
+- **Things from the Sonic movies**:
+  - **Ring Bag**: sneak-use to remember a spot, then throw a ring to open a golden portal back to it for 10 seconds.
+    It works across dimensions.
+  - **Sonic's Quill**: a burst of blue lightning that strikes every hostile mob nearby and wrecks Badniks.
+  - **Eggman Drones**: Robotnik's hovering drones. They circle you and fire a red laser after a charge-up you can see.
+    They spawn in open country and from a new spawner in the Eggman Badnik Base.
+  - **Donut**: a snack that gives a short Speed boost.
+  - Three new advancements, and the new items are in the Eggman Base, Green Hill Outpost and Sky Sanctuary chests.
+
+### Fixed
+- **The snowboard no longer gets you killed by fall damage.** You take no fall damage while riding it, or for a moment
+  after stepping off (`gear.snowboardNoFallDamage`).
+
 ## [1.9.2] - 2026-12-14
 
 ### Added

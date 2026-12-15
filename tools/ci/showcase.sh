@@ -56,7 +56,7 @@ say "chaossuper dark Tester"; sleep 3.5; shot 09b_dark 0.5
 say "chaossuper revert Tester"; sleep 3
 say "chaossuper omega Tester"; shot 10_omega_transform 2.5; sleep 3; shot 11_omega 0.5
 say "chaossuper revert Tester"; sleep 3
-say "chaossuper true Tester"; shot 11b_true_transform 3; sleep 7; shot 11c_true_super 0.5; shot 11d_true_super_b 0.4
+say "chaossuper true Tester"; shot 11b_true_swirl 1.5; shot 11b2_true_swirl 2; shot 11b3_true_swirl 1.9; sleep 3.6; shot 11c_true_super 0.5; shot 11d_true_super_b 0.4
 say "chaossuper revert Tester"; sleep 2
 key F5; sleep 0.5
 say "tp Tester 0.5 100 -1.5 0 40"; shot 12_pedestals_close 2
@@ -219,6 +219,36 @@ key F5; sleep 0.3; key F5; sleep 0.3
 shot 39_master_emerald_stand 4
 key F5; sleep 0.3
 say "setblock 0 100 -9 air"; say "chaossuper status"
+# ---------------------------------------------------------------- the movies: Ring Bag portal, Sonic's Quill, Eggman drones
+say "gamemode creative Tester"; say "clear Tester"; say "kill @e[type=chaossuper:motobug]"
+say "fill -6 99 -40 6 99 -17 minecraft:smooth_stone"; say "fill -6 100 -40 6 106 -17 air"
+say "tp Tester 0.5 100 -18.5 180 0"; sleep 1
+say "item replace entity Tester weapon.mainhand with chaossuper:ring_bag"; say "give Tester chaossuper:ring 10"; sleep 1
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool click 3; sleep 0.3; xdotool keyup shift
+shot 41_ring_bag_set 0.5
+say "tp Tester 0.5 100 -38.5 0 -5"; sleep 1.2
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3
+shot 41b_ring_portal_open 1.6
+xdotool keydown w; sleep 3.5; xdotool keyup w
+shot 41c_through_the_portal 0.5
+# Sonic's Quill: blue lightning on a crowd
+say "gamemode survival Tester"; say "effect give Tester resistance 60 4 true"; say "time set night"
+say "tp Tester 0.5 100 -28.5 0 25"; sleep 1
+for xz in "4 -26" "-3 -24" "0 -22" "3 -31"; do say "summon zombie ${xz% *} 100 ${xz#* } {NoAI:1b}"; done
+say "summon chaossuper:motobug -4 100 -30 {NoAI:1b}"
+say "item replace entity Tester weapon.mainhand with chaossuper:sonic_quill"; sleep 1.5
+key F5; sleep 0.3; key F5; sleep 0.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3
+shot 42_quill_lightning 0.15; shot 42b_quill_after 0.5
+say "kill @e[type=zombie]"; say "time set day"; key F5; sleep 0.3
+# Eggman drones: they circle you and fire after a charge-up
+say "item replace entity Tester weapon.mainhand with air"; say "tp Tester 0.5 100 -28.5 0 -10"
+say "summon chaossuper:eggman_drone 2 104 -22"; say "summon chaossuper:eggman_drone -3 103 -24"; sleep 2
+shot 43_drones 0.5; shot 43b_drones_laser 1.2; shot 43c_drones_laser 1.0
+key F5; sleep 0.3; key F5; shot 43d_drones_front 1.5; key F5; sleep 0.3
+say "kill @e[type=chaossuper:eggman_drone]"; say "gamemode creative Tester"; say "clear Tester"
+for it in ring_bag sonic_quill donut eggman_drone_spawn_egg; do say "give Tester chaossuper:$it"; done
+sleep 1; key e; shot 44_movie_items 1.2; key Escape; sleep 0.5
 # focus test (reported: the game stops responding after tabbing out). Super, moving fast, then lose focus.
 say "gamemode creative Tester"; say "chaossuper super Tester"; sleep 4
 say "tp Tester 0.5 103 -12.5 0 10"

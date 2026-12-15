@@ -122,6 +122,6 @@ public class MotobugEntity extends HostileEntity {
     }
 
     public static boolean isBadnik(MobEntity e) {
-        return e instanceof MotobugEntity;
+        return e instanceof MotobugEntity || e instanceof dev.chaossuper.movie.EggmanDroneEntity;
     }
 }

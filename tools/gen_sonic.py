@@ -355,6 +355,49 @@ L.update({
     "direction.chaossuper.se": "southeast", "direction.chaossuper.s": "south", "direction.chaossuper.sw": "southwest",
     "direction.chaossuper.w": "west", "direction.chaossuper.nw": "northwest",
 })
+# ------------------------------------------------------------------ the movies
+for n in ("ring_bag", "sonic_quill", "donut"):
+    item_flat(n)
+item_model("eggman_drone_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
+shaped("ring_bag", [" S ", "LRL", " L "], {"S": "minecraft:string", "L": "minecraft:leather", "R": f"{NS}:ring"}, f"{NS}:ring_bag")
+shapeless("donut", ["minecraft:wheat", "minecraft:sugar", "minecraft:egg"], f"{NS}:donut", 3)
+w(f"{D}/loot_table/entities/eggman_drone.json", {"type": "minecraft:entity", "pools": [
+    {"rolls": 1, "entries": [entry(f"{NS}:ring", 1, 1, 4)]},
+    {"rolls": 1, "entries": [entry("minecraft:redstone", 2, 1, 2), entry("minecraft:iron_nugget", 2, 1, 3), {"type": "minecraft:empty", "weight": 2}]},
+    # Robotnik got his hands on one of Sonic's quills...
+    {"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"},
+                                {"condition": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
+                                 "unenchanted_chance": 0.05, "enchanted_chance": {"type": "minecraft:linear", "base": 0.07, "per_level_above_first": 0.02}}],
+     "entries": [entry(f"{NS}:sonic_quill", 1)]}]})
+for z, e in (("eggman_base", [entry(f"{NS}:sonic_quill", 2), entry(f"{NS}:eggman_drone_spawn_egg", 1)]),
+             ("green_hill_outpost", [entry(f"{NS}:donut", 6, 1, 4), entry(f"{NS}:ring_bag", 1)]),
+             ("sky_sanctuary", [entry(f"{NS}:ring_bag", 3), entry(f"{NS}:sonic_quill", 2)])):
+    path = f"{D}/loot_table/chests/{z}.json"
+    t = json.load(open(path))
+    t["pools"][-1]["entries"] += e
+    w(path, t)
+adv("ring_portal", f"{NS}:root", f"{NS}:ring_bag", "Tossing Rings", "Throw a ring from the Ring Bag and step through the portal.",
+    {"go": {"trigger": "minecraft:impossible"}})
+adv("sonic_quill", f"{NS}:root", f"{NS}:sonic_quill", "Blue Lightning", "Let loose the power in one of Sonic's quills.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
+adv("drone", f"{NS}:badnik", f"{NS}:eggman_drone_spawn_egg", "Drone Down", "Bring down one of Robotnik's drones.",
+    {"kill": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": [{"condition": "minecraft:entity_properties", "entity": "this",
+                                                                                       "predicate": {"type": f"{NS}:eggman_drone"}}]}}})
+L.update({
+    "item.chaossuper.ring_bag": "Ring Bag",
+    "tooltip.chaossuper.ring_bag": "Sneak-use: remember this spot. Use: throw a ring (uses one of your rings) to open a portal back here.",
+    "tooltip.chaossuper.ring_bag.dest": "Leads to %s, %s, %s (%s)",
+    "message.chaossuper.ring_bag.set": "The rings will take you to %s, %s, %s",
+    "message.chaossuper.ring_bag.unset": "Sneak-use the bag first to pick where its rings lead",
+    "message.chaossuper.ring_bag.empty": "You need a ring to throw",
+    "entity.chaossuper.portal_ring": "Ring Portal",
+    "item.chaossuper.sonic_quill": "Sonic's Quill",
+    "tooltip.chaossuper.sonic_quill": "Use: a burst of blue lightning that strikes everything hostile nearby. Badniks don't stand a chance.",
+    "item.chaossuper.donut": "Donut",
+    "item.chaossuper.eggman_drone_spawn_egg": "Eggman Drone Spawn Egg",
+    "entity.chaossuper.eggman_drone": "Eggman Drone",
+})
+
 # put one in each zone's chest, so finding one zone leads you to the next
 for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring"):
     path = f"{D}/loot_table/chests/{z}.json"

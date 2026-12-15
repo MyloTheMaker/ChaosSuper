@@ -335,5 +335,17 @@
   "direction.chaossuper.s": "south",
   "direction.chaossuper.sw": "southwest",
   "direction.chaossuper.w": "west",
-  "direction.chaossuper.nw": "northwest"
+  "direction.chaossuper.nw": "northwest",
+  "item.chaossuper.ring_bag": "Ring Bag",
+  "tooltip.chaossuper.ring_bag": "Sneak-use: remember this spot. Use: throw a ring (uses one of your rings) to open a portal back here.",
+  "tooltip.chaossuper.ring_bag.dest": "Leads to %s, %s, %s (%s)",
+  "message.chaossuper.ring_bag.set": "The rings will take you to %s, %s, %s",
+  "message.chaossuper.ring_bag.unset": "Sneak-use the bag first to pick where its rings lead",
+  "message.chaossuper.ring_bag.empty": "You need a ring to throw",
+  "entity.chaossuper.portal_ring": "Ring Portal",
+  "item.chaossuper.sonic_quill": "Sonic's Quill",
+  "tooltip.chaossuper.sonic_quill": "Use: a burst of blue lightning that strikes everything hostile nearby. Badniks don't stand a chance.",
+  "item.chaossuper.donut": "Donut",
+  "item.chaossuper.eggman_drone_spawn_egg": "Eggman Drone Spawn Egg",
+  "entity.chaossuper.eggman_drone": "Eggman Drone"
 }

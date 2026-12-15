@@ -255,9 +255,11 @@ see the side you'd come out on, so it changes as you walk around the ring.
 
 ### Snowboard
 
-Craft one (planks and slime balls), place it and right-click to hop on. It picks up speed downhill, fastest on snow
-and ice. Look where you want to go, hold forward to push off or back to brake, jump to ollie, sneak to step off, and
-punch it to pick it up. You ride it standing sideways, arms out for balance.
+Craft one (planks and slime balls) and **hold it in your main hand to ride**; switch items to step off. It picks up
+speed downhill, fastest on snow and ice, and hops up 1-block bumps. Look where you want to go, hold forward to push off,
+back or sneak to brake, and jump to catch air. You ride crouched and sideways with your arms out, lean into turns,
+grab the board in the air, spin a 360 on big jumps and absorb the landing. You take **no fall damage** while riding
+(or for a moment after stepping off); `gear.snowboardNoFallDamage` turns that off.
 
 ### Item monitors, Star Posts and rings
 
@@ -376,6 +378,23 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
   picks up Chaos ore at half range. The action bar shows signal strength, never the exact spot. Range is
   `sonic.radarRange`.
 - **Chili Dog** (bread, a cooked porkchop, a beetroot): hearty food that gives Speed II for 30 seconds.
+
+### From the movies
+
+- **Ring Bag** (leather, string and a ring): the bag of rings from the films. **Sneak-use** to remember where you're
+  standing; **use** to throw a ring (it uses one of your rings). Where it lands (or after a second in the air) it opens
+  a spinning golden portal back to that spot for 10 seconds. Anything that goes through comes out there, even across
+  dimensions. Settings: `sonic.ringBagPortalSeconds`, `sonic.ringBagCrossDimension`.
+- **Sonic's Quill**: one of Sonic's quills, crackling with the energy that blacked out the Pacific Northwest. Use it
+  for a burst of **blue lightning** that arcs to every hostile mob within 8 blocks, knocking them back and slowing
+  them, and destroys Badniks outright. It has a 10-second cooldown and 64 uses. Drones sometimes drop one, and the
+  Eggman Base and Sky Sanctuary chests can hold one. Settings: `sonic.quillDamage`, `sonic.quillRadius` and
+  `sonic.quillCooldownSeconds`.
+- **Eggman Drones**: Robotnik's hovering drones from the first movie. They patrol plains, deserts, savannas, badlands
+  and hills (and one Eggman Base spawner makes them). They circle you a few blocks up, and their eye glows red as they
+  charge a laser that stops at walls. They're fragile; drops are rings, redstone, iron and sometimes a quill.
+  `sonic.drones` turns them off.
+- **Donut** (wheat, sugar, an egg; makes 3): a snack for the Donut Lord. Speed I for 15 seconds.
 
 ### Rare structures
 
