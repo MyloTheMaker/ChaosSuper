@@ -46,7 +46,7 @@ jobs:
             done
             echo "summon zombie 0 102 4"; sleep 1
             echo "summon chaossuper:snowboard 4 101 4"; sleep 1
-            echo "forceload add -48 32 340 95"; sleep 12
+            echo "forceload add -48 -16 340 95"; sleep 12
             sx=-40
             for st in emerald_shrine green_hill_outpost snowy_lodge emerald_altar emerald_geode emerald_tower master_emerald_altar sky_sanctuary eggman_base giant_ring; do
               echo "place structure chaossuper:$st $sx 100 40"; sleep 4; sx=$((sx+36))

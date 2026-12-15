@@ -112,8 +112,8 @@ say "item replace entity Tester weapon.mainhand with chaossuper:snowboard"; slee
 key F5; sleep 0.3; key F5; shot 22_snowboard 1.5
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown w; shot 22b_snowboard_downhill 1.6
 xdotool keydown space; shot 22c_snowboard_grab 0.25; xdotool keyup space; shot 22d_snowboard_spin 0.2; xdotool keyup w
-sleep 1; key F5; shot 22e_snowboard_back 0.3
-say "item replace entity Tester weapon.mainhand with air"; key F5; key F5; sleep 0.5
+# step off before the board carries Tester off the edge of the test platform
+say "item replace entity Tester weapon.mainhand with air"; say "tp Tester 0.5 100 -12.5 0 10"; key F5; sleep 0.5
 # Fake Chaos Emerald: six real ones and one fake, then try to transform
 say "clear Tester"; say "chaossuper personality clear Tester"
 for c in red blue yellow cyan purple white; do say "give Tester chaossuper:${c}_chaos_emerald"; done
