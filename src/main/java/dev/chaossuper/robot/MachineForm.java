@@ -520,7 +520,14 @@ public final class MachineForm {
     /** A projection: intangible, and tethered to its Data Core. */
     private static void projectionTick(ServerPlayerEntity p, ServerWorld w) {
         if (p.age % 20 == 0) projectionAbilities(p);
-        if (p.age % 4 == 0) w.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getBodyY(0.5), p.getZ(), 1, 0.25, 0.5, 0.25, 0.005);
+        // a shimmer others can see (not you: it'd be right in front of your eyes)
+        if (p.age % 4 == 0) {
+            for (ServerPlayerEntity o : w.getPlayers()) {
+                if (o != p && o.squaredDistanceTo(p) < 64 * 64) {
+                    w.spawnParticles(o, ParticleTypes.END_ROD, false, p.getX(), p.getBodyY(0.5), p.getZ(), 1, 0.25, 0.5, 0.25, 0.005);
+                }
+            }
+        }
         Config.Robots c = Config.get().robots;
         int limit = Math.max(20, c.projectionMinutes * 1200);
         ServerWorld cw = anchorWorld(p);
