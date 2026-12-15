@@ -244,23 +244,23 @@ public final class SonicFx {
         Random r = w.random;
         double x = p.getX(), z = p.getZ();
         // two walls of spray thrown out to the sides (a V-shaped wake)...
-        int n = (int) (4 + 22 * k);
+        int n = (int) (10 + 45 * k);
         for (int i = 0; i < n; i++) {
             double s = r.nextBoolean() ? 1 : -1;
-            double out = (0.25 + r.nextDouble() * 0.45) * (0.5 + k) * s;
+            double out = (0.3 + r.nextDouble() * 0.55) * (0.6 + k) * s;
             double back = -(0.05 + r.nextDouble() * 0.25) * h;
             Vec3d at = new Vec3d(x, sy, z).add(dir.multiply(-0.3 - r.nextDouble())).add(side.multiply(s * (0.2 + r.nextDouble() * 0.5)));
             add(mc, ModParticles.SPRAY, at.x, at.y + 0.05, at.z, side.x * out + dir.x * back, 0.25 + r.nextDouble() * 0.55 * (0.4 + k),
                 side.z * out + dir.z * back);
         }
         // ...a rooster tail straight up behind...
-        for (int i = 0; i < 2 + 10 * k; i++) {
-            Vec3d at = new Vec3d(x, sy, z).add(dir.multiply(-0.8 - r.nextDouble() * 0.8));
+        for (int i = 0; i < 4 + 18 * k; i++) {
+            Vec3d at = new Vec3d(x, sy, z).add(dir.multiply(-0.8 - r.nextDouble() * 1.2));
             add(mc, ModParticles.SPRAY, at.x + (r.nextDouble() - 0.5) * 0.4, at.y, at.z + (r.nextDouble() - 0.5) * 0.4,
                 dir.x * h * 0.25, 0.5 + r.nextDouble() * 0.6 * k, dir.z * h * 0.25);
         }
         // ...and mist hanging over the trench
-        if (r.nextFloat() < 0.3 + k) {
+        for (int i = 0; i < 1 + 3 * k; i++) {
             add(mc, ModParticles.MIST, x - dir.x * 1.2 + (r.nextDouble() - 0.5), sy + 0.2, z - dir.z * 1.2 + (r.nextDouble() - 0.5),
                 side.x * (r.nextDouble() - 0.5) * 0.2, 0.03, side.z * (r.nextDouble() - 0.5) * 0.2);
         }

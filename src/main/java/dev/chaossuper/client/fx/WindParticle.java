@@ -22,8 +22,8 @@ public class WindParticle extends SpriteBillboardParticle {
         this.collidesWithWorld = false;
         this.velocityMultiplier = 0.92f;
         this.length = (float) MathHelper.clamp(Math.sqrt(vx * vx + vy * vy + vz * vz) * 2.2, 0.4, 3.5);
-        this.scale = 0.035f + random.nextFloat() * 0.03f;
-        this.alpha = 0.55f;
+        this.scale = 0.04f + random.nextFloat() * 0.04f;
+        this.alpha = 0.8f;
     }
 
     @Override
@@ -35,7 +35,7 @@ public class WindParticle extends SpriteBillboardParticle {
     public void tick() {
         super.tick();
         float t = (float) age / maxAge;
-        this.alpha = 0.55f * (1f - t * t);
+        this.alpha = 0.8f * (1f - t * t);
     }
 
     @Override

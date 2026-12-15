@@ -19,15 +19,15 @@ public class SprayParticle extends SpriteBillboardParticle {
             this.maxAge = 18 + random.nextInt(14);
             this.gravityStrength = -0.01f;
             this.velocityMultiplier = 0.9f;
-            this.scale = 0.5f + random.nextFloat() * 0.6f;
-            this.alpha = 0.35f;
+            this.scale = 0.6f + random.nextFloat() * 0.8f;
+            this.alpha = 0.45f;
             this.collidesWithWorld = false;
             setColor(0.92f, 0.97f, 1f);
         } else {
             this.maxAge = 14 + random.nextInt(12);
             this.gravityStrength = 0.9f;
             this.velocityMultiplier = 0.985f;
-            this.scale = 0.07f + random.nextFloat() * 0.12f;
+            this.scale = 0.1f + random.nextFloat() * 0.2f;
             this.alpha = 0.85f;
             float w = 0.75f + random.nextFloat() * 0.25f;
             setColor(0.65f * w, 0.82f * w, 1f);
@@ -46,7 +46,7 @@ public class SprayParticle extends SpriteBillboardParticle {
         float t = (float) age / maxAge;
         if (mist) {
             scale = startScale * (1f + t * 1.5f);
-            alpha = 0.35f * (1f - t);
+            alpha = 0.45f * (1f - t);
         } else {
             alpha = 0.85f * (1f - t * t);
             if (onGround) markDead();
