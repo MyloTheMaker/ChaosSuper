@@ -115,6 +115,8 @@ public final class Config {
         /** Eggman's drones (from the movies) fly around open country and fire lasers. */
         public boolean drones = true;
         public double droneLaserDamage = 4.0;
+        /** Metal Sonic (a boss you call down with Eggman's remote). */
+        public boolean metalSonic = true;
     }
 
     public static final class Personality {

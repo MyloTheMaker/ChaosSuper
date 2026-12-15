@@ -1,0 +1,108 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:ring",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 20,
+                "max": 40
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:chaos_shard",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:green_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:red_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:blue_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:yellow_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:cyan_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:purple_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:white_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 7
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:sonic_quill",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 3
+        }
+      ]
+    }
+  ]
+}

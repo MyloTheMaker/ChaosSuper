@@ -67,6 +67,13 @@ changes to match.
 | **OMEGA** | both Fractured Emeralds, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
 | **TRUE Super** | Super, Burning, Omega **and** Dark all available at once (7 Chaos, 7 Sol, 7 Dark Chaos and both Fractured Emeralds), 200 rings | **2000%** | **all four forms in one**: Burning's fire, Dark's aura and black lightning, Omega's power (Chaos Control included); an aura that cycles through all their colours, a huge transformation and about 3.3 rings a second |
 
+### True Chaos Emeralds
+
+The creative-only **True Chaos Emeralds** are **10× as good** as normal ones. Super, Hyper and TRUE Super power
+scale with the share of your Chaos Emeralds that are True, and so does how long your rings last. All seven True gives
+10× the power and rings that last 10× as long; one True emerald alone in Hyper is 10× that Hyper. They never burn
+out. `forms.trueEmeraldMultiplier` sets the multiplier.
+
 ### Emerald power
 
 Chaos, Sol and Fractured Emeralds hold a charge. While they keep you transformed they spend it: each gem a form uses
@@ -434,6 +441,13 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
   and hills (and one Eggman Base spawner makes them). They circle you a few blocks up, and their eye glows red as they
   charge a laser that stops at walls. They're fragile; drops are rings, redstone, iron and sometimes a quill.
   `sonic.drones` turns them off.
+- **Metal Sonic** (boss): call him down with **Eggman's Remote** (iron ingots, a redstone block, a Chaos Shard and a
+  gold ingot; use it on the ground).
+  - He hovers and circles you, then either crouches and launches a missile dash, or spreads his arms and fires a
+    beam from his chest engine.
+  - Hit him too often too fast and he raises the **Black Shield**. Below half health he goes into **Overdrive**.
+  - He has 200 health and a boss bar, and drops rings, Chaos Shards, sometimes a Chaos Emerald and sometimes a quill.
+  - `sonic.metalSonic` turns him off.
 - **Donut** (wheat, sugar, an egg; makes 3): a snack for the Donut Lord. Speed I for 15 seconds.
 
 ### Rare structures

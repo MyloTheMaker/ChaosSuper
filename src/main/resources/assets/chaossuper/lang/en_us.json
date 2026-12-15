@@ -370,5 +370,12 @@
   "tooltip.chaossuper.sonic_quill": "Use: a burst of blue lightning that strikes everything hostile nearby. Badniks don't stand a chance.",
   "item.chaossuper.donut": "Donut",
   "item.chaossuper.eggman_drone_spawn_egg": "Eggman Drone Spawn Egg",
-  "entity.chaossuper.eggman_drone": "Eggman Drone"
+  "entity.chaossuper.eggman_drone": "Eggman Drone",
+  "entity.chaossuper.metal_sonic": "Metal Sonic",
+  "item.chaossuper.metal_sonic_beacon": "Eggman's Remote",
+  "item.chaossuper.metal_sonic_spawn_egg": "Metal Sonic Spawn Egg",
+  "tooltip.chaossuper.metal_sonic_beacon": "Use on the ground to call down Metal Sonic. He's not friendly.",
+  "message.chaossuper.metal_overdrive": "Metal Sonic: OVERDRIVE",
+  "message.chaossuper.metal_defeated": "Metal Sonic has been destroyed!",
+  "message.chaossuper.metal_disabled": "Metal Sonic is turned off on this server"
 }

@@ -389,6 +389,19 @@ adv("sonic_quill", f"{NS}:root", f"{NS}:sonic_quill", "Blue Lightning", "Let loo
 adv("drone", f"{NS}:badnik", f"{NS}:eggman_drone_spawn_egg", "Drone Down", "Bring down one of Robotnik's drones.",
     {"kill": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                                        "predicate": {"type": f"{NS}:eggman_drone"}}]}}})
+# Metal Sonic
+item_flat("metal_sonic_beacon")
+item_model("metal_sonic_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
+shaped("metal_sonic_beacon", ["IRI", "ISI", "IGI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone_block",
+                                                    "S": f"{NS}:chaos_shard", "G": "minecraft:gold_ingot"}, f"{NS}:metal_sonic_beacon")
+w(f"{D}/loot_table/entities/metal_sonic.json", {"type": "minecraft:entity", "pools": [
+    {"rolls": 1, "entries": [entry(f"{NS}:ring", 1, 20, 40)]},
+    {"rolls": 1, "entries": [entry(f"{NS}:chaos_shard", 1, 4, 8)]},
+    {"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"}],
+     "entries": [entry(f"{NS}:{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 7}]},
+    {"rolls": 1, "entries": [entry(f"{NS}:sonic_quill", 1), {"type": "minecraft:empty", "weight": 3}]}]})
+adv("metal_sonic", f"{NS}:badnik", f"{NS}:metal_sonic_spawn_egg", "Who's the Real One?", "Defeat Metal Sonic.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 L.update({
     "item.chaossuper.ring_bag": "Ring Bag",
     "tooltip.chaossuper.ring_bag": "Sneak-use: remember this spot. Use: throw a ring to open a portal back here.",
@@ -419,6 +432,13 @@ L.update({
     "item.chaossuper.donut": "Donut",
     "item.chaossuper.eggman_drone_spawn_egg": "Eggman Drone Spawn Egg",
     "entity.chaossuper.eggman_drone": "Eggman Drone",
+    "entity.chaossuper.metal_sonic": "Metal Sonic",
+    "item.chaossuper.metal_sonic_beacon": "Eggman's Remote",
+    "item.chaossuper.metal_sonic_spawn_egg": "Metal Sonic Spawn Egg",
+    "tooltip.chaossuper.metal_sonic_beacon": "Use on the ground to call down Metal Sonic. He's not friendly.",
+    "message.chaossuper.metal_overdrive": "Metal Sonic: OVERDRIVE",
+    "message.chaossuper.metal_defeated": "Metal Sonic has been destroyed!",
+    "message.chaossuper.metal_disabled": "Metal Sonic is turned off on this server",
 })
 
 # put one in each zone's chest, so finding one zone leads you to the next

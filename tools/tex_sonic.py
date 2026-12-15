@@ -509,3 +509,102 @@ box(32, 4, 1, 3, 1, (90, 90, 100, 255), (230, 30, 30, 255), (90, 90, 100, 255))
 for u in (0, 14):
     box(u, 16, 3, 4, 4, (110, 110, 122, 255), (140, 140, 150, 255), (60, 60, 70, 255), front=(70, 70, 80, 255))
 dr.save(f"{A}/textures/entity/eggman_drone.png")
+
+# ================================================================== Metal Sonic (128 x 64, matching MetalSonicModel)
+import hashlib as _h
+def _n(x, y, salt):
+    return int(_h.md5(f"{x},{y},{salt}".encode()).hexdigest()[:4], 16) / 65535
+MS = Image.new("RGBA", (128, 64))
+mbp = MS.load()
+BL, BLD, BLL = (35, 95, 235, 255), (22, 66, 196, 255), (75, 145, 255, 255)
+GR, GRD, GRL = (200, 202, 210, 255), (140, 142, 152, 255), (232, 232, 238, 255)
+YE, YED = (252, 200, 30, 255), (226, 150, 18, 255)
+RE, RED_, WH, BK = (232, 26, 30, 255), (170, 14, 22, 255), (242, 242, 246, 255), (24, 10, 16, 255)
+def blue(salt):
+    def f(x, y, w, h):
+        r = _n(x // 2, y // 2, salt)
+        return BLD if r < 0.28 else BLL if r > 0.9 else BL
+    return f
+def grey(salt):
+    def f(x, y, w, h):
+        r = _n(x, y, salt)
+        return GRD if r < 0.18 else GRL if r > 0.88 else GR
+    return f
+# head 12x11x11 @ (0,0): face is blue up top, black where the visor sits, silver at the jaw
+def head_front(x, y, w, h):
+    if y <= 3:
+        return blue("hf")(x, y, w, h)
+    if y <= 7:
+        return BK if 1 <= x <= w - 2 else BLD
+    return GR if 2 <= x <= w - 3 else BLD
+box(0, 0, 12, 11, 11, blue("hs"), blue("ht"), GRD, front=head_front, back=blue("hb"))
+# visor 10x4x1 @ (48,0): a red band with two glowing eyes
+def visor(x, y, w, h):
+    if y in (1, 2):
+        if x in (1, 2, 3, 6, 7, 8):
+            return (255, 50, 45, 255) if y == 1 else (215, 20, 25, 255)
+        return (120, 8, 14, 255)
+    return BK
+box(48, 0, 10, 4, 1, BK, BK, BK, front=visor)
+# muzzle 6x3x2 @ (48,6)
+def jaw(x, y, w, h):
+    return GRD if y == h - 1 else GRL if y == 0 else GR
+box(48, 6, 6, 3, 2, grey("mz"), GRL, GRD, front=jaw)
+# ear 3x4x2 @ (72,0): yellow inside
+def ear_front(x, y, w, h):
+    return YE if 0 < x < w - 1 and y > 0 else BLD
+box(72, 0, 3, 4, 2, blue("ea"), BL, BLD, front=ear_front)
+# quills: top 6x2x8 @ (84,0); back A 8x4x6 @ (48,12); B 6x3x6 @ (76,12); C 4x2x6 @ (100,12)
+box(84, 0, 6, 2, 8, blue("q1s"), blue("q1t"), BLD, front=BL, back=BLD)
+box(48, 12, 8, 4, 6, blue("qas"), blue("qat"), BLD, front=BL, back=BLD)
+box(76, 12, 6, 3, 6, blue("qbs"), blue("qbt"), BLD, front=BL, back=BLD)
+box(100, 12, 4, 2, 6, blue("qcs"), blue("qct"), BLD, front=BL, back=BLD)
+# body 7x6x5 @ (0,24)
+box(0, 24, 7, 6, 5, blue("bs"), BLL, BLD, front=blue("bf"), back=blue("bb"))
+# chest engine 4x4x1 @ (26,24): a yellow ring round a black intake
+def engine(x, y, w, h):
+    return BK if 1 <= x <= 2 and 1 <= y <= 2 else (YED if (x + y) % 3 == 0 else YE)
+box(26, 24, 4, 4, 1, YED, YE, YED, front=engine)
+# neck 2x2x2 @ (38,24), hips 4x2x3 @ (38,30): silver joints
+box(38, 24, 2, 2, 2, GR, GRL, GRD)
+box(38, 30, 4, 2, 3, grey("hp"), GRL, GRD)
+# arm: upper 2x4x2 @ (0,36) silver, forearm 3x4x3 @ (10,36) blue, fist 5x4x5 @ (24,36) silver with a gold plate on top
+box(0, 36, 2, 4, 2, grey("ua"), GRL, GRD)
+box(10, 36, 3, 4, 3, blue("fa"), BLL, BLD)
+def knuckles(x, y, w, h):
+    return GRD if x in (1, 3) and y >= 1 else GR
+def fist_side(x, y, w, h):
+    return YE if y == 0 else GR if y < h - 1 else GRD
+box(24, 36, 5, 4, 5, fist_side, YE, GRD, front=knuckles, back=fist_side)
+# leg: upper 2x4x2 @ (46,36) silver, shin 4x4x4 @ (56,36) blue, shoe 5x3x7 @ (74,36) red with a white strap
+box(46, 36, 2, 4, 2, grey("ul"), GRL, GRD)
+box(56, 36, 4, 4, 4, blue("sh"), BLL, BLD)
+def shoe(x, y, w, h):
+    if y == h - 1:
+        return GRD
+    return WH if y == 1 else (RED_ if _n(x, y, "sh") < 0.2 else RE)
+box(74, 36, 5, 3, 7, shoe, RE, (110, 110, 118, 255), front=shoe, back=shoe)
+MS.save(f"{A}/textures/entity/metal_sonic.png")
+# the glow layer: just the eyes
+MSE = Image.new("RGBA", (128, 64))
+src = MS.load(); dst = MSE.load()
+for y in range(1, 5):
+    for x in range(49, 59):
+        c = src[x, y]
+        if c[0] > 200 and c[1] < 80:
+            dst[x, y] = c
+MSE.save(f"{A}/textures/entity/metal_sonic_eyes.png")
+
+# Metal Sonic Beacon: an Eggman remote with a red light
+img = Image.new("RGBA", (16, 16))
+shade_mask(img, [(x, y) for x in range(4, 12) for y in range(4, 15)], (70, 75, 90, 255))
+pp = img.load()
+for y in range(0, 5):
+    pp[10, y] = (150, 150, 160, 255)
+pp[10, 0] = (255, 40, 40, 255)
+for (x, y) in [(6, 6), (7, 6), (6, 7), (7, 7)]:
+    pp[x, y] = (40, 110, 240, 255)
+for (x, y) in [(6, 10), (9, 10), (6, 12), (9, 12)]:
+    pp[x, y] = (230, 200, 40, 255)
+pp[8, 8] = (255, 60, 60, 255)
+img.save(f"{ITEM}/metal_sonic_beacon.png")

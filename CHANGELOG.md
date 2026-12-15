@@ -11,6 +11,24 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   rings that last 10× as long; three True and four normal gives about 4.9×. They never burn out. The multiplier is
   `forms.trueEmeraldMultiplier`.
 
+### Added
+- **Metal Sonic**, as a boss, modelled as closely as possible on the blocky design you sent.
+  - **Model**: a big spiky blue head with ears and swept-back quills, a black visor with glowing red eyes over a
+    silver jaw, a small blue body with the gold-ringed engine in the chest, thin silver joints, blue forearms and
+    shins, big silver fists with gold plates, and red shoes with a white strap.
+  - **Fight**: he hovers and circles you with his jet glowing. Then he either crouches, fists back, and launches into
+    a missile dash with his body tipped flat and arms swept back, or throws his arms wide and fires a beam from his
+    chest engine.
+  - **Black Shield**: hit him too often too fast and he crosses his arms and blocks everything for a moment.
+  - **Overdrive**: below half health he speeds up and crackles with blue electricity.
+  - 200 health and a boss bar. He drops rings, Chaos Shards, maybe a Chaos Emerald and maybe a Sonic's Quill.
+  - Call him down with **Eggman's Remote** (iron, a redstone block, a Chaos Shard and gold), or use his spawn egg.
+  - "Who's the Real One?" advancement. `sonic.metalSonic` turns him off.
+
+### Tested
+- A Ring Bag portal into the Nether (and back) while Super now runs in the automated test on a dedicated server and
+  works there.
+
 ## [1.9.5] - 2026-12-15
 
 ### Fixed

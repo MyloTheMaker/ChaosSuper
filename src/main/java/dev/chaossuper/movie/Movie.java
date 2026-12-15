@@ -23,8 +23,13 @@ public final class Movie {
         EntityType.Builder.<EggmanDroneEntity>create(EggmanDroneEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 0.6f).maxTrackingRange(10)
             .build("eggman_drone"));
 
+    public static final EntityType<MetalSonicEntity> METAL_SONIC = Registry.register(Registries.ENTITY_TYPE, ChaosSuper.id("metal_sonic"),
+        EntityType.Builder.<MetalSonicEntity>create(MetalSonicEntity::new, SpawnGroup.MONSTER).dimensions(0.8f, 2.0f).makeFireImmune()
+            .maxTrackingRange(12).build("metal_sonic"));
+
     public static void init() {
         FabricDefaultAttributeRegistry.register(DRONE, EggmanDroneEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(METAL_SONIC, MetalSonicEntity.createAttributes());
         if (Config.sonic().drones) {
             BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.DESERT,
                     BiomeKeys.SAVANNA, BiomeKeys.BADLANDS, BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.MEADOW),

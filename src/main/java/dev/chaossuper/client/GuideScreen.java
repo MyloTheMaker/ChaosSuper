@@ -56,7 +56,8 @@ public class GuideScreen extends Screen {
             + "then use to throw a ring that opens a "
             + "golden portal back there for 10 seconds. Sonic's Quill: a burst of blue lightning that strikes hostile mobs around you "
             + "and wrecks Badniks. Watch out for Eggman Drones in open country: when one's eye glows red, a laser is coming. "
-            + "Donuts give a quick burst of speed."),
+            + "Donuts give a quick burst of speed. Eggman's Remote calls down Metal Sonic: dodge the dash when he crouches, "
+            + "the beam when he spreads his arms, and wait out his Black Shield."),
         new Page("Looks", "Give each form its own skin in the menu (Look > Form skins...). The Effects tab controls wind, speed lines, "
             + "sonic booms, landing impacts and water spray. Figura users: the mod exposes your form and personality as effects.")
     );

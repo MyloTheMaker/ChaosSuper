@@ -95,6 +95,10 @@ public final class ModItems {
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 300, 0), 1f).build())));
     public static final Item EGGMAN_DRONE_SPAWN_EGG = add("eggman_drone_spawn_egg",
         new net.minecraft.item.SpawnEggItem(dev.chaossuper.movie.Movie.DRONE, 0xE8E8EE, 0xD01818, new Item.Settings()));
+    public static final Item METAL_SONIC_BEACON = add("metal_sonic_beacon", new dev.chaossuper.movie.MetalSonicBeaconItem(new Item.Settings()
+        .maxCount(16).rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item METAL_SONIC_SPAWN_EGG = add("metal_sonic_spawn_egg",
+        new net.minecraft.item.SpawnEggItem(dev.chaossuper.movie.Movie.METAL_SONIC, 0x2A5FE6, 0xE21A1E, new Item.Settings()));
     public static final Item DUMMY_RING_BOMB = add("dummy_ring_bomb", new dev.chaossuper.gear.DummyRingBombItem(new Item.Settings().maxCount(16)));
     public static final Item INHIBITOR_RING = add("inhibitor_ring", new dev.chaossuper.gear.InhibitorRingItem(new Item.Settings().maxCount(1)
         .rarity(Rarity.RARE)));
