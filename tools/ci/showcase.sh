@@ -107,7 +107,8 @@ xdotool keydown space; shot 21_speedy_spin_jump 0.35; xdotool keyup space; sleep
 xdotool keyup w keyup ctrl; sleep 0.5
 say "effect clear Tester"; say "tp Tester 0.5 100 -12.5 0 10"; sleep 1
 # a snowy slope and the snowboard
-say "fill -8 99 20 8 99 40 minecraft:snow_block"; say "fill -8 100 20 8 115 40 air"
+say "fill -8 99 20 8 99 90 minecraft:snow_block"; say "fill -8 100 20 8 115 90 air"
+say "effect give Tester minecraft:resistance 30 255 true"
 for i in $(seq 0 12); do say "fill -3 $((112 - i)) $((22 + i)) 3 $((112 - i)) $((22 + i)) minecraft:snow_block"; done
 say "tp Tester 0.5 113 22.5 0 20"; sleep 0.5
 say "item replace entity Tester weapon.mainhand with chaossuper:snowboard"; sleep 0.5
