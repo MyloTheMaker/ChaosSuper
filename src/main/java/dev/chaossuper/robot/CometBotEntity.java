@@ -483,6 +483,23 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         return robotDesign().has(RobotDesign.BACK, "jetpack") && !robotDesign().broken(RobotDesign.BACK);
     }
 
+    private boolean hologram;
+
+    /** Client only: drawn as a see-through hologram (a player's projection). */
+    public void setHologram(boolean h) {
+        hologram = h;
+        setInvisible(h);
+    }
+
+    public boolean isHologram() {
+        return hologram;
+    }
+
+    @Override
+    public boolean isInvisibleTo(PlayerEntity player) {
+        return !hologram && super.isInvisibleTo(player);
+    }
+
     /** Client only: shows the hover pose (used when a player in a robot body is flying). */
     public void setClientFlying(boolean flying) {
         dataTracker.set(FLYING, flying);

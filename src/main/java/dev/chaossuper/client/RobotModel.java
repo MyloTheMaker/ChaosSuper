@@ -121,8 +121,16 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
     }
 
     /** Draws one colour group (or every group but glow when group = -1, each in its own colour). */
+    /** A player's projection: everything in a flickering cyan, see-through. */
+    private boolean hologram;
+    private float flicker = 1f;
+
     @Override
     public void render(MatrixStack matrices, VertexConsumer vc, int light, int overlay, int color) {
+        if (hologram) {
+            int a = (int) (MathHelper.clamp(flicker, 0.15f, 0.9f) * 255);
+            color = (a << 24) | 0x9FEFFF;
+        }
         for (int g = 0; g < 8; g++) renderGroup(matrices, vc, light, overlay, color, g);
     }
 
@@ -138,7 +146,7 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
                 any |= show;
             }
             if (!any) continue;
-            int c = design.colors[group];
+            int c = hologram ? 0xFFFFFF : design.colors[group];
             if (tier == 1) c = shade(c, 0.7f);
             if (tier == 2) c = shade(c, 0.35f);
             int tint = ColorHelper.Argb.mixColor(color, 0xFF000000 | c);
@@ -160,6 +168,8 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
     @Override
     public void setAngles(T e, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         design = e.robotDesign();
+        hologram = e instanceof dev.chaossuper.robot.CometBotEntity b && b.isHologram();
+        flicker = 0.55f + 0.15f * MathHelper.sin(age * 0.6f) + (((int) age * 7919) % 23 == 0 ? -0.3f : 0f);
         root.traverse().forEach(ModelPart::resetTransform);
         head.yaw = headYaw * MathHelper.RADIANS_PER_DEGREE;
         head.pitch = headPitch * MathHelper.RADIANS_PER_DEGREE;

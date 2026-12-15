@@ -39,6 +39,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         // robot bodies and remote piloting
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.SignalPayload.ID, (p, ctx) -> MachineClient.onSignal(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.PilotStatePayload.ID, (p, ctx) -> PilotClient.onState(p.botId()));
         dev.chaossuper.robot.RobotWorkshopBlock.selfDesign = MachineClient::selfNbt;
         ClientTickEvents.END_CLIENT_TICK.register(MachineClient::tick);

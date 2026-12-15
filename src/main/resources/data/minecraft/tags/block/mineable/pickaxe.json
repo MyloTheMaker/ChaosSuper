@@ -25,6 +25,8 @@
     "chaossuper:invincibility_monitor",
     "chaossuper:life_monitor",
     "chaossuper:star_post",
-    "chaossuper:warp_ring"
+    "chaossuper:warp_ring",
+    "chaossuper:robot_workshop",
+    "chaossuper:data_core"
   ]
 }

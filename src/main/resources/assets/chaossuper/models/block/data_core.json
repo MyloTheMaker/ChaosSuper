@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chaossuper:block/data_core_top",
+    "side": "chaossuper:block/data_core_side",
+    "bottom": "chaossuper:block/data_core_bottom"
+  }
+}

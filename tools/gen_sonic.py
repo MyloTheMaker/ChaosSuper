@@ -624,4 +624,40 @@ for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode"
     w(path, t)
 
 PICK += ["speed_monitor", "shield_monitor", "invincibility_monitor", "life_monitor", "star_post", "warp_ring"]
+PICK += ["robot_workshop", "data_core"]
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})
+
+
+# 1.9.12: the Data Core and projections
+model("data_core", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "top": f"{NS}:block/data_core_top", "side": f"{NS}:block/data_core_side", "bottom": f"{NS}:block/data_core_bottom"}})
+bs("data_core", {"": {"model": f"{NS}:block/data_core"}})
+item_block("data_core")
+loot_self("data_core")
+shaped("data_core", ["GRG", "ESE", "IDI"], {"G": "minecraft:glass", "R": "minecraft:redstone_block", "E": "minecraft:ender_pearl",
+                                         "S": f"{NS}:chaos_shard", "I": "minecraft:iron_block", "D": "minecraft:diamond"}, f"{NS}:data_core")
+L.update({
+    "block.chaossuper.data_core": "Data Core",
+    "tooltip.chaossuper.bot_core": "Use on the ground to deploy. Right-click a Data Core holding it to upload yourself into this robot (for good!). Sneak-right-click your bot with an empty hand to pack it up.",
+    "key.chaossuper.machine": "Machine: hop body / eject / disconnect",
+    "message.chaossuper.datacore.hold_core": "Hold a Bot Core and right-click to upload yourself into that robot. There's no coming back.",
+    "message.chaossuper.datacore.anchored": "Your mind is anchored to this Data Core",
+    "message.chaossuper.datacore.needed": "You need to upload yourself at a Data Core first",
+    "message.chaossuper.datacore.lost": "Your Data Core was destroyed! Your projection has no anchor: right-click another Data Core.",
+    "message.chaossuper.machine.help": "Machine key (G) on one of your bots: hop into it. Sneak + G: eject (the body stays, you become a projection). If a body is destroyed you wake up at your Data Core.",
+    "message.chaossuper.machine.ejected": "You left %s and are now a projection",
+    "message.chaossuper.machine.hint_machine": "Look at one of your bots to hop into it, or sneak to eject",
+    "message.chaossuper.machine.hint_projection": "Look at one of your bots to hop into it, or sneak-use a Bot Core",
+    "message.chaossuper.machine.hint_human": "Upload yourself at a Data Core (holding a Bot Core) to become a machine",
+    "message.chaossuper.machine.human": "You are human again",
+    "message.chaossuper.projection.respawn": "Your body was destroyed. You wake at your Data Core as a projection: find a new body.",
+    "message.chaossuper.projection.no_core": "Your body was destroyed and you have no Data Core: you're a projection. Right-click a Data Core to anchor yourself.",
+    "message.chaossuper.projection.out": "You've left your Data Core's range: get back within %s minutes or be torn back",
+    "message.chaossuper.projection.torn": "Your signal gave out: you've been torn back to your Data Core",
+    "hud.chaossuper.projection": "PROJECTION",
+    "hud.chaossuper.projection.no_core": "No Data Core: right-click one to anchor yourself",
+    "hud.chaossuper.projection.distance": "Data Core: %s / %s blocks",
+    "hud.chaossuper.projection.other_dim": "Data Core: another dimension",
+    "hud.chaossuper.projection.fading": "Signal fading: %s until you're torn back",
+    "hud.chaossuper.projection.recovering": "Signal recovering: %s",
+})

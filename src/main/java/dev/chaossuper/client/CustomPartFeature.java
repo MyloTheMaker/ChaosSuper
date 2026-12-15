@@ -30,6 +30,7 @@ public class CustomPartFeature<T extends MobEntity & RobotBody> extends FeatureR
     @Override
     public void render(MatrixStack m, VertexConsumerProvider vcp, int light, T e, float limbAngle, float limbDistance, float tickDelta,
                        float animationProgress, float headYaw, float headPitch) {
+        if (e instanceof dev.chaossuper.robot.CometBotEntity b && b.isHologram()) return;
         RobotDesign d = e.robotDesign();
         RobotModel<T> model = getContextModel();
         int overlay = LivingEntityRenderer.getOverlay(e, 0f);

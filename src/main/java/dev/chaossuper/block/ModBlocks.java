@@ -96,6 +96,9 @@ public final class ModBlocks {
     public static final Block ROBOT_WORKSHOP = add("robot_workshop", new dev.chaossuper.robot.RobotWorkshopBlock(
         AbstractBlock.Settings.copy(Blocks.SMITHING_TABLE).strength(3f).requiresTool()), false);
 
+    public static final Block DATA_CORE = add("data_core", new dev.chaossuper.robot.DataCoreBlock(
+        AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(4f, 1200f).requiresTool().luminance(s -> 10)), false);
+
     private static Block reg(String name, Block b) {
         return Registry.register(Registries.BLOCK, ChaosSuper.id(name), b);
     }

@@ -630,3 +630,51 @@ for y in range(16):
             c = (200, 200, 210, 255)
         bp[x, y] = c
 bump.save(f"{BLOCK}/bumper.png")
+
+
+# ================================================================== Data Core: a server block with a glowing mind inside
+DC_D, DC_M, DC_L = (34, 38, 48, 255), (58, 64, 78, 255), (96, 104, 120, 255)
+CYAN, CYAN_D, CYAN_W = (63, 230, 255, 255), (30, 140, 190, 255), (200, 250, 255, 255)
+top = Image.new("RGBA", (16, 16), DC_M)
+for y in range(16):
+    for x in range(16):
+        if x in (0, 15) or y in (0, 15):
+            _px(top, x, y, DC_L)
+        elif x in (1, 14) or y in (1, 14):
+            _px(top, x, y, DC_D)
+for y in range(16):
+    for x in range(16):
+        d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+        if d < 2.2:
+            _px(top, x, y, CYAN_W)
+        elif d < 3.6:
+            _px(top, x, y, CYAN)
+        elif d < 4.6:
+            _px(top, x, y, CYAN_D)
+        elif 5.2 < d < 5.9:
+            _px(top, x, y, DC_D)
+for (x, y) in [(7, 2), (8, 2), (7, 13), (8, 13), (2, 7), (2, 8), (13, 7), (13, 8)]:
+    _px(top, x, y, CYAN_D)
+top.save(f"{BLOCK}/data_core_top.png")
+side = Image.new("RGBA", (16, 16), DC_M)
+for y in range(16):
+    for x in range(16):
+        if x in (0, 15) or y in (0, 15):
+            _px(side, x, y, DC_L)
+        elif y in (1, 14):
+            _px(side, x, y, DC_D)
+# rack of drives with blinking data lights
+for row, y in enumerate((3, 6, 9, 12)):
+    for x in range(2, 14):
+        _px(side, x, y, DC_D)
+        _px(side, x, y + 1, (44, 48, 58, 255))
+    for i, x in enumerate(range(3, 13, 3)):
+        _px(side, x, y, CYAN if (row + i) % 3 else CYAN_W)
+    _px(side, 12, y + 1, (255, 170, 40, 255) if row % 2 else CYAN_D)
+side.save(f"{BLOCK}/data_core_side.png")
+bottom = Image.new("RGBA", (16, 16), DC_D)
+for y in range(16):
+    for x in range(16):
+        if x in (0, 15) or y in (0, 15):
+            _px(bottom, x, y, DC_L)
+bottom.save(f"{BLOCK}/data_core_bottom.png")

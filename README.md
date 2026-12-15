@@ -505,18 +505,34 @@ one redstone per broken part. Iron ingots still patch up health in the field.
 
 ### Become your robot
 
-- **Sneak-use a Bot Core** to become that robot. You look like it, its parts set your armour, strength, speed and
-  jumping, and they wear and break like a bot's. Machines don't eat, breathe or get poisoned; they heal slowly (fast
-  with a Repair core), and iron ingots patch them up. A jetpack turns a fall into a glide; a blaster arm fires with
-  the **Machine key (G)**.
-- **Hop bodies**: look at one of your bots (up to 64 blocks away) and press **G**. You transfer into it, and the body
-  you left stays behind as a bot on Stay. A human can do this too, to move straight into a bot.
-- **Step out**: **sneak + G**. The body stays standing where you were (or goes back into a core if you're at your bot
-  limit), and you're yourself again.
-- **Swap**: sneak-use another Bot Core while you're a machine; your old body goes back into a core.
-- **Refit yourself**: open a Robot Workshop with an empty hand while you're a machine to change your own parts,
-  colours and name (**Refit My Body**), or repair yourself.
-- If you die as a machine, the body is wrecked: its core drops, and you respawn as yourself.
+Becoming a machine is permanent: once you've uploaded, only an operator's `/chaossuper human <player>` turns you back.
+
+- **Upload at a Data Core.** Craft a **Data Core** (glass, redstone blocks, ender pearls, a Chaos Shard, iron blocks
+  and a diamond), place it, and right-click it holding a Bot Core. You become that robot, and the Data Core becomes your
+  anchor.
+- **In a body** you look like your robot. Its parts set your armour, strength, speed and jumping, and they wear and
+  break like a bot's. Machines don't eat, breathe or get poisoned. They heal slowly (fast with a Repair core), and iron
+  ingots patch them up. A jetpack turns a fall into a glide; a blaster arm fires with the **Machine key (G)**.
+- **Hop bodies**: look at one of your bots (up to 64 blocks away) and press **G** to transfer into it. The body you
+  left stays behind as a bot on Stay.
+- **Eject**: **sneak + G** leaves your body standing (or puts it back in a core if you're at your bot limit), and you
+  carry on as a **projection**.
+- **Swap**: sneak-use a Bot Core to take that body; a body you were in goes back into a core.
+- **Refit yourself**: open a Robot Workshop with an empty hand while you're in a body to change your parts, colours
+  and name, or to repair yourself.
+
+**Projections.** Without a body you're a flickering cyan hologram of your last body:
+- You can't be hurt, and mobs ignore you; you can also fly.
+- You can't fight, mine, build or use items. You can still use Data Cores, workshops, Bot Cores and the Bot Remote,
+  so you can get a body back.
+- **When a body is destroyed** its core drops, drained, and you wake up **at your Data Core** as a projection.
+- **The tether**: a projection is held to its Data Core. Stray more than 96 blocks away (or into another dimension) and
+  a timer starts: after **49 minutes** away you're torn back to the core. Coming back into range recharges the timer at
+  twice the speed. The top of the screen shows the distance and the time left.
+- Right-click another Data Core to move your anchor. If your Data Core is broken, your projection loses its anchor
+  (no tether, but you'll respawn at your normal spawn) until you right-click another one.
+
+Settings: `robots.machineForm`, `robots.dataCoreRange` (96) and `robots.projectionMinutes` (49).
 
 ### Pilot a bot remotely
 

@@ -69,6 +69,10 @@ public final class Config {
         public boolean machineForm = true;
         /** Players can pilot their bots remotely (sneak-use a Bot Remote on one). */
         public boolean piloting = true;
+        /** How far a projection can stray from its Data Core before its timer starts. */
+        public double dataCoreRange = 96.0;
+        /** Minutes a projection can stay out of its Data Core's range before it's torn back. */
+        public int projectionMinutes = 49;
     }
 
     public static final class Gear {

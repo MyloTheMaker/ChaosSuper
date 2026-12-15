@@ -3,6 +3,30 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.12] - 2026-12-15
+
+### Added
+- **Data Core**: a new block where you upload yourself into a robot. Right-click it holding a Bot Core. It's your
+  anchor from then on, and right-clicking another one moves the anchor.
+- **Projections**: without a body you're a flickering hologram of your last robot.
+  - You can't be hurt (mobs ignore you) and you can fly.
+  - You can't fight, mine, build or use items, apart from Data Cores, workshops, Bot Cores and the Bot Remote.
+- **Waking at the core**: when your body is destroyed, its core drops and you respawn at your Data Core as a
+  projection.
+- **The tether**: a projection that strays more than 96 blocks from its Data Core (or into another dimension) has
+  49 minutes before it's torn back. The timer recharges while you're back in range, and the HUD shows the distance and
+  the time left.
+- `/chaossuper human <player>` (operators): the only way back to human. A body you were in is handed back as a core.
+- Settings: `robots.dataCoreRange`, `robots.projectionMinutes`.
+
+### Changed
+- **Becoming a machine is permanent.** Sneak-using a Bot Core no longer turns a human into a robot; that needs a Data
+  Core. Sneak + G now **ejects** you into a projection (the body stays behind) instead of making you human.
+- Dying as a machine no longer turns you human.
+
+### Fixed
+- The Robot Workshop now drops when mined with a pickaxe.
+
 ## [1.9.11] - 2026-12-15
 
 ### Added

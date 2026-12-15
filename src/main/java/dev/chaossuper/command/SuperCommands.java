@@ -43,6 +43,14 @@ public final class SuperCommands {
                     .append(" at " + f.pos().getX() + ", " + f.pos().getZ()), false);
                 return 1;
             }))
+            .then(CommandManager.literal("human").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.argument("targets", EntityArgumentType.players()).executes(c -> {
+                    int n = 0;
+                    for (var t : EntityArgumentType.getPlayers(c, "targets")) if (dev.chaossuper.robot.MachineForm.makeHuman(t)) n++;
+                    int done = n;
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Made " + done + " machine(s) human again."), true);
+                    return done;
+                })))
             .then(CommandManager.literal("skin").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.literal("clear").then(CommandManager.argument("targets", EntityArgumentType.players())
                     .executes(c -> {

@@ -37,24 +37,41 @@ public final class MachineClient {
 
     private static final Map<UUID, RobotDesign> BODIES = new HashMap<>();
     private static final Map<UUID, CometBotEntity> STAND_INS = new HashMap<>();
+    private static final java.util.Set<UUID> PROJECTIONS = new java.util.HashSet<>();
+    private static RobotNet.SignalPayload signal;
 
     public static void receive(RobotNet.MachinePayload p) {
         if (p.design().isEmpty()) {
             BODIES.remove(p.player());
             STAND_INS.remove(p.player());
+            PROJECTIONS.remove(p.player());
         } else {
             BODIES.put(p.player(), RobotDesign.fromNbt(p.design()));
+            if (p.design().getBoolean("Projection")) PROJECTIONS.add(p.player());
+            else PROJECTIONS.remove(p.player());
         }
     }
 
     public static void clear() {
         BODIES.clear();
         STAND_INS.clear();
+        PROJECTIONS.clear();
+        signal = null;
     }
 
+    /** Your robot body, or null (human, or a projection). */
     public static RobotDesign self() {
         MinecraftClient mc = MinecraftClient.getInstance();
-        return mc.player == null ? null : BODIES.get(mc.player.getUuid());
+        return mc.player == null || PROJECTIONS.contains(mc.player.getUuid()) ? null : BODIES.get(mc.player.getUuid());
+    }
+
+    public static boolean selfProjection() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        return mc.player != null && PROJECTIONS.contains(mc.player.getUuid());
+    }
+
+    public static void onSignal(RobotNet.SignalPayload p) {
+        signal = p;
     }
 
     /** For the Robot Workshop: your own body's design, if you're a machine. */
@@ -105,7 +122,9 @@ public final class MachineClient {
         bot.deathTime = player.deathTime;
         bot.setOnGround(player.isOnGround());
         bot.setSneaking(player.isSneaking());
-        bot.setInvisible(player.isInvisible());
+        boolean holo = PROJECTIONS.contains(player.getUuid());
+        if (holo != bot.isHologram()) bot.setHologram(holo);
+        if (!holo) bot.setInvisible(player.isInvisible());
         bot.setClientFlying(player.getAbilities().flying || player.isFallFlying()
             || !player.isOnGround() && ClientState.form(player.getId()) != null && ClientState.form(player.getId()).active());
         if (player != mc.player) {
@@ -155,6 +174,38 @@ public final class MachineClient {
         return hit == null ? -1 : hit.getEntity().getId();
     }
 
+    // ------------------------------------------------------------------ a projection's tether
+
+    private static void projectionHud(DrawContext ctx, MinecraftClient mc) {
+        var tr = mc.textRenderer;
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+        // a faint hologram tint at the edges
+        ctx.fillGradient(0, 0, w, h / 6, 0x3040E0FF, 0x0040E0FF);
+        ctx.fillGradient(0, h - h / 6, w, h, 0x0040E0FF, 0x3040E0FF);
+        ctx.drawCenteredTextWithShadow(tr, Text.translatable("hud.chaossuper.projection").formatted(Formatting.AQUA), w / 2, 6, 0xFFFFFF);
+        RobotNet.SignalPayload s = signal;
+        if (s == null) return;
+        if (s.away() == -2) {
+            ctx.drawCenteredTextWithShadow(tr, Text.translatable("hud.chaossuper.projection.no_core").formatted(Formatting.YELLOW), w / 2, 18, 0xFFFFFF);
+            return;
+        }
+        Text where = s.distance() < 0 ? Text.translatable("hud.chaossuper.projection.other_dim")
+            : Text.translatable("hud.chaossuper.projection.distance", s.distance(), s.range());
+        boolean out = s.distance() < 0 || s.distance() > s.range();
+        ctx.drawCenteredTextWithShadow(tr, where.copy().formatted(out ? Formatting.GOLD : Formatting.GRAY), w / 2, 18, 0xFFFFFF);
+        if (s.away() > 0) {
+            int left = Math.max(0, (s.limit() - s.away()) / 20);
+            String time = String.format("%d:%02d", left / 60, left % 60);
+            Text t = out ? Text.translatable("hud.chaossuper.projection.fading", time) : Text.translatable("hud.chaossuper.projection.recovering", time);
+            ctx.drawCenteredTextWithShadow(tr, t.copy().formatted(out ? Formatting.RED : Formatting.GREEN), w / 2, 30, 0xFFFFFF);
+            // the signal bar
+            int bw = 120, x = w / 2 - bw / 2, y = 42;
+            float frac = 1f - s.away() / (float) Math.max(1, s.limit());
+            ctx.fill(x, y, x + bw, y + 3, 0xA0202030);
+            ctx.fill(x, y, x + (int) (bw * frac), y + 3, out ? 0xFFE04040 : 0xFF40E0A0);
+        }
+    }
+
     // ------------------------------------------------------------------ the parts readout
 
     private static final int[] ORDER = {RobotDesign.HEAD, RobotDesign.ARMS, RobotDesign.LEFT_ARM, RobotDesign.LEGS, RobotDesign.LEFT_LEG,
@@ -176,6 +227,10 @@ public final class MachineClient {
     public static void hud(DrawContext ctx, RenderTickCounter counter) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (PilotClient.active() || mc.options.hudHidden || mc.currentScreen != null) return;
+        if (selfProjection()) {
+            projectionHud(ctx, mc);
+            return;
+        }
         RobotDesign d = self();
         if (d == null || d.totalWear() == 0) return;
         drawLimbs(ctx, d, 4, ctx.getScaledWindowHeight() - 7 * 10 - 40);

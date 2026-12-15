@@ -60,7 +60,17 @@ public final class RobotNet {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** S2C, every second for a projection: ticks spent out of range (-2: no Data Core), the limit, distance (-1: other dimension), range. */
+    public record SignalPayload(int away, int limit, int distance, int range) implements CustomPayload {
+        public static final Id<SignalPayload> ID = new Id<>(ChaosSuper.id("projection_signal"));
+        public static final PacketCodec<RegistryByteBuf, SignalPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.away() + 2); b.writeVarInt(p.limit()); b.writeVarInt(p.distance() + 1); b.writeVarInt(p.range()); },
+            b -> new SignalPayload(b.readVarInt() - 2, b.readVarInt(), b.readVarInt() - 1, b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     public static void init() {
+        PayloadTypeRegistry.playS2C().register(SignalPayload.ID, SignalPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(MachineKeyPayload.ID, MachineKeyPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(PilotInputPayload.ID, PilotInputPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(PilotActionPayload.ID, PilotActionPayload.CODEC);
