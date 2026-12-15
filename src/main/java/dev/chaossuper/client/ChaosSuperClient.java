@@ -22,7 +22,7 @@ public class ChaosSuperClient implements ClientModInitializer {
     private static KeyBinding superKey, chaosKey, homingKey, menuKey;
 
     public static List<KeyBinding> keys() {
-        return List.of(superKey, chaosKey, homingKey, menuKey);
+        return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key);
     }
 
     private static KeyBinding key(String name, int code) {
@@ -36,6 +36,15 @@ public class ChaosSuperClient implements ClientModInitializer {
         chaosKey = key("chaos_control", GLFW.GLFW_KEY_Z);
         homingKey = key("homing", GLFW.GLFW_KEY_B);
         menuKey = key("menu", GLFW.GLFW_KEY_J);
+        MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
+        // robot bodies and remote piloting
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.PilotStatePayload.ID, (p, ctx) -> PilotClient.onState(p.botId()));
+        dev.chaossuper.robot.RobotWorkshopBlock.selfDesign = MachineClient::selfNbt;
+        ClientTickEvents.END_CLIENT_TICK.register(MachineClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(PilotClient::tick);
+        HudRenderCallback.EVENT.register(PilotClient::hud);
+        HudRenderCallback.EVENT.register(MachineClient::hud);
 
         for (Block b : ModBlocks.CUTOUT) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
 
@@ -74,6 +83,8 @@ public class ChaosSuperClient implements ClientModInitializer {
             ClientState.clear();
             WarpViewClient.clear();
             FormSkinsClient.clear();
+            MachineClient.clear();
+            PilotClient.clear();
         });
 
         ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);

@@ -15,4 +15,10 @@ public abstract class GameRendererMixin {
     private void chaossuper$shake(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
         SonicFx.applyShake(matrices, tickDelta);
     }
+
+    /** No hands in view while you're looking out of a bot you pilot. */
+    @Inject(method = "renderHand", at = @At("HEAD"), cancellable = true, require = 0)
+    private void chaossuper$pilotHands(CallbackInfo ci) {
+        if (dev.chaossuper.client.PilotClient.active()) ci.cancel();
+    }
 }

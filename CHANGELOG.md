@@ -3,6 +3,29 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.11] - 2026-12-15
+
+### Added
+- **Become your robot.** Sneak-use a Bot Core to move into that body.
+  - You look like your robot, and its parts set your armour, strength, speed and jumping.
+  - Machines don't eat, breathe or get poisoned. A jetpack makes falls a glide; a blaster arm fires with the new
+    **Machine key (G)**.
+- **Hop bodies.** Look at any of your bots and press **G** to transfer into it; your old body stays behind as a bot.
+  **Sneak + G** steps out and leaves the body standing. Sneak-using another core swaps bodies.
+- **Remote piloting.** Sneak-use the Bot Remote at one of your bots to see through it and drive it with your own
+  controls (punch, blaster, jetpack flight), while your body stays put. **G** disconnects; getting hurt snaps you back.
+- **Separate arms and legs.** Each arm and each leg takes its own part (and its own custom part) in the workshop.
+  Existing robots keep their look: the left side copies the right.
+- **Parts that break.** Hits land on a part depending on where they come from (head, each arm, each leg, back, core).
+  Worn parts look scorched; broken ones go dark, spark, and stop working (weak arm, limp, offline jetpack or shield,
+  failing sensors). **Repair** at a Robot Workshop replaces them (iron, plus redstone per broken part).
+- **Refit yourself** at a Robot Workshop while you're a machine.
+- Bot Core tooltips list each part's condition. Advancements: Ghost in the Machine, Remote Possibility.
+- Settings: `robots.machineForm`, `robots.piloting`.
+
+### Changed
+- The workshop's build cost moved into the Build button's tooltip, to make room for the extra part rows.
+
 ## [1.9.10] - 2026-12-15
 
 ### Added

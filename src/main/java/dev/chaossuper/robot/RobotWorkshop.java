@@ -24,7 +24,7 @@ import net.minecraft.util.math.BlockPos;
 public final class RobotWorkshop {
     private RobotWorkshop() {}
 
-    public static final int BUILD = 0, SAVE = 1;
+    public static final int BUILD = 0, SAVE = 1, REPAIR = 2;
 
     public record WorkshopPayload(BlockPos pos, NbtCompound design, int action) implements CustomPayload {
         public static final Id<WorkshopPayload> ID = new Id<>(ChaosSuper.id("workshop"));
@@ -37,15 +37,52 @@ public final class RobotWorkshop {
     public static void init() {
         PayloadTypeRegistry.playC2S().register(WorkshopPayload.ID, WorkshopPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(WorkshopPayload.ID, (p, ctx) -> handle(ctx.player(), p));
+        RobotNet.init();
     }
 
     private static void handle(ServerPlayerEntity p, WorkshopPayload msg) {
         if (!Config.get().robots.enabled) return;
         if (p.squaredDistanceTo(msg.pos().toCenterPos()) > 8 * 8 || !p.getWorld().getBlockState(msg.pos()).isOf(dev.chaossuper.block.ModBlocks.ROBOT_WORKSHOP)) return;
         RobotDesign d = RobotDesign.fromNbt(msg.design());
+        ItemStack held = p.getMainHandStack();
+        boolean core = held.isOf(ModItems.BOT_CORE), self = !core && MachineForm.isMachine(p);
+        if (msg.action() == REPAIR) {
+            if (!core && !self) return;
+            RobotDesign cur = core ? BotCoreItem.design(held) : MachineForm.design(p);
+            int iron = cur.repairIron(), red = cur.repairRedstone();
+            if (iron == 0) return;
+            if (!p.isCreative()) {
+                PlayerInventory inv = p.getInventory();
+                if (count(inv, Items.IRON_INGOT) < iron || count(inv, Items.REDSTONE) < red) {
+                    p.sendMessage(Text.translatable("message.chaossuper.workshop.repair_cost", iron, red).formatted(Formatting.RED), true);
+                    return;
+                }
+                take(inv, Items.IRON_INGOT, iron);
+                take(inv, Items.REDSTONE, red);
+            }
+            java.util.Arrays.fill(cur.wear, 0);
+            if (core) {
+                BotCoreItem.setDesign(held, cur);
+                BotCoreItem.storeHealth(held, 1f);
+            } else {
+                MachineForm.setBody(p, cur);
+                p.setHealth(p.getMaxHealth());
+            }
+            p.sendMessage(Text.translatable("message.chaossuper.workshop.repaired").formatted(Formatting.GREEN), true);
+            p.getWorld().playSound(null, msg.pos(), SoundEvents.ENTITY_IRON_GOLEM_REPAIR, SoundCategory.BLOCKS, 1f, 1f);
+            return;
+        }
+        if (msg.action() == SAVE && self) {
+            // refit your own robot body (damage stays: replace parts with Repair)
+            System.arraycopy(MachineForm.design(p).wear, 0, d.wear, 0, d.wear.length);
+            MachineForm.setBody(p, d);
+            p.sendMessage(Text.translatable("message.chaossuper.workshop.refit").formatted(Formatting.GREEN), true);
+            p.getWorld().playSound(null, msg.pos(), SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 1f, 1.2f);
+            return;
+        }
         if (msg.action() == SAVE) {
-            ItemStack held = p.getMainHandStack();
-            if (!held.isOf(ModItems.BOT_CORE)) return;
+            if (!core) return;
+            System.arraycopy(BotCoreItem.design(held).wear, 0, d.wear, 0, d.wear.length);
             BotCoreItem.setDesign(held, d);
             BotCoreItem.applyName(held, d);
             p.sendMessage(Text.translatable("message.chaossuper.workshop.saved").formatted(Formatting.GREEN), true);
@@ -65,9 +102,10 @@ public final class RobotWorkshop {
             take(inv, Items.REDSTONE, c.costRedstone);
             take(inv, ModItems.CHAOS_SHARD, c.costChaosShards);
         }
-        ItemStack core = BotCoreItem.withDesign(d);
-        BotCoreItem.applyName(core, d);
-        if (!p.giveItemStack(core)) p.dropItem(core, false);
+        java.util.Arrays.fill(d.wear, 0);
+        ItemStack built = BotCoreItem.withDesign(d);
+        BotCoreItem.applyName(built, d);
+        if (!p.giveItemStack(built)) p.dropItem(built, false);
         p.sendMessage(Text.translatable("message.chaossuper.workshop.built").formatted(Formatting.GREEN), true);
         p.getWorld().playSound(null, msg.pos(), SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 0.7f, 1.4f);
         ChaosSuper.grant(p, "workshop");

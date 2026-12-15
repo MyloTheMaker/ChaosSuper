@@ -465,10 +465,12 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
 Design your own robot at a **Robot Workshop** (iron, redstone, a crafting table, iron blocks and a Chaos Shard).
 Right-click it to open the designer:
 - **A live 3D preview** that you can drag to turn.
-- **Five part slots, each with pre-made parts:**
+- **Seven part slots, each with pre-made parts.** The right and left arm, and the right and left leg, are separate:
+  mix a blaster with a heavy fist, or a thruster with a spring.
   - **Head**: Dome (antenna), Crest, Horned (+1 damage) or Hood (+2 armour)
-  - **Arms**: Claws, Heavy Fists (+4 damage and knockback) or Blaster (shoots a beam in its glow colour from range)
-  - **Legs**: Standard, Thrusters (faster, no fall damage) or Springs (big jumps, sturdier)
+  - **Each arm**: Claws, Heavy Fist (+2 damage each, and knockback) or Blaster (shoots a beam in its glow colour from
+    range; two blasters fire twice as fast)
+  - **Each leg**: Standard, Thruster (faster; a pair means no fall damage) or Spring (higher jumps, sturdier)
   - **Back**: none, Jetpack (flies after you), Shield Gen (+armour and a fresh barrier every 20 s) or Fins (faster)
   - **Core**: Standard, Overcharged (+50% damage, faster shots, sparks), Armored (+armour, health and
     knockback resistance) or Repair (heals itself)
@@ -488,6 +490,42 @@ Looking after your bots:
 
 Name your robot in the field under the preview; the name goes on the core and over the robot's head.
 
+**Damaged parts.** Every hit lands on a part: high hits on the head, low hits on the legs, hits from behind on the
+back, hits from one side on that side's arm and leg. Falls hurt the legs; explosions and fire hurt everything a
+little. About 40% of the body's health in hits on one part breaks it. Worn parts look scorched, broken ones go dark and
+spark, and the Bot Core's tooltip lists each part's condition. A broken part stops working until it's replaced:
+- **Arm**: hits 30% weaker per broken arm; a blaster on it won't fire.
+- **Leg**: limping (slow, short jumps; with both broken, no jumping).
+- **Back**: the jetpack, shield or fins go offline.
+- **Core**: weaker hits and armour; a repair core stops healing.
+- **Head**: sensors fail (bots barely see; a player in the body keeps losing their vision).
+
+Hold the core (or be the robot) at a Robot Workshop and press **Repair**: one iron ingot per 50 points of damage, plus
+one redstone per broken part. Iron ingots still patch up health in the field.
+
+### Become your robot
+
+- **Sneak-use a Bot Core** to become that robot. You look like it, its parts set your armour, strength, speed and
+  jumping, and they wear and break like a bot's. Machines don't eat, breathe or get poisoned; they heal slowly (fast
+  with a Repair core), and iron ingots patch them up. A jetpack turns a fall into a glide; a blaster arm fires with
+  the **Machine key (G)**.
+- **Hop bodies**: look at one of your bots (up to 64 blocks away) and press **G**. You transfer into it, and the body
+  you left stays behind as a bot on Stay. A human can do this too, to move straight into a bot.
+- **Step out**: **sneak + G**. The body stays standing where you were (or goes back into a core if you're at your bot
+  limit), and you're yourself again.
+- **Swap**: sneak-use another Bot Core while you're a machine; your old body goes back into a core.
+- **Refit yourself**: open a Robot Workshop with an empty hand while you're a machine to change your own parts,
+  colours and name (**Refit My Body**), or repair yourself.
+- If you die as a machine, the body is wrecked: its core drops, and you respawn as yourself.
+
+### Pilot a bot remotely
+
+**Sneak-use the Bot Remote at one of your bots** to take the controls without leaving your body. You see through the
+bot and drive it with your own keys: move, jump, sprint, sneak, aim with the mouse, attack to punch or fire its
+blaster. With a jetpack, hold jump in mid-air to fly (jump climbs, sneak sinks). Your own body stands still, so
+keep it safe: getting hurt snaps you back. **G** disconnects; the link also breaks if the bot is destroyed, goes out
+of range (the remote's range, or the server's loaded distance if that's shorter), or you change dimension.
+
 **Bot Remote** commands your army (up to 24 bots each, within 128 blocks). Bots stand in formation around you or
 around the spot you send them to. Right-click a bot with the remote to move it to the next squad (1 to 5), and
 sneak-use the remote at nothing to pick which squad it commands (or All bots):
@@ -496,15 +534,16 @@ sneak-use the remote at nothing to pick which squad it commands (or All bots):
 - **Sneak-use at a creature**: attack it.
 - **Sneak-use on a block**: go there and wait.
 
-Settings are under `robots` (cost, how many bots each player can have, base health and damage, remote range).
+Settings are under `robots` (cost, how many bots each player can have, base health and damage, remote range,
+`machineForm` and `piloting`).
 
 **Custom parts**: put Blockbench `.bbmodel` files in your `chaossuper_parts` folder, then use **Import part...** in
 the workshop. Save the model with its texture embedded. To start from an existing piece, press **Get templates** in
 the import screen: it saves a Blockbench model of every built-in part into `chaossuper_parts/templates`, already set up
 for the importer. The same files are in `docs/robot_part_templates/`. Parts that should ship with the mod itself go in
 the repo's `bundled_parts/<slot>/` folder (see `bundled_parts/README.md`).
-- **Slots**: pick head, arms, legs, back or body. A part replaces that slot's built-in pieces and moves with the
-  robot.
+- **Slots**: pick head, arms, legs, back or body. An arm or leg part can go on either side (pick it for each in the
+  workshop). A part replaces that slot's built-in pieces and moves with the robot.
 - **Joints**: model around 0,0,0 at the joint: the neck for heads, the right shoulder for arms, the right hip for
   legs, the mid-back for back parts, and the waist for bodies. Model the right arm or leg; the left is mirrored. Rotated
   groups and cubes are fine.

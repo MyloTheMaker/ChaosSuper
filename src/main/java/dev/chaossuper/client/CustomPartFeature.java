@@ -18,8 +18,10 @@ import net.minecraft.entity.mob.MobEntity;
  * so they move with the robot's animations. Tinted parts take the slot's paint colour; textures named "glow" glow.
  */
 public class CustomPartFeature<T extends MobEntity & RobotBody> extends FeatureRenderer<T, RobotModel<T>> {
-    private static final int[] CHANNEL = {RobotDesign.C_HEAD, RobotDesign.C_ARMS, RobotDesign.C_LEGS, RobotDesign.C_BACK, RobotDesign.C_BODY};
-    private static final String[][] BONES = {{"head"}, {"right_arm", "left_arm"}, {"right_leg", "left_leg"}, {"back"}, {"body"}};
+    /** Per design custom slot (head, right arm, right leg, back, body, left arm, left leg): paint channel and bone. */
+    private static final int[] CHANNEL = {RobotDesign.C_HEAD, RobotDesign.C_ARMS, RobotDesign.C_LEGS, RobotDesign.C_BACK, RobotDesign.C_BODY,
+        RobotDesign.C_ARMS, RobotDesign.C_LEGS};
+    private static final String[] BONES = {"head", "right_arm", "right_leg", "back", "body", "left_arm", "left_leg"};
 
     public CustomPartFeature(FeatureRendererContext<T, RobotModel<T>> ctx) {
         super(ctx);
@@ -38,13 +40,11 @@ public class CustomPartFeature<T extends MobEntity & RobotBody> extends FeatureR
             if (part == null) continue;
             CustomParts.Info info = ClientParts.INDEX.get(id);
             boolean tint = info != null && info.tint();
-            for (int side = 0; side < BONES[slot].length; side++) {
-                m.push();
-                for (ModelPart bone : model.chain(BONES[slot][side])) bone.rotate(m);
-                if (side == 1) m.scale(-1f, 1f, 1f); // the left limb mirrors the right
-                draw(m, vcp, part, light, overlay, tint ? d.colors[CHANNEL[slot]] : 0xFFFFFF, tint ? d.colors[RobotDesign.C_GLOW] : 0xFFFFFF);
-                m.pop();
-            }
+            m.push();
+            for (ModelPart bone : model.chain(BONES[slot])) bone.rotate(m);
+            if (slot >= 5) m.scale(-1f, 1f, 1f); // parts are modelled as right limbs: mirrored onto the left
+            draw(m, vcp, part, light, overlay, tint ? d.colors[CHANNEL[slot]] : 0xFFFFFF, tint ? d.colors[RobotDesign.C_GLOW] : 0xFFFFFF);
+            m.pop();
         }
     }
 

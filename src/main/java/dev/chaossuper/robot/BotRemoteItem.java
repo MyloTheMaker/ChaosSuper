@@ -67,7 +67,12 @@ public class BotRemoteItem extends Item {
             // attack what you're pointing at
             Vec3d eye = user.getEyePos(), look = user.getRotationVec(1f).multiply(40);
             EntityHitResult hit = ProjectileUtil.raycast(user, eye, eye.add(look), new Box(eye, eye.add(look)).expand(1),
-                e -> e instanceof LivingEntity && !(e instanceof CometBotEntity b && b.isOwner(user)) && e != user && e.isAlive(), 40 * 40);
+                e -> e instanceof LivingEntity && e != user && e.isAlive(), 40 * 40);
+            if (hit != null && hit.getEntity() instanceof CometBotEntity own && own.isOwner(user)) {
+                // one of yours: take the controls
+                if (user instanceof net.minecraft.server.network.ServerPlayerEntity sp) Pilot.start(sp, own);
+                return TypedActionResult.success(stack, false);
+            }
             if (hit != null && hit.getEntity() instanceof LivingEntity target) {
                 List<CometBotEntity> mine = bots(w, user, stack);
                 if (mine.isEmpty()) return none(user, stack);
@@ -130,6 +135,7 @@ public class BotRemoteItem extends Item {
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.2").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.3").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.4").formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.5").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.squad", squadName(squad(stack))).formatted(Formatting.YELLOW));
     }
 }

@@ -484,6 +484,53 @@ L.update({
     "message.chaossuper.bot.goto": "%s bot(s): go to %s, %s, %s",
 })
 
+# 1.9.11: become your robot, pilot it remotely, separate arms and legs, parts that break
+adv("machine", f"{NS}:comet_bot", f"{NS}:bot_core", "Ghost in the Machine", "Become one of your own robots.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
+adv("pilot", f"{NS}:comet_bot", f"{NS}:bot_remote", "Remote Possibility", "Pilot one of your bots from afar.",
+    {"go": {"trigger": "minecraft:impossible"}})
+L.update({
+    "key.chaossuper.machine": "Machine: hop body / step out / disconnect",
+    "slot.chaossuper.arms": "Right Arm", "slot.chaossuper.legs": "Right Leg",
+    "slot.chaossuper.left_arm": "Left Arm", "slot.chaossuper.left_leg": "Left Leg",
+    "tooltip.chaossuper.bot_core": "Use on the ground to deploy. Sneak-use to become this robot yourself. Sneak-right-click your bot with an empty hand to pack it up.",
+    "tooltip.chaossuper.bot_remote.5": "Sneak-use at one of your bots: pilot it remotely (Machine key to disconnect)",
+    "tooltip.chaossuper.limb.broken": "BROKEN",
+    "tooltip.chaossuper.limb.worn": "(%s%% damaged)",
+    "message.chaossuper.limb.broke": "%s: the %s broke! %s Replace it at a Robot Workshop.",
+    "limb.chaossuper.effect.head": "Sensors are failing.",
+    "limb.chaossuper.effect.arms": "That arm hits weakly (a blaster on it won't fire).",
+    "limb.chaossuper.effect.left_arm": "That arm hits weakly (a blaster on it won't fire).",
+    "limb.chaossuper.effect.legs": "Limping.",
+    "limb.chaossuper.effect.left_leg": "Limping.",
+    "limb.chaossuper.effect.back": "Back gear is offline.",
+    "limb.chaossuper.effect.core": "The core is sputtering.",
+    "message.chaossuper.machine.disabled": "Robot bodies are turned off on this server",
+    "message.chaossuper.machine.become": "You are now %s!",
+    "message.chaossuper.machine.help": "Machine key (G) on one of your bots: hop into it. Sneak + Machine key: step out. Iron ingots patch you up; a Robot Workshop refits and repairs you.",
+    "message.chaossuper.machine.left": "You stepped out of %s",
+    "message.chaossuper.machine.hop": "Transferred into %s",
+    "message.chaossuper.machine.not_yours": "That bot isn't yours",
+    "message.chaossuper.machine.hint_machine": "Look at one of your bots to hop into it, or sneak to step out",
+    "message.chaossuper.machine.hint_human": "Look at one of your bots to transfer into it, or sneak-use a Bot Core to become it",
+    "message.chaossuper.pilot.disabled": "Remote piloting is turned off on this server",
+    "message.chaossuper.pilot.start": "Piloting %s. Machine key to disconnect.",
+    "message.chaossuper.pilot.ended": "Disconnected: back in your own body",
+    "message.chaossuper.pilot.hurt": "Link broken: your body was hit!",
+    "message.chaossuper.pilot.lost": "Link lost",
+    "message.chaossuper.pilot.range": "Out of range",
+    "message.chaossuper.pilot.busy": "Someone else is piloting that bot",
+    "message.chaossuper.pilot.taken": "Link lost: someone moved into that bot",
+    "hud.chaossuper.pilot": "PILOTING %s",
+    "hud.chaossuper.pilot.health": "Health %s/%s",
+    "hud.chaossuper.pilot.leave": "[%s] disconnect",
+    "gui.chaossuper.workshop.repair": "Repair (%s iron, %s rs)",
+    "gui.chaossuper.workshop.refit": "Refit My Body",
+    "message.chaossuper.workshop.repair_cost": "Replacing those parts needs %s iron ingots and %s redstone",
+    "message.chaossuper.workshop.repaired": "Damaged parts replaced",
+    "message.chaossuper.workshop.refit": "Your body has been refitted",
+})
+
 L.update({
     "block.chaossuper.bumper": "Bumper",
     "effect.chaossuper.flame_shield": "Flame Shield",

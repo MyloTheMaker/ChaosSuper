@@ -18,6 +18,8 @@ import net.minecraft.world.World;
 public class RobotWorkshopBlock extends Block {
     /** Set by the client: opens the workshop screen (position, design of the core in hand or null). */
     public static BiConsumer<BlockPos, NbtCompound> openScreen = (pos, design) -> { };
+    /** Set by the client: your own robot body's design, if you're a machine (else null). */
+    public static java.util.function.Supplier<NbtCompound> selfDesign = () -> null;
 
     public RobotWorkshopBlock(Settings settings) {
         super(settings);
@@ -27,7 +29,7 @@ public class RobotWorkshopBlock extends Block {
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient) {
             ItemStack held = player.getMainHandStack();
-            openScreen.accept(pos, held.isOf(dev.chaossuper.item.ModItems.BOT_CORE) ? BotCoreItem.design(held).toNbt() : null);
+            openScreen.accept(pos, held.isOf(dev.chaossuper.item.ModItems.BOT_CORE) ? BotCoreItem.design(held).toNbt() : selfDesign.get());
         }
         return ActionResult.success(world.isClient);
     }

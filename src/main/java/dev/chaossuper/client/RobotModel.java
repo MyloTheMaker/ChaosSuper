@@ -60,15 +60,34 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
         this.design = d;
     }
 
-    /** Which custom-part slot a bone belongs to (head, arms, legs, back, body). */
+    /** Which of the design's custom-part slots a bone belongs to (head, r. arm, r. leg, back, body, l. arm, l. leg). */
     static int customSlot(String bone) {
         return switch (bone) {
             case "head" -> 0;
-            case "right_arm", "right_fore", "left_arm", "left_fore" -> 1;
-            case "right_leg", "right_shin", "left_leg", "left_shin" -> 2;
+            case "right_arm", "right_fore" -> 1;
+            case "right_leg", "right_shin" -> 2;
             case "back" -> 3;
+            case "left_arm", "left_fore" -> 5;
+            case "left_leg", "left_shin" -> 6;
             default -> 4;
         };
+    }
+
+    /** Which part slot a bone belongs to, for its side's part and damage. */
+    static int partSlot(String bone) {
+        return switch (customSlot(bone)) {
+            case 0 -> RobotDesign.HEAD;
+            case 1 -> RobotDesign.ARMS;
+            case 2 -> RobotDesign.LEGS;
+            case 3 -> RobotDesign.BACK;
+            case 5 -> RobotDesign.LEFT_ARM;
+            case 6 -> RobotDesign.LEFT_LEG;
+            default -> RobotDesign.CORE;
+        };
+    }
+
+    private static String bone(RobotModelData.Leaf l) {
+        return l.path()[l.path().length - 1];
     }
 
     /** The bones a custom part hangs from, outermost first (e.g. body, head). */
@@ -93,7 +112,10 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
         String custom = design.custom[customSlot(bone)];
         if (!custom.isEmpty() && ClientParts.get(custom) != null) return false; // replaced by an imported part
         if (l.slot() < 0) return true;
-        int v = design.part(l.slot());
+        int slot = l.slot();
+        // the left arm and leg take their own part
+        if (slot == RobotDesign.ARMS || slot == RobotDesign.LEGS) slot = partSlot(bone);
+        int v = design.part(slot);
         for (int x : l.values()) if (x == v) return true;
         return false;
     }
@@ -105,15 +127,34 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
     }
 
     public void renderGroup(MatrixStack matrices, VertexConsumer vc, int light, int overlay, int color, int group) {
-        boolean any = false;
-        for (Piece p : pieces) {
-            p.part().visible = p.leaf().group() == group && fitted(p.leaf());
-            any |= p.part().visible;
+        // drawn once per damage level, so a worn or broken part looks scorched (glow parts stay bright)
+        int done = 0;
+        for (int tier = 0; tier < 3; tier++) {
+            boolean any = false;
+            for (Piece p : pieces) {
+                boolean show = p.leaf().group() == group && fitted(p.leaf());
+                if (show) show = (group == RobotDesign.C_GLOW ? 0 : wearTier(design.wear[partSlot(bone(p.leaf()))])) == tier;
+                p.part().visible = show;
+                any |= show;
+            }
+            if (!any) continue;
+            int c = design.colors[group];
+            if (tier == 1) c = shade(c, 0.7f);
+            if (tier == 2) c = shade(c, 0.35f);
+            int tint = ColorHelper.Argb.mixColor(color, 0xFF000000 | c);
+            root.render(matrices, vc, light, overlay, tint);
+            done++;
         }
-        if (!any) return;
-        int c = design.colors[group];
-        int tint = ColorHelper.Argb.mixColor(color, 0xFF000000 | c);
-        root.render(matrices, vc, light, overlay, tint);
+        if (done == 0) for (Piece p : pieces) p.part().visible = false;
+    }
+
+    private static int wearTier(int wear) {
+        return wear >= 100 ? 2 : wear >= 60 ? 1 : 0;
+    }
+
+    private static int shade(int rgb, float f) {
+        int r = (int) (((rgb >> 16) & 0xFF) * f), g = (int) (((rgb >> 8) & 0xFF) * f), b = (int) ((rgb & 0xFF) * f);
+        return (r << 16) | (g << 8) | b;
     }
 
     @Override

@@ -54,14 +54,46 @@ public class BotCoreItem extends Item {
         NbtComponent.set(DataComponentTypes.CUSTOM_DATA, s, n -> n.putFloat("Health", fraction));
     }
 
-    private static float health(ItemStack s) {
+    public static float health(ItemStack s) {
         NbtComponent c = s.get(DataComponentTypes.CUSTOM_DATA);
         NbtCompound n = c == null ? new NbtCompound() : c.copyNbt();
         return n.contains("Health") ? n.getFloat("Health") : 1f;
     }
 
+    /** Sneak-use: become this robot yourself. */
+    @Override
+    public net.minecraft.util.TypedActionResult<ItemStack> use(net.minecraft.world.World world, net.minecraft.entity.player.PlayerEntity user,
+                                                               net.minecraft.util.Hand hand) {
+        ItemStack stack = user.getStackInHand(hand);
+        if (!user.isSneaking()) return net.minecraft.util.TypedActionResult.pass(stack);
+        if (user instanceof net.minecraft.server.network.ServerPlayerEntity sp) MachineForm.becomeFromCore(sp, stack);
+        return net.minecraft.util.TypedActionResult.success(stack, world.isClient);
+    }
+
+    /** Puts a robot of this design into the world for a player (used by deploying, stepping out and hopping). */
+    public static CometBotEntity spawn(ServerWorld w, net.minecraft.entity.player.PlayerEntity owner, RobotDesign d, float healthFraction,
+                                       net.minecraft.util.math.Vec3d at, float yaw) {
+        CometBotEntity bot = dev.chaossuper.movie.Movie.COMET_BOT.create(w);
+        if (bot == null) return null;
+        bot.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0);
+        bot.setHeadYaw(yaw);
+        bot.setBodyYaw(yaw);
+        bot.initialize(w, w.getLocalDifficulty(bot.getBlockPos()), SpawnReason.MOB_SUMMONED, null);
+        bot.setOwner(owner.getUuid());
+        bot.setDesign(d);
+        bot.setHealth(Math.max(1f, bot.getMaxHealth() * healthFraction));
+        if (!d.name.isEmpty()) bot.setCustomName(Text.literal(d.name));
+        bot.setOrder(CometBotEntity.FOLLOW);
+        w.spawnEntity(bot);
+        return bot;
+    }
+
     @Override
     public ActionResult useOnBlock(ItemUsageContext ctx) {
+        if (ctx.getPlayer() != null && ctx.getPlayer().isSneaking()) {
+            if (ctx.getPlayer() instanceof net.minecraft.server.network.ServerPlayerEntity sp) MachineForm.becomeFromCore(sp, ctx.getStack());
+            return ActionResult.success(ctx.getWorld().isClient);
+        }
         if (!(ctx.getWorld() instanceof ServerWorld w) || ctx.getPlayer() == null) return ActionResult.SUCCESS;
         var player = ctx.getPlayer();
         if (!Config.get().robots.enabled) {
@@ -94,9 +126,11 @@ public class BotCoreItem extends Item {
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         RobotDesign d = design(stack);
-        for (int i = 0; i < RobotDesign.SLOTS.length; i++) {
-            tooltip.add(Text.translatable("slot.chaossuper." + RobotDesign.SLOTS[i]).append(": ")
-                .append(Text.translatable("part.chaossuper." + RobotDesign.SLOTS[i] + "." + d.partName(i))).formatted(Formatting.GRAY));
+        for (int i : new int[]{RobotDesign.HEAD, RobotDesign.ARMS, RobotDesign.LEFT_ARM, RobotDesign.LEGS, RobotDesign.LEFT_LEG, RobotDesign.BACK, RobotDesign.CORE}) {
+            Text line = Text.translatable("slot.chaossuper." + RobotDesign.SLOTS[i]).append(": ").append(Text.translatable(d.partKey(i)));
+            if (d.broken(i)) tooltip.add(Text.empty().append(line).append(" ").append(Text.translatable("tooltip.chaossuper.limb.broken")).formatted(Formatting.RED));
+            else if (d.wear[i] > 0) tooltip.add(Text.empty().append(line).append(" ").append(Text.translatable("tooltip.chaossuper.limb.worn", d.wear[i])).formatted(Formatting.GOLD));
+            else tooltip.add(line.copy().formatted(Formatting.GRAY));
         }
         if (d.useSkin) tooltip.add(Text.translatable("tooltip.chaossuper.bot_core.skin", d.skin).formatted(Formatting.AQUA));
         float h = health(stack);

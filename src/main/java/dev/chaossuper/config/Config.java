@@ -65,6 +65,10 @@ public final class Config {
         public int maxPartKilobytes = 512;
         public int maxParts = 200;
         public int maxPartsPerPlayer = 20;
+        /** Players can become their robots (sneak-use a Bot Core) and hop between bot bodies. */
+        public boolean machineForm = true;
+        /** Players can pilot their bots remotely (sneak-use a Bot Remote on one). */
+        public boolean piloting = true;
     }
 
     public static final class Gear {

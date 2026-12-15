@@ -24,6 +24,8 @@ public class RobotWorkshopScreen extends Screen {
     private static final int[] PALETTE = {0xE8742A, 0x3A3F4A, 0xF2C230, 0xA8ACB4, 0x3FE6FF, 0xC9CED6, 0x23252B, 0xE02020,
         0x2E6BE6, 0x35B34A, 0x8A3FD1, 0xF5F5F5, 0x111114, 0xFF6FB5, 0x7A4A2A, 0x16C7A0};
 
+    /** Screen height (tall enough for a row per arm and leg). */
+    private static final int H = 250, ROW_H = 18;
     private final BlockPos pos;
     private final boolean editing;
     private final RobotDesign design;
@@ -44,7 +46,7 @@ public class RobotWorkshopScreen extends Screen {
 
     @Override
     protected void init() {
-        int w = 360, h = 226;
+        int w = 360, h = H;
         left = (width - w) / 2;
         top = Math.max(4, (height - h) / 2);
         if (client != null && client.world != null && preview == null) preview = Movie.COMET_BOT.create(client.world);
@@ -52,12 +54,12 @@ public class RobotWorkshopScreen extends Screen {
         int px = left + 122, py = top + 22;
         for (int r = 0; r < ROWS.length; r++) {
             final int row = r;
-            int y = py + r * 20;
+            int y = py + r * ROW_H;
             addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> cycle(row, -1)).dimensions(px + 44, y, 14, 16).build());
             addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> cycle(row, 1)).dimensions(px + 116, y, 14, 16).build());
         }
         // skin
-        int sy = py + ROWS.length * 20 + 2;
+        int sy = py + ROWS.length * ROW_H + 2;
         skinField = new TextFieldWidget(textRenderer, px, sy + 12, 130, 16, Text.translatable("gui.chaossuper.workshop.skin"));
         skinField.setMaxLength(16);
         skinField.setText(design.skin);
@@ -99,12 +101,22 @@ public class RobotWorkshopScreen extends Screen {
         addDrawableChild(nameField);
         // actions
         int by = top + h - 24;
-        addDrawableChild(ButtonWidget.builder(Text.translatable(editing ? "gui.chaossuper.workshop.save" : "gui.chaossuper.workshop.build"), b -> send())
+        var costCfg = dev.chaossuper.config.Config.get().robots;
+        boolean self = editing && !(client != null && client.player != null && client.player.getMainHandStack().isOf(dev.chaossuper.item.ModItems.BOT_CORE));
+        addDrawableChild(ButtonWidget.builder(Text.translatable(self ? "gui.chaossuper.workshop.refit" : editing ? "gui.chaossuper.workshop.save" : "gui.chaossuper.workshop.build"), b -> send())
+            .tooltip(editing ? null : net.minecraft.client.gui.tooltip.Tooltip.of(Text.translatable("gui.chaossuper.workshop.cost_line",
+                costCfg.costIronIngots, costCfg.costRedstone, costCfg.costChaosShards)))
             .dimensions(left + 122, by, 130, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.chaossuper.workshop.random"), b -> randomize())
             .dimensions(left + 262, by, 46, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.chaossuper.workshop.reset"), b -> reset())
             .dimensions(left + 312, by, 46, 20).build());
+        if (editing && design.totalWear() > 0) {
+            addDrawableChild(ButtonWidget.builder(Text.translatable("gui.chaossuper.workshop.repair", design.repairIron(), design.repairRedstone()), b -> {
+                ClientPlayNetworking.send(new RobotWorkshop.WorkshopPayload(pos, design.toNbt(), RobotWorkshop.REPAIR));
+                close();
+            }).dimensions(left + 262, top + h - 46, 96, 18).build());
+        }
         if (ClientParts.canImport) {
             addDrawableChild(ButtonWidget.builder(Text.translatable("gui.chaossuper.workshop.import"), b -> client.setScreen(new PartImportScreen(this)))
                 .dimensions(left + 4, by, 108, 20).build());
@@ -113,14 +125,15 @@ public class RobotWorkshopScreen extends Screen {
     }
 
     /** Rows of the parts column: {design part slot (-1 = none), custom-part slot (-1 = none)}. */
-    private static final int[][] ROWS = {{0, 0}, {1, 1}, {2, 2}, {3, 3}, {-1, 4}, {4, -1}};
-    private static final String[] ROW_KEYS = {"head", "arms", "legs", "back", "body", "core"};
+    private static final int[][] ROWS = {{RobotDesign.HEAD, 0}, {RobotDesign.ARMS, 1}, {RobotDesign.LEFT_ARM, 5}, {RobotDesign.LEGS, 2},
+        {RobotDesign.LEFT_LEG, 6}, {RobotDesign.BACK, 3}, {-1, 4}, {RobotDesign.CORE, -1}};
+    private static final String[] ROW_KEYS = {"head", "arms", "left_arm", "legs", "left_leg", "back", "body", "core"};
 
     /** Built-in parts first, then the imported ones for that slot. */
     private void cycle(int row, int dir) {
         int ps = ROWS[row][0], cs = ROWS[row][1];
-        int builtIn = ps >= 0 ? RobotDesign.PARTS[ps].length : 1;
-        var customs = cs >= 0 ? ClientParts.forSlot(cs) : java.util.List.<dev.chaossuper.robot.CustomParts.Info>of();
+        int builtIn = ps >= 0 ? RobotDesign.options(ps).length : 1;
+        var customs = cs >= 0 ? ClientParts.forSlot(RobotDesign.CUSTOM_KIND[cs]) : java.util.List.<dev.chaossuper.robot.CustomParts.Info>of();
         int total = builtIn + customs.size();
         int cur = ps >= 0 ? design.parts[ps] : 0;
         if (cs >= 0 && !design.custom[cs].isEmpty()) {
@@ -143,7 +156,7 @@ public class RobotWorkshopScreen extends Screen {
             return Text.literal(info != null ? info.name() : design.custom[cs]).formatted(Formatting.AQUA);
         }
         if (ps < 0) return Text.translatable("part.chaossuper.body.standard");
-        return Text.translatable("part.chaossuper." + RobotDesign.SLOTS[ps] + "." + design.partName(ps));
+        return Text.translatable(design.partKey(ps));
     }
 
     private void cycleColor(int ch) {
@@ -156,7 +169,7 @@ public class RobotWorkshopScreen extends Screen {
 
     private void randomize() {
         java.util.Random r = new java.util.Random();
-        for (int s = 0; s < design.parts.length; s++) design.parts[s] = r.nextInt(RobotDesign.PARTS[s].length);
+        for (int s = 0; s < design.parts.length; s++) design.parts[s] = r.nextInt(RobotDesign.options(s).length);
         for (int c = 0; c < 8; c++) {
             design.colors[c] = PALETTE[r.nextInt(PALETTE.length)];
             hex[c].setText(String.format("%06X", design.colors[c]));
@@ -187,7 +200,7 @@ public class RobotWorkshopScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        int w = 360, h = 226;
+        int w = 360, h = H;
         ctx.drawCenteredTextWithShadow(textRenderer, title, left + w / 2, top + 6, 0xFFFFFF);
         // preview
         ctx.fill(left, top + 20, left + 116, top + h - 4, 0xC0101018);
@@ -209,11 +222,19 @@ public class RobotWorkshopScreen extends Screen {
         // part names
         int px = left + 122, py = top + 22;
         for (int r = 0; r < ROWS.length; r++) {
-            int y = py + r * 20;
+            int y = py + r * ROW_H;
             ctx.drawTextWithShadow(textRenderer, Text.translatable("slot.chaossuper." + ROW_KEYS[r]), px, y + 4, 0xB0B0C0);
             ctx.drawCenteredTextWithShadow(textRenderer, rowValue(r), px + 87, y + 4, 0xFFFFFF);
+            int ps = ROWS[r][0];
+            if (ps >= 0 && design.wear[ps] > 0) {
+                // damage bar under the part: yellow, orange, red when broken
+                int wr = design.wear[ps];
+                int col = wr >= 100 ? 0xFFE03030 : wr >= 60 ? 0xFFF08A24 : 0xFFE8D040;
+                ctx.fill(px + 60, y + 15, px + 114, y + 16, 0xFF303038);
+                ctx.fill(px + 60, y + 15, px + 60 + 54 * wr / 100, y + 16, col);
+            }
         }
-        ctx.drawTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.workshop.skin"), px, py + ROWS.length * 20 + 2, 0xB0B0C0);
+        ctx.drawTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.workshop.skin"), px, py + ROWS.length * ROW_H + 2, 0xB0B0C0);
         // colour channels and swatches
         int cx = left + 262, cy = top + 22;
         for (int c = 0; c < 8; c++) {
@@ -221,16 +242,11 @@ public class RobotWorkshopScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, Text.translatable("channel.chaossuper." + RobotDesign.CHANNELS[c]), cx, y + 4, 0xB0B0C0);
             ctx.fill(cx + 47, y + 3, cx + 57, y + 13, 0xFF000000 | design.colors[c]);
         }
-        if (!editing) {
-            var cfg = dev.chaossuper.config.Config.get().robots;
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.workshop.cost_line", cfg.costIronIngots, cfg.costRedstone,
-                cfg.costChaosShards).formatted(Formatting.GRAY), left + 240, top + h - 34, 0xA0A0A0);
-        }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (mouseX >= left && mouseX < left + 116 && mouseY >= top + 20 && mouseY < top + 176) {
+        if (mouseX >= left && mouseX < left + 116 && mouseY >= top + 20 && mouseY < top + H - 50) {
             dragging = true;
             lastMouseX = mouseX;
             return true;

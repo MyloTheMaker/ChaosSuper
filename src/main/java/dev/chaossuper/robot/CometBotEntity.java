@@ -8,6 +8,8 @@ import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.control.JumpControl;
+import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
@@ -69,10 +71,57 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     private UUID attackTarget;
     private int previousOrder = FOLLOW, shotCooldown, shieldTimer;
 
+    // a player piloting this bot remotely (see Pilot): their latest controls
+    private UUID pilot;
+    private float pilotForward, pilotSideways, pilotYaw, pilotPitch;
+    private boolean pilotJump, pilotSneak, pilotSprint;
+    private int pilotQuiet, pilotCooldown;
+
     public CometBotEntity(EntityType<? extends PathAwareEntity> type, World world) {
         super(type, world);
         setPersistent();
         experiencePoints = 0;
+        moveControl = new PilotMove();
+        jumpControl = new PilotJump();
+    }
+
+    /** Walks with the pilot's controls while piloted, otherwise the usual path-following. */
+    private final class PilotMove extends MoveControl {
+        PilotMove() {
+            super(CometBotEntity.this);
+        }
+
+        @Override
+        public void tick() {
+            if (pilot == null) {
+                super.tick();
+                return;
+            }
+            if (dataTracker.get(FLYING)) {
+                setForwardSpeed(0);
+                setSidewaysSpeed(0);
+                return;
+            }
+            float spd = (float) getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) * (pilotSprint ? 1.3f : 1f) * (pilotSneak ? 0.4f : 1f);
+            setMovementSpeed(spd);
+            setForwardSpeed(pilotForward * spd);
+            setSidewaysSpeed(pilotSideways * spd);
+        }
+    }
+
+    private final class PilotJump extends JumpControl {
+        PilotJump() {
+            super(CometBotEntity.this);
+        }
+
+        @Override
+        public void tick() {
+            if (pilot == null) {
+                super.tick();
+                return;
+            }
+            setJumping(pilotJump && !dataTracker.get(FLYING) && robotDesign().brokenCount(RobotDesign.LEGS) < 2);
+        }
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
@@ -104,7 +153,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         goalSelector.add(2, new MeleeAttackGoal(this, 1.25, true) {
             @Override
             public boolean canStart() {
-                return !design.has(RobotDesign.ARMS, "blaster") && super.canStart();
+                return pilot == null && robotDesign().working(RobotDesign.ARMS, "blaster") == 0 && super.canStart();
             }
         });
         goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
@@ -141,16 +190,15 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         RobotDesign d = robotDesign();
         Config.Robots c = Config.get().robots;
         double hp = c.baseHealth, dmg = c.baseDamage, speed = 0.3, armor = 4, kb = 0.3, jump = 0.42, safeFall = 3;
-        switch (d.partName(RobotDesign.ARMS)) {
-            case "heavy" -> dmg += 4;
-            case "blaster" -> dmg -= 1;
-            default -> { }
-        }
-        switch (d.partName(RobotDesign.LEGS)) {
-            case "thrusters" -> { speed += 0.08; safeFall = 64; }
-            case "springs" -> { jump = 0.75; safeFall = 16; kb += 0.2; }
-            default -> { }
-        }
+        // each arm and leg counts on its own: two heavy fists hit harder than one
+        dmg += 2 * d.count(RobotDesign.ARMS, "heavy") - 0.5 * d.count(RobotDesign.ARMS, "blaster");
+        int thrusters = d.count(RobotDesign.LEGS, "thrusters"), springs = d.count(RobotDesign.LEGS, "springs");
+        speed += 0.04 * thrusters;
+        jump += 0.165 * springs;
+        kb += 0.1 * springs;
+        if (thrusters == 2) safeFall = 64;
+        else if (springs == 2) safeFall = 16;
+        else if (thrusters + springs > 0) safeFall = 10;
         switch (d.partName(RobotDesign.BACK)) {
             case "shield" -> armor += 4;
             case "fins" -> speed += 0.05;
@@ -164,10 +212,24 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         }
         if ("horned".equals(d.partName(RobotDesign.HEAD))) dmg += 1;
         if ("hood".equals(d.partName(RobotDesign.HEAD))) armor += 2;
+        // broken parts: weak arms, crippled legs, a damaged core, blind sensors
+        double follow = 32;
+        int armsOut = d.brokenCount(RobotDesign.ARMS), legsOut = d.brokenCount(RobotDesign.LEGS);
+        dmg *= 1 - 0.3 * armsOut;
+        if (legsOut > 0) {
+            speed *= legsOut == 2 ? 0.4 : 0.7;
+            jump = Math.min(jump, legsOut == 2 ? 0.3 : 0.42);
+            safeFall = Math.min(safeFall, 3);
+        }
+        if (d.broken(RobotDesign.CORE)) { dmg *= 0.75; armor -= 2; }
+        if (d.broken(RobotDesign.HEAD)) follow = 8;
+        if (d.broken(RobotDesign.BACK) && d.has(RobotDesign.BACK, "shield")) armor -= 4;
+        if (d.broken(RobotDesign.BACK) && d.has(RobotDesign.BACK, "fins")) speed -= 0.05;
+        getAttributeInstance(EntityAttributes.GENERIC_FOLLOW_RANGE).setBaseValue(follow);
         getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(hp);
         getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(Math.max(1, dmg));
         getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
-        getAttributeInstance(EntityAttributes.GENERIC_ARMOR).setBaseValue(Math.min(30, armor));
+        getAttributeInstance(EntityAttributes.GENERIC_ARMOR).setBaseValue(Math.max(0, Math.min(30, armor)));
         getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(Math.min(1, kb));
         getAttributeInstance(EntityAttributes.GENERIC_JUMP_STRENGTH).setBaseValue(jump);
         getAttributeInstance(EntityAttributes.GENERIC_SAFE_FALL_DISTANCE).setBaseValue(safeFall);
@@ -272,7 +334,12 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
             setTarget(null);
             t = null;
         }
-        switch (order()) {
+        if (pilot != null) {
+            // remote-controlled: the pilot drives, the AI sits out
+            setTarget(null);
+            getNavigation().stop();
+            pilotTick(w);
+        } else switch (order()) {
             case FOLLOW -> {
                 if (owner != null) {
                     defend(owner);
@@ -325,7 +392,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         t = getTarget();
         // blaster arm: shoot from range
         boolean aiming = false;
-        if (t != null && d.has(RobotDesign.ARMS, "blaster")) {
+        if (pilot == null && t != null && d.working(RobotDesign.ARMS, "blaster") > 0) {
             aiming = canSee(t) && squaredDistanceTo(t) < 18 * 18;
             if (aiming) {
                 getLookControl().lookAt(t, 30f, 30f);
@@ -333,7 +400,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
                 else getNavigation().stop();
                 if (--shotCooldown <= 0) {
                     shoot(w, t);
-                    shotCooldown = d.has(RobotDesign.CORE, "overcharged") ? 14 : 22;
+                    shotCooldown = (d.has(RobotDesign.CORE, "overcharged") ? 14 : 22) / d.working(RobotDesign.ARMS, "blaster");
                 }
             } else if (getNavigation().isIdle()) {
                 getNavigation().startMovingTo(t, 1.2);
@@ -341,21 +408,22 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         }
         dataTracker.set(AIMING, aiming);
         // shield generator: a fresh barrier every 20 seconds
-        if (d.has(RobotDesign.BACK, "shield") && ++shieldTimer >= 400) {
+        if (d.has(RobotDesign.BACK, "shield") && !d.broken(RobotDesign.BACK) && ++shieldTimer >= 400) {
             shieldTimer = 0;
             setAbsorptionAmount(Math.max(getAbsorptionAmount(), 8f));
             w.playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.NEUTRAL, 0.5f, 1.8f);
         }
         // repair core: heals itself
-        if (d.has(RobotDesign.CORE, "repair") && age % 40 == 0 && getHealth() < getMaxHealth()) {
+        if (d.has(RobotDesign.CORE, "repair") && !d.broken(RobotDesign.CORE) && age % 40 == 0 && getHealth() < getMaxHealth()) {
             heal(1f);
             w.spawnParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getBodyY(0.6), getZ(), 2, 0.3, 0.4, 0.3, 0);
         }
-        if (d.has(RobotDesign.CORE, "overcharged") && age % 6 == 0) {
+        if (d.has(RobotDesign.CORE, "overcharged") && !d.broken(RobotDesign.CORE) && age % 6 == 0) {
             w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getBodyY(0.6), getZ(), 1, 0.3, 0.4, 0.3, 0.05);
         }
         // flying with a jetpack: land when there's ground under it again
-        if (dataTracker.get(FLYING) && (isOnGround() || !canFly() || age % 20 == 0 && nearGround() && !needsToFly(owner))) {
+        Limbs.fx(w, this, d, age);
+        if (pilot == null && dataTracker.get(FLYING) && (isOnGround() || !canFly() || age % 20 == 0 && nearGround() && !needsToFly(owner))) {
             dataTracker.set(FLYING, false);
             setNoGravity(false);
         }
@@ -412,7 +480,105 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     }
 
     public boolean canFly() {
-        return robotDesign().has(RobotDesign.BACK, "jetpack");
+        return robotDesign().has(RobotDesign.BACK, "jetpack") && !robotDesign().broken(RobotDesign.BACK);
+    }
+
+    /** Client only: shows the hover pose (used when a player in a robot body is flying). */
+    public void setClientFlying(boolean flying) {
+        dataTracker.set(FLYING, flying);
+    }
+
+    // ------------------------------------------------------------------ remote piloting
+
+    public boolean isPiloted() {
+        return pilot != null;
+    }
+
+    public UUID pilot() {
+        return pilot;
+    }
+
+    /** Hands control to a player (or back to the AI with null). */
+    public void setPilot(UUID player) {
+        pilot = player;
+        pilotForward = pilotSideways = 0;
+        pilotJump = pilotSneak = pilotSprint = false;
+        pilotQuiet = 0;
+        getNavigation().stop();
+        if (player != null) {
+            pilotYaw = getYaw();
+            pilotPitch = getPitch();
+        } else if (dataTracker.get(FLYING) && !nearGround()) {
+            // let go mid-air: drift down instead of dropping out of the sky
+            setNoGravity(false);
+            dataTracker.set(FLYING, false);
+        }
+    }
+
+    public void pilotInput(float forward, float sideways, boolean jump, boolean sneak, boolean sprint, float yaw, float pitch) {
+        pilotForward = MathHelper.clamp(forward, -1, 1);
+        pilotSideways = MathHelper.clamp(sideways, -1, 1);
+        pilotJump = jump;
+        pilotSneak = sneak;
+        pilotSprint = sprint;
+        pilotYaw = MathHelper.wrapDegrees(yaw);
+        pilotPitch = MathHelper.clamp(pitch, -90, 90);
+        pilotQuiet = 0;
+    }
+
+    private void pilotTick(ServerWorld w) {
+        if (++pilotQuiet > 100) {
+            // the pilot stopped sending controls (left, crashed): the AI takes back over
+            setPilot(null);
+            return;
+        }
+        if (pilotCooldown > 0) pilotCooldown--;
+        setYaw(pilotYaw);
+        setPitch(pilotPitch);
+        headYaw = pilotYaw;
+        if (pilotForward != 0 || pilotSideways != 0) bodyYaw = pilotYaw;
+        getLookControl().lookAt(getEyePos().add(Vec3d.fromPolar(pilotPitch, pilotYaw).multiply(6)));
+        // jetpack: hold jump in mid-air to fly; jump to climb, sneak to sink, land by touching down
+        boolean flying = dataTracker.get(FLYING);
+        if (canFly() && !flying && pilotJump && !isOnGround() && getVelocity().y < 0.05) {
+            dataTracker.set(FLYING, true);
+            flying = true;
+            w.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.NEUTRAL, 0.6f, 1.4f);
+        }
+        if (flying && (!canFly() || isOnGround() && !pilotJump)) {
+            dataTracker.set(FLYING, false);
+            setNoGravity(false);
+            flying = false;
+        }
+        if (flying) {
+            setNoGravity(true);
+            float rad = pilotYaw * MathHelper.RADIANS_PER_DEGREE;
+            double sin = MathHelper.sin(rad), cos = MathHelper.cos(rad);
+            double vx = pilotSideways * cos - pilotForward * sin, vz = pilotForward * cos + pilotSideways * sin;
+            double sp = pilotSprint ? 0.75 : 0.5;
+            Vec3d want = new Vec3d(vx * sp, pilotJump ? 0.35 : pilotSneak ? -0.35 : 0, vz * sp);
+            setVelocity(getVelocity().multiply(0.7).add(want.multiply(0.3)));
+            velocityDirty = true;
+        }
+    }
+
+    /** The pilot pressed attack: a punch at arm's length, or a blaster shot down the sights. */
+    public void pilotAttack(ServerWorld w) {
+        if (pilot == null || pilotCooldown > 0) return;
+        RobotDesign d = robotDesign();
+        Vec3d look = Vec3d.fromPolar(pilotPitch, pilotYaw);
+        swingHand(Hand.MAIN_HAND);
+        int blasters = d.working(RobotDesign.ARMS, "blaster");
+        if (blasters > 0) {
+            Vec3d from = getEyePos().add(look.multiply(0.6)).add(Vec3d.fromPolar(0, pilotYaw - 90).multiply(0.35)).add(0, -0.4, 0);
+            Beam.fire(w, this, from, look, 24, (float) getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) + 1, d.colors[RobotDesign.C_GLOW],
+                e -> !friendly(e));
+            pilotCooldown = (d.has(RobotDesign.CORE, "overcharged") && !d.broken(RobotDesign.CORE) ? 8 : 12) / blasters;
+            return;
+        }
+        LivingEntity t = Beam.target(w, this, getEyePos(), look, 3.5, e -> !friendly(e));
+        if (t != null) tryAttack(t);
+        pilotCooldown = 8;
     }
 
     /** Fly straight at a spot (jetpack). Returns false if it can't. */
@@ -470,7 +636,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     @Override
     public boolean tryAttack(Entity target) {
         boolean hit = super.tryAttack(target);
-        if (hit && robotDesign().has(RobotDesign.ARMS, "heavy")) {
+        if (hit && robotDesign().working(RobotDesign.ARMS, "heavy") > 0) {
             target.addVelocity(getRotationVector().x * 0.6, 0.25, getRotationVector().z * 0.6);
             getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_IRON_GOLEM_ATTACK, SoundCategory.NEUTRAL, 1f, 1.1f);
         }
@@ -485,7 +651,14 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     @Override
     public boolean damage(DamageSource source, float amount) {
         if (source.getAttacker() != null && friendly(source.getAttacker()) && !source.isSourceCreativePlayer()) return false;
-        return super.damage(source, amount);
+        boolean hurt = super.damage(source, amount);
+        if (hurt && isAlive() && getWorld() instanceof ServerWorld w) {
+            RobotDesign d = robotDesign().copy();
+            int broke = Limbs.hit(d, this, source, amount, getMaxHealth());
+            setDesign(d);
+            if (broke >= 0) Limbs.broke(w, this, broke, ownerPlayer() instanceof ServerPlayerEntity sp ? sp : null, getDisplayName());
+        }
+        return hurt;
     }
 
     // ------------------------------------------------------------------ hands-on: repair, pack up
