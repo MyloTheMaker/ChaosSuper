@@ -1,4 +1,4 @@
-package dev.chaossuper.movie;
+package dev.chaossuper.robot;
 
 import dev.chaossuper.ChaosSuper;
 import dev.chaossuper.config.Config;
@@ -37,24 +37,43 @@ import net.minecraft.world.World;
 import org.joml.Vector3f;
 
 /**
- * Metal Sonic: Eggman's robot double, as a boss. He hovers and circles you, then either crouches and launches into a
- * missile dash (watch for the crouch) or throws his arms wide and fires the engine in his chest. Hit him too often too
- * fast and he raises his Black Shield. Below half health he goes into Overdrive: faster, with a crackling blue aura.
+ * The Chrome Comet: Eggman's top-of-the-line Comet robot, as a boss. It hovers and circles you, then either crouches
+ * and launches into a missile dash (watch for the crouch) or throws its arms wide and fires the core in its chest. Hit
+ * it too often too fast and it raises its shield. Below half health it goes into Overdrive: faster, crackling with
+ * electricity.
  */
-public class MetalSonicEntity extends HostileEntity {
+public class ChromeCometEntity extends HostileEntity implements RobotBody {
+    private static final RobotDesign DESIGN = RobotDesign.boss();
+
+    @Override
+    public RobotDesign robotDesign() {
+        return DESIGN;
+    }
+
+    @Override
+    public int robotPose() {
+        return switch (state()) {
+            case DASH_CHARGE -> RobotBody.DASH_CHARGE;
+            case DASH -> RobotBody.DASH;
+            case LASER_CHARGE, LASER -> RobotBody.BLAST;
+            case SHIELD -> RobotBody.SHIELD;
+            default -> isOnGround() ? RobotBody.WALK : RobotBody.HOVER;
+        };
+    }
+
     public static final int HOVER = 0, DASH_CHARGE = 1, DASH = 2, LASER_CHARGE = 3, LASER = 4, SHIELD = 5;
-    private static final TrackedData<Integer> STATE = DataTracker.registerData(MetalSonicEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Boolean> OVERDRIVE = DataTracker.registerData(MetalSonicEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Integer> STATE = DataTracker.registerData(ChromeCometEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Boolean> OVERDRIVE = DataTracker.registerData(ChromeCometEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final Vector3f BLUE = new Vector3f(0.25f, 0.55f, 1f), RED = new Vector3f(1f, 0.12f, 0.1f), GOLD = new Vector3f(1f, 0.8f, 0.15f);
 
-    private final ServerBossBar bar = (ServerBossBar) new ServerBossBar(Text.translatable("entity.chaossuper.metal_sonic"),
+    private final ServerBossBar bar = (ServerBossBar) new ServerBossBar(Text.translatable("entity.chaossuper.chrome_comet"),
         BossBar.Color.BLUE, BossBar.Style.NOTCHED_10).setDarkenSky(false);
     private int timer = 60, hitsRecently, hitWindow;
     private float orbit;
     private Vec3d dashDir = Vec3d.ZERO;
     private boolean dashHit;
 
-    public MetalSonicEntity(EntityType<? extends HostileEntity> type, World world) {
+    public ChromeCometEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
         this.experiencePoints = 120;
         setNoGravity(true);
@@ -108,7 +127,7 @@ public class MetalSonicEntity extends HostileEntity {
             dataTracker.set(OVERDRIVE, true);
             w.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, SoundCategory.HOSTILE, 2f, 1.4f);
             w.spawnParticles(ParticleTypes.FLASH, getX(), getBodyY(0.5), getZ(), 1, 0, 0, 0, 0);
-            for (ServerPlayerEntity p : bar.getPlayers()) p.sendMessage(Text.translatable("message.chaossuper.metal_overdrive").formatted(Formatting.BLUE, Formatting.BOLD), true);
+            for (ServerPlayerEntity p : bar.getPlayers()) p.sendMessage(Text.translatable("message.chaossuper.comet_overdrive").formatted(Formatting.BLUE, Formatting.BOLD), true);
         }
         if (hitWindow > 0 && --hitWindow == 0) hitsRecently = 0;
         LivingEntity t = getTarget();
@@ -140,7 +159,7 @@ public class MetalSonicEntity extends HostileEntity {
                 w.spawnParticles(new DustParticleEffect(overdrive() ? BLUE : RED, 1.4f), getX(), getBodyY(0.5), getZ(), 3, 0.15, 0.15, 0.15, 0);
                 if (!dashHit) {
                     for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(0.6), e -> e != this && e.isAlive()
-                        && !(e instanceof MetalSonicEntity) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())))) {
+                        && !(e instanceof ChromeCometEntity) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())))) {
                         e.damage(w.getDamageSources().mobAttack(this), (float) getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * speedUp);
                         e.takeKnockback(1.6, -dashDir.x, -dashDir.z);
                         dashHit = true;
@@ -294,9 +313,9 @@ public class MetalSonicEntity extends HostileEntity {
             w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getBodyY(0.5), getZ(), 1, 0, 0, 0, 0);
             w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getBodyY(0.5), getZ(), 60, 0.6, 0.8, 0.6, 0.4);
             w.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 2f, 0.8f);
-            if (source.getAttacker() instanceof ServerPlayerEntity p) ChaosSuper.grant(p, "metal_sonic");
+            if (source.getAttacker() instanceof ServerPlayerEntity p) ChaosSuper.grant(p, "chrome_comet");
             for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(this) < 64 * 64)) {
-                p.sendMessage(Text.translatable("message.chaossuper.metal_defeated").formatted(Formatting.GOLD), false);
+                p.sendMessage(Text.translatable("message.chaossuper.comet_defeated").formatted(Formatting.GOLD), false);
             }
         }
     }
@@ -353,8 +372,8 @@ public class MetalSonicEntity extends HostileEntity {
         return 0.6f;
     }
 
-    /** Whether Metal Sonic can be summoned (config). */
+    /** Whether the Chrome Comet can be called down (config). */
     public static boolean enabled() {
-        return Config.sonic().metalSonic;
+        return Config.sonic().robotBoss;
     }
 }

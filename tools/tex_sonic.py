@@ -510,92 +510,7 @@ for u in (0, 14):
     box(u, 16, 3, 4, 4, (110, 110, 122, 255), (140, 140, 150, 255), (60, 60, 70, 255), front=(70, 70, 80, 255))
 dr.save(f"{A}/textures/entity/eggman_drone.png")
 
-# ================================================================== Metal Sonic (128 x 64, matching MetalSonicModel)
-import hashlib as _h
-def _n(x, y, salt):
-    return int(_h.md5(f"{x},{y},{salt}".encode()).hexdigest()[:4], 16) / 65535
-MS = Image.new("RGBA", (128, 64))
-mbp = MS.load()
-BL, BLD, BLL = (35, 95, 235, 255), (22, 66, 196, 255), (75, 145, 255, 255)
-GR, GRD, GRL = (200, 202, 210, 255), (140, 142, 152, 255), (232, 232, 238, 255)
-YE, YED = (252, 200, 30, 255), (226, 150, 18, 255)
-RE, RED_, WH, BK = (232, 26, 30, 255), (170, 14, 22, 255), (242, 242, 246, 255), (24, 10, 16, 255)
-def blue(salt):
-    def f(x, y, w, h):
-        r = _n(x // 2, y // 2, salt)
-        return BLD if r < 0.28 else BLL if r > 0.9 else BL
-    return f
-def grey(salt):
-    def f(x, y, w, h):
-        r = _n(x, y, salt)
-        return GRD if r < 0.18 else GRL if r > 0.88 else GR
-    return f
-# head 12x11x11 @ (0,0): face is blue up top, black where the visor sits, silver at the jaw
-def head_front(x, y, w, h):
-    if y <= 3:
-        return blue("hf")(x, y, w, h)
-    if y <= 7:
-        return BK if 1 <= x <= w - 2 else BLD
-    return GR if 2 <= x <= w - 3 else BLD
-box(0, 0, 12, 11, 11, blue("hs"), blue("ht"), GRD, front=head_front, back=blue("hb"))
-# visor 10x4x1 @ (48,0): a red band with two glowing eyes
-def visor(x, y, w, h):
-    if y in (1, 2):
-        if x in (1, 2, 3, 6, 7, 8):
-            return (255, 50, 45, 255) if y == 1 else (215, 20, 25, 255)
-        return (120, 8, 14, 255)
-    return BK
-box(48, 0, 10, 4, 1, BK, BK, BK, front=visor)
-# muzzle 6x3x2 @ (48,6)
-def jaw(x, y, w, h):
-    return GRD if y == h - 1 else GRL if y == 0 else GR
-box(48, 6, 6, 3, 2, grey("mz"), GRL, GRD, front=jaw)
-# ear 3x4x2 @ (72,0): yellow inside
-def ear_front(x, y, w, h):
-    return YE if 0 < x < w - 1 and y > 0 else BLD
-box(72, 0, 3, 4, 2, blue("ea"), BL, BLD, front=ear_front)
-# quills: top 6x2x8 @ (84,0); back A 8x4x6 @ (48,12); B 6x3x6 @ (76,12); C 4x2x6 @ (100,12)
-box(84, 0, 6, 2, 8, blue("q1s"), blue("q1t"), BLD, front=BL, back=BLD)
-box(48, 12, 8, 4, 6, blue("qas"), blue("qat"), BLD, front=BL, back=BLD)
-box(76, 12, 6, 3, 6, blue("qbs"), blue("qbt"), BLD, front=BL, back=BLD)
-box(100, 12, 4, 2, 6, blue("qcs"), blue("qct"), BLD, front=BL, back=BLD)
-# body 7x6x5 @ (0,24)
-box(0, 24, 7, 6, 5, blue("bs"), BLL, BLD, front=blue("bf"), back=blue("bb"))
-# chest engine 4x4x1 @ (26,24): a yellow ring round a black intake
-def engine(x, y, w, h):
-    return BK if 1 <= x <= 2 and 1 <= y <= 2 else (YED if (x + y) % 3 == 0 else YE)
-box(26, 24, 4, 4, 1, YED, YE, YED, front=engine)
-# neck 2x2x2 @ (38,24), hips 4x2x3 @ (38,30): silver joints
-box(38, 24, 2, 2, 2, GR, GRL, GRD)
-box(38, 30, 4, 2, 3, grey("hp"), GRL, GRD)
-# arm: upper 2x4x2 @ (0,36) silver, forearm 3x4x3 @ (10,36) blue, fist 5x4x5 @ (24,36) silver with a gold plate on top
-box(0, 36, 2, 4, 2, grey("ua"), GRL, GRD)
-box(10, 36, 3, 4, 3, blue("fa"), BLL, BLD)
-def knuckles(x, y, w, h):
-    return GRD if x in (1, 3) and y >= 1 else GR
-def fist_side(x, y, w, h):
-    return YE if y == 0 else GR if y < h - 1 else GRD
-box(24, 36, 5, 4, 5, fist_side, YE, GRD, front=knuckles, back=fist_side)
-# leg: upper 2x4x2 @ (46,36) silver, shin 4x4x4 @ (56,36) blue, shoe 5x3x7 @ (74,36) red with a white strap
-box(46, 36, 2, 4, 2, grey("ul"), GRL, GRD)
-box(56, 36, 4, 4, 4, blue("sh"), BLL, BLD)
-def shoe(x, y, w, h):
-    if y == h - 1:
-        return GRD
-    return WH if y == 1 else (RED_ if _n(x, y, "sh") < 0.2 else RE)
-box(74, 36, 5, 3, 7, shoe, RE, (110, 110, 118, 255), front=shoe, back=shoe)
-MS.save(f"{A}/textures/entity/metal_sonic.png")
-# the glow layer: just the eyes
-MSE = Image.new("RGBA", (128, 64))
-src = MS.load(); dst = MSE.load()
-for y in range(1, 5):
-    for x in range(49, 59):
-        c = src[x, y]
-        if c[0] > 200 and c[1] < 80:
-            dst[x, y] = c
-MSE.save(f"{A}/textures/entity/metal_sonic_eyes.png")
-
-# Metal Sonic Beacon: an Eggman remote with a red light
+# Eggman's Remote: a handset with a red light
 img = Image.new("RGBA", (16, 16))
 shade_mask(img, [(x, y) for x in range(4, 12) for y in range(4, 15)], (70, 75, 90, 255))
 pp = img.load()
@@ -607,4 +522,76 @@ for (x, y) in [(6, 6), (7, 6), (6, 7), (7, 7)]:
 for (x, y) in [(6, 10), (9, 10), (6, 12), (9, 12)]:
     pp[x, y] = (230, 200, 40, 255)
 pp[8, 8] = (255, 60, 60, 255)
-img.save(f"{ITEM}/metal_sonic_beacon.png")
+img.save(f"{ITEM}/eggman_remote.png")
+
+# ================================================================== Comet robots: workshop, core, remote
+def _px(img, x, y, c):
+    if 0 <= x < 16 and 0 <= y < 16:
+        img.load()[x, y] = c
+GUN, GUN_D, GUN_L = (70, 75, 88, 255), (48, 52, 62, 255), (110, 116, 130, 255)
+ORG, ORG_D = (232, 116, 42, 255), (180, 80, 25, 255)
+CY = (63, 230, 255, 255)
+# workshop top: a work mat with a grid, a wrench and a little robot head blueprint
+top = Image.new("RGBA", (16, 16), GUN)
+for y in range(16):
+    for x in range(16):
+        if x in (0, 15) or y in (0, 15):
+            _px(top, x, y, ORG)
+        elif x % 4 == 0 or y % 4 == 0:
+            _px(top, x, y, GUN_L)
+for (x, y) in [(3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (2, 3), (3, 2), (8, 8), (8, 9), (9, 8)]:
+    _px(top, x, y, (190, 195, 205, 255))
+for x in range(9, 14):
+    for y in range(2, 6):
+        _px(top, x, y, (45, 110, 200, 255))
+for x in range(10, 13):
+    _px(top, x, 3, CY)
+top.save(f"{BLOCK}/robot_workshop_top.png")
+# sides: steel panels with an orange hazard stripe and a tool rack
+side = Image.new("RGBA", (16, 16), GUN)
+for y in range(16):
+    for x in range(16):
+        c = GUN
+        if y in (0, 15) or x in (0, 15):
+            c = GUN_D
+        if 2 <= y <= 3:
+            c = ORG if (x + y) % 4 < 2 else (30, 30, 34, 255)
+        if y >= 6 and y % 5 == 1:
+            c = GUN_D
+        _px(side, x, y, c)
+for (x, y) in [(3, 8), (3, 9), (3, 10), (3, 11), (7, 8), (7, 9), (7, 10), (12, 8), (12, 9), (11, 8), (13, 8)]:
+    _px(side, x, y, (200, 205, 215, 255))
+for (x, y) in [(2, 7), (4, 7), (6, 7), (8, 7)]:
+    _px(side, x, y, (200, 205, 215, 255))
+_px(side, 13, 12, CY)
+side.save(f"{BLOCK}/robot_workshop_side.png")
+bottom = Image.new("RGBA", (16, 16), GUN_D)
+for (x, y) in [(1, 1), (14, 1), (1, 14), (14, 14)]:
+    _px(bottom, x, y, GUN_L)
+bottom.save(f"{BLOCK}/robot_workshop_bottom.png")
+# Bot Core: a hexagonal steel casing with a glowing heart
+img = Image.new("RGBA", (16, 16))
+hexa = [(x, y) for x in range(16) for y in range(16) if abs(x - 7.5) + abs(y - 7.5) * 0.6 <= 7 and 1 <= y <= 14]
+shade_mask(img, hexa, (150, 156, 170, 255))
+for (x, y) in [(x, y) for x in range(16) for y in range(16) if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 9]:
+    _px(img, x, y, (40, 44, 52, 255))
+for (x, y) in [(x, y) for x in range(16) for y in range(16) if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 4]:
+    _px(img, x, y, CY)
+_px(img, 7, 7, (220, 255, 255, 255))
+for (x, y) in [(3, 7), (12, 8), (7, 2), (8, 13)]:
+    _px(img, x, y, ORG)
+img.save(f"{ITEM}/bot_core.png")
+# Bot Remote: a chunky orange controller with an antenna and buttons
+img = Image.new("RGBA", (16, 16))
+shade_mask(img, [(x, y) for x in range(3, 13) for y in range(5, 15)], ORG)
+for y in range(0, 5):
+    _px(img, 11, y, (170, 175, 185, 255))
+_px(img, 11, 0, CY)
+for x in range(5, 11):
+    for y in range(7, 10):
+        _px(img, x, y, (30, 34, 40, 255))
+for x in range(6, 10):
+    _px(img, x, 8, CY)
+for (x, y), c in zip([(5, 12), (7, 12), (9, 12), (10, 11)], [(230, 40, 40, 255), (60, 200, 80, 255), (60, 120, 230, 255), (240, 210, 60, 255)]):
+    _px(img, x, y, c)
+img.save(f"{ITEM}/bot_remote.png")

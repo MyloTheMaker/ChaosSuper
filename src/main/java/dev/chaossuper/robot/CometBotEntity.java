@@ -1,0 +1,559 @@
+package dev.chaossuper.robot;
+
+import dev.chaossuper.ChaosSuper;
+import dev.chaossuper.config.Config;
+import dev.chaossuper.item.ModItems;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
+import net.minecraft.world.World;
+import org.joml.Vector3f;
+
+/**
+ * A Comet Bot you built at a Robot Workshop. Its parts set its stats (heavy fists hit harder, a blaster arm shoots,
+ * thrusters and springs move it, a jetpack lets it fly, a shield generator and an armoured core protect it, a repair
+ * core heals it). Give it orders with a Bot Remote: follow, stay, guard a spot, attack something, or go somewhere.
+ */
+public class CometBotEntity extends PathAwareEntity implements RobotBody {
+    public static final int FOLLOW = 0, STAY = 1, GUARD = 2, ATTACK = 3, GOTO = 4;
+    public static final String[] ORDERS = {"follow", "stay", "guard", "attack", "goto"};
+
+    private static final TrackedData<NbtCompound> DESIGN = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
+    private static final TrackedData<Integer> ORDER = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Optional<UUID>> OWNER = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
+    private static final TrackedData<Boolean> FLYING = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> AIMING = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
+    private RobotDesign design = new RobotDesign();
+    private NbtCompound designNbt;
+    private BlockPos post;
+    private UUID attackTarget;
+    private int previousOrder = FOLLOW, shotCooldown, shieldTimer;
+
+    public CometBotEntity(EntityType<? extends PathAwareEntity> type, World world) {
+        super(type, world);
+        setPersistent();
+        experiencePoints = 0;
+    }
+
+    public static DefaultAttributeContainer.Builder createAttributes() {
+        return PathAwareEntity.createMobAttributes()
+            .add(EntityAttributes.GENERIC_MAX_HEALTH, 40.0)
+            .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 5.0)
+            .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
+            .add(EntityAttributes.GENERIC_ARMOR, 4.0)
+            .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0)
+            .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.3)
+            .add(EntityAttributes.GENERIC_JUMP_STRENGTH, 0.42)
+            .add(EntityAttributes.GENERIC_SAFE_FALL_DISTANCE, 3.0);
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(DESIGN, new RobotDesign().toNbt());
+        builder.add(ORDER, FOLLOW);
+        builder.add(OWNER, Optional.empty());
+        builder.add(FLYING, false);
+        builder.add(AIMING, false);
+    }
+
+    @Override
+    protected void initGoals() {
+        goalSelector.add(0, new SwimGoal(this));
+        goalSelector.add(2, new MeleeAttackGoal(this, 1.25, true) {
+            @Override
+            public boolean canStart() {
+                return !design.has(RobotDesign.ARMS, "blaster") && super.canStart();
+            }
+        });
+        goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
+        goalSelector.add(9, new LookAroundGoal(this));
+    }
+
+    // ------------------------------------------------------------------ design
+
+    @Override
+    public RobotDesign robotDesign() {
+        NbtCompound n = dataTracker.get(DESIGN);
+        if (n != designNbt) {
+            designNbt = n;
+            design = RobotDesign.fromNbt(n);
+        }
+        return design;
+    }
+
+    @Override
+    public int robotPose() {
+        if (dataTracker.get(AIMING)) return AIM;
+        if (dataTracker.get(FLYING)) return HOVER;
+        if (order() == STAY && getTarget() == null && getVelocity().horizontalLengthSquared() < 1e-4) return STANDBY;
+        return WALK;
+    }
+
+    public void setDesign(RobotDesign d) {
+        dataTracker.set(DESIGN, d.toNbt());
+        applyStats();
+    }
+
+    /** Sets attributes from the fitted parts. */
+    private void applyStats() {
+        RobotDesign d = robotDesign();
+        Config.Robots c = Config.get().robots;
+        double hp = c.baseHealth, dmg = c.baseDamage, speed = 0.3, armor = 4, kb = 0.3, jump = 0.42, safeFall = 3;
+        switch (d.partName(RobotDesign.ARMS)) {
+            case "heavy" -> dmg += 4;
+            case "blaster" -> dmg -= 1;
+            default -> { }
+        }
+        switch (d.partName(RobotDesign.LEGS)) {
+            case "thrusters" -> { speed += 0.08; safeFall = 64; }
+            case "springs" -> { jump = 0.75; safeFall = 16; kb += 0.2; }
+            default -> { }
+        }
+        switch (d.partName(RobotDesign.BACK)) {
+            case "shield" -> armor += 4;
+            case "fins" -> speed += 0.05;
+            case "jetpack" -> safeFall = 64;
+            default -> { }
+        }
+        switch (d.partName(RobotDesign.CORE)) {
+            case "overcharged" -> dmg *= 1.5;
+            case "armored" -> { armor += 6; kb += 0.4; hp += 10; }
+            default -> { }
+        }
+        if ("horned".equals(d.partName(RobotDesign.HEAD))) dmg += 1;
+        if ("hood".equals(d.partName(RobotDesign.HEAD))) armor += 2;
+        getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(hp);
+        getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(Math.max(1, dmg));
+        getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
+        getAttributeInstance(EntityAttributes.GENERIC_ARMOR).setBaseValue(Math.min(30, armor));
+        getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(Math.min(1, kb));
+        getAttributeInstance(EntityAttributes.GENERIC_JUMP_STRENGTH).setBaseValue(jump);
+        getAttributeInstance(EntityAttributes.GENERIC_SAFE_FALL_DISTANCE).setBaseValue(safeFall);
+        if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
+    }
+
+    // ------------------------------------------------------------------ ownership and orders
+
+    public Optional<UUID> owner() {
+        return dataTracker.get(OWNER);
+    }
+
+    public void setOwner(UUID id) {
+        dataTracker.set(OWNER, Optional.ofNullable(id));
+    }
+
+    public boolean isOwner(Entity e) {
+        return e != null && owner().map(e.getUuid()::equals).orElse(false);
+    }
+
+    public PlayerEntity ownerPlayer() {
+        return owner().map(id -> getWorld().getPlayerByUuid(id)).orElse(null);
+    }
+
+    public int order() {
+        return dataTracker.get(ORDER);
+    }
+
+    public void setOrder(int o) {
+        if (o != ATTACK && o != GOTO) previousOrder = o;
+        dataTracker.set(ORDER, o);
+        if (o == STAY || o == GUARD) post = getBlockPos();
+        if (o != ATTACK) attackTarget = null;
+        if (o == FOLLOW || o == STAY) setTarget(null);
+        getNavigation().stop();
+    }
+
+    public void orderAttack(LivingEntity target) {
+        attackTarget = target.getUuid();
+        dataTracker.set(ORDER, ATTACK);
+        setTarget(target);
+    }
+
+    public void orderGoTo(BlockPos pos) {
+        post = pos.toImmutable();
+        dataTracker.set(ORDER, GOTO);
+        setTarget(null);
+        getNavigation().startMovingTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.2);
+    }
+
+    private boolean friendly(Entity e) {
+        if (isOwner(e)) return true;
+        if (e instanceof CometBotEntity b) return b.owner().equals(owner());
+        return false;
+    }
+
+    // ------------------------------------------------------------------ behaviour
+
+    @Override
+    protected void mobTick() {
+        super.mobTick();
+        if (!(getWorld() instanceof ServerWorld w)) return;
+        RobotDesign d = robotDesign();
+        PlayerEntity owner = ownerPlayer();
+        LivingEntity t = getTarget();
+        if (t != null && (!t.isAlive() || friendly(t) || t instanceof PlayerEntity p && (p.isCreative() || p.isSpectator()))) {
+            setTarget(null);
+            t = null;
+        }
+        switch (order()) {
+            case FOLLOW -> {
+                if (owner != null) {
+                    defend(owner);
+                    t = getTarget();
+                    if (t == null) follow(owner, w);
+                }
+            }
+            case STAY -> {
+                if (getAttacker() != null && !friendly(getAttacker())) setTarget(getAttacker());
+            }
+            case GUARD -> {
+                if (post == null) post = getBlockPos();
+                if (t == null || t.squaredDistanceTo(Vec3d.ofCenter(post)) > 20 * 20) {
+                    setTarget(w.getClosestEntity(LivingEntity.class, net.minecraft.entity.ai.TargetPredicate.DEFAULT,
+                        this, post.getX(), post.getY(), post.getZ(), new net.minecraft.util.math.Box(post).expand(14),
+                        e -> e instanceof Monster && !friendly(e)));
+                    t = getTarget();
+                }
+                if (owner != null) defend(owner);
+                if (t == null && getBlockPos().getSquaredDistance(post) > 4 && getNavigation().isIdle()) {
+                    getNavigation().startMovingTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1.0);
+                }
+            }
+            case ATTACK -> {
+                Entity e = attackTarget == null ? null : w.getEntity(attackTarget);
+                if (e instanceof LivingEntity le && le.isAlive()) {
+                    setTarget(le);
+                } else {
+                    setOrder(previousOrder);
+                }
+            }
+            case GOTO -> {
+                if (post != null && getBlockPos().getSquaredDistance(post) <= 3) {
+                    dataTracker.set(ORDER, STAY);
+                    previousOrder = STAY;
+                    getNavigation().stop();
+                } else if (post != null && getNavigation().isIdle()) {
+                    if (!canFly() || !flyTo(Vec3d.ofCenter(post), w)) getNavigation().startMovingTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1.2);
+                }
+            }
+            default -> { }
+        }
+        t = getTarget();
+        // blaster arm: shoot from range
+        boolean aiming = false;
+        if (t != null && d.has(RobotDesign.ARMS, "blaster")) {
+            aiming = canSee(t) && squaredDistanceTo(t) < 18 * 18;
+            if (aiming) {
+                getLookControl().lookAt(t, 30f, 30f);
+                if (squaredDistanceTo(t) > 6 * 6) getNavigation().startMovingTo(t, 1.1);
+                else getNavigation().stop();
+                if (--shotCooldown <= 0) {
+                    shoot(w, t);
+                    shotCooldown = d.has(RobotDesign.CORE, "overcharged") ? 14 : 22;
+                }
+            } else if (getNavigation().isIdle()) {
+                getNavigation().startMovingTo(t, 1.2);
+            }
+        }
+        dataTracker.set(AIMING, aiming);
+        // shield generator: a fresh barrier every 20 seconds
+        if (d.has(RobotDesign.BACK, "shield") && ++shieldTimer >= 400) {
+            shieldTimer = 0;
+            setAbsorptionAmount(Math.max(getAbsorptionAmount(), 8f));
+            w.playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.NEUTRAL, 0.5f, 1.8f);
+        }
+        // repair core: heals itself
+        if (d.has(RobotDesign.CORE, "repair") && age % 40 == 0 && getHealth() < getMaxHealth()) {
+            heal(1f);
+            w.spawnParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getBodyY(0.6), getZ(), 2, 0.3, 0.4, 0.3, 0);
+        }
+        if (d.has(RobotDesign.CORE, "overcharged") && age % 6 == 0) {
+            w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getBodyY(0.6), getZ(), 1, 0.3, 0.4, 0.3, 0.05);
+        }
+        // flying with a jetpack: land when there's ground under it again
+        if (dataTracker.get(FLYING) && (isOnGround() || !canFly() || age % 20 == 0 && nearGround() && !needsToFly(owner))) {
+            dataTracker.set(FLYING, false);
+            setNoGravity(false);
+        }
+        if (dataTracker.get(FLYING) && age % 2 == 0) {
+            Vector3f glow = rgb(d.colors[RobotDesign.C_GLOW]);
+            w.spawnParticles(new DustParticleEffect(glow, 0.8f), getX(), getY() + 0.7, getZ(), 2, 0.15, 0.05, 0.15, 0);
+        }
+    }
+
+    private static Vector3f rgb(int c) {
+        return new Vector3f(((c >> 16) & 0xFF) / 255f, ((c >> 8) & 0xFF) / 255f, (c & 0xFF) / 255f);
+    }
+
+    /** Like a wolf: go for whatever hurt the owner, or whatever the owner is fighting. */
+    private void defend(PlayerEntity owner) {
+        LivingEntity hurtOwner = owner.getAttacker();
+        if (hurtOwner != null && hurtOwner.isAlive() && !friendly(hurtOwner)) {
+            setTarget(hurtOwner);
+            return;
+        }
+        LivingEntity fighting = owner.getAttacking();
+        if (fighting != null && fighting.isAlive() && !friendly(fighting) && owner.age - owner.getLastAttackTime() < 100) setTarget(fighting);
+        if (getAttacker() != null && getAttacker().isAlive() && !friendly(getAttacker())) setTarget(getAttacker());
+    }
+
+    private void follow(PlayerEntity owner, ServerWorld w) {
+        double dist = squaredDistanceTo(owner);
+        if (dist > 28 * 28 || owner.getWorld() != getWorld()) {
+            if (owner.getWorld() == getWorld()) teleportNear(owner);
+            return;
+        }
+        if (needsToFly(owner) && canFly()) {
+            flyTo(owner.getPos().add(owner.getRotationVector().multiply(-2).multiply(1, 0, 1)).add(0, 1.5, 0), w);
+            return;
+        }
+        if (dist > 5 * 5) getNavigation().startMovingTo(owner, dist > 12 * 12 ? 1.4 : 1.1);
+        else getNavigation().stop();
+    }
+
+    private boolean needsToFly(PlayerEntity owner) {
+        if (owner == null || order() != FOLLOW) return false;
+        return owner.getAbilities().flying || owner.isFallFlying() || owner.getY() - getY() > 4 || dataTracker.get(FLYING) && !owner.isOnGround();
+    }
+
+    private boolean nearGround() {
+        BlockPos b = getBlockPos();
+        for (int i = 1; i <= 2; i++) if (!getWorld().getBlockState(b.down(i)).isAir()) return true;
+        return false;
+    }
+
+    public boolean canFly() {
+        return robotDesign().has(RobotDesign.BACK, "jetpack");
+    }
+
+    /** Fly straight at a spot (jetpack). Returns false if it can't. */
+    private boolean flyTo(Vec3d to, ServerWorld w) {
+        if (!canFly()) return false;
+        if (!dataTracker.get(FLYING)) {
+            dataTracker.set(FLYING, true);
+            w.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.NEUTRAL, 0.6f, 1.4f);
+        }
+        setNoGravity(true);
+        getNavigation().stop();
+        Vec3d d = to.subtract(getPos());
+        double len = d.length();
+        Vec3d v = len < 0.3 ? Vec3d.ZERO : d.multiply(Math.min(0.6, len * 0.15) / len);
+        setVelocity(getVelocity().multiply(0.6).add(v.multiply(0.4)));
+        velocityDirty = true;
+        float yaw = (float) (MathHelper.atan2(d.z, d.x) * 180 / Math.PI) - 90f;
+        if (len > 1) {
+            setYaw(yaw);
+            bodyYaw = yaw;
+        }
+        return true;
+    }
+
+    private void teleportNear(PlayerEntity owner) {
+        for (int i = 0; i < 10; i++) {
+            BlockPos b = owner.getBlockPos().add(random.nextInt(5) - 2, random.nextInt(3) - 1, random.nextInt(5) - 2);
+            if (getWorld().getBlockState(b.down()).isSolidBlock(getWorld(), b.down()) && getWorld().isAir(b) && getWorld().isAir(b.up())) {
+                refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, getYaw(), getPitch());
+                getNavigation().stop();
+                return;
+            }
+        }
+    }
+
+    /** The blaster arm's shot: a beam in the glow colour, stopped by walls. */
+    private void shoot(ServerWorld w, LivingEntity t) {
+        Vec3d from = getPos().add(0, 1.0, 0).add(getRotationVector().multiply(0.6)).add(Vec3d.fromPolar(0, bodyYaw - 90).multiply(0.35));
+        Vec3d aim = t.getBoundingBox().getCenter();
+        HitResult hit = w.raycast(new RaycastContext(from, aim, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, this));
+        Vec3d end = hit.getType() == HitResult.Type.MISS ? aim : hit.getPos();
+        Vec3d dv = end.subtract(from);
+        Vector3f glow = rgb(robotDesign().colors[RobotDesign.C_GLOW]);
+        int steps = (int) (dv.length() * 3);
+        for (int i = 0; i <= steps; i++) {
+            Vec3d q = from.add(dv.multiply(i / (double) Math.max(1, steps)));
+            w.spawnParticles(new DustParticleEffect(glow, 0.9f), q.x, q.y, q.z, 1, 0, 0, 0, 0);
+        }
+        w.playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_GUARDIAN_ATTACK, SoundCategory.NEUTRAL, 0.6f, 2f);
+        if (hit.getType() == HitResult.Type.MISS) {
+            t.damage(w.getDamageSources().mobAttack(this), (float) getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) + 1);
+        }
+    }
+
+    @Override
+    public boolean tryAttack(Entity target) {
+        boolean hit = super.tryAttack(target);
+        if (hit && robotDesign().has(RobotDesign.ARMS, "heavy")) {
+            target.addVelocity(getRotationVector().x * 0.6, 0.25, getRotationVector().z * 0.6);
+            getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_IRON_GOLEM_ATTACK, SoundCategory.NEUTRAL, 1f, 1.1f);
+        }
+        return hit;
+    }
+
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return !friendly(target) && super.canTarget(target);
+    }
+
+    @Override
+    public boolean damage(DamageSource source, float amount) {
+        if (source.getAttacker() != null && friendly(source.getAttacker()) && !source.isSourceCreativePlayer()) return false;
+        return super.damage(source, amount);
+    }
+
+    // ------------------------------------------------------------------ hands-on: repair, pack up
+
+    @Override
+    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        ItemStack held = player.getStackInHand(hand);
+        if (!isOwner(player)) return ActionResult.PASS;
+        if (held.isOf(net.minecraft.item.Items.IRON_INGOT) && getHealth() < getMaxHealth()) {
+            if (!getWorld().isClient) {
+                heal(10f);
+                if (!player.isCreative()) held.decrement(1);
+                getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_IRON_GOLEM_REPAIR, SoundCategory.NEUTRAL, 1f, 1.2f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        if (held.isEmpty() && player.isSneaking()) {
+            // pack it back into its core (design, name and health kept)
+            if (!getWorld().isClient) {
+                ItemStack core = BotCoreItem.withDesign(robotDesign());
+                BotCoreItem.storeHealth(core, getHealth() / getMaxHealth());
+                if (hasCustomName()) core.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, getCustomName());
+                if (!player.giveItemStack(core)) dropStack(core);
+                getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.NEUTRAL, 1f, 1.5f);
+                discard();
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        if (held.isEmpty()) {
+            if (!getWorld().isClient) {
+                player.sendMessage(Text.translatable("message.chaossuper.bot.status", getDisplayName(), Math.round(getHealth()), Math.round(getMaxHealth()),
+                    Text.translatable("order.chaossuper." + ORDERS[order()])).formatted(Formatting.AQUA), true);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        return ActionResult.PASS;
+    }
+
+    @Override
+    public void onDeath(DamageSource source) {
+        super.onDeath(source);
+        if (getWorld() instanceof ServerWorld w && !isRemoved()) {
+            w.spawnParticles(ParticleTypes.EXPLOSION, getX(), getBodyY(0.5), getZ(), 1, 0, 0, 0, 0);
+            w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getBodyY(0.5), getZ(), 30, 0.3, 0.5, 0.3, 0.3);
+            // it can be rebuilt: the core survives, drained
+            ItemStack core = BotCoreItem.withDesign(robotDesign());
+            BotCoreItem.storeHealth(core, 0.25f);
+            if (hasCustomName()) core.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, getCustomName());
+            dropStack(core);
+            PlayerEntity o = ownerPlayer();
+            if (o instanceof ServerPlayerEntity sp) sp.sendMessage(Text.translatable("message.chaossuper.bot.destroyed", getDisplayName()).formatted(Formatting.RED), false);
+        }
+    }
+
+    @Override
+    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) {
+        return !dataTracker.get(FLYING) && super.handleFallDamage(fallDistance, damageMultiplier, source);
+    }
+
+    @Override
+    public boolean canImmediatelyDespawn(double distanceSquared) {
+        return false;
+    }
+
+    @Override
+    public boolean cannotDespawn() {
+        return true;
+    }
+
+    // ------------------------------------------------------------------ saving
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.put("Design", robotDesign().toNbt());
+        nbt.putInt("Order", order() == ATTACK ? previousOrder : order());
+        owner().ifPresent(u -> nbt.putUuid("Owner", u));
+        if (post != null) nbt.put("Post", NbtHelper.fromBlockPos(post));
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        setDesign(RobotDesign.fromNbt(nbt.getCompound("Design")));
+        dataTracker.set(ORDER, MathHelper.clamp(nbt.getInt("Order"), 0, 2));
+        previousOrder = order();
+        if (nbt.containsUuid("Owner")) setOwner(nbt.getUuid("Owner"));
+        post = NbtHelper.toBlockPos(nbt, "Post").orElse(null);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return random.nextInt(3) == 0 ? SoundEvents.BLOCK_BEACON_AMBIENT : null;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.ENTITY_IRON_GOLEM_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_IRON_GOLEM_DEATH;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.4f;
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.block.BlockState state) {
+        playSound(SoundEvents.ENTITY_IRON_GOLEM_STEP, 0.3f, 1.6f);
+    }
+
+    /** For the Robot Workshop preview: not in a world. */
+    public static String orderName(int o) {
+        return ORDERS[MathHelper.clamp(o, 0, ORDERS.length - 1)];
+    }
+
+    static {
+        ChaosSuper.LOGGER.debug("Comet bots ready");
+    }
+}

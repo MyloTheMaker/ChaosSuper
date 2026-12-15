@@ -379,9 +379,9 @@ for z, e in (("eggman_base", [entry(f"{NS}:sonic_quill", 2), entry(f"{NS}:eggman
              ("green_hill_outpost", [entry(f"{NS}:donut", 6, 1, 4), entry(f"{NS}:ring_bag", 1)]),
              ("sky_sanctuary", [entry(f"{NS}:ring_bag", 3), entry(f"{NS}:sonic_quill", 2)])):
     path = f"{D}/loot_table/chests/{z}.json"
-    t = json.load(open(path))
-    t["pools"][-1]["entries"] += e
-    w(path, t)
+    tbl = json.load(open(path))
+    tbl["pools"][-1]["entries"] += e
+    w(path, tbl)
 adv("ring_portal", f"{NS}:root", f"{NS}:ring_bag", "Tossing Rings", "Throw a ring from the Ring Bag and step through the portal.",
     {"go": {"trigger": "minecraft:impossible"}})
 adv("sonic_quill", f"{NS}:root", f"{NS}:sonic_quill", "Blue Lightning", "Let loose the power in one of Sonic's quills.",
@@ -389,19 +389,84 @@ adv("sonic_quill", f"{NS}:root", f"{NS}:sonic_quill", "Blue Lightning", "Let loo
 adv("drone", f"{NS}:badnik", f"{NS}:eggman_drone_spawn_egg", "Drone Down", "Bring down one of Robotnik's drones.",
     {"kill": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                                        "predicate": {"type": f"{NS}:eggman_drone"}}]}}})
-# Metal Sonic
-item_flat("metal_sonic_beacon")
-item_model("metal_sonic_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
-shaped("metal_sonic_beacon", ["IRI", "ISI", "IGI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone_block",
-                                                    "S": f"{NS}:chaos_shard", "G": "minecraft:gold_ingot"}, f"{NS}:metal_sonic_beacon")
-w(f"{D}/loot_table/entities/metal_sonic.json", {"type": "minecraft:entity", "pools": [
+# the Chrome Comet (robot boss)
+item_flat("eggman_remote")
+item_model("chrome_comet_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
+shaped("eggman_remote", ["IRI", "ISI", "IGI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone_block",
+                                               "S": f"{NS}:chaos_shard", "G": "minecraft:gold_ingot"}, f"{NS}:eggman_remote")
+w(f"{D}/loot_table/entities/chrome_comet.json", {"type": "minecraft:entity", "pools": [
     {"rolls": 1, "entries": [entry(f"{NS}:ring", 1, 20, 40)]},
     {"rolls": 1, "entries": [entry(f"{NS}:chaos_shard", 1, 4, 8)]},
     {"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"}],
      "entries": [entry(f"{NS}:{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 7}]},
     {"rolls": 1, "entries": [entry(f"{NS}:sonic_quill", 1), {"type": "minecraft:empty", "weight": 3}]}]})
-adv("metal_sonic", f"{NS}:badnik", f"{NS}:metal_sonic_spawn_egg", "Who's the Real One?", "Defeat Metal Sonic.",
+adv("chrome_comet", f"{NS}:badnik", f"{NS}:chrome_comet_spawn_egg", "Scrap Metal", "Defeat the Chrome Comet.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+# Comet robots: the workshop, cores and remotes
+model("robot_workshop", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "top": t("robot_workshop_top"), "side": t("robot_workshop_side"), "bottom": t("robot_workshop_bottom")}})
+bs("robot_workshop", {"": {"model": f"{NS}:block/robot_workshop"}})
+item_block("robot_workshop")
+loot_self("robot_workshop")
+shaped("robot_workshop", ["IRI", "ICI", "BSB"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "C": "minecraft:crafting_table",
+                                                "B": "minecraft:iron_block", "S": f"{NS}:chaos_shard"}, f"{NS}:robot_workshop")
+for n in ("bot_core", "bot_remote"):
+    item_flat(n)
+shaped("bot_remote", [" R ", "ICI", "IGI"], {"R": "minecraft:redstone_torch", "I": "minecraft:iron_ingot", "C": "minecraft:comparator",
+                                           "G": "minecraft:gold_ingot"}, f"{NS}:bot_remote")
+adv("workshop", f"{NS}:root", f"{NS}:robot_workshop", "Some Assembly Required", "Build a Bot Core at a Robot Workshop.",
+    {"go": {"trigger": "minecraft:impossible"}})
+adv("comet_bot", f"{NS}:workshop", f"{NS}:bot_core", "It's Alive!", "Deploy a Comet Bot of your own design.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
+L.update({
+    "block.chaossuper.robot_workshop": "Robot Workshop",
+    "item.chaossuper.bot_core": "Bot Core",
+    "item.chaossuper.bot_remote": "Bot Remote",
+    "entity.chaossuper.comet_bot": "Comet Bot",
+    "tooltip.chaossuper.bot_core": "Use on the ground to deploy. Sneak-right-click your bot with an empty hand to pack it up. Edit it at a Robot Workshop.",
+    "tooltip.chaossuper.bot_core.skin": "Wearing the skin of %s",
+    "tooltip.chaossuper.bot_core.health": "Damaged: %s%% health",
+    "tooltip.chaossuper.bot_remote.1": "Use: switch your bots between Follow, Stay and Guard",
+    "tooltip.chaossuper.bot_remote.2": "Sneak-use at a creature: attack it",
+    "tooltip.chaossuper.bot_remote.3": "Sneak-use on a block: go there and wait",
+    "slot.chaossuper.head": "Head", "slot.chaossuper.arms": "Arms", "slot.chaossuper.legs": "Legs",
+    "slot.chaossuper.back": "Back", "slot.chaossuper.core": "Core",
+    "part.chaossuper.head.dome": "Dome", "part.chaossuper.head.crest": "Crest", "part.chaossuper.head.horned": "Horned",
+    "part.chaossuper.head.hood": "Hood",
+    "part.chaossuper.arms.claws": "Claws", "part.chaossuper.arms.heavy": "Heavy Fists", "part.chaossuper.arms.blaster": "Blaster",
+    "part.chaossuper.legs.standard": "Standard", "part.chaossuper.legs.thrusters": "Thrusters", "part.chaossuper.legs.springs": "Springs",
+    "part.chaossuper.back.none": "None", "part.chaossuper.back.jetpack": "Jetpack", "part.chaossuper.back.shield": "Shield Gen",
+    "part.chaossuper.back.fins": "Fins",
+    "part.chaossuper.core.standard": "Standard", "part.chaossuper.core.overcharged": "Overcharged",
+    "part.chaossuper.core.armored": "Armored", "part.chaossuper.core.repair": "Repair",
+    "channel.chaossuper.head": "Head", "channel.chaossuper.body": "Body", "channel.chaossuper.arms": "Arms",
+    "channel.chaossuper.legs": "Legs", "channel.chaossuper.back": "Back", "channel.chaossuper.trim": "Trim",
+    "channel.chaossuper.joints": "Joints", "channel.chaossuper.glow": "Glow",
+    "order.chaossuper.follow": "Follow", "order.chaossuper.stay": "Stay", "order.chaossuper.guard": "Guard",
+    "order.chaossuper.attack": "Attack", "order.chaossuper.goto": "Go to",
+    "gui.chaossuper.workshop": "Robot Workshop",
+    "gui.chaossuper.workshop.build": "Build Bot Core",
+    "gui.chaossuper.workshop.save": "Save to Core",
+    "gui.chaossuper.workshop.random": "Random",
+    "gui.chaossuper.workshop.reset": "Reset",
+    "gui.chaossuper.workshop.skin": "Minecraft skin",
+    "gui.chaossuper.workshop.skin_hint": "player name",
+    "gui.chaossuper.workshop.use_skin": "Wear skin",
+    "gui.chaossuper.workshop.drag": "drag to turn",
+    "gui.chaossuper.workshop.cost_line": "Costs %s iron, %s redstone, %s Chaos Shard",
+    "message.chaossuper.workshop.built": "Bot Core built! Use it on the ground to deploy your robot.",
+    "message.chaossuper.workshop.saved": "Design saved to the Bot Core",
+    "message.chaossuper.workshop.cost": "You need %s iron ingots, %s redstone and %s Chaos Shard",
+    "message.chaossuper.bot.status": "%s: %s/%s health, %s",
+    "message.chaossuper.bot.destroyed": "%s was destroyed! Its core survived.",
+    "message.chaossuper.bot.disabled": "Comet Bots are turned off on this server",
+    "message.chaossuper.bot.too_many": "You already have %s bots out",
+    "message.chaossuper.bot.none": "No bots of yours in range",
+    "message.chaossuper.bot.order": "%s bot(s): %s",
+    "message.chaossuper.bot.attack": "Bots: attack %s!",
+    "message.chaossuper.bot.goto": "Bots: go to %s, %s, %s",
+})
+
 L.update({
     "item.chaossuper.ring_bag": "Ring Bag",
     "tooltip.chaossuper.ring_bag": "Sneak-use: remember this spot. Use: throw a ring to open a portal back here.",
@@ -432,13 +497,13 @@ L.update({
     "item.chaossuper.donut": "Donut",
     "item.chaossuper.eggman_drone_spawn_egg": "Eggman Drone Spawn Egg",
     "entity.chaossuper.eggman_drone": "Eggman Drone",
-    "entity.chaossuper.metal_sonic": "Metal Sonic",
-    "item.chaossuper.metal_sonic_beacon": "Eggman's Remote",
-    "item.chaossuper.metal_sonic_spawn_egg": "Metal Sonic Spawn Egg",
-    "tooltip.chaossuper.metal_sonic_beacon": "Use on the ground to call down Metal Sonic. He's not friendly.",
-    "message.chaossuper.metal_overdrive": "Metal Sonic: OVERDRIVE",
-    "message.chaossuper.metal_defeated": "Metal Sonic has been destroyed!",
-    "message.chaossuper.metal_disabled": "Metal Sonic is turned off on this server",
+    "entity.chaossuper.chrome_comet": "Chrome Comet",
+    "item.chaossuper.eggman_remote": "Eggman's Remote",
+    "item.chaossuper.chrome_comet_spawn_egg": "Chrome Comet Spawn Egg",
+    "tooltip.chaossuper.eggman_remote": "Use on the ground to call down the Chrome Comet. It's not friendly.",
+    "message.chaossuper.comet_overdrive": "Chrome Comet: OVERDRIVE",
+    "message.chaossuper.comet_defeated": "The Chrome Comet has been scrapped!",
+    "message.chaossuper.comet_disabled": "The Chrome Comet is turned off on this server",
 })
 
 # put one in each zone's chest, so finding one zone leads you to the next

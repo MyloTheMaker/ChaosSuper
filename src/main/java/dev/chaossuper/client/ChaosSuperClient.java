@@ -58,6 +58,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
         TrueSwirl.register();
+        dev.chaossuper.robot.RobotWorkshopBlock.openScreen = (pos, design) ->
+            net.minecraft.client.MinecraftClient.getInstance().setScreen(new RobotWorkshopScreen(pos, design));
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(dev.chaossuper.gear.PouchScreenHandler.TYPE, PouchScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(Net.TeamPayload.ID, (p, ctx) -> TeamFx.start(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.FormChoicesPayload.ID, (p, ctx) -> ctx.client().setScreen(new FormWheelScreen(p)));
@@ -133,8 +135,9 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.MOTOBUG, MotobugRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(DroneModel.LAYER, DroneModel::getTexturedModelData);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.DRONE, DroneRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(MetalSonicModel.LAYER, MetalSonicModel::getTexturedModelData);
-        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.METAL_SONIC, MetalSonicRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(RobotModel.LAYER, RobotModel::getTexturedModelData);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.CHROME_COMET, RobotRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.COMET_BOT, RobotRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.PORTAL_RING, PortalRingRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.gear.Gear.RING_BOMB,
             net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);

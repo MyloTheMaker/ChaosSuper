@@ -3,6 +3,33 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.7] - 2026-12-15
+
+### Added
+- **Comet robots: design and build your own robot.**
+  - **Robot Workshop**: a block with a designer screen. It has a live 3D preview you can drag to turn, five part
+    slots, eight colour channels (head, body, arms, legs, back, trim, joints, glow) that take a palette swatch or any
+    hex colour, Random and Reset buttons, and an optional Minecraft skin by player name.
+  - **Pre-made parts**, all of them recolourable:
+    - Head: Dome, Crest, Horned or Hood
+    - Arms: Claws, Heavy Fists or Blaster (shoots from range)
+    - Legs: Standard, Thrusters or Springs
+    - Back: none, Jetpack (flies after you), Shield Gen or Fins
+    - Core: Standard, Overcharged, Armored or Repair
+    Each part changes the bot's stats.
+  - **Bot Core**: holds a design. Build one at the workshop (8 iron, 4 redstone, a Chaos Shard), use it on the ground
+    to deploy the bot, and sneak-right-click the bot to pack it back up. Edit a core's design for free by holding it
+    at the workshop. A destroyed bot drops its core.
+  - **Bot Remote**: use it to switch your bots between Follow, Stay and Guard. Sneak-use at a creature to make them
+    attack it, or on a block to send them there.
+  - Bots defend you like wolves, repair with iron ingots, glow in their glow colour, and power down when told to stay.
+  - New advancements, and a `robots` settings section.
+
+### Changed
+- **The robot boss is now the original Chrome Comet**, built from the same Comet robot model in chrome, black and red.
+  It fights the same way. The old boss, its remote item and its spawn egg were renamed, so any already summoned are
+  gone.
+
 ## [1.9.6] - 2026-12-15
 
 ### Changed
@@ -12,18 +39,7 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   `forms.trueEmeraldMultiplier`.
 
 ### Added
-- **Metal Sonic**, as a boss, modelled as closely as possible on the blocky design you sent.
-  - **Model**: a big spiky blue head with ears and swept-back quills, a black visor with glowing red eyes over a
-    silver jaw, a small blue body with the gold-ringed engine in the chest, thin silver joints, blue forearms and
-    shins, big silver fists with gold plates, and red shoes with a white strap.
-  - **Fight**: he hovers and circles you with his jet glowing. Then he either crouches, fists back, and launches into
-    a missile dash with his body tipped flat and arms swept back, or throws his arms wide and fires a beam from his
-    chest engine.
-  - **Black Shield**: hit him too often too fast and he crosses his arms and blocks everything for a moment.
-  - **Overdrive**: below half health he speeds up and crackles with blue electricity.
-  - 200 health and a boss bar. He drops rings, Chaos Shards, maybe a Chaos Emerald and maybe a Sonic's Quill.
-  - Call him down with **Eggman's Remote** (iron, a redstone block, a Chaos Shard and gold), or use his spawn egg.
-  - "Who's the Real One?" advancement. `sonic.metalSonic` turns him off.
+- A robot boss called down with Eggman's Remote (replaced in 1.9.7 by the original Chrome Comet).
 
 ### Tested
 - A Ring Bag portal into the Nether (and back) while Super now runs in the automated test on a dedicated server and

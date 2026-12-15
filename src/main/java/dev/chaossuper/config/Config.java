@@ -41,6 +41,22 @@ public final class Config {
         public Sonic sonic = new Sonic();
         public Skins skins = new Skins();
         public Gear gear = new Gear();
+        public Robots robots = new Robots();
+    }
+
+    /** Comet Bots: robots you design at a Robot Workshop. */
+    public static final class Robots {
+        public boolean enabled = true;
+        /** What building a new Bot Core costs (creative is free). */
+        public int costIronIngots = 8;
+        public int costRedstone = 4;
+        public int costChaosShards = 1;
+        /** Most bots one player can have out at once. */
+        public int maxPerPlayer = 4;
+        public double baseHealth = 40.0;
+        public double baseDamage = 5.0;
+        /** How far a Bot Remote reaches to give orders. */
+        public double remoteRange = 64.0;
     }
 
     public static final class Gear {
@@ -115,8 +131,8 @@ public final class Config {
         /** Eggman's drones (from the movies) fly around open country and fire lasers. */
         public boolean drones = true;
         public double droneLaserDamage = 4.0;
-        /** Metal Sonic (a boss you call down with Eggman's remote). */
-        public boolean metalSonic = true;
+        /** The Chrome Comet (a robot boss you call down with Eggman's Remote). */
+        public boolean robotBoss = true;
     }
 
     public static final class Personality {

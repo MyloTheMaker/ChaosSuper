@@ -266,19 +266,43 @@ say "summon chaossuper:eggman_drone 2 104 -22"; say "summon chaossuper:eggman_dr
 shot 43_drones 0.5; shot 43b_drones_laser 1.2; shot 43c_drones_laser 1.0
 key F5; sleep 0.3; key F5; shot 43d_drones_front 1.5; key F5; sleep 0.3
 say "kill @e[type=chaossuper:eggman_drone]"
-# Metal Sonic: first a close look (standing still), then the fight
-say "tp Tester 0.5 100 -28.5 0 10"; say "summon chaossuper:metal_sonic 0.5 100 -25 {NoAI:1b,Rotation:[180f,0f]}"; sleep 2
-shot 48_metal_sonic 0.5
-say "tp Tester 3.5 101 -23 135 15"; shot 48b_metal_sonic_side 1.5
-say "tp Tester -2 101 -21.5 -150 15"; shot 48c_metal_sonic_back 1.5
-say "kill @e[type=chaossuper:metal_sonic]"; say "tp Tester 0.5 100 -28.5 0 -5"; sleep 1
-say "summon chaossuper:metal_sonic 0.5 103 -20"; sleep 3
-shot 48d_metal_fight 1; shot 48e_metal_fight 1.5; shot 48f_metal_fight 1.5
-key F5; sleep 0.3; key F5; shot 48g_metal_front 1.5; shot 48h_metal_front 1.5
-say "data merge entity @e[type=chaossuper:metal_sonic,limit=1] {Health:80f}"; say "damage @e[type=chaossuper:metal_sonic,limit=1] 1 minecraft:generic"
-shot 48i_metal_overdrive 2.5; key F5; sleep 0.3
-say "kill @e[type=chaossuper:metal_sonic]"; say "gamemode creative Tester"; say "clear Tester"
-for it in ring_bag sonic_quill donut eggman_drone_spawn_egg metal_sonic_beacon metal_sonic_spawn_egg; do say "give Tester chaossuper:$it"; done
+# Comet robots: the workshop screen, a few custom builds side by side, orders, and the Chrome Comet boss
+say "gamemode creative Tester"; say "clear Tester"; say "kill @e[type=!player]"
+say "setblock 0 100 -24 chaossuper:robot_workshop"; say "tp Tester 0.5 100 -26.5 0 30"; sleep 1.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.5
+shot 48_workshop_screen 0.5
+key Escape; sleep 0.5
+say "setblock 0 100 -24 air"
+BOT='chaossuper:comet_bot'
+say "summon $BOT -3 100 -22 {NoAI:1b,Rotation:[180f,0f],Design:{Parts:[I;0,0,0,0,0],Colors:[I;15234090,3817290,15234090,3817290,3817290,15909424,11054260,4187903]}}"
+say "summon $BOT -1 100 -22 {NoAI:1b,Rotation:[180f,0f],Design:{Parts:[I;1,1,1,1,1],Colors:[I;13226710,2303275,13226710,2303275,2303275,14688288,9277083,16722474]}}"
+say "summon $BOT 1 100 -22 {NoAI:1b,Rotation:[180f,0f],Design:{Parts:[I;2,2,2,2,2],Colors:[I;3042278,15790320,3042278,15790320,3042278,15909424,11054260,3530570]}}"
+say "summon $BOT 3 100 -22 {NoAI:1b,Rotation:[180f,0f],Design:{Parts:[I;3,0,0,3,3],Colors:[I;9060305,1118484,9060305,1118484,9060305,16740277,11054260,16740277]}}"
+say "summon $BOT 5 100 -22 {NoAI:1b,Rotation:[180f,0f],Design:{Parts:[I;0,0,0,0,0],Colors:[I;15234090,3817290,15234090,3817290,3817290,15909424,11054260,4187903],Skin:\"Tester\",UseSkin:1b}}"
+say "tp Tester 1 101 -27 0 8"; sleep 2; shot 48b_bot_lineup 0.5
+say "tp Tester 5 101 -18 160 15"; shot 48c_bot_lineup_back 1.5
+say "kill @e[type=chaossuper:comet_bot]"
+# a working bot: deploy from a core, give orders
+say "gamemode survival Tester"; say "effect give Tester resistance 120 4 true"
+say "tp Tester 0.5 100 -28.5 0 10"; sleep 1
+say "give Tester chaossuper:bot_core[custom_data={Design:{Parts:[I;1,2,1,1,1],Colors:[I;15234090,3817290,15234090,3817290,3817290,15909424,11054260,4187903]}}]"
+say "item replace entity Tester hotbar.1 with chaossuper:bot_remote"; sleep 1; key 1; sleep 0.3
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.5
+key 2; sleep 0.3
+for xz in "4 -22" "-3 -21"; do say "summon zombie ${xz% *} 100 ${xz#* }"; done; sleep 1
+shot 48d_bot_fights 1.5; shot 48e_bot_fights 1.5
+key F5; sleep 0.3; key F5; shot 48f_bot_front 1.5; key F5; sleep 0.3
+say "kill @e[type=zombie]"
+xdotool click 3; sleep 0.5; shot 48g_bot_stay 1
+say "kill @e[type=chaossuper:comet_bot]"; sleep 0.5
+# the Chrome Comet boss
+say "summon chaossuper:chrome_comet 0.5 100 -24 {NoAI:1b,Rotation:[180f,0f]}"; say "tp Tester 0.5 101 -28.5 0 5"; sleep 2
+shot 48h_chrome_comet 0.5
+say "kill @e[type=chaossuper:chrome_comet]"; say "summon chaossuper:chrome_comet 0.5 103 -20"; sleep 3
+shot 48i_comet_fight 1; shot 48j_comet_fight 1.5
+key F5; sleep 0.3; key F5; shot 48k_comet_front 2; key F5; sleep 0.3
+say "kill @e[type=chaossuper:chrome_comet]"; say "gamemode creative Tester"; say "clear Tester"
+for it in ring_bag sonic_quill donut eggman_drone_spawn_egg eggman_remote chrome_comet_spawn_egg bot_core bot_remote robot_workshop; do say "give Tester chaossuper:$it"; done
 sleep 1; key e; shot 44_movie_items 1.2; key Escape; sleep 0.5
 # Ring Bag storage: a million rings in one slot (and loose rings get swept in)
 say "gamemode survival Tester"; say "effect give Tester resistance 60 4 true"; say "clear Tester"

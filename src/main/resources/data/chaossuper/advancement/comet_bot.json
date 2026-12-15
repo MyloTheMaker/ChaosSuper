@@ -1,11 +1,11 @@
 {
   "display": {
     "icon": {
-      "id": "chaossuper:metal_sonic_spawn_egg"
+      "id": "chaossuper:bot_core"
     },
-    "title": "Who's the Real One?",
-    "description": "Defeat Metal Sonic.",
-    "frame": "challenge",
+    "title": "It's Alive!",
+    "description": "Deploy a Comet Bot of your own design.",
+    "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false
@@ -15,5 +15,5 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "chaossuper:badnik"
+  "parent": "chaossuper:workshop"
 }

@@ -1,4 +1,4 @@
-package dev.chaossuper.movie;
+package dev.chaossuper.robot;
 
 import java.util.List;
 import net.minecraft.entity.SpawnReason;
@@ -15,21 +15,21 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 
-/** Eggman's remote: use it on the ground to call down Metal Sonic. */
-public class MetalSonicBeaconItem extends Item {
-    public MetalSonicBeaconItem(Settings settings) {
+/** Eggman's remote: use it on the ground to call down the Chrome Comet. */
+public class EggmanRemoteItem extends Item {
+    public EggmanRemoteItem(Settings settings) {
         super(settings);
     }
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext ctx) {
         if (!(ctx.getWorld() instanceof ServerWorld w)) return ActionResult.SUCCESS;
-        if (!MetalSonicEntity.enabled()) {
-            if (ctx.getPlayer() != null) ctx.getPlayer().sendMessage(Text.translatable("message.chaossuper.metal_disabled").formatted(Formatting.RED), true);
+        if (!ChromeCometEntity.enabled()) {
+            if (ctx.getPlayer() != null) ctx.getPlayer().sendMessage(Text.translatable("message.chaossuper.comet_disabled").formatted(Formatting.RED), true);
             return ActionResult.FAIL;
         }
         BlockPos at = ctx.getBlockPos().offset(ctx.getSide()).up(3);
-        MetalSonicEntity m = Movie.METAL_SONIC.spawn(w, at, SpawnReason.SPAWN_EGG);
+        ChromeCometEntity m = dev.chaossuper.movie.Movie.CHROME_COMET.spawn(w, at, SpawnReason.SPAWN_EGG);
         if (m == null) return ActionResult.FAIL;
         if (ctx.getPlayer() != null) m.setTarget(ctx.getPlayer());
         w.playSound(null, at, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.HOSTILE, 1f, 1.4f);
@@ -42,6 +42,6 @@ public class MetalSonicBeaconItem extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("tooltip.chaossuper.metal_sonic_beacon").formatted(Formatting.RED));
+        tooltip.add(Text.translatable("tooltip.chaossuper.eggman_remote").formatted(Formatting.RED));
     }
 }

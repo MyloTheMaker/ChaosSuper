@@ -56,8 +56,12 @@ public class GuideScreen extends Screen {
             + "then use to throw a ring that opens a "
             + "golden portal back there for 10 seconds. Sonic's Quill: a burst of blue lightning that strikes hostile mobs around you "
             + "and wrecks Badniks. Watch out for Eggman Drones in open country: when one's eye glows red, a laser is coming. "
-            + "Donuts give a quick burst of speed. Eggman's Remote calls down Metal Sonic: dodge the dash when he crouches, "
-            + "the beam when he spreads his arms, and wait out his Black Shield."),
+            + "Donuts give a quick burst of speed. Eggman's Remote calls down the Chrome Comet: dodge the dash when it crouches, "
+            + "the beam when it spreads its arms, and wait out its shield."),
+        new Page("Comet robots", "Design your own robot at a Robot Workshop: pick a head, arms, legs, back and core, paint every part, "
+            + "or give it a player's skin. Build a Bot Core and use it on the ground to deploy it. A Bot Remote gives orders: use it to "
+            + "switch Follow, Stay and Guard; sneak-use at a creature to attack it, or on a block to send your bots there. Repair "
+            + "bots with iron; sneak-right-click with an empty hand to pack one up."),
         new Page("Looks", "Give each form its own skin in the menu (Look > Form skins...). The Effects tab controls wind, speed lines, "
             + "sonic booms, landing impacts and water spray. Figura users: the mod exposes your form and personality as effects.")
     );

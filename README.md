@@ -441,14 +441,49 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
   and hills (and one Eggman Base spawner makes them). They circle you a few blocks up, and their eye glows red as they
   charge a laser that stops at walls. They're fragile; drops are rings, redstone, iron and sometimes a quill.
   `sonic.drones` turns them off.
-- **Metal Sonic** (boss): call him down with **Eggman's Remote** (iron ingots, a redstone block, a Chaos Shard and a
-  gold ingot; use it on the ground).
-  - He hovers and circles you, then either crouches and launches a missile dash, or spreads his arms and fires a
-    beam from his chest engine.
-  - Hit him too often too fast and he raises the **Black Shield**. Below half health he goes into **Overdrive**.
-  - He has 200 health and a boss bar, and drops rings, Chaos Shards, sometimes a Chaos Emerald and sometimes a quill.
-  - `sonic.metalSonic` turns him off.
 - **Donut** (wheat, sugar, an egg; makes 3): a snack for the Donut Lord. Speed I for 15 seconds.
+
+### Comet robots
+
+Design your own robot at a **Robot Workshop** (iron, redstone, a crafting table, iron blocks and a Chaos Shard).
+Right-click it to open the designer:
+- **A live 3D preview** that you can drag to turn.
+- **Five part slots, each with pre-made parts:**
+  - **Head**: Dome (antenna), Crest, Horned (+1 damage) or Hood (+2 armour)
+  - **Arms**: Claws, Heavy Fists (+4 damage and knockback) or Blaster (shoots a beam in its glow colour from range)
+  - **Legs**: Standard, Thrusters (faster, no fall damage) or Springs (big jumps, sturdier)
+  - **Back**: none, Jetpack (flies after you), Shield Gen (+armour and a fresh barrier every 20 s) or Fins (faster)
+  - **Core**: Standard, Overcharged (+50% damage, faster shots, sparks), Armored (+armour, health and
+    knockback resistance) or Repair (heals itself)
+- **Eight colour channels**: head, body, arms, legs, back, trim, joints and glow. The visor, chest core and thrusters
+  glow in the dark. Click a swatch to cycle the palette, or type any hex colour. **Random** and **Reset** are there
+  too.
+- **A Minecraft skin**: type a player name and tick **Wear skin** to have the bot wear that player's skin on a player
+  body instead.
+
+**Build Bot Core** costs 8 iron, 4 redstone and a Chaos Shard. Use the core on the ground to deploy your bot.
+Holding a core when you open the workshop edits that robot instead, for free.
+
+Looking after your bots:
+- Right-click your bot to see its health and orders. Repair it with iron ingots.
+- Sneak-right-click it with an empty hand to pack it back into its core; its design, name and health are kept.
+- If it's destroyed, its core drops so you can rebuild it.
+
+**Bot Remote** orders reach every bot of yours within 64 blocks:
+- **Use**: cycles **Follow → Stay → Guard**. Follow defends you like a wolf and flies after you with a jetpack. Stay
+  powers down in place. Guard patrols its spot and attacks hostile mobs.
+- **Sneak-use at a creature**: attack it.
+- **Sneak-use on a block**: go there and wait.
+
+Settings are under `robots` (cost, how many bots each player can have, base health and damage, remote range).
+
+**Chrome Comet (boss)**: Eggman's top Comet robot, in chrome and black with a red glow. Call it down with **Eggman's
+Remote**.
+- It hovers and circles you, then either crouches and launches a missile dash, or spreads its arms and fires a beam
+  from its core.
+- Hit it too often too fast and it raises a shield. Below half health it goes into Overdrive.
+- It has 200 health and drops rings, Chaos Shards, sometimes a Chaos Emerald and sometimes a quill.
+- `sonic.robotBoss` turns it off.
 
 ### Rare structures
 

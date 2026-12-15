@@ -56,6 +56,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.item.TrueEmeralds.init();
         // last: its death handler must run after the ones that can cancel a death (1-Up, Super invulnerability)
         dev.chaossuper.movie.Movie.init();
+        dev.chaossuper.robot.RobotWorkshop.init();
         dev.chaossuper.gear.Gear.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");
     }

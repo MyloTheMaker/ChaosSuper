@@ -23,13 +23,18 @@ public final class Movie {
         EntityType.Builder.<EggmanDroneEntity>create(EggmanDroneEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 0.6f).maxTrackingRange(10)
             .build("eggman_drone"));
 
-    public static final EntityType<MetalSonicEntity> METAL_SONIC = Registry.register(Registries.ENTITY_TYPE, ChaosSuper.id("metal_sonic"),
-        EntityType.Builder.<MetalSonicEntity>create(MetalSonicEntity::new, SpawnGroup.MONSTER).dimensions(0.8f, 2.0f).makeFireImmune()
-            .maxTrackingRange(12).build("metal_sonic"));
+    public static final EntityType<dev.chaossuper.robot.ChromeCometEntity> CHROME_COMET = Registry.register(Registries.ENTITY_TYPE,
+        ChaosSuper.id("chrome_comet"), EntityType.Builder.<dev.chaossuper.robot.ChromeCometEntity>create(dev.chaossuper.robot.ChromeCometEntity::new,
+            SpawnGroup.MONSTER).dimensions(0.8f, 1.9f).makeFireImmune().maxTrackingRange(12).build("chrome_comet"));
+
+    public static final EntityType<dev.chaossuper.robot.CometBotEntity> COMET_BOT = Registry.register(Registries.ENTITY_TYPE,
+        ChaosSuper.id("comet_bot"), EntityType.Builder.<dev.chaossuper.robot.CometBotEntity>create(dev.chaossuper.robot.CometBotEntity::new,
+            SpawnGroup.MISC).dimensions(0.7f, 1.9f).maxTrackingRange(10).build("comet_bot"));
 
     public static void init() {
+        FabricDefaultAttributeRegistry.register(COMET_BOT, dev.chaossuper.robot.CometBotEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(DRONE, EggmanDroneEntity.createAttributes());
-        FabricDefaultAttributeRegistry.register(METAL_SONIC, MetalSonicEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(CHROME_COMET, dev.chaossuper.robot.ChromeCometEntity.createAttributes());
         if (Config.sonic().drones) {
             BiomeModifications.addSpawn(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.DESERT,
                     BiomeKeys.SAVANNA, BiomeKeys.BADLANDS, BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.MEADOW),

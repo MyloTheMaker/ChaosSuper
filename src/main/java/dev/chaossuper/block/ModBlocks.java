@@ -89,6 +89,9 @@ public final class ModBlocks {
         return AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(2f, 6f).sounds(BlockSoundGroup.METAL).nonOpaque();
     }
 
+    public static final Block ROBOT_WORKSHOP = add("robot_workshop", new dev.chaossuper.robot.RobotWorkshopBlock(
+        AbstractBlock.Settings.copy(Blocks.SMITHING_TABLE).strength(3f).requiresTool()), false);
+
     private static Block reg(String name, Block b) {
         return Registry.register(Registries.BLOCK, ChaosSuper.id(name), b);
     }
