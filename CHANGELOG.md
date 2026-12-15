@@ -15,6 +15,8 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   - **Formations**: bots stand in rings around and behind you when following, spread around the spot when guarding
     or sent somewhere, instead of piling up. Guard now holds the spot where you are when you give the order.
   - Messages say how many bots took the order.
+- **One-click build in the repo**: Actions > **Build the mod (no release)** > Run workflow builds a jar from any branch,
+  tag or commit and attaches it to the run for download, without publishing anything.
 
 ## [1.9.9] - 2026-12-15
 

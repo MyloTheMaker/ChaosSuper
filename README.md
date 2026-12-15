@@ -219,6 +219,16 @@ Server settings are in the menu's Server tab under `personality`. They cover whe
 on join, retakes, whether everyone can pick directly, Speedy's strength, the Copycat's scan range, copy length and
 cooldown, mob scanning, and Edgy's warp range and recharge.
 
+## Building it yourself
+
+- **One click:** on GitHub, open the **Actions** tab, pick **Build the mod (no release)**, press **Run workflow**
+  (choose a branch, or type a tag or commit), and download the jar from the run's **Artifacts** when it finishes
+  (about 3 minutes). Nothing is published.
+- **Releases:** every push to `main` builds and publishes the numbered release from `gradle.properties` and
+  `CHANGELOG.md`, and runs the server and in-game tests. The **build** workflow can also be run by hand from the
+  Actions tab.
+- **Locally:** `gradle build` (Java 21); the jar ends up in `build/libs/`.
+
 ## Figura (and other scripts)
 
 While you're transformed you have the status effect **`chaossuper:super_form`**. Its amplifier is the form:
