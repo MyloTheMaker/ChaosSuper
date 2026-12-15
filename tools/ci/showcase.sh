@@ -362,7 +362,7 @@ shot 53_data_core_upload 0.5
 say "tp Tester 0.5 100 -30.5 0 8"
 key F5; sleep 0.3; key F5; shot 53a_machine_body 1.5
 # 1.9.13: player animations, the Super aura and the snowboard on a robot body
-say "chaossuper super Tester"; sleep 7; shot 53s_robot_super 0.5; key F5; shot 53s2_robot_super_back 1; key F5; key F5; sleep 0.3; key F5; key F5
+say "chaossuper super Tester"; sleep 7; shot 53s_robot_super 0.5; key F5; sleep 0.2; key F5; shot 53s2_robot_super_back 1; key F5; sleep 0.3
 say "chaossuper revert Tester"; sleep 3
 say "tp Tester 0.5 113 22.5 0 20"; sleep 0.5; say "item replace entity Tester weapon.mainhand with chaossuper:snowboard"; sleep 0.5
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown w; shot 53t_robot_snowboard 1.2; xdotool keyup w; sleep 0.5
