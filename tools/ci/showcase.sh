@@ -349,6 +349,26 @@ key 9; sleep 0.3; say "tp Tester 0.5 100 -30.5 0 10"; sleep 1
 xdotool keydown w; sleep 2.5; xdotool keyup w; sleep 2.5
 key F5; sleep 0.3; key F5; shot 52_bot_army 1.5
 key F5; sleep 0.3; say "tp Tester 0.5 112 -20 0 70"; shot 52b_bot_army_top 2
+# 1.9.11: become a robot (mismatched arms and legs), break its legs, step out, hop back in, then pilot it remotely
+say "kill @e[type=chaossuper:comet_bot]"; say "clear Tester"; say "gamemode survival Tester"
+say "effect give Tester resistance 120 4 true"; say "tp Tester 0.5 100 -30.5 0 8"; sleep 1
+say "give Tester chaossuper:bot_core[custom_data={Design:{Parts:[I;1,2,1,1,0,1,2],Name:\"Mecha Me\"}}]"; sleep 1
+key 1; sleep 0.3
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool click 3; sleep 0.3; xdotool keyup shift; sleep 1
+key F5; sleep 0.3; key F5; shot 53_machine_body 1.5
+say "damage Tester 8 minecraft:fall"; sleep 1.2; say "damage Tester 8 minecraft:fall"; sleep 1.2; say "damage Tester 8 minecraft:fall"; sleep 1
+shot 53b_machine_broken_legs 1
+key F5; sleep 0.3; shot 53c_machine_parts_hud 0.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool key g; sleep 0.3; xdotool keyup shift; sleep 1
+say "tp Tester 0.5 100 -26.5 180 8"; shot 54_stepped_out 1.5
+key g; sleep 1; key F5; sleep 0.3; key F5; shot 54b_hopped_back 1.2
+key F5; sleep 0.3
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool key g; sleep 0.3; xdotool keyup shift; sleep 1
+say "item replace entity Tester hotbar.8 with chaossuper:bot_remote"; say "tp Tester 0.5 100 -26.5 180 8"; sleep 1; key 9; sleep 0.3
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool click 3; sleep 0.3; xdotool keyup shift; sleep 1
+xdotool keydown w; sleep 1.5; xdotool keyup w; shot 55_piloting 0.5
+key g; shot 55b_disconnected 1.2
+say "kill @e[type=chaossuper:comet_bot]"; say "gamemode creative Tester"
 say "kill @e[type=chaossuper:comet_bot]"; say "clear Tester"
 for it in ring_bag sonic_quill donut eggman_drone_spawn_egg eggman_remote chrome_comet_spawn_egg bot_core bot_remote robot_workshop; do say "give Tester chaossuper:$it"; done
 sleep 1; key e; shot 44_movie_items 1.2; key Escape; sleep 0.5
