@@ -27,8 +27,22 @@ jobs:
           path: build/libs/chaossuper-*.jar
       - name: Publish release
         run: |
-          JAR=$(ls build/libs/chaossuper-*.jar | grep -v sources | head -1)
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest "$JAR" --title "Latest build" --notes "Built from ${GITHUB_SHA}"
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          JAR=$(ls build/libs/chaossuper-${VERSION}.jar)
+          SHA=$(sha256sum "$JAR" | cut -d' ' -f1)
+          # this version's changelog section
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on {print}' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; fi
+          printf '\n---\n**Minecraft 1.21.1, Fabric.** Needs Fabric API. Install on the server and every client.\n\n**SHA-256** of `%s`:\n`%s`\n\nBuilt from %s.\n' \
+            "$(basename "$JAR")" "$SHA" "$GITHUB_SHA" >> notes.md
+          # the old rolling "latest" release is replaced by numbered ones
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            # same version pushed again (a fix to a release): refresh its jar and notes
+            gh release upload "v$VERSION" "$JAR" --clobber
+            gh release edit "v$VERSION" --notes-file notes.md
+          else
+            gh release create "v$VERSION" "$JAR" --title "ChaosSuper $VERSION" --notes-file notes.md --latest
+          fi
         env:
           GH_TOKEN: ${{ github.token }}

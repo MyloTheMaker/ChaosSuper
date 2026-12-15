@@ -1,5 +1,10 @@
 # ChaosSuper
 
+> **Super Sonic for Minecraft.** Collect the Chaos Emeralds and go Super: Hyper, Master, Burning, Dark, Omega, Neo
+> and more. Fly and run like Sonic, use Chaos Control, and take on a personality. Swing Amy's hammer, climb with
+> Knuckles' claws, smash Badniks, warp through rings, and explore emerald ruins for treasure. Almost everything can be
+> configured in-game. See [CHANGELOG.md](CHANGELOG.md) for what's new.
+
 Super Sonic for Minecraft **1.21.1** (Fabric). Collect the seven **Chaos Emeralds** or the **Master Emerald**, then go
 **Super**. You get a golden aura, Sonic-style flight and running, near-infinite health and damage, and **Chaos Control**.
 With fewer emeralds you can still go **Hyper**, but it's much weaker and gets stronger with every emerald you carry.
@@ -7,7 +12,8 @@ With fewer emeralds you can still go **Hyper**, but it's much weaker and gets st
 **Needs:** Fabric Loader 0.16.5+, Fabric API, Java 21.
 **Optional:** [DeltaItems](https://github.com/MyloTheMaker/DeltaItems), Soulbound: Turnbattle. ChaosSuper adds compat
 for both but doesn't need either.
-**Download:** the jar from the [latest release](https://github.com/MyloTheMaker/ChaosSuper/releases/tag/latest).
+**Download:** the jar from the [latest release](https://github.com/MyloTheMaker/ChaosSuper/releases/latest). Each
+release's notes list its changes and the jar's SHA-256, so you can check your download.
 Put it on the server and on every client.
 
 ## Gems

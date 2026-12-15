@@ -3,7 +3,7 @@
   "id": "chaossuper",
   "version": "${version}",
   "name": "ChaosSuper",
-  "description": "Collect the seven Chaos Emeralds (or the Master Emerald) and go Super: golden aura, Sonic-style flight and running, near-infinite power, Chaos Control and a ring-hungry Hyper form. Fully configurable in-game.",
+  "description": "Super Sonic for Minecraft: collect the Chaos Emeralds and go Super, Hyper, Master, Dark, Omega and more, with Sonic-style flight and running, Chaos Control, personalities, Sonic gear, Badniks, Warp Rings, emerald structures to explore and speed effects. Fully configurable in-game.",
   "authors": ["MyloTheMaker"],
   "license": "MIT",
   "environment": "*",
