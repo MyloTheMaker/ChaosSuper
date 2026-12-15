@@ -143,13 +143,13 @@ sleep 2
 say "chaossuper personality clear Tester"
 key F5; sleep 0.3
 # the structures
-say "forceload add 0 40 190 111"; sleep 8
+say "forceload add 0 40 190 111"; sleep 8; say "kill @e[type=chaossuper:motobug]"
 say "place structure chaossuper:emerald_shrine 20 100 50"; say "place structure chaossuper:green_hill_outpost 50 100 50"
 say "place structure chaossuper:snowy_lodge 85 100 50"
 say "place structure chaossuper:emerald_altar 125 100 50"; say "place structure chaossuper:emerald_tower 160 100 50"
 say "place structure chaossuper:master_emerald_altar 125 100 85"; sleep 4
 for s in emerald_shrine green_hill_outpost snowy_lodge; do say "locate structure chaossuper:$s"; done
-say "gamemode spectator Tester"; key F5; sleep 0.5
+say "kill @e[type=chaossuper:motobug]"; say "gamemode spectator Tester"; key F5; sleep 0.5
 # (the test world is superflat: structures sit on its surface at y -60)
 say "tp Tester 25.5 -50 43.5 0 45"; shot 24_emerald_shrine 7
 say "tp Tester 57.5 -50 42.5 0 45"; shot 25_green_hill_outpost 5
@@ -187,7 +187,7 @@ say "setblock 8 95 -6 repeating_command_block{auto:1b,Command:\"particle chaossu
 shot 35_particle_check 1.5
 say "fill 6 95 -6 8 95 -6 air"
 # Sonic gear: Chaos Shard armor and the Piko Piko Hammer, then the new items in the inventory
-say "clear Tester"; say "gamemode survival Tester"; say "effect give Tester resistance 30 4 true"
+say "kill @e[type=chaossuper:motobug]"; say "clear Tester"; say "gamemode survival Tester"; say "effect give Tester resistance 30 4 true"
 for pc in head:helmet chest:chestplate legs:leggings feet:boots; do say "item replace entity Tester armor.${pc%%:*} with chaossuper:chaos_shard_${pc##*:}"; done
 say "item replace entity Tester weapon.mainhand with chaossuper:piko_piko_hammer"
 say "tp Tester 0.5 100 -12.5 0 10"; sleep 1

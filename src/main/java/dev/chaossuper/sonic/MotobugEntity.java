@@ -47,7 +47,7 @@ public class MotobugEntity extends HostileEntity {
         return HostileEntity.createHostileAttributes()
             .add(EntityAttributes.GENERIC_MAX_HEALTH, 6.0)
             .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
-            .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0)
+            .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0)
             .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 20.0);
     }
 

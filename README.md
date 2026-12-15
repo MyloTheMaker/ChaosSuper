@@ -314,8 +314,8 @@ you're Super**. Wearing the **full armor set** means:
 
 ### Finding structures
 
-The **Zone Compass** (a compass, two maps and two Chaos Shards) points to the nearest Emerald Shrine, Green Hill
-Outpost or Snowy Lodge that **hasn't been looted yet**:
+The **Zone Compass** (a compass, two maps and two Chaos Shards) points to the nearest ChaosSuper zone (any of the seven
+structures above) that **hasn't been looted yet**:
 
 - Use it to search; the needle swings there, and you're told how far away it is and in which direction.
 - Sneak-use to choose what to look for: any zone, or one kind.
