@@ -218,3 +218,48 @@ box(32, 18, 2, 2, 3, (130, 130, 140, 255), (150, 150, 160, 255), (100, 100, 110,
 for u in (38, 42):
     box(u, 0, 1, 5, 1, (40, 40, 45, 255), (230, 200, 40, 255), (40, 40, 45, 255))
 mb.save(f"{A}/textures/entity/motobug.png")
+
+# ---- effect particles
+PART = f"{A}/textures/particle"
+os.makedirs(PART, exist_ok=True)
+# wind: a soft streak, bright at the head (right), fading to the tail (left) and to the top/bottom edges
+im = Image.new("RGBA", (32, 8))
+pp = im.load()
+for y in range(8):
+    for x in range(32):
+        a = (x / 31) ** 1.5 * max(0, 1 - abs(y - 3.5) / 4) ** 1.2
+        pp[x, y] = (255, 255, 255, int(255 * a))
+im.save(f"{PART}/wind.png")
+# spray: small round droplets with a highlight
+for i in range(4):
+    im = Image.new("RGBA", (8, 8))
+    pp = im.load()
+    r = 2.2 + i * 0.5
+    for y in range(8):
+        for x in range(8):
+            d = math.hypot(x - 3.5, y - 3.5)
+            if d <= r:
+                v = 0.75 + 0.25 * (1 - d / r)
+                pp[x, y] = (int(255 * v), int(255 * v), 255, int(255 * min(1, (r - d) * 1.5)))
+    pp[3, 2] = (255, 255, 255, 255)
+    im.save(f"{PART}/spray_{i}.png")
+# mist: soft puffs
+for i in range(2):
+    im = Image.new("RGBA", (16, 16))
+    pp = im.load()
+    rnd = random.Random(i)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5) / 7.5
+            a = max(0, 1 - d) ** 1.5 * (0.8 + 0.2 * rnd.random())
+            pp[x, y] = (255, 255, 255, int(200 * a))
+    im.save(f"{PART}/mist_{i}.png")
+# shockwave: a soft ring
+im = Image.new("RGBA", (64, 64))
+pp = im.load()
+for y in range(64):
+    for x in range(64):
+        d = math.hypot(x - 31.5, y - 31.5) / 31.5
+        a = max(0, 1 - abs(d - 0.88) / 0.12) + 0.25 * max(0, 1 - abs(d - 0.7) / 0.2) * (d < 1)
+        pp[x, y] = (255, 255, 255, int(255 * min(1, a)))
+im.save(f"{PART}/shockwave.png")

@@ -35,6 +35,14 @@ public final class ClientConfig {
         public boolean formSkins = true;
         /** Still tint custom form skins gold (off: they show exactly as drawn). */
         public boolean tintCustomSkins = false;
+        // effects
+        public boolean windFx = true;
+        public boolean speedLines = true;
+        public boolean sonicBoom = true;
+        public boolean impacts = true;
+        public boolean waterFx = true;
+        public boolean cameraShake = true;
+        public boolean effectSounds = true;
         // hud
         public boolean hud = true;
         /** 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right. */

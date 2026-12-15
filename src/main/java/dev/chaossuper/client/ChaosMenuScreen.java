@@ -22,7 +22,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** The ChaosSuper menu (J): your emeralds and rings at a glance, your own settings, keybinds, and the op-only server settings. */
 public class ChaosMenuScreen extends Screen {
-    private static final String[] TABS = {"Look", "HUD", "Controls", "Abilities", "Server"};
+    private static final String[] TABS = {"Look", "HUD", "Controls", "Abilities", "Effects", "Server"};
     private static int tab = 0;
     private final Screen parent;
 
@@ -101,6 +101,17 @@ public class ChaosMenuScreen extends Screen {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Blast").formatted(Formatting.RED),
                     b -> ClientPlayNetworking.send(new Net.ChaosControlPayload(2))).dimensions(col(0), y + 24, 150, 20)
                     .tooltip(Tooltip.of(Text.literal("Sneak + Chaos Control. A burst that hits everything around you. Super/Hyper only, costs rings."))).build());
+            }
+            case 4 -> {
+                toggle(0, y, "Wind", "Streaks of wind and kicked-up dust around fast players, and the rush of wind when you're fast.",
+                    () -> c.windFx, b -> c.windFx = b);
+                toggle(1, y, "Speed lines", "Anime speed lines at the edge of your screen at top speed (first person).", () -> c.speedLines, b -> c.speedLines = b);
+                toggle(0, y + 24, "Sonic boom", "A shockwave ring and a boom when someone breaks into top speed.", () -> c.sonicBoom, b -> c.sonicBoom = b);
+                toggle(1, y + 24, "Landing impacts", "Hard landings: a shockwave, flung dirt and a splash column on water.", () -> c.impacts, b -> c.impacts = b);
+                toggle(0, y + 48, "Water blast", "Racing over water blows it aside: walls of spray, a rooster tail, mist and wakes.",
+                    () -> c.waterFx, b -> c.waterFx = b);
+                toggle(1, y + 48, "Camera shake", "Shake the view on hard landings and sonic booms.", () -> c.cameraShake, b -> c.cameraShake = b);
+                toggle(0, y + 72, "Effect sounds", "Wind, splashes, booms and impact sounds.", () -> c.effectSounds, b -> c.effectSounds = b);
             }
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Personality Quiz..."), b -> client.setScreen(new QuizScreen()))

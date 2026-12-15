@@ -195,5 +195,9 @@ L.update({
     "message.chaossuper.skin.disabled": "Custom form skins are turned off on this server.",
 })
 
+# effect particles
+for name, tex in (("wind", ["wind"]), ("spray", [f"spray_{i}" for i in range(4)]), ("mist", ["mist_0", "mist_1"]), ("shockwave", ["shockwave"])):
+    w(f"{A}/particles/{name}.json", {"textures": [f"{NS}:{t}" for t in tex]})
+
 PICK += ["speed_monitor", "shield_monitor", "invincibility_monitor", "life_monitor", "star_post", "warp_ring"]
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})

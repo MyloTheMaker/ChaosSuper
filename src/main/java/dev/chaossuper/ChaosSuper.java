@@ -35,6 +35,7 @@ public class ChaosSuper implements ModInitializer {
     public void onInitialize() {
         Config.init();
         ModEffects.init();
+        ModParticles.init();
         ModBlocks.init();
         ModItems.init();
         dev.chaossuper.sonic.Sonic.init();

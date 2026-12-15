@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.chaossuper.mixin.client",
   "compatibilityLevel": "JAVA_21",
-  "client": ["BipedEntityModelMixin", "PlayerEntityRendererMixin", "ItemRendererMixin", "AbstractClientPlayerEntityMixin"],
+  "client": ["BipedEntityModelMixin", "PlayerEntityRendererMixin", "ItemRendererMixin", "AbstractClientPlayerEntityMixin", "GameRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }
