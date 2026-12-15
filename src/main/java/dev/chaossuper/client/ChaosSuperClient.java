@@ -158,6 +158,7 @@ public class ChaosSuperClient implements ClientModInitializer {
             net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer pr) {
+                helper.register(new RobotBodyFeature(pr));
                 helper.register(new SuperAuraFeature(pr));
                 helper.register(new SnowboardFeature(pr));
             }

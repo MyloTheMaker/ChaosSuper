@@ -30,7 +30,6 @@ public class CustomPartFeature<T extends MobEntity & RobotBody> extends FeatureR
     @Override
     public void render(MatrixStack m, VertexConsumerProvider vcp, int light, T e, float limbAngle, float limbDistance, float tickDelta,
                        float animationProgress, float headYaw, float headPitch) {
-        if (e instanceof dev.chaossuper.robot.CometBotEntity b && b.isHologram()) return;
         RobotDesign d = e.robotDesign();
         RobotModel<T> model = getContextModel();
         int overlay = LivingEntityRenderer.getOverlay(e, 0f);
@@ -44,17 +43,20 @@ public class CustomPartFeature<T extends MobEntity & RobotBody> extends FeatureR
             m.push();
             for (ModelPart bone : model.chain(BONES[slot])) bone.rotate(m);
             if (slot >= 5) m.scale(-1f, 1f, 1f); // parts are modelled as right limbs: mirrored onto the left
-            draw(m, vcp, part, light, overlay, tint ? d.colors[CHANNEL[slot]] : 0xFFFFFF, tint ? d.colors[RobotDesign.C_GLOW] : 0xFFFFFF);
+            draw(m, vcp, part, light, overlay, tint ? d.colors[CHANNEL[slot]] : 0xFFFFFF, tint ? d.colors[RobotDesign.C_GLOW] : 0xFFFFFF,
+                model.isHologram() ? model.hologramColor() : 0);
             m.pop();
         }
     }
 
-    private static void draw(MatrixStack m, VertexConsumerProvider vcp, ClientParts.Part part, int light, int overlay, int rgb, int glowRgb) {
+    /** holo: a projection's see-through colour (ARGB), or 0 to draw the part normally. */
+    private static void draw(MatrixStack m, VertexConsumerProvider vcp, ClientParts.Part part, int light, int overlay, int rgb, int glowRgb, int holo) {
         MatrixStack.Entry entry = m.peek();
         for (int t = 0; t < part.textures().length; t++) {
             boolean glow = part.glow()[t];
-            VertexConsumer vc = vcp.getBuffer(glow ? RenderLayer.getEyes(part.textures()[t]) : RenderLayer.getEntityCutoutNoCull(part.textures()[t]));
-            int color = 0xFF000000 | (glow ? glowRgb : rgb);
+            VertexConsumer vc = vcp.getBuffer(holo != 0 ? RenderLayer.getEntityTranslucent(part.textures()[t])
+                : glow ? RenderLayer.getEyes(part.textures()[t]) : RenderLayer.getEntityCutoutNoCull(part.textures()[t]));
+            int color = holo != 0 ? holo : 0xFF000000 | (glow ? glowRgb : rgb);
             for (ClientParts.Quad q : part.quads()) {
                 if (q.texture() != t) continue;
                 for (int k = 0; k < 4; k++) {

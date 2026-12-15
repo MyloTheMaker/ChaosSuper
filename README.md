@@ -510,7 +510,9 @@ Becoming a machine is permanent: once you've uploaded, only an operator's `/chao
 - **Upload at a Data Core.** Craft a **Data Core** (glass, redstone blocks, ender pearls, a Chaos Shard, iron blocks
   and a diamond), place it, and right-click it holding a Bot Core. You become that robot, and the Data Core becomes your
   anchor.
-- **In a body** you look like your robot. Its parts set your armour, strength, speed and jumping, and they wear and
+- **You become a Copycat**: a machine mind has no personality of its own, only what it scans from others.
+- **In a body** you look like your robot (with every player animation: Super flight, snowboarding, swimming and so
+  on, plus the Super aura). Its parts set your armour, strength, speed and jumping, and they wear and
   break like a bot's. Machines don't eat, breathe or get poisoned. They heal slowly (fast with a Repair core), and iron
   ingots patch them up. A jetpack turns a fall into a glide; a blaster arm fires with the **Machine key (G)**.
 - **Hop bodies**: look at one of your bots (up to 64 blocks away) and press **G** to transfer into it. The body you

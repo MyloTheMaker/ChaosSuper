@@ -32,7 +32,7 @@ import net.minecraft.util.math.RotationAxis;
  * skin, as that player's skin on a player body.
  */
 public class RobotRenderer<T extends MobEntity & RobotBody> extends MobEntityRenderer<T, RobotModel<T>> {
-    private static final Identifier TEXTURE = ChaosSuper.id("textures/entity/comet_robot.png");
+    public static final Identifier TEXTURE = ChaosSuper.id("textures/entity/comet_robot.png");
     private static final RenderLayer GLOW = RenderLayer.getEyes(TEXTURE);
 
     private final SkinBody<T> wide, slim;
@@ -55,6 +55,17 @@ public class RobotRenderer<T extends MobEntity & RobotBody> extends MobEntityRen
     @Override
     public Identifier getTexture(T e) {
         return TEXTURE;
+    }
+
+    /** Draws the robot's extras (glowing parts, custom parts) on the model as it's currently posed. */
+    public void renderFeatures(T e, MatrixStack m, VertexConsumerProvider vcp, int light, float limbAngle, float limbDistance, float tickDelta,
+                               float animationProgress, float headYaw, float headPitch) {
+        for (var f : features) f.render(m, vcp, light, e, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
+    }
+
+    /** A design that wears a Minecraft skin instead of robot parts: that skin's texture (else null). */
+    public static Identifier skinTexture(RobotDesign d) {
+        return d.useSkin && !d.skin.isEmpty() ? Skins.get(d.skin).texture() : null;
     }
 
     @Override

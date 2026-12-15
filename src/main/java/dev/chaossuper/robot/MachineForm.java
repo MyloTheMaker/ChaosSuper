@@ -202,7 +202,19 @@ public final class MachineForm {
         w.playSound(null, pos, SoundEvents.BLOCK_CONDUIT_ACTIVATE, SoundCategory.BLOCKS, 1f, 1.2f);
         p.sendMessage(Text.translatable("message.chaossuper.machine.become", label(d)).formatted(Formatting.AQUA), false);
         p.sendMessage(Text.translatable("message.chaossuper.machine.help").formatted(Formatting.GRAY), false);
+        copycat(p, true);
         ChaosSuper.grant(p, "machine");
+    }
+
+    /**
+     * A machine mind is a Copycat: it has no personality of its own, only what it scans from others. Switched on
+     * upload, and kept that way while you're a machine.
+     */
+    private static void copycat(ServerPlayerEntity p, boolean announce) {
+        if (!Config.get().personality.enabled) return;
+        if (dev.chaossuper.personality.Personalities.chosen(p) == dev.chaossuper.personality.Personality.COPYCAT) return;
+        dev.chaossuper.personality.Personalities.set(p, dev.chaossuper.personality.Personality.COPYCAT);
+        if (announce) p.sendMessage(Text.translatable("message.chaossuper.machine.copycat").formatted(Formatting.LIGHT_PURPLE), false);
     }
 
     /** Sends a projection home to its Data Core. Returns false if there isn't one. */
@@ -489,6 +501,7 @@ public final class MachineForm {
                 p.removeStatusEffect(StatusEffects.POISON);
                 p.removeStatusEffect(StatusEffects.HUNGER);
             }
+            if (p.age % 100 == 0) copycat(p, true);
             if (isProjection(p)) {
                 projectionTick(p, w);
                 continue;

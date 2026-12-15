@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import net.minecraft.client.render.VertexConsumerProvider;
 
 /** Whole-body Super animation: leaning into flight, the homing-attack spin, the transformation spin. */
 @Mixin(PlayerEntityRenderer.class)
@@ -20,11 +19,16 @@ public abstract class PlayerEntityRendererMixin {
         SuperPoses.body(player, matrices, tickDelta);
     }
 
-    /** A player who has become a robot is drawn as their robot body. */
-    @Inject(method = "render(Lnet/minecraft/client/network/AbstractClientPlayerEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
-        at = @At("HEAD"), cancellable = true)
-    private void chaossuper$machineBody(AbstractClientPlayerEntity player, float yaw, float tickDelta, MatrixStack matrices,
-                                        VertexConsumerProvider vcp, int light, CallbackInfo ci) {
-        if (dev.chaossuper.client.MachineClient.render(player, yaw, tickDelta, matrices, vcp, light)) ci.cancel();
+    /** A player in a robot body: their skin is hidden (RobotBodyFeature draws the robot, posed like them). */
+    @Inject(method = "setModelPose", at = @At("TAIL"))
+    private void chaossuper$hideSkin(AbstractClientPlayerEntity player, CallbackInfo ci) {
+        if (dev.chaossuper.client.MachineClient.hidesSkin(player)) ((PlayerEntityRenderer) (Object) this).getModel().setVisible(false);
+    }
+
+    /** A robot body whose design wears a Minecraft skin: the player is drawn with that skin. */
+    @Inject(method = "getTexture(Lnet/minecraft/client/network/AbstractClientPlayerEntity;)Lnet/minecraft/util/Identifier;", at = @At("HEAD"), cancellable = true)
+    private void chaossuper$designSkin(AbstractClientPlayerEntity player, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.util.Identifier> cir) {
+        net.minecraft.util.Identifier skin = dev.chaossuper.client.MachineClient.skinTexture(player);
+        if (skin != null) cir.setReturnValue(skin);
     }
 }

@@ -98,59 +98,45 @@ public final class MachineClient {
         return bot;
     }
 
-    /** Draws the player as their robot body instead. Returns false (draw normally) if they aren't a machine. */
-    public static boolean render(AbstractClientPlayerEntity player, float yaw, float tickDelta, MatrixStack m, VertexConsumerProvider vcp, int light) {
+    /** A robot model posed for a player this frame, with the renderer and stand-in bot that go with it. */
+    public record Posed(RobotRenderer<CometBotEntity> renderer, RobotModel<CometBotEntity> model, CometBotEntity bot) {}
+
+    /** A player in a robot body that wears a Minecraft skin: drawn as a normal player with that skin. */
+    public static net.minecraft.util.Identifier skinTexture(AbstractClientPlayerEntity player) {
         RobotDesign d = BODIES.get(player.getUuid());
-        if (d == null) return false;
-        CometBotEntity bot = standIn(player, d);
-        if (bot == null) return false;
-        MinecraftClient mc = MinecraftClient.getInstance();
-        bot.setPosition(player.getPos());
-        bot.age = player.age;
-        bot.setYaw(player.getYaw());
-        bot.prevYaw = player.prevYaw;
-        bot.setPitch(player.getPitch());
-        bot.prevPitch = player.prevPitch;
-        bot.bodyYaw = player.bodyYaw;
-        bot.prevBodyYaw = player.prevBodyYaw;
-        bot.headYaw = player.headYaw;
-        bot.prevHeadYaw = player.prevHeadYaw;
-        bot.handSwingProgress = player.handSwingProgress;
-        bot.lastHandSwingProgress = player.lastHandSwingProgress;
-        bot.handSwinging = player.handSwinging;
-        bot.hurtTime = player.hurtTime;
-        bot.deathTime = player.deathTime;
-        bot.setOnGround(player.isOnGround());
-        bot.setSneaking(player.isSneaking());
-        boolean holo = PROJECTIONS.contains(player.getUuid());
-        if (holo != bot.isHologram()) bot.setHologram(holo);
-        if (!holo) bot.setInvisible(player.isInvisible());
-        bot.setClientFlying(player.getAbilities().flying || player.isFallFlying()
-            || !player.isOnGround() && ClientState.form(player.getId()) != null && ClientState.form(player.getId()).active());
-        if (player != mc.player) {
-            bot.setCustomName(player.getDisplayName());
-            bot.setCustomNameVisible(!player.isSneaking());
-        } else {
-            bot.setCustomName(null);
-        }
-        var renderer = mc.getEntityRenderDispatcher().getRenderer(bot);
-        renderer.render(bot, yaw, tickDelta, m, vcp, light);
-        return true;
+        return d == null ? null : RobotRenderer.skinTexture(d);
     }
 
-    /** Walking animation: the stand-ins step along with their players. */
-    private static void tickStandIns(MinecraftClient mc) {
-        if (mc.world == null) return;
-        for (Map.Entry<UUID, CometBotEntity> e : STAND_INS.entrySet()) {
-            var player = mc.world.getPlayerByUuid(e.getKey());
-            if (player != null) e.getValue().limbAnimator.updateLimbs(player.limbAnimator.getSpeed(), 1f);
-        }
+    /** Whether the player's own skin should be hidden (they're drawn as a robot). */
+    public static boolean hidesSkin(AbstractClientPlayerEntity player) {
+        RobotDesign d = BODIES.get(player.getUuid());
+        return d != null && RobotRenderer.skinTexture(d) == null;
+    }
+
+    /**
+     * Poses the robot model for a player, copying the player model's pose (null if they aren't drawn as a robot).
+     */
+    @SuppressWarnings("unchecked")
+    public static Posed posed(AbstractClientPlayerEntity player, net.minecraft.client.render.entity.model.BipedEntityModel<?> pm,
+                              float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
+        RobotDesign d = BODIES.get(player.getUuid());
+        if (d == null || RobotRenderer.skinTexture(d) != null) return null;
+        CometBotEntity bot = standIn(player, d);
+        if (bot == null) return null;
+        boolean holo = PROJECTIONS.contains(player.getUuid());
+        if (holo != bot.isHologram()) bot.setHologram(holo);
+        bot.age = player.age;
+        if (!(MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(bot) instanceof RobotRenderer<?> r)) return null;
+        RobotRenderer<CometBotEntity> rr = (RobotRenderer<CometBotEntity>) r;
+        RobotModel<CometBotEntity> rm = rr.getModel();
+        rm.setAngles(bot, limbAngle, limbDistance, animationProgress, headYaw, headPitch);
+        rm.copyBipedPose(pm);
+        return new Posed(rr, rm, bot);
     }
 
     // ------------------------------------------------------------------ the Machine key
 
     public static void tick(MinecraftClient mc) {
-        tickStandIns(mc);
         if (key == null) return;
         while (key.wasPressed()) {
             if (mc.player == null || !ClientPlayNetworking.canSend(RobotNet.MachineKeyPayload.ID)) continue;

@@ -355,12 +355,18 @@ say "kill @e[type=chaossuper:comet_bot]"; say "clear Tester"; say "gamemode surv
 say "chaossuper config robots.dataCoreRange 16"; say "chaossuper config robots.projectionMinutes 1"
 say "setblock 0 100 -33 chaossuper:data_core"
 say "effect give Tester resistance 120 4 true"; say "tp Tester 0.5 100 -30.5 180 40"; sleep 1
-say "give Tester chaossuper:bot_core[custom_data={Design:{Parts:[I;1,2,1,1,0,1,2],Name:\"Mecha Me\"}}]"; sleep 1
+say "give Tester chaossuper:bot_core[custom_data={Design:{Parts:[I;1,2,1,1,0,1,2],Name:\"Mecha Me\",Custom:[\"head/test_top_hat\",\"\",\"\",\"\",\"\",\"\",\"\"]}}]"; sleep 1
 key 1; sleep 0.3
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.5
 shot 53_data_core_upload 0.5
 say "tp Tester 0.5 100 -30.5 0 8"
 key F5; sleep 0.3; key F5; shot 53a_machine_body 1.5
+# 1.9.13: player animations, the Super aura and the snowboard on a robot body
+say "chaossuper super Tester"; sleep 4; shot 53s_robot_super 0.5
+say "chaossuper revert Tester"; sleep 3
+say "tp Tester 0.5 113 22.5 0 20"; sleep 0.5; say "item replace entity Tester weapon.mainhand with chaossuper:snowboard"; sleep 0.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown w; shot 53t_robot_snowboard 1.2; xdotool keyup w; sleep 0.5
+say "item replace entity Tester weapon.mainhand with air"; say "tp Tester 0.5 100 -30.5 0 8"; sleep 1
 say "damage Tester 8 minecraft:fall"; sleep 1.2; say "damage Tester 8 minecraft:fall"; sleep 1.2; say "damage Tester 8 minecraft:fall"; sleep 1
 shot 53b_machine_broken_legs 1
 key F5; sleep 0.3; shot 53c_machine_parts_hud 0.5

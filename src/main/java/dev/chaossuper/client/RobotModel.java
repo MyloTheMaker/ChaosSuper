@@ -127,11 +127,79 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
 
     @Override
     public void render(MatrixStack matrices, VertexConsumer vc, int light, int overlay, int color) {
-        if (hologram) {
-            int a = (int) (MathHelper.clamp(flicker, 0.15f, 0.9f) * 255);
-            color = (a << 24) | 0x9FEFFF;
-        }
+        if (hologram && !shape) color = hologramColor();
         for (int g = 0; g < 8; g++) renderGroup(matrices, vc, light, overlay, color, g);
+    }
+
+    /** Drawing just the body's shape in one colour (for overlays like the Super aura). */
+    private boolean shape;
+
+    public void renderShape(MatrixStack matrices, VertexConsumer vc, int light, int overlay, int argb) {
+        shape = true;
+        try {
+            render(matrices, vc, light, overlay, argb);
+        } finally {
+            shape = false;
+        }
+    }
+
+    public boolean isHologram() {
+        return hologram;
+    }
+
+    /** A projection's colour this frame: flickering see-through cyan. */
+    public int hologramColor() {
+        int a = (int) (MathHelper.clamp(flicker, 0.15f, 0.9f) * 255);
+        return (a << 24) | 0x9FEFFF;
+    }
+
+    /**
+     * Strikes the same pose as a player model (for a player in a robot body, so every player animation carries over:
+     * walking, swimming, sneaking, swings, Super flight, snowboarding). The robot's head and arms hang off its body,
+     * while the player's all hang off the root, so their rotations are converted into the body's frame.
+     */
+    public void copyBipedPose(net.minecraft.client.render.entity.model.BipedEntityModel<?> b) {
+        copy(body, b.body);
+        copy(rightLeg, b.rightLeg);
+        copy(leftLeg, b.leftLeg);
+        org.joml.Quaternionf inv = new org.joml.Quaternionf().rotationZYX(b.body.roll, b.body.yaw, b.body.pitch).conjugate();
+        copyChild(head, b.head, b.body, inv);
+        copyChild(rightArm, b.rightArm, b.body, inv);
+        copyChild(leftArm, b.leftArm, b.body, inv);
+        rightFore.resetTransform();
+        leftFore.resetTransform();
+        rightShin.resetTransform();
+        leftShin.resetTransform();
+    }
+
+    private static void copy(ModelPart robot, ModelPart player) {
+        var rd = robot.getDefaultTransform();
+        var pd = player.getDefaultTransform();
+        robot.pitch = player.pitch;
+        robot.yaw = player.yaw;
+        robot.roll = player.roll;
+        robot.pivotX = rd.pivotX + (player.pivotX - pd.pivotX);
+        robot.pivotY = rd.pivotY + (player.pivotY - pd.pivotY);
+        robot.pivotZ = rd.pivotZ + (player.pivotZ - pd.pivotZ);
+    }
+
+    private static void copyChild(ModelPart robot, ModelPart player, ModelPart playerBody, org.joml.Quaternionf bodyInv) {
+        org.joml.Quaternionf q = new org.joml.Quaternionf(bodyInv).mul(new org.joml.Quaternionf().rotationZYX(player.roll, player.yaw, player.pitch));
+        org.joml.Vector3f e = q.getEulerAnglesZYX(new org.joml.Vector3f());
+        robot.pitch = e.x;
+        robot.yaw = e.y;
+        robot.roll = e.z;
+        var rd = robot.getDefaultTransform();
+        var pd = player.getDefaultTransform();
+        var bd = playerBody.getDefaultTransform();
+        org.joml.Vector3f shift = new org.joml.Vector3f(
+            (player.pivotX - pd.pivotX) - (playerBody.pivotX - bd.pivotX),
+            (player.pivotY - pd.pivotY) - (playerBody.pivotY - bd.pivotY),
+            (player.pivotZ - pd.pivotZ) - (playerBody.pivotZ - bd.pivotZ));
+        bodyInv.transform(shift);
+        robot.pivotX = rd.pivotX + shift.x;
+        robot.pivotY = rd.pivotY + shift.y;
+        robot.pivotZ = rd.pivotZ + shift.z;
     }
 
     public void renderGroup(MatrixStack matrices, VertexConsumer vc, int light, int overlay, int color, int group) {
@@ -146,7 +214,12 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
                 any |= show;
             }
             if (!any) continue;
-            int c = hologram ? 0xFFFFFF : design.colors[group];
+            int c = hologram || shape ? 0xFFFFFF : design.colors[group];
+            if (shape) {
+                root.render(matrices, vc, light, overlay, color);
+                done++;
+                continue;
+            }
             if (tier == 1) c = shade(c, 0.7f);
             if (tier == 2) c = shade(c, 0.35f);
             int tint = ColorHelper.Argb.mixColor(color, 0xFF000000 | c);

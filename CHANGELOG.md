@@ -3,6 +3,22 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.13] - 2026-12-15
+
+### Changed
+- **Robot bodies move like players.** A player's robot body is now posed from their player model, so it does every
+  player animation: walking, sneaking, swimming, swinging, Super flight and boosts, snowboard tricks. The snowboard,
+  held items and the emerald swirl draw on robots too.
+- **The Super aura works on robot bodies**: the form's tint, the energy aura and Dark Super's smoky shell all wrap
+  the robot.
+- **Machine minds are Copycats.** Uploading at a Data Core switches you to the Copycat personality, and it stays
+  that way while you're a machine.
+- A robot design that wears a Minecraft skin now shows that skin on the player who's in it.
+- Armour and capes aren't drawn on robot bodies (armour still protects).
+
+### Fixed
+- Custom parts (imported or bundled) now show as holograms on projections. Before, they didn't draw at all.
+
 ## [1.9.12] - 2026-12-15
 
 ### Added

@@ -661,3 +661,5 @@ L.update({
     "hud.chaossuper.projection.fading": "Signal fading: %s until you're torn back",
     "hud.chaossuper.projection.recovering": "Signal recovering: %s",
 })
+
+L.update({"message.chaossuper.machine.copycat": "A machine mind has no personality of its own: you're a Copycat now. Scan others to borrow theirs."})
