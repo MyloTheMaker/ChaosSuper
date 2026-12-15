@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "chaossuper:emerald_altar",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 60,
+    "separation": 26,
+    "salt": 33441207
+  }
+}

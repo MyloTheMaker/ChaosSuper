@@ -29,7 +29,8 @@ import net.minecraft.world.World;
  * compass tells you, and the next use finds a fresh one.
  */
 public class ZoneCompassItem extends Item {
-    private static final String[] MODES = {"any", "emerald_shrine", "green_hill_outpost", "snowy_lodge"};
+    private static final String[] MODES = {"any", "emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode",
+        "emerald_tower", "master_emerald_altar"};
 
     public ZoneCompassItem(Settings settings) {
         super(settings);

@@ -103,12 +103,12 @@ adv("warp_ring", f"{NS}:root", f"{NS}:warp_ring", "Ring Warp", "Link two Warp Ri
 adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Ride a snowboard.",
     {"ride": {"trigger": "minecraft:started_riding", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                                  "predicate": {"vehicle": {"type": f"{NS}:snowboard"}}}]}}})
-adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find an Emerald Shrine, a Green Hill Outpost or a Snowy Lodge.",
+adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find any of ChaosSuper's zones.",
     {s: {"trigger": "minecraft:location", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                       "predicate": {"location": {"structures": f"{NS}:{s}"}}}]}}
-     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge")})
+     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar")})
 w(f"{D}/advancement/structure.json", {**json.load(open(f"{D}/advancement/structure.json")),
-                                       "requirements": [["emerald_shrine", "green_hill_outpost", "snowy_lodge"]]})
+                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar"))]})
 
 # ------------------------------------------------------------------ structures (the .nbt templates come from tools/gen_structures.py)
 WG = f"{D}/worldgen"
@@ -121,18 +121,45 @@ STRUCTS = {
     "snowy_lodge": (["minecraft:snowy_slopes", "minecraft:snowy_plains", "minecraft:grove", "minecraft:snowy_taiga",
                      "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:ice_spikes"], 40, 16, 99012377, "beard_thin"),
 }
+# emerald structures: (biomes, spacing, separation, salt, terrain, pool elements [(template, weight)], extra structure fields)
+OVERWORLD_LAND = ["#minecraft:is_forest", "#minecraft:is_jungle", "#minecraft:is_taiga", "minecraft:plains", "minecraft:meadow",
+                  "minecraft:sunflower_plains", "#minecraft:is_savanna", "minecraft:cherry_grove"]
+MORE = {
+    "emerald_altar": (OVERWORLD_LAND, 60, 26, 33441207, "beard_thin", [(f"emerald_altar_{c}", 1) for c in COLORS], {}),
+    "emerald_geode": (["#minecraft:is_overworld"], 34, 14, 88012741, "none", [("emerald_geode", 1)],
+                      {"step": "underground_structures", "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -48},
+                                                                          "max_inclusive": {"absolute": 4}}}),
+    "emerald_tower": (["#minecraft:is_savanna", "#minecraft:is_badlands", "minecraft:desert", "minecraft:plains", "minecraft:windswept_hills",
+                       "minecraft:stony_shore"], 48, 20, 12093377, "beard_thin", [("emerald_tower_fake", 2), ("emerald_tower_real", 1)], {}),
+    "master_emerald_altar": (["#minecraft:is_jungle", "minecraft:windswept_hills", "minecraft:windswept_forest", "minecraft:meadow",
+                              "minecraft:stony_peaks", "minecraft:cherry_grove"], 120, 60, 70700777, "beard_box",
+                             [("master_emerald_altar", 1)], {}),
+}
 for name, (biomes, spacing, sep, salt, terrain) in STRUCTS.items():
+    MORE[name] = (biomes, spacing, sep, salt, terrain, [(name, 1)], {})
+for name, (biomes, spacing, sep, salt, terrain, elements, extra) in MORE.items():
     w(f"{D}/tags/worldgen/biome/has_structure/{name}.json", {"replace": False, "values": biomes})
-    w(f"{WG}/structure/{name}.json", {
+    st = {
         "type": "minecraft:jigsaw", "biomes": f"#{NS}:has_structure/{name}", "step": "surface_structures",
         "terrain_adaptation": terrain, "spawn_overrides": {},
         "start_pool": f"{NS}:{name}/start", "size": 1, "start_height": {"absolute": 0},
-        "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
+        "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False}
+    if "start_height" in extra:
+        st.pop("project_start_to_heightmap")
+    st.update(extra)
+    w(f"{WG}/structure/{name}.json", st)
     w(f"{WG}/template_pool/{name}/start.json", {"fallback": "minecraft:empty", "elements": [
-        {"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": f"{NS}:{name}",
-                                  "projection": "rigid", "processors": "minecraft:empty"}}]})
+        {"weight": wt, "element": {"element_type": "minecraft:single_pool_element", "location": f"{NS}:{tpl}",
+                                   "projection": "rigid", "processors": "minecraft:empty"}} for tpl, wt in elements]})
     w(f"{WG}/structure_set/{name}.json", {"structures": [{"structure": f"{NS}:{name}", "weight": 1}],
                                           "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": sep, "salt": salt}})
+w(f"{D}/tags/worldgen/structure/zones.json", {"replace": False, "values": [f"{NS}:{n}" for n in MORE]})
+L.update({
+    "zone.chaossuper.emerald_altar": "Hidden Palace Altar",
+    "zone.chaossuper.emerald_geode": "Chaos Crystal Geode",
+    "zone.chaossuper.emerald_tower": "Ruined Emerald Tower",
+    "zone.chaossuper.master_emerald_altar": "Angel Island Altar",
+})
 
 # chest loot
 def entry(item, weight, lo=1, hi=1):
@@ -156,6 +183,11 @@ w(f"{D}/loot_table/chests/green_hill_outpost.json", {"type": "minecraft:chest", 
         entry(f"{NS}:life_monitor", 1), entry(f"{NS}:yellow_spring", 4, 1, 3), entry(f"{NS}:dash_panel", 4, 1, 3), entry(f"{NS}:chaos_shard", 3, 1, 2),
         entry(f"{NS}:star_post", 2), entry("minecraft:apple", 6, 1, 4), entry(f"{NS}:chili_dog", 6, 1, 3),
         entry(f"{NS}:emerald_radar", 1)]}]})
+w(f"{D}/loot_table/chests/emerald_geode.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": 1, "entries": [entry(f"{NS}:{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 40}]},
+    {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 5}, "entries": [
+        entry(f"{NS}:chaos_shard", 10, 2, 6), entry(f"{NS}:chaos_crystal_block", 4, 1, 3), entry("minecraft:amethyst_shard", 6, 2, 8),
+        entry(f"{NS}:ring", 6, 5, 15), entry(f"{NS}:emerald_radar", 1)]}]})
 w(f"{D}/loot_table/chests/snowy_lodge.json", {"type": "minecraft:chest", "pools": [
     {"rolls": 1, "entries": [entry(f"{NS}:snowboard", 1)]},
     {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 5}, "entries": [
@@ -293,7 +325,7 @@ L.update({
     "direction.chaossuper.w": "west", "direction.chaossuper.nw": "northwest",
 })
 # put one in each zone's chest, so finding one zone leads you to the next
-for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge"):
+for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode"):
     path = f"{D}/loot_table/chests/{z}.json"
     t = json.load(open(path))
     t["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:zone_compass", "weight": 1},

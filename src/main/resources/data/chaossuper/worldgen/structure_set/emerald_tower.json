@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "chaossuper:emerald_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 20,
+    "salt": 12093377
+  }
+}

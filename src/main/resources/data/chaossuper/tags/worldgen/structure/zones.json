@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "chaossuper:emerald_altar",
+    "chaossuper:emerald_geode",
+    "chaossuper:emerald_tower",
+    "chaossuper:master_emerald_altar",
+    "chaossuper:emerald_shrine",
+    "chaossuper:green_hill_outpost",
+    "chaossuper:snowy_lodge"
+  ]
+}

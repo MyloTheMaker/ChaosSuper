@@ -296,25 +296,7 @@ def tool(name, head):
             pp[x, y] = (230, 255, 250, 255)
     img.save(f"{ITEM}/{name}.png")
 
-# sword: its own shape (blade, guard, grip)
-sw = Image.new("RGBA", (16, 16))
-blade = []
-for t in range(10):
-    blade += [(5 + t, 10 - t), (6 + t, 10 - t), (5 + t, 9 - t)]
-shade_mask(sw, blade, CRYSTAL)
-shade_mask(sw, [(2, 9), (3, 10), (4, 11), (5, 12), (6, 13), (3, 9), (6, 12)], (230, 190, 60, 255))
-shade_mask(sw, [(3, 12), (2, 13), (4, 12), (3, 13)], WOOD)
-shade_mask(sw, [(1, 14), (0, 15), (1, 15), (0, 14)], CRYSTAL)
-sw.save(f"{ITEM}/chaos_shard_sword.png")
-
-pick_head = [(4, 1), (5, 1), (6, 1), (7, 1), (8, 2), (9, 2), (10, 3), (11, 4), (12, 5), (13, 6), (13, 7), (14, 8), (14, 9), (14, 10),
-             (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 3), (9, 3), (10, 4), (11, 5), (12, 6), (12, 7), (13, 8), (13, 9), (13, 10)]
-tool("chaos_shard_pickaxe", pick_head)
-axe_head = [(x, y) for x in range(7, 14) for y in range(1, 8) if 2 <= x - y <= 10 and not (x >= 12 and y >= 5)]
-tool("chaos_shard_axe", axe_head)
-shovel_head = [(x, y) for x in range(9, 16) for y in range(0, 7) if abs(x - 12) + abs(y - 3) <= 3]
-tool("chaos_shard_shovel", shovel_head)
-tool("chaos_shard_hoe", [(7, 1), (8, 1), (9, 1), (10, 1), (11, 1), (11, 2), (12, 2), (12, 3), (8, 2), (9, 2), (10, 2), (7, 2)])
+# (the Chaos Shard tools and armor are recoloured netherite, made at build time: see build.gradle)
 
 # armor icons from row spans
 def spans(rows):
@@ -335,7 +317,7 @@ ARMOR_ICONS = {
     "boots": {7: [(2, 5), (10, 13)], 8: [(2, 5), (10, 13)], 9: [(2, 5), (10, 13)], 10: [(1, 5), (10, 14)], 11: [(1, 5), (10, 14)],
               12: [(1, 5), (10, 14)]},
 }
-for piece, rows in ARMOR_ICONS.items():
+for piece, rows in {}.items():
     img = Image.new("RGBA", (16, 16))
     shade_mask(img, spans(rows), CRYSTAL)
     pp = img.load()
@@ -452,8 +434,6 @@ def armor_layer(regions, colour, name, extra=None):
         extra(pp)
     im.save(f"{ARM}/{name}.png")
 HEAD, BODY, ARMS, LEGS = (0, 0, 32, 16), (16, 16, 40, 32), (40, 16, 56, 32), (0, 16, 16, 32)
-armor_layer([HEAD, BODY, ARMS, LEGS], CRYSTAL, "chaos_shard_layer_1")
-armor_layer([BODY, LEGS], shade(CRYSTAL, 0.85), "chaos_shard_layer_2")
 # Air Shoes: only the bottom of the legs is drawn (the shoe), the rest stays clear
 im = Image.new("RGBA", (64, 32))
 pp = im.load()

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "chaossuper:emerald_geode",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 14,
+    "salt": 88012741
+  }
+}

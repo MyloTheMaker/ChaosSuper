@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_savanna",
+    "#minecraft:is_badlands",
+    "minecraft:desert",
+    "minecraft:plains",
+    "minecraft:windswept_hills",
+    "minecraft:stony_shore"
+  ]
+}

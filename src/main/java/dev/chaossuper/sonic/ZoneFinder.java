@@ -36,7 +36,8 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 public final class ZoneFinder {
     private ZoneFinder() {}
 
-    public static final String[] ZONES = {"emerald_shrine", "green_hill_outpost", "snowy_lodge"};
+    public static final String[] ZONES = {"emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode",
+        "emerald_tower", "master_emerald_altar"};
 
     public record Found(String zone, BlockPos pos, ChunkPos start) {}
 
@@ -79,11 +80,19 @@ public final class ZoneFinder {
         });
     }
 
+    /** A zone is looted once its chest is opened or broken, its pedestal's emerald is taken or its Master Emerald is mined. */
     private static void markIfZoneChest(ServerWorld w, BlockPos pos) {
         BlockEntity be = w.getBlockEntity(pos);
-        if (!(be instanceof LootableContainerBlockEntity chest)) return;
-        RegistryKey<?> table = chest.getLootTable();
-        if (table == null || !table.getValue().getNamespace().equals(ChaosSuper.MOD_ID)) return;
+        boolean prize;
+        if (be instanceof LootableContainerBlockEntity chest) {
+            RegistryKey<?> table = chest.getLootTable();
+            prize = table != null && table.getValue().getNamespace().equals(ChaosSuper.MOD_ID);
+        } else if (be instanceof dev.chaossuper.block.EmeraldPedestalBlockEntity ped) {
+            prize = !ped.getStack().isEmpty();
+        } else {
+            prize = w.getBlockState(pos).isOf(dev.chaossuper.block.ModBlocks.MASTER_EMERALD);
+        }
+        if (!prize) return;
         StructureStart s = w.getStructureAccessor().getStructureContaining(pos,
             e -> e.getKey().map(k -> k.getValue().getNamespace().equals(ChaosSuper.MOD_ID)).orElse(false));
         if (s == null || !s.hasChildren()) return;

@@ -143,15 +143,20 @@ sleep 2
 say "chaossuper personality clear Tester"
 key F5; sleep 0.3
 # the structures
-say "forceload add 0 40 111 79"; sleep 6
+say "forceload add 0 40 190 111"; sleep 8
 say "place structure chaossuper:emerald_shrine 20 100 50"; say "place structure chaossuper:green_hill_outpost 50 100 50"
-say "place structure chaossuper:snowy_lodge 85 100 50"; sleep 3
+say "place structure chaossuper:snowy_lodge 85 100 50"
+say "place structure chaossuper:emerald_altar 125 100 50"; say "place structure chaossuper:emerald_tower 160 100 50"
+say "place structure chaossuper:master_emerald_altar 125 100 85"; sleep 4
 for s in emerald_shrine green_hill_outpost snowy_lodge; do say "locate structure chaossuper:$s"; done
 say "gamemode spectator Tester"; key F5; sleep 0.5
 # (the test world is superflat: structures sit on its surface at y -60)
 say "tp Tester 25.5 -50 43.5 0 45"; shot 24_emerald_shrine 7
 say "tp Tester 57.5 -50 42.5 0 45"; shot 25_green_hill_outpost 5
 say "tp Tester 88.5 -53 44.5 10 30"; shot 26_snowy_lodge 5
+say "tp Tester 132.5 -48 45.5 0 50"; shot 26b_emerald_altar 5
+say "tp Tester 164.5 -48 41.5 0 30"; shot 26c_emerald_tower 5
+say "tp Tester 135.5 -42 74.5 0 35"; shot 26d_master_emerald_altar 5
 # ---------------------------------------------------------------- effects: water blast, sonic boom, speed lines, landing impact
 say "gamemode creative Tester"; say "kill @e[type=chaossuper:motobug]"
 say "fill 0 97 45 60 97 75 minecraft:stone"; say "fill 0 98 45 60 98 75 minecraft:water"; say "fill 0 99 45 60 104 75 air"

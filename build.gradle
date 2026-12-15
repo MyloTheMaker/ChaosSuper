@@ -33,3 +33,53 @@ loom {
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
 processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Chaos Shard gear: netherite's textures, recoloured to chaos-teal at build time. They come from the Minecraft jar
+// Loom already downloaded, so no Mojang textures live in this repo.
+def chaosTexturesDir = layout.buildDirectory.dir('generated/chaosTextures')
+tasks.register('chaosTextures') {
+    outputs.dir chaosTexturesDir
+    doLast {
+        def out = chaosTexturesDir.get().asFile
+        def candidates = fileTree("${gradle.gradleUserHomeDir}/caches/fabric-loom").matching {
+            include '**/minecraft-client.jar'
+            include '**/minecraft-client-*.jar'
+        }.files.findAll { it.path.contains('1.21.1') }
+        def jar = candidates.find { f -> new java.util.zip.ZipFile(f).withCloseable { it.getEntry('assets/minecraft/textures/item/netherite_sword.png') != null } }
+        if (jar == null) throw new GradleException("chaosTextures: couldn't find the Minecraft client jar (looked at ${candidates})")
+        logger.lifecycle("chaosTextures: recolouring netherite from ${jar}")
+        def map = [:]
+        ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'helmet', 'chestplate', 'leggings', 'boots'].each {
+            map["assets/minecraft/textures/item/netherite_${it}.png"] = "assets/chaossuper/textures/item/chaos_shard_${it}.png"
+        }
+        [1, 2].each { map["assets/minecraft/textures/models/armor/netherite_layer_${it}.png"] = "assets/chaossuper/textures/models/armor/chaos_shard_layer_${it}.png" }
+        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+            map.each { src, dst ->
+                def entry = zip.getEntry(src)
+                if (entry == null) throw new GradleException("chaosTextures: ${src} is missing from ${jar}")
+                def img = javax.imageio.ImageIO.read(zip.getInputStream(entry))
+                def res = new java.awt.image.BufferedImage(img.width, img.height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+                float[] hsb = new float[3]
+                for (int y = 0; y < img.height; y++) {
+                    for (int x = 0; x < img.width; x++) {
+                        int argb = img.getRGB(x, y)
+                        int a = (argb >>> 24) & 0xFF
+                        if (a == 0) continue
+                        java.awt.Color.RGBtoHSB((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, hsb)
+                        // chaos-teal: a crystal-green hue, more colour, a lot brighter than netherite's near-black
+                        float s = Math.min(1f, hsb[1] * 0.6f + 0.42f)
+                        float b = Math.min(1f, hsb[2] * 1.5f + 0.07f)
+                        res.setRGB(x, y, (a << 24) | (java.awt.Color.HSBtoRGB(0.47f, s, b) & 0xFFFFFF))
+                    }
+                }
+                def f = new File(out, dst)
+                f.parentFile.mkdirs()
+                javax.imageio.ImageIO.write(res, 'png', f)
+            }
+        }
+    }
+}
+sourceSets.main.resources.srcDir(chaosTexturesDir)
+processResources.dependsOn 'chaosTextures'
+tasks.named('sourcesJar') { dependsOn 'chaosTextures' }

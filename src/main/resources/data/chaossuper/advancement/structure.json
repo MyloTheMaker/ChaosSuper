@@ -4,7 +4,7 @@
       "id": "chaossuper:shrine_bricks"
     },
     "title": "Zone Explorer",
-    "description": "Find an Emerald Shrine, a Green Hill Outpost or a Snowy Lodge.",
+    "description": "Find any of ChaosSuper's zones.",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
@@ -58,6 +58,70 @@
           }
         ]
       }
+    },
+    "emerald_altar": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:emerald_altar"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "emerald_geode": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:emerald_geode"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "emerald_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:emerald_tower"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "master_emerald_altar": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:master_emerald_altar"
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "parent": "chaossuper:root",
@@ -65,7 +129,11 @@
     [
       "emerald_shrine",
       "green_hill_outpost",
-      "snowy_lodge"
+      "snowy_lodge",
+      "emerald_altar",
+      "emerald_geode",
+      "emerald_tower",
+      "master_emerald_altar"
     ]
   ]
 }

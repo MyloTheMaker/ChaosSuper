@@ -42,10 +42,10 @@ public class GuideScreen extends Screen {
             + "Shovel Claws: dig stone and dirt alike, walk into walls to climb, hold jump in the air to glide. "
             + "Air Shoes: fast feet, jump in mid-air to air-dash, hold jump to hover. Inhibitor Ring: throw a Chaos Spear (costs rings). "
             + "Dummy Ring Bomb: a ring that explodes. Emerald Pouch: one slot for every gem."),
-        new Page("Chaos Shard gear", "Chaos Shard tools and armor sit between diamond and netherite. They slowly mend themselves while "
+        new Page("Chaos Shard gear", "Chaos Shard tools and armor are netherite recut with chaos energy, a little stronger than diamond. They slowly mend themselves while "
             + "you're Super. Wear the full armor set to burn rings half as fast while Super, keep your rings when you're hit, "
             + "and move a little faster."),
-        new Page("The world", "Look for Emerald Shrines, Green Hill Outposts and Snowy Lodges: a Zone Compass (or /chaossuper zone) points to the nearest one nobody has looted yet. Motobugs roll around grassy places in "
+        new Page("The world", "Look for Emerald Shrines, Green Hill Outposts, Snowy Lodges, Hidden Palace Altars (one emerald still on its pedestal), Chaos Crystal Geodes deep underground, Ruined Emerald Towers (is the emerald on top real?) and the very rare Angel Island Altar, home of a Master Emerald. A Zone Compass (or /chaossuper zone) points to the nearest one nobody has looted yet. Motobugs roll around grassy places in "
             + "the day: wreck one to free the animal inside. Break item monitors for Speed Shoes, a Shield, Invincibility or a 1-Up. "
             + "Touch a Star Post to set your checkpoint. Chili dogs make you fast."),
         new Page("Looks", "Give each form its own skin in the menu (Look > Form skins...). The Effects tab controls wind, speed lines, "

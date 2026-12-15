@@ -303,7 +303,9 @@ Each can be switched off, as can camera shake and the effect sounds.
 
 ### Chaos Shard tools and armor
 
-A full set of tools and armor crafted from Chaos Shards, between diamond and netherite. They **mend themselves while
+A full set of tools and armor crafted from Chaos Shards: netherite, recoloured chaos-teal, between diamond and
+netherite in strength. (The textures are made from the game's netherite textures when the mod is built, so none of
+Mojang's textures are stored in the repo.) They **mend themselves while
 you're Super**. Wearing the **full armor set** means:
 
 - Super burns rings half as fast (`gear.chaosArmorDrainMultiplier`).
@@ -317,7 +319,8 @@ Outpost or Snowy Lodge that **hasn't been looted yet**:
 
 - Use it to search; the needle swings there, and you're told how far away it is and in which direction.
 - Sneak-use to choose what to look for: any zone, or one kind.
-- A zone counts as looted once someone opens or breaks its chest. The world remembers that, so the compass moves on,
+- A zone counts as looted once someone opens or breaks its chest, takes the emerald off its pedestal, or mines its
+  Master Emerald. The world remembers that, so the compass moves on,
   and tells you when the zone you were heading to has been cleared.
 - `/chaossuper zone` does the same search.
 - Every zone's chest may hold another compass.
@@ -375,7 +378,16 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
 - **Snowy Lodge** (snowy slopes, plains, groves, taigas and peaks): a spruce cabin. A snowboard waits by the door and
   another is in the chest.
 
-All three are rare (one per 40 to 56 chunks at most) and can be found with `/locate structure chaossuper:<name>`.
+- **Hidden Palace Altar** (forests, jungles, taigas, plains, meadows, savannas, cherry groves): a round shrine with seven
+  pedestals for the seven emeralds. One still holds its Chaos Emerald, a random colour each time.
+- **Chaos Crystal Geode** (deep underground, anywhere in the Overworld): a hollow geode of Chaos Crystal and chaos ore,
+  with an empty pedestal at its heart and a chest of shards that may hold an emerald.
+- **Ruined Emerald Tower** (savannas, badlands, deserts, plains, windswept hills): climb the ladder to the emerald on
+  top. It's a Fake two times in three.
+- **Angel Island Altar** (very rare: jungles, windswept hills and forests, meadows, stony peaks, cherry groves): a
+  stepped temple with the **Master Emerald** on top and seven empty pedestals around it.
+
+They're all rare and can be found with the Zone Compass, `/chaossuper zone` or `/locate structure chaossuper:<name>`.
 
 ## Blocks
 
