@@ -61,8 +61,8 @@ public class PouchScreen extends HandledScreen<PouchScreenHandler> {
         int ty = py + 5;
         ctx.drawTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.pouch.inside", in.size(), PouchScreenHandler.SIZE), px + 5, ty, 0xFFE0E0E0);
         ty += 12;
-        ty = row(ctx, in, px, ty, Text.translatable("set.chaossuper.chaos"), c -> ModItems.SETS.get(GemSet.CHAOS).get(c), GemItem.Kind.CHAOS, GemSet.CHAOS);
-        ty = row(ctx, in, px, ty, Text.translatable("set.chaossuper.dark"), c -> ModItems.SETS.get(GemSet.DARK).get(c), GemItem.Kind.CHAOS, GemSet.DARK);
+        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.chaos"), c -> ModItems.SETS.get(GemSet.CHAOS).get(c), GemItem.Kind.CHAOS, GemSet.CHAOS);
+        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.dark"), c -> ModItems.SETS.get(GemSet.DARK).get(c), GemItem.Kind.CHAOS, GemSet.DARK);
         ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.sol"), c -> ModItems.SOL.get(c), GemItem.Kind.SOL, null);
         ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.time"), c -> ModItems.TIME_STONES.get(c), GemItem.Kind.TIME, null);
         // the one-offs: Fractured Emeralds, the Master Emerald, the Phantom Ruby
@@ -103,12 +103,16 @@ public class PouchScreen extends HandledScreen<PouchScreenHandler> {
         ctx.getMatrices().scale(0.75f, 0.75f, 1f);
         ctx.drawItem(found != null ? found : new ItemStack(item), 0, 0);
         ctx.getMatrices().pop();
-        if (found == null) ctx.fill(ix, iy, ix + 12, iy + 12, 0xC0101018);
+        // overlays go above the item (items draw well forward in z)
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(0, 0, 300);
+        if (found == null) ctx.fill(ix, iy, ix + 12, iy + 12, 0xC8101018);
         else if (Charge.burnedOut(found)) ctx.fill(ix, iy, ix + 12, iy + 12, 0x90800000);
         else if (Charge.chargeable(found) && Charge.spent(found) > 0) {
             float left = Charge.left(found);
             ctx.fill(ix, iy + 12, ix + Math.max(1, Math.round(12 * left)), iy + 13, 0xFF000000 | Charge.barColor(found));
         }
+        ctx.getMatrices().pop();
     }
 
     private static ItemStack find(List<ItemStack> in, java.util.function.Predicate<ItemStack> test) {
