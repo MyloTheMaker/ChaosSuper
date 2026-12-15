@@ -66,6 +66,11 @@ public class WindParticle extends SpriteBillboardParticle {
         vc.vertex(hx + sx, hy + sy, hz + sz).texture(u1, v0).color(red, green, blue, alpha).light(light);
         vc.vertex(tx + sx, ty + sy, tz + sz).texture(u0, v0).color(red, green, blue, alpha).light(light);
         vc.vertex(tx - sx, ty - sy, tz - sz).texture(u0, v1).color(red, green, blue, alpha).light(light);
+        // and the back face, so it never gets culled
+        vc.vertex(tx - sx, ty - sy, tz - sz).texture(u0, v1).color(red, green, blue, alpha).light(light);
+        vc.vertex(tx + sx, ty + sy, tz + sz).texture(u0, v0).color(red, green, blue, alpha).light(light);
+        vc.vertex(hx + sx, hy + sy, hz + sz).texture(u1, v0).color(red, green, blue, alpha).light(light);
+        vc.vertex(hx - sx, hy - sy, hz - sz).texture(u1, v1).color(red, green, blue, alpha).light(light);
     }
 
     public void pick(net.minecraft.client.particle.SpriteProvider sprites) {

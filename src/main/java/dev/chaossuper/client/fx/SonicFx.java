@@ -153,10 +153,10 @@ public final class SonicFx {
         MinecraftClient mc = MinecraftClient.getInstance();
         Vec3d n = v.normalize();
         // just ahead, so they burst through it
-        Vec3d at = p.getPos().add(0, p.getHeight() * 0.5, 0).add(v.multiply(2.5));
-        Particle ring = add(mc, ModParticles.SHOCKWAVE, at.x, at.y, at.z, n.x * 3.2, n.y * 3.2, n.z * 3.2);
+        Vec3d at = p.getPos().add(0, p.getHeight() * 0.5, 0).add(v.multiply(1.2));
+        Particle ring = add(mc, ModParticles.SHOCKWAVE, at.x, at.y, at.z, n.x * 4.5, n.y * 4.5, n.z * 4.5);
         if (ring != null) ring.setColor(0.9f, 0.95f, 1f);
-        Particle ring2 = add(mc, ModParticles.SHOCKWAVE, at.x - n.x, at.y - n.y, at.z - n.z, n.x * 2.0, n.y * 2.0, n.z * 2.0);
+        Particle ring2 = add(mc, ModParticles.SHOCKWAVE, at.x - n.x, at.y - n.y, at.z - n.z, n.x * 2.8, n.y * 2.8, n.z * 2.8);
         if (ring2 != null) ring2.setColor(1f, 1f, 1f);
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
