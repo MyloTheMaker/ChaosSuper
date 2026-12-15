@@ -65,7 +65,62 @@ public final class ModItems {
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f).build())));
     public static final Item MOTOBUG_SPAWN_EGG = add("motobug_spawn_egg",
         new net.minecraft.item.SpawnEggItem(dev.chaossuper.sonic.Sonic.MOTOBUG, 0xD02424, 0x2A3FA8, new Item.Settings()));
+    // ---- Sonic gear
+    public static final Item PIKO_PIKO_HAMMER = add("piko_piko_hammer", new dev.chaossuper.gear.PikoHammerItem(new Item.Settings().maxDamage(1200)
+        .rarity(Rarity.RARE)));
+    public static final Item SHOVEL_CLAWS = add("shovel_claws", new net.minecraft.item.MiningToolItem(dev.chaossuper.gear.GearMaterials.CLAWS,
+        net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.BLOCK, ChaosSuper.id("mineable/claws")),
+        new Item.Settings().rarity(Rarity.RARE).attributeModifiers(net.minecraft.item.MiningToolItem.createAttributeModifiers(
+            dev.chaossuper.gear.GearMaterials.CLAWS, 4f, -2.0f))) {
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.text.Text> tooltip,
+                                  net.minecraft.item.tooltip.TooltipType type) {
+            tooltip.add(net.minecraft.text.Text.translatable("tooltip.chaossuper.shovel_claws").formatted(net.minecraft.util.Formatting.GRAY));
+        }
+    });
+    public static final Item AIR_SHOES = add("air_shoes", new net.minecraft.item.ArmorItem(dev.chaossuper.gear.GearMaterials.AIR_SHOES,
+        net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(net.minecraft.item.ArmorItem.Type.BOOTS.getMaxDamage(25)).rarity(Rarity.RARE)) {
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.text.Text> tooltip,
+                                  net.minecraft.item.tooltip.TooltipType type) {
+            tooltip.add(net.minecraft.text.Text.translatable("tooltip.chaossuper.air_shoes").formatted(net.minecraft.util.Formatting.GRAY));
+        }
+    });
+    public static final Item DUMMY_RING_BOMB = add("dummy_ring_bomb", new dev.chaossuper.gear.DummyRingBombItem(new Item.Settings().maxCount(16)));
+    public static final Item INHIBITOR_RING = add("inhibitor_ring", new dev.chaossuper.gear.InhibitorRingItem(new Item.Settings().maxCount(1)
+        .rarity(Rarity.RARE)));
+    public static final Item CHAOS_SWORD = add("chaos_shard_sword", new net.minecraft.item.SwordItem(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS,
+        new Item.Settings().attributeModifiers(net.minecraft.item.SwordItem.createAttributeModifiers(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS, 3, -2.4f))));
+    public static final Item CHAOS_PICKAXE = add("chaos_shard_pickaxe", new net.minecraft.item.PickaxeItem(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS,
+        new Item.Settings().attributeModifiers(net.minecraft.item.MiningToolItem.createAttributeModifiers(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS, 1f, -2.8f))));
+    public static final Item CHAOS_AXE = add("chaos_shard_axe", new net.minecraft.item.AxeItem(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS,
+        new Item.Settings().attributeModifiers(net.minecraft.item.MiningToolItem.createAttributeModifiers(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS, 5f, -3f))));
+    public static final Item CHAOS_SHOVEL = add("chaos_shard_shovel", new net.minecraft.item.ShovelItem(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS,
+        new Item.Settings().attributeModifiers(net.minecraft.item.MiningToolItem.createAttributeModifiers(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS, 1.5f, -3f))));
+    public static final Item CHAOS_HOE = add("chaos_shard_hoe", new net.minecraft.item.HoeItem(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS,
+        new Item.Settings().attributeModifiers(net.minecraft.item.MiningToolItem.createAttributeModifiers(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS, -3f, 0f))));
+    public static final Item CHAOS_HELMET = add("chaos_shard_helmet", chaosArmor(net.minecraft.item.ArmorItem.Type.HELMET));
+    public static final Item CHAOS_CHESTPLATE = add("chaos_shard_chestplate", chaosArmor(net.minecraft.item.ArmorItem.Type.CHESTPLATE));
+    public static final Item CHAOS_LEGGINGS = add("chaos_shard_leggings", chaosArmor(net.minecraft.item.ArmorItem.Type.LEGGINGS));
+    public static final Item CHAOS_BOOTS = add("chaos_shard_boots", chaosArmor(net.minecraft.item.ArmorItem.Type.BOOTS));
+    // ---- quality of life
+    public static final Item EMERALD_POUCH = add("emerald_pouch", new dev.chaossuper.gear.EmeraldPouchItem(new Item.Settings().maxCount(1)
+        .rarity(Rarity.UNCOMMON)));
+    public static final Item ZONE_COMPASS = add("zone_compass", new dev.chaossuper.sonic.ZoneCompassItem(new Item.Settings().maxCount(1)
+        .rarity(Rarity.UNCOMMON)));
+    public static final Item SONIC_GUIDE = add("chaossuper_guide", new dev.chaossuper.gear.GuideBookItem(new Item.Settings().maxCount(1)));
     public static final Item MASTER_EMERALD = add("master_emerald", new MasterEmeraldItem(ModBlocks.MASTER_EMERALD, gem(Rarity.EPIC)));
+
+    private static Item chaosArmor(net.minecraft.item.ArmorItem.Type type) {
+        return new net.minecraft.item.ArmorItem(dev.chaossuper.gear.GearMaterials.CHAOS_ARMOR, type,
+            new Item.Settings().maxDamage(type.getMaxDamage(35))) {
+            @Override
+            public void appendTooltip(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.text.Text> tooltip,
+                                      net.minecraft.item.tooltip.TooltipType t) {
+                tooltip.add(net.minecraft.text.Text.translatable("tooltip.chaossuper.chaos_armor").formatted(net.minecraft.util.Formatting.DARK_AQUA));
+            }
+        };
+    }
 
     private static Item add(String name, Item item) {
         Registry.register(Registries.ITEM, ChaosSuper.id(name), item);

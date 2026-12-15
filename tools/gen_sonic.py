@@ -199,5 +199,106 @@ L.update({
 for name, tex in (("wind", ["wind"]), ("spray", [f"spray_{i}" for i in range(4)]), ("mist", ["mist_0", "mist_1"]), ("shockwave", ["shockwave"])):
     w(f"{A}/particles/{name}.json", {"textures": [f"{NS}:{t}" for t in tex]})
 
+# ------------------------------------------------------------------ Sonic gear, Chaos Shard gear, QoL
+for n in ("chaos_shard_sword", "chaos_shard_pickaxe", "chaos_shard_axe", "chaos_shard_shovel", "chaos_shard_hoe", "piko_piko_hammer", "shovel_claws"):
+    item_model(n, {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/{n}"}})
+for n in ("chaos_shard_helmet", "chaos_shard_chestplate", "chaos_shard_leggings", "chaos_shard_boots", "air_shoes", "inhibitor_ring",
+          "dummy_ring_bomb", "emerald_pouch", "chaossuper_guide"):
+    item_flat(n)
+S = f"{NS}:chaos_shard"
+shaped("chaos_shard_sword", ["S", "S", "I"], {"S": S, "I": "minecraft:stick"}, f"{NS}:chaos_shard_sword")
+shaped("chaos_shard_pickaxe", ["SSS", " I ", " I "], {"S": S, "I": "minecraft:stick"}, f"{NS}:chaos_shard_pickaxe")
+shaped("chaos_shard_axe", ["SS", "SI", " I"], {"S": S, "I": "minecraft:stick"}, f"{NS}:chaos_shard_axe")
+shaped("chaos_shard_shovel", ["S", "I", "I"], {"S": S, "I": "minecraft:stick"}, f"{NS}:chaos_shard_shovel")
+shaped("chaos_shard_hoe", ["SS", " I", " I"], {"S": S, "I": "minecraft:stick"}, f"{NS}:chaos_shard_hoe")
+shaped("chaos_shard_helmet", ["SSS", "S S"], {"S": S}, f"{NS}:chaos_shard_helmet")
+shaped("chaos_shard_chestplate", ["S S", "SSS", "SSS"], {"S": S}, f"{NS}:chaos_shard_chestplate")
+shaped("chaos_shard_leggings", ["SSS", "S S", "S S"], {"S": S}, f"{NS}:chaos_shard_leggings")
+shaped("chaos_shard_boots", ["S S", "S S"], {"S": S}, f"{NS}:chaos_shard_boots")
+shaped("piko_piko_hammer", ["RBR", "RBR", " I "], {"R": "minecraft:red_wool", "B": "minecraft:iron_block", "I": "minecraft:stick"},
+       f"{NS}:piko_piko_hammer")
+shaped("shovel_claws", ["I I", "WSW", " W "], {"I": "minecraft:iron_ingot", "W": "minecraft:white_wool", "S": S}, f"{NS}:shovel_claws")
+shaped("air_shoes", ["R R", "WSW", "B B"], {"R": "minecraft:red_dye", "W": "minecraft:white_wool", "S": S, "B": "minecraft:blaze_powder"},
+       f"{NS}:air_shoes")
+shaped("inhibitor_ring", [" G ", "GSG", " G "], {"G": "minecraft:gold_ingot", "S": S}, f"{NS}:inhibitor_ring")
+shapeless("dummy_ring_bomb", [f"{NS}:ring", "minecraft:gunpowder", "minecraft:gold_nugget"], f"{NS}:dummy_ring_bomb", 2)
+shaped("emerald_pouch", [" S ", "L L", " L "], {"S": "minecraft:string", "L": "minecraft:leather"}, f"{NS}:emerald_pouch")
+shapeless("chaossuper_guide", ["minecraft:book", f"{NS}:ring"], f"{NS}:chaossuper_guide")
+for tag, items in {"swords": ["chaos_shard_sword"], "pickaxes": ["chaos_shard_pickaxe"], "axes": ["chaos_shard_axe"],
+                   "shovels": ["chaos_shard_shovel"], "hoes": ["chaos_shard_hoe"], "head_armor": ["chaos_shard_helmet"],
+                   "chest_armor": ["chaos_shard_chestplate"], "leg_armor": ["chaos_shard_leggings"],
+                   "foot_armor": ["chaos_shard_boots", "air_shoes"],
+                   "enchantable/durability": ["piko_piko_hammer", "shovel_claws"], "enchantable/mining": ["shovel_claws"],
+                   "enchantable/weapon": ["piko_piko_hammer"]}.items():
+    w(f"{D.replace('/chaossuper', '/minecraft')}/tags/item/{tag}.json", {"replace": False, "values": [f"{NS}:{i}" for i in items]})
+w(f"{D}/tags/block/mineable/claws.json", {"replace": False, "values": ["#minecraft:mineable/pickaxe", "#minecraft:mineable/shovel"]})
+L.update({
+    "item.chaossuper.piko_piko_hammer": "Piko Piko Hammer",
+    "item.chaossuper.shovel_claws": "Shovel Claws",
+    "item.chaossuper.air_shoes": "Air Shoes",
+    "item.chaossuper.inhibitor_ring": "Inhibitor Ring",
+    "item.chaossuper.dummy_ring_bomb": "Dummy Ring Bomb",
+    "entity.chaossuper.dummy_ring_bomb": "Dummy Ring Bomb",
+    "item.chaossuper.chaos_shard_sword": "Chaos Shard Sword",
+    "item.chaossuper.chaos_shard_pickaxe": "Chaos Shard Pickaxe",
+    "item.chaossuper.chaos_shard_axe": "Chaos Shard Axe",
+    "item.chaossuper.chaos_shard_shovel": "Chaos Shard Shovel",
+    "item.chaossuper.chaos_shard_hoe": "Chaos Shard Hoe",
+    "item.chaossuper.chaos_shard_helmet": "Chaos Shard Helmet",
+    "item.chaossuper.chaos_shard_chestplate": "Chaos Shard Chestplate",
+    "item.chaossuper.chaos_shard_leggings": "Chaos Shard Leggings",
+    "item.chaossuper.chaos_shard_boots": "Chaos Shard Boots",
+    "item.chaossuper.emerald_pouch": "Emerald Pouch",
+    "item.chaossuper.chaossuper_guide": "ChaosSuper Field Guide",
+    "tooltip.chaossuper.piko_piko_hammer": "Hold use, then let go: ground slam. Sneak as you let go: Hammer Jump.",
+    "tooltip.chaossuper.shovel_claws": "Digs stone and dirt alike. Walk into a wall to climb; hold jump in the air to glide.",
+    "tooltip.chaossuper.air_shoes": "Fast feet. Jump in mid-air to air-dash; hold jump to hover. No fall damage.",
+    "tooltip.chaossuper.inhibitor_ring": "Use: Chaos Spear (%s rings; free and twice as strong while Super).",
+    "tooltip.chaossuper.dummy_ring_bomb": "Looks just like a ring. Throw it.",
+    "tooltip.chaossuper.chaos_armor": "Full set: Super burns rings half as fast, rings don't scatter when you're hit, a little speed. Mends while you're Super.",
+    "tooltip.chaossuper.emerald_pouch": "%s / %s gems. Use: gather your gems. Sneak-use: empty it. Gems inside still count.",
+    "message.chaossuper.pouch": "Pouched %s gem(s) (%s inside)",
+    "message.chaossuper.chaos_spear.rings": "A Chaos Spear needs %s rings",
+})
+adv("piko_hammer", f"{NS}:root", f"{NS}:piko_piko_hammer", "Hammer Time", "Get Amy's Piko Piko Hammer.",
+    {"get": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"{NS}:piko_piko_hammer"}]}}})
+adv("chaos_armor", f"{NS}:root", f"{NS}:chaos_shard_chestplate", "Crystal Clear", "Wear a full set of Chaos Shard armor.",
+    {"wear": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"{NS}:{p}"} for p in
+                                                                                     ("chaos_shard_helmet", "chaos_shard_chestplate",
+                                                                                      "chaos_shard_leggings", "chaos_shard_boots")]}}})
+
+# ------------------------------------------------------------------ the Zone Compass (the vanilla compass needle frames)
+for i in range(32):
+    w(f"{A}/models/item/zone_compass_{i:02d}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"minecraft:item/compass_{i:02d}"}})
+overrides = []
+for k in range(33):
+    overrides.append({"predicate": {"angle": max(0.0, (2 * k - 1) / 64)}, "model": f"{NS}:item/zone_compass_{(16 + k) % 32:02d}"})
+item_model("zone_compass", {"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/compass_16"}, "overrides": overrides})
+shaped("zone_compass", [" S ", "MCM", " S "], {"S": f"{NS}:chaos_shard", "M": "minecraft:map", "C": "minecraft:compass"}, f"{NS}:zone_compass")
+L.update({
+    "item.chaossuper.zone_compass": "Zone Compass",
+    "tooltip.chaossuper.zone_compass": "Use: point to the nearest unlooted zone. Sneak-use: choose which kind.",
+    "tooltip.chaossuper.zone_compass.mode": "Looking for: %s",
+    "tooltip.chaossuper.zone_compass.target": "Heading to: %s",
+    "zone.chaossuper.any": "any zone",
+    "zone.chaossuper.emerald_shrine": "Emerald Shrine",
+    "zone.chaossuper.green_hill_outpost": "Green Hill Outpost",
+    "zone.chaossuper.snowy_lodge": "Snowy Lodge",
+    "message.chaossuper.zone.mode": "Zone Compass: looking for %s",
+    "message.chaossuper.zone.found": "%s: %s blocks %s",
+    "message.chaossuper.zone.none": "No unlooted zone found nearby",
+    "message.chaossuper.zone.cleared": "Zone cleared! Use the Zone Compass again to find the next one",
+    "direction.chaossuper.n": "north", "direction.chaossuper.ne": "northeast", "direction.chaossuper.e": "east",
+    "direction.chaossuper.se": "southeast", "direction.chaossuper.s": "south", "direction.chaossuper.sw": "southwest",
+    "direction.chaossuper.w": "west", "direction.chaossuper.nw": "northwest",
+})
+# put one in each zone's chest, so finding one zone leads you to the next
+for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge"):
+    path = f"{D}/loot_table/chests/{z}.json"
+    t = json.load(open(path))
+    t["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:zone_compass", "weight": 1},
+                                                {"type": "minecraft:empty", "weight": 3}]})
+    w(path, t)
+
 PICK += ["speed_monitor", "shield_monitor", "invincibility_monitor", "life_monitor", "star_post", "warp_ring"]
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})

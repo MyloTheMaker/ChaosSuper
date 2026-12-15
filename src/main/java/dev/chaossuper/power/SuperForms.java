@@ -679,6 +679,7 @@ public final class SuperForms {
                 per = (int) Math.max(1, Math.round(1.0 / (1.0 / per + 1.0 / per2)));
             }
             if (Config.get().compat.turnbattleDarkWorldBonus && Compat.isDarkWorld(w.getRegistryKey())) per *= 2;
+            if (dev.chaossuper.gear.Gear.fullChaosArmor(p)) per = (int) Math.round(per * Math.max(1.0, Config.get().gear.chaosArmorDrainMultiplier));
             if (++s.drainTimer >= Math.max(1, per)) {
                 s.drainTimer = 0;
                 if (!takeRings(p, 1)) {

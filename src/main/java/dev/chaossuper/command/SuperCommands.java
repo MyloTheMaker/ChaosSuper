@@ -32,6 +32,17 @@ public final class SuperCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(CommandManager.literal("chaossuper")
             .then(CommandManager.literal("status").executes(SuperCommands::status))
+            .then(CommandManager.literal("zone").executes(c -> {
+                var src = c.getSource();
+                var f = dev.chaossuper.sonic.ZoneFinder.nearest(src.getWorld(), net.minecraft.util.math.BlockPos.ofFloored(src.getPosition()), null, 14);
+                if (f == null) {
+                    src.sendFeedback(() -> net.minecraft.text.Text.translatable("message.chaossuper.zone.none"), false);
+                    return 0;
+                }
+                src.sendFeedback(() -> net.minecraft.text.Text.literal("Nearest unlooted ").append(net.minecraft.text.Text.translatable("zone.chaossuper." + f.zone()))
+                    .append(" at " + f.pos().getX() + ", " + f.pos().getZ()), false);
+                return 1;
+            }))
             .then(CommandManager.literal("skin").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.literal("clear").then(CommandManager.argument("targets", EntityArgumentType.players())
                     .executes(c -> {

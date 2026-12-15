@@ -40,6 +40,31 @@ public final class Config {
         public TrueEmeralds trueEmeralds = new TrueEmeralds();
         public Sonic sonic = new Sonic();
         public Skins skins = new Skins();
+        public Gear gear = new Gear();
+    }
+
+    public static final class Gear {
+        /** Piko Piko Hammer: shockwave damage at a medium charge (scales 0.75x - 1.5x with charge). */
+        public double hammerShockwaveDamage = 7.0;
+        /** Sneak while releasing the hammer to Hammer Jump. */
+        public boolean hammerJump = true;
+        /** Inhibitor Ring: Chaos Spear damage (doubled while Super) and its ring cost (free while Super). */
+        public double chaosSpearDamage = 7.0;
+        public int chaosSpearRingCost = 2;
+        /** Dummy Ring Bomb explosion size, and whether it breaks blocks. */
+        public double ringBombPower = 1.6;
+        public boolean ringBombBreaksBlocks = false;
+        /** Air Shoes: extra walking speed (0.35 = +35%), and no fall damage while you wear them. */
+        public double airShoesSpeed = 0.35;
+        public boolean airShoesNoFallDamage = true;
+        /** Full Chaos Shard armor: Super burns rings this many times slower (and rings don't scatter when you're hit). */
+        public double chaosArmorDrainMultiplier = 2.0;
+        /** Loose rings within this many blocks fly to you (doubled while Super or in Chaos armor). 0 = off. */
+        public double ringMagnetRange = 3.5;
+        /** Keep your gems (and Emerald Pouch) when you die: they come back when you respawn. */
+        public boolean keepEmeraldsOnDeath = true;
+        /** Hand new players the ChaosSuper Field Guide. */
+        public boolean giveGuideOnJoin = true;
     }
 
     public static final class Skins {
@@ -378,6 +403,7 @@ public final class Config {
         if (v.trueEmeralds == null) v.trueEmeralds = d.trueEmeralds;
         if (v.sonic == null) v.sonic = d.sonic;
         if (v.skins == null) v.skins = d.skins;
+        if (v.gear == null) v.gear = d.gear;
         if (v.version < 2) {
             // 1.0.0 reverted you when a Turnbattle battle started; now Super makes you stronger in battle instead
             v.compat.turnbattleRevertInBattle = false;

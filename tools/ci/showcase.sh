@@ -181,5 +181,17 @@ say "setblock 7 95 -6 repeating_command_block{auto:1b,Command:\"particle chaossu
 say "setblock 8 95 -6 repeating_command_block{auto:1b,Command:\"particle chaossuper:spray 1.5 101.6 -9.5 0 0.4 0 1 0 force\"}"
 shot 35_particle_check 1.5
 say "fill 6 95 -6 8 95 -6 air"
+# Sonic gear: Chaos Shard armor and the Piko Piko Hammer, then the new items in the inventory
+say "clear Tester"; say "gamemode survival Tester"; say "effect give Tester resistance 30 4 true"
+for pc in head:helmet chest:chestplate legs:leggings feet:boots; do say "item replace entity Tester armor.${pc%%:*} with chaossuper:chaos_shard_${pc##*:}"; done
+say "item replace entity Tester weapon.mainhand with chaossuper:piko_piko_hammer"
+say "tp Tester 0.5 100 -12.5 0 10"; sleep 1
+key F5; sleep 0.3; key F5; sleep 0.5
+shot 36_chaos_armor_hammer 1
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool mousedown 3; sleep 1.4; xdotool mouseup 3
+shot 36b_hammer_slam 0.15
+key F5; sleep 0.4
+for it in shovel_claws air_shoes inhibitor_ring dummy_ring_bomb emerald_pouch zone_compass chaossuper_guide chaos_shard_sword chaos_shard_pickaxe chaos_shard_axe chaos_shard_shovel chaos_shard_hoe; do say "give Tester chaossuper:$it"; done
+sleep 1; key e; shot 37_gear_inventory 1.2; key Escape; sleep 0.5
 say "gamemode survival Tester"; say "gamerule sendCommandFeedback true"
 echo done

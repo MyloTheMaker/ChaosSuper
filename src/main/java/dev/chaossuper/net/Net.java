@@ -98,6 +98,14 @@ public final class Net {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** From the client: hovering, gliding or climbing (no fall damage while true). */
+    public record AirSafePayload(boolean safe) implements CustomPayload {
+        public static final Id<AirSafePayload> ID = new Id<>(ChaosSuper.id("air_safe"));
+        public static final PacketCodec<RegistryByteBuf, AirSafePayload> CODEC = PacketCodec.of(
+            (p, b) -> b.writeBoolean(p.safe()), b -> new AirSafePayload(b.readBoolean()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     /** Spin Dash: phase 0 = a rev while charging, 1 = launch. */
     public record SpinDashPayload(int phase, int charge) implements CustomPayload {
         public static final Id<SpinDashPayload> ID = new Id<>(ChaosSuper.id("spin_dash"));
@@ -245,6 +253,8 @@ public final class Net {
         PayloadTypeRegistry.playC2S().register(SetFormSkinPayload.ID, SetFormSkinPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(FormSkinPayload.ID, FormSkinPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SpinDashPayload.ID, SpinDashPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(AirSafePayload.ID, AirSafePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AirSafePayload.ID, (p, ctx) -> dev.chaossuper.gear.Gear.setAirborneSafe(ctx.player(), p.safe()));
         ServerPlayNetworking.registerGlobalReceiver(SetFormSkinPayload.ID, (p, ctx) -> dev.chaossuper.skin.FormSkins.set(ctx.player(), p.form(), p.slim(), p.png()));
         ServerPlayNetworking.registerGlobalReceiver(SpinDashPayload.ID, (p, ctx) -> dev.chaossuper.sonic.SpinDash.onPacket(ctx.player(), p.phase(), p.charge()));
         ServerPlayNetworking.registerGlobalReceiver(WarpViewRequestPayload.ID, (p, ctx) -> dev.chaossuper.sonic.WarpView.request(ctx.player(), p.ring()));

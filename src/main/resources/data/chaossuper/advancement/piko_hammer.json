@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:piko_piko_hammer"
+    },
+    "title": "Hammer Time",
+    "description": "Get Amy's Piko Piko Hammer.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "get": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:piko_piko_hammer"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:root"
+}

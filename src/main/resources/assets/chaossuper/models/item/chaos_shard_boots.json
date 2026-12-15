@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "chaossuper:item/chaos_shard_boots"
+  }
+}

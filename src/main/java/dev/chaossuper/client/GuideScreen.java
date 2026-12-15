@@ -1,0 +1,90 @@
+package dev.chaossuper.client;
+
+import java.util.List;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
+/** The ChaosSuper Field Guide: a short page on every part of the mod. */
+public class GuideScreen extends Screen {
+    private record Page(String title, String body) {}
+
+    private static final List<Page> PAGES = List.of(
+        new Page("Welcome", "ChaosSuper turns you into Super Sonic and fills the world with Sonic stuff. Flip through to find it all. "
+            + "Keys: H = transform (a wheel when you have several forms), Z = Chaos Control, B = homing attack, J = the menu. "
+            + "Every key can be changed in Controls, and nearly everything can be switched off in the J menu."),
+        new Page("Chaos Emeralds", "Mine Chaos ore (deep underground, and anywhere in other dimensions) for Chaos Shards. "
+            + "Four shards make an emerald; there are seven colours. The Emerald Radar beeps faster the closer you are to one. "
+            + "Emerald Shrines may hide one in their chest... or one of Eggman's fakes, which blows up if you try to transform with it. "
+            + "Keep them together in an Emerald Pouch: one slot, and they still count."),
+        new Page("Rings", "Rings fuel every form. Craft them from gold nuggets (1 nugget = 20 rings), break Ring Monitors, collect "
+            + "floating rings, or wreck Motobugs. Loose rings fly to you when you're close. Get hit while not Super and up to 20 "
+            + "of your rings scatter: grab them back before they blink out."),
+        new Page("Super forms", "All 7 Chaos Emeralds: Super. Fewer: Hyper (weaker, scaling with how many you have). The Master Emerald "
+            + "gives Master Super; Sol Emeralds, Burning Super; every Fractured Emerald, Omega; Dark Chaos Emeralds, Dark Super. "
+            + "Copycats who biocopy a Super can go Neo. Pick two forms on the wheel to merge them. Nearby players with a full set "
+            + "between them can go Team Super together. Super burns rings: run out and you revert."),
+        new Page("Moving like Sonic", "Super: fly with dynamic Sonic-style flight, run on water, boost. Crouch and tap jump to rev a Spin Dash, "
+            + "then let go of crouch. Speedy players get a lighter version of all this. Snowboards ride down snowy slopes. "
+            + "Springs and Dash Panels launch you; Warp Rings (linked with a Warp Linker) take you to their partner, and show you "
+            + "what's on the other side."),
+        new Page("Chaos Control", "Z uses Chaos Control: stop time, warp to where you look, Time Warp, or the Phantom Ruby's illusions "
+            + "(choose in the menu's Abilities tab). Sneak + Z is Chaos Blast. B is the homing attack: it locks onto the nearest "
+            + "enemy in front of you."),
+        new Page("Personalities", "Use the Personality Quiz book to find yours: Speedy, Clever, Tough, Edgy, Kind, Fiery, Psychic, Sly, "
+            + "Easygoing, Mechanical or Copycat. Each gives a small taste of a Super gimmick. Copycats can't use Chaos Control; "
+            + "instead they scan people's biodata to borrow their personality for a while."),
+        new Page("Sonic gear", "Piko Piko Hammer: big knockback; hold use and let go to slam a shockwave, sneak to Hammer Jump. "
+            + "Shovel Claws: dig stone and dirt alike, walk into walls to climb, hold jump in the air to glide. "
+            + "Air Shoes: fast feet, jump in mid-air to air-dash, hold jump to hover. Inhibitor Ring: throw a Chaos Spear (costs rings). "
+            + "Dummy Ring Bomb: a ring that explodes. Emerald Pouch: one slot for every gem."),
+        new Page("Chaos Shard gear", "Chaos Shard tools and armor sit between diamond and netherite. They slowly mend themselves while "
+            + "you're Super. Wear the full armor set to burn rings half as fast while Super, keep your rings when you're hit, "
+            + "and move a little faster."),
+        new Page("The world", "Look for Emerald Shrines, Green Hill Outposts and Snowy Lodges: a Zone Compass (or /chaossuper zone) points to the nearest one nobody has looted yet. Motobugs roll around grassy places in "
+            + "the day: wreck one to free the animal inside. Break item monitors for Speed Shoes, a Shield, Invincibility or a 1-Up. "
+            + "Touch a Star Post to set your checkpoint. Chili dogs make you fast."),
+        new Page("Looks", "Give each form its own skin in the menu (Look > Form skins...). The Effects tab controls wind, speed lines, "
+            + "sonic booms, landing impacts and water spray. Figura users: the mod exposes your form and personality as effects.")
+    );
+
+    private int page;
+
+    public GuideScreen() {
+        super(Text.literal("ChaosSuper Field Guide"));
+    }
+
+    @Override
+    protected void init() {
+        int cx = width / 2;
+        addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> { page = Math.max(0, page - 1); clearAndInit(); })
+            .dimensions(cx - 130, height - 30, 40, 20).build()).active = page > 0;
+        addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> { page = Math.min(PAGES.size() - 1, page + 1); clearAndInit(); })
+            .dimensions(cx + 90, height - 30, 40, 20).build()).active = page < PAGES.size() - 1;
+        addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(cx - 60, height - 30, 120, 20).build());
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        super.render(ctx, mouseX, mouseY, delta);
+        int cx = width / 2, w = Math.min(320, width - 40);
+        Page p = PAGES.get(page);
+        ctx.drawCenteredTextWithShadow(textRenderer, title.copy().formatted(Formatting.GOLD), cx, 14, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(p.title()).formatted(Formatting.AQUA, Formatting.BOLD), cx, 34, 0xFFFFFF);
+        int y = 54;
+        for (OrderedText line : textRenderer.wrapLines(Text.literal(p.body()), w)) {
+            ctx.drawTextWithShadow(textRenderer, line, cx - w / 2, y, 0xE8E8E8);
+            y += 11;
+        }
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal((page + 1) + " / " + PAGES.size()).formatted(Formatting.GRAY), cx, height - 44, 0xFFFFFF);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}

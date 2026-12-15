@@ -29,10 +29,16 @@ public final class RingLoss {
     /** Scattered rings and the server tick they vanish. */
     private static final Map<ItemEntity, Long> LOST = new IdentityHashMap<>();
 
+    /** A ring knocked loose by a hit (the ring magnet leaves those alone: grab them yourself!). */
+    public static boolean isScattered(ItemEntity e) {
+        return LOST.containsKey(e);
+    }
+
     public static float onHurt(LivingEntity e, DamageSource src, float amount) {
         if (!(e instanceof ServerPlayerEntity p) || amount <= 0f) return amount;
         Config.Sonic c = Config.sonic();
         if (!c.ringLoss || p.isCreative() || p.isSpectator() || p.isDead()) return amount;
+        if (dev.chaossuper.gear.Gear.fullChaosArmor(p)) return amount; // Chaos Shard armor holds on to your rings
         if (SuperForms.isTransformingOrActive(p)) return amount;
         if (p.timeUntilRegen > 10 || p.isBlocking()) return amount; // still flashing from the last hit, or shielded
         if (src.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) || src.isIn(DamageTypeTags.BYPASSES_ARMOR) && src.getAttacker() == null) return amount;

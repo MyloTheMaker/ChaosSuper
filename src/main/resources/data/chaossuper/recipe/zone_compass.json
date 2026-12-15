@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "MCM",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "M": {
+      "item": "minecraft:map"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "id": "chaossuper:zone_compass",
+    "count": 1
+  }
+}

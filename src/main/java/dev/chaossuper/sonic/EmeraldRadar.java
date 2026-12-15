@@ -98,7 +98,8 @@ public final class EmeraldRadar {
         for (ServerPlayerEntity o : w.getPlayers()) {
             if (o == p || o.isSpectator() || o.squaredDistanceTo(p) > range * range) continue;
             for (int i = 0; i < o.getInventory().size(); i++) {
-                if (isEmerald(o.getInventory().getStack(i))) {
+                ItemStack st = o.getInventory().getStack(i);
+                if (isEmerald(st) || st.isOf(ModItems.EMERALD_POUCH) && dev.chaossuper.gear.EmeraldPouchItem.contents(st).stream().anyMatch(EmeraldRadar::isEmerald)) {
                     best = Math.min(best, o.getPos().distanceTo(at));
                     break;
                 }

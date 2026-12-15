@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SI",
+    " I"
+  ],
+  "key": {
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "chaossuper:chaos_shard_axe",
+    "count": 1
+  }
+}

@@ -48,6 +48,13 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Net.PersonalityOfPayload.ID, (p, ctx) -> ClientState.onPersonalityOf(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.WarpViewPayload.ID, (p, ctx) -> WarpViewClient.receive(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.FormSkinPayload.ID, (p, ctx) -> FormSkinsClient.receive(p));
+        // the Zone Compass's needle (like a lodestone compass)
+        net.minecraft.client.item.ModelPredicateProviderRegistry.register(dev.chaossuper.item.ModItems.ZONE_COMPASS, net.minecraft.util.Identifier.ofVanilla("angle"),
+            new net.minecraft.client.item.CompassAnglePredicateProvider((world, stack, entity) -> {
+                var t = stack.get(net.minecraft.component.DataComponentTypes.LODESTONE_TRACKER);
+                return t == null ? null : t.target().orElse(null);
+            }));
+        dev.chaossuper.gear.GuideBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new GuideScreen());
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
         ClientPlayNetworking.registerGlobalReceiver(Net.TeamPayload.ID, (p, ctx) -> TeamFx.start(p));
@@ -65,6 +72,7 @@ public class ChaosSuperClient implements ClientModInitializer {
 
         ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);
         ClientTickEvents.START_CLIENT_TICK.register(SpinDashClient::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(GearClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(mc -> dev.chaossuper.sonic.SnowboardEntity.clientJump = mc.player != null
             && mc.player.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity && mc.options.jumpKey.isPressed());
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -119,6 +127,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.SNOWBOARD, SnowboardRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(MotobugModel.LAYER, MotobugModel::getTexturedModelData);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.MOTOBUG, MotobugRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.gear.Gear.RING_BOMB,
+            net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer pr) helper.register(new SuperAuraFeature(pr));
         });

@@ -34,9 +34,15 @@ public final class GemInventory {
     public static GemInventory of(PlayerEntity p) {
         GemInventory g = new GemInventory();
         PlayerInventory inv = p.getInventory();
+        java.util.List<ItemStack> all = new java.util.ArrayList<>();
         for (int i = 0; i < inv.size(); i++) {
             ItemStack st = inv.getStack(i);
             if (st.isEmpty()) continue;
+            all.add(st);
+            // gems in an Emerald Pouch count too
+            if (st.isOf(ModItems.EMERALD_POUCH)) all.addAll(dev.chaossuper.gear.EmeraldPouchItem.contents(st));
+        }
+        for (ItemStack st : all) {
             if (st.isOf(ModItems.RING)) g.rings += st.getCount();
             else if (st.isOf(ModItems.MASTER_EMERALD)) g.master = true;
             else if (st.getItem() instanceof GemItem gem) {

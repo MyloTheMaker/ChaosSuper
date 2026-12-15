@@ -50,6 +50,8 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.personality.Personalities.init();
         dev.chaossuper.power.TeamSuper.init();
         dev.chaossuper.item.TrueEmeralds.init();
+        // last: its death handler must run after the ones that can cancel a death (1-Up, Super invulnerability)
+        dev.chaossuper.gear.Gear.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");
     }
 }

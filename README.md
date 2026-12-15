@@ -287,6 +287,52 @@ network traffic:
 
 Each can be switched off, as can camera shake and the effect sounds.
 
+### Sonic gear
+
+- **Piko Piko Hammer** (Amy): heavy hits that send things flying. Hold use to wind up, then let go to slam a shockwave
+  that hurts and throws back everything around you (bigger the longer the wind-up). Sneak as you let go for a
+  **Hammer Jump**.
+- **Shovel Claws** (Knuckles): one tool for everything a pickaxe or shovel digs. Walk into a wall to **climb** it
+  (sneak to hang on), and hold jump while falling to **glide**.
+- **Air Shoes** (Shadow): +35% speed, half-block step-up and no fall damage. Jump again in mid-air to **air-dash**;
+  hold jump while falling to **hover** on their jets.
+- **Inhibitor Ring** (Shadow): use it to throw a **Chaos Spear** that strikes the first thing in your line of sight.
+  It costs 2 rings, and is free and twice as strong while Super.
+- **Dummy Ring Bomb** (Tails): looks just like a ring; throw it and it explodes on impact (no block damage unless you
+  turn on `gear.ringBombBreaksBlocks`).
+
+### Chaos Shard tools and armor
+
+A full set of tools and armor crafted from Chaos Shards, between diamond and netherite. They **mend themselves while
+you're Super**. Wearing the **full armor set** means:
+
+- Super burns rings half as fast (`gear.chaosArmorDrainMultiplier`).
+- Rings don't scatter when you're hit.
+- You move 10% faster, and the ring magnet's range is doubled.
+
+### Finding structures
+
+The **Zone Compass** (a compass, two maps and two Chaos Shards) points to the nearest Emerald Shrine, Green Hill
+Outpost or Snowy Lodge that **hasn't been looted yet**:
+
+- Use it to search; the needle swings there, and you're told how far away it is and in which direction.
+- Sneak-use to choose what to look for: any zone, or one kind.
+- A zone counts as looted once someone opens or breaks its chest. The world remembers that, so the compass moves on,
+  and tells you when the zone you were heading to has been cleared.
+- `/chaossuper zone` does the same search.
+- Every zone's chest may hold another compass.
+
+### Quality of life
+
+- **Emerald Pouch**: use it to sweep all your gems into one slot, and sneak-use to tip them back out. Gems inside
+  still count for transforming. True Chaos Emeralds stay out, since they're tracked by who holds them.
+- **Ring magnet**: loose rings within 3.5 blocks fly to you, doubled while Super or in Chaos armor. Rings knocked out
+  of you by a hit don't fly back by themselves.
+- **Keep your gems on death** (`gear.keepEmeraldsOnDeath`, on by default): your Chaos Emeralds, other gems and pouch
+  come back when you respawn.
+- **ChaosSuper Field Guide**: a page on every part of the mod. New players are given one (`gear.giveGuideOnJoin`),
+  or craft one from a book and a ring.
+
 ### Custom skins for every form
 
 Menu → Look → **Form skins...** Put 64x64 skin PNGs in `config/chaossuper/skins/` (there's an **Open skins folder**

@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:chaos_shard_chestplate"
+    },
+    "title": "Crystal Clear",
+    "description": "Wear a full set of Chaos Shard armor.",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:chaos_shard_helmet"
+          },
+          {
+            "items": "chaossuper:chaos_shard_chestplate"
+          },
+          {
+            "items": "chaossuper:chaos_shard_leggings"
+          },
+          {
+            "items": "chaossuper:chaos_shard_boots"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "chaossuper:root"
+}

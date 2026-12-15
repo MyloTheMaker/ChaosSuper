@@ -263,3 +263,206 @@ for y in range(64):
         a = max(0, 1 - abs(d - 0.88) / 0.12) + 0.25 * max(0, 1 - abs(d - 0.7) / 0.2) * (d < 1)
         pp[x, y] = (255, 255, 255, int(255 * min(1, a)))
 im.save(f"{PART}/shockwave.png")
+
+# ======================================================================== Sonic gear sprites
+def shade_mask(img, cells, base, light=1.3, dark=0.6, outline=0.42):
+    """Fill cells with base, highlight up-left edges, shade down-right edges, outline the outside."""
+    p = img.load()
+    cs = set(cells)
+    for (x, y) in cs:
+        if not (0 <= x < 16 and 0 <= y < 16):
+            continue
+        out = any((x + dx, y + dy) not in cs for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        ul = (x - 1, y) not in cs or (x, y - 1) not in cs
+        dr = (x + 1, y) not in cs or (x, y + 1) not in cs
+        f = 1.0
+        if out:
+            f = outline if dr and not ul else (light if ul and not dr else 0.85)
+        p[x, y] = shade(base, f)
+
+def diag(x0, x1):  # a handle running up-right along x + y = 15
+    return [(x, 15 - x) for x in range(x0, x1 + 1)] + [(x + 1, 15 - x) for x in range(x0, x1)]
+
+CRYSTAL = (70, 225, 200, 255)
+WOOD = (120, 80, 45, 255)
+
+def tool(name, head):
+    img = Image.new("RGBA", (16, 16))
+    shade_mask(img, diag(1, 9), WOOD, outline=0.55)
+    shade_mask(img, head, CRYSTAL)
+    pp = img.load()
+    for (x, y) in head[:3]:
+        if 0 <= x < 16 and 0 <= y < 16:
+            pp[x, y] = (230, 255, 250, 255)
+    img.save(f"{ITEM}/{name}.png")
+
+# sword: its own shape (blade, guard, grip)
+sw = Image.new("RGBA", (16, 16))
+blade = []
+for t in range(10):
+    blade += [(5 + t, 10 - t), (6 + t, 10 - t), (5 + t, 9 - t)]
+shade_mask(sw, blade, CRYSTAL)
+shade_mask(sw, [(2, 9), (3, 10), (4, 11), (5, 12), (6, 13), (3, 9), (6, 12)], (230, 190, 60, 255))
+shade_mask(sw, [(3, 12), (2, 13), (4, 12), (3, 13)], WOOD)
+shade_mask(sw, [(1, 14), (0, 15), (1, 15), (0, 14)], CRYSTAL)
+sw.save(f"{ITEM}/chaos_shard_sword.png")
+
+pick_head = [(4, 1), (5, 1), (6, 1), (7, 1), (8, 2), (9, 2), (10, 3), (11, 4), (12, 5), (13, 6), (13, 7), (14, 8), (14, 9), (14, 10),
+             (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 3), (9, 3), (10, 4), (11, 5), (12, 6), (12, 7), (13, 8), (13, 9), (13, 10)]
+tool("chaos_shard_pickaxe", pick_head)
+axe_head = [(x, y) for x in range(7, 14) for y in range(1, 8) if 2 <= x - y <= 10 and not (x >= 12 and y >= 5)]
+tool("chaos_shard_axe", axe_head)
+shovel_head = [(x, y) for x in range(9, 16) for y in range(0, 7) if abs(x - 12) + abs(y - 3) <= 3]
+tool("chaos_shard_shovel", shovel_head)
+tool("chaos_shard_hoe", [(7, 1), (8, 1), (9, 1), (10, 1), (11, 1), (11, 2), (12, 2), (12, 3), (8, 2), (9, 2), (10, 2), (7, 2)])
+
+# armor icons from row spans
+def spans(rows):
+    cells = []
+    for y, segs in rows.items():
+        for (a, b) in segs:
+            cells += [(x, y) for x in range(a, b + 1)]
+    return cells
+
+ARMOR_ICONS = {
+    "helmet": {3: [(4, 11)], 4: [(3, 12)], 5: [(2, 13)], 6: [(2, 13)], 7: [(2, 13)], 8: [(2, 5), (10, 13)], 9: [(2, 5), (10, 13)],
+               10: [(2, 4), (11, 13)]},
+    "chestplate": {2: [(1, 4), (11, 14)], 3: [(1, 5), (10, 14)], 4: [(1, 14)], 5: [(1, 14)], 6: [(1, 2), (4, 11), (13, 14)],
+                   7: [(1, 2), (4, 11), (13, 14)], 8: [(4, 11)], 9: [(4, 11)], 10: [(4, 11)], 11: [(4, 11)], 12: [(4, 11)], 13: [(4, 11)]},
+    "leggings": {2: [(3, 12)], 3: [(3, 12)], 4: [(3, 12)], 5: [(3, 6), (9, 12)], 6: [(3, 6), (9, 12)], 7: [(3, 6), (9, 12)],
+                 8: [(3, 6), (9, 12)], 9: [(3, 6), (9, 12)], 10: [(3, 6), (9, 12)], 11: [(3, 6), (9, 12)], 12: [(3, 6), (9, 12)],
+                 13: [(3, 6), (9, 12)]},
+    "boots": {7: [(2, 5), (10, 13)], 8: [(2, 5), (10, 13)], 9: [(2, 5), (10, 13)], 10: [(1, 5), (10, 14)], 11: [(1, 5), (10, 14)],
+              12: [(1, 5), (10, 14)]},
+}
+for piece, rows in ARMOR_ICONS.items():
+    img = Image.new("RGBA", (16, 16))
+    shade_mask(img, spans(rows), CRYSTAL)
+    pp = img.load()
+    # a darker facet line across the middle, like a cut gem
+    cells = set(spans(rows))
+    for (x, y) in cells:
+        if (x + y) % 5 == 0 and pp[x, y][3] and pp[x, y][:3] == shade(CRYSTAL, 1.0)[:3]:
+            pp[x, y] = shade(CRYSTAL, 0.8)
+    img.save(f"{ITEM}/chaos_shard_{piece}.png")
+
+# Air Shoes icon: white boots, red band, black soles, a jet glow at the heel
+img = Image.new("RGBA", (16, 16))
+boots = spans(ARMOR_ICONS["boots"])
+shade_mask(img, boots, (240, 240, 245, 255))
+pp = img.load()
+for (x, y) in boots:
+    if y == 9:
+        pp[x, y] = (220, 30, 30, 255)
+    if y == 12:
+        pp[x, y] = (30, 30, 35, 255)
+for (x, y) in [(1, 13), (14, 13), (2, 13), (13, 13)]:
+    pp[x, y] = (255, 190, 60, 255)
+img.save(f"{ITEM}/air_shoes.png")
+
+# Piko Piko Hammer: red head with yellow ends, on a stick
+img = Image.new("RGBA", (16, 16))
+shade_mask(img, diag(1, 7), (200, 160, 110, 255), outline=0.55)
+head, ends = [], []
+for x in range(16):
+    for y in range(16):
+        u, v = (x - 11) + (y - 4), (x - 11) - (y - 4)
+        if abs(u) <= 5 and abs(v) <= 3:
+            (ends if abs(u) >= 4 else head).append((x, y))
+shade_mask(img, head + ends, (225, 45, 70, 255))
+pp = img.load()
+for (x, y) in ends:
+    if 0 <= x < 16 and 0 <= y < 16 and pp[x, y][3]:
+        r, g, b, a = pp[x, y]
+        pp[x, y] = (min(255, r + 30), min(255, int(g * 4)), 40, 255)
+img.save(f"{ITEM}/piko_piko_hammer.png")
+
+# Shovel Claws: a big white glove with two spikes
+img = Image.new("RGBA", (16, 16))
+glove = [(x, y) for x in range(16) for y in range(16) if (x - 7) ** 2 + (y - 9.5) ** 2 <= 22]
+shade_mask(img, glove, (240, 240, 240, 255))
+spikes = [(9, 4), (10, 3), (11, 2), (10, 4), (11, 3), (12, 2), (12, 1), (11, 6), (12, 5), (13, 4), (12, 6), (13, 5), (14, 4), (14, 3)]
+shade_mask(img, spikes, (200, 205, 215, 255))
+pp = img.load()
+for x in range(4, 10):
+    pp[x, 12] = (200, 200, 205, 255)  # cuff line
+img.save(f"{ITEM}/shovel_claws.png")
+
+def annulus(r0, r1, c=(7.5, 7.5)):
+    return [(x, y) for x in range(16) for y in range(16) if r0 <= math.hypot(x - c[0], y - c[1]) <= r1]
+
+# Inhibitor Ring: gold with a red band
+img = Image.new("RGBA", (16, 16))
+ring_cells = annulus(3.6, 6.6)
+shade_mask(img, ring_cells, (240, 190, 50, 255))
+pp = img.load()
+for (x, y) in ring_cells:
+    if abs(x - 7.5) < 1.6:
+        pp[x, y] = (210, 30, 30, 255) if pp[x, y][3] else pp[x, y]
+img.save(f"{ITEM}/inhibitor_ring.png")
+
+# Dummy Ring Bomb: a ring... with a fuse and a red core
+img = Image.new("RGBA", (16, 16))
+shade_mask(img, annulus(3.2, 5.8, (7.5, 8.5)), (240, 195, 50, 255))
+shade_mask(img, [(x, y) for x in range(16) for y in range(16) if math.hypot(x - 7.5, y - 8.5) < 2.2], (200, 30, 30, 255))
+pp = img.load()
+for (x, y) in [(12, 3), (13, 2), (13, 1)]:
+    pp[x, y] = (60, 60, 60, 255)
+pp[14, 0] = (255, 220, 80, 255)
+img.save(f"{ITEM}/dummy_ring_bomb.png")
+
+# Emerald Pouch: a leather sack with a green gem badge
+img = Image.new("RGBA", (16, 16))
+sack = [(x, y) for x in range(16) for y in range(16) if (x - 7.5) ** 2 / 36 + (y - 9.5) ** 2 / 30 <= 1 and y >= 4]
+sack += [(x, y) for x in range(5, 11) for y in range(2, 5)]
+shade_mask(img, sack, (140, 95, 55, 255))
+pp = img.load()
+for x in range(5, 11):
+    pp[x, 5] = (90, 60, 35, 255)  # drawstring
+shade_mask(img, [(7, 9), (8, 9), (6, 10), (7, 10), (8, 10), (9, 10), (7, 11), (8, 11)], (60, 230, 90, 255), outline=0.6)
+img.save(f"{ITEM}/emerald_pouch.png")
+
+# the guide: a blue book with a gold ring
+img = Image.new("RGBA", (16, 16))
+shade_mask(img, [(x, y) for x in range(3, 13) for y in range(1, 15)], (40, 80, 200, 255))
+pp = img.load()
+for y in range(1, 15):
+    pp[3, y] = (25, 45, 120, 255)
+    pp[12, y] = (235, 230, 215, 255)
+for (x, y) in annulus(1.6, 2.8, (8, 7)):
+    if 4 <= x <= 11:
+        pp[x, y] = (245, 200, 50, 255)
+img.save(f"{ITEM}/chaossuper_guide.png")
+
+# ---- armor layers (64 x 32)
+ARM = f"{A}/textures/models/armor"
+os.makedirs(ARM, exist_ok=True)
+def armor_layer(regions, colour, name, extra=None):
+    im = Image.new("RGBA", (64, 32))
+    pp = im.load()
+    for (x0, y0, x1, y1) in regions:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                facet = ((x // 2 + y // 2) % 4)
+                f = (1.15, 1.0, 0.9, 1.05)[facet]
+                if x in (x0, x1 - 1) or y in (y0, y1 - 1):
+                    f = 0.6
+                pp[x, y] = shade(colour, f)
+    if extra:
+        extra(pp)
+    im.save(f"{ARM}/{name}.png")
+HEAD, BODY, ARMS, LEGS = (0, 0, 32, 16), (16, 16, 40, 32), (40, 16, 56, 32), (0, 16, 16, 32)
+armor_layer([HEAD, BODY, ARMS, LEGS], CRYSTAL, "chaos_shard_layer_1")
+armor_layer([BODY, LEGS], shade(CRYSTAL, 0.85), "chaos_shard_layer_2")
+# Air Shoes: only the bottom of the legs is drawn (the shoe), the rest stays clear
+im = Image.new("RGBA", (64, 32))
+pp = im.load()
+for x in range(0, 16):
+    for y in range(27, 32):
+        pp[x, y] = {27: (240, 240, 245, 255), 28: (215, 30, 30, 255), 29: (215, 30, 30, 255), 30: (240, 240, 245, 255),
+                    31: (25, 25, 30, 255)}[y]
+for x in range(8, 12):
+    for y in range(16, 20):
+        pp[x, y] = (25, 25, 30, 255)  # soles
+im.save(f"{ARM}/air_shoes_layer_1.png")
+im.save(f"{ARM}/air_shoes_layer_2.png")
