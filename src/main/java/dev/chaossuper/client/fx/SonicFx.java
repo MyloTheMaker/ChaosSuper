@@ -40,7 +40,11 @@ public final class SonicFx {
         double lastSpeed;
         long boomAt = -1000, splashAt = -1000;
         int airTicks;
+        Vec3d lastPos;
     }
+
+    /** How fast the local player moved last tick (blocks per tick), measured by this class. */
+    static double localSpeed;
 
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
     private static float shake;
@@ -60,7 +64,11 @@ public final class SonicFx {
         for (AbstractClientPlayerEntity p : w.getPlayers()) {
             if (p.isSpectator() || p.squaredDistanceTo(mc.player) > 96 * 96) continue;
             Track t = TRACKS.computeIfAbsent(p.getId(), k -> new Track());
-            Vec3d v = new Vec3d(p.getX() - p.prevX, p.getY() - p.prevY, p.getZ() - p.prevZ);
+            // our own last position (the game's prevX gets reset by teleports and position corrections)
+            Vec3d pos = p.getPos();
+            Vec3d v = t.lastPos == null ? Vec3d.ZERO : pos.subtract(t.lastPos);
+            t.lastPos = pos;
+            if (p == mc.player) localSpeed = v.lengthSquared() > 36 ? 0 : v.length();
             if (v.lengthSquared() > 36) { // teleported, not moving
                 t.lastSpeed = 0;
                 t.maxFall = 0;
@@ -280,7 +288,7 @@ public final class SonicFx {
 
     private static void windSound(MinecraftClient mc) {
         if (!ClientConfig.v.effectSounds || !ClientConfig.v.windFx) return;
-        if ((wind == null || wind.isDone()) && mc.player != null && mc.player.getVelocity().length() > 0.5 && !mc.player.isFallFlying()) {
+        if ((wind == null || wind.isDone()) && mc.player != null && localSpeed > 0.5 && !mc.player.isFallFlying()) {
             wind = new WindSound(mc.player);
             mc.getSoundManager().play(wind);
         }
@@ -304,8 +312,7 @@ public final class SonicFx {
     public static void speedLines(DrawContext ctx, RenderTickCounter counter) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (!ClientConfig.v.speedLines || mc.player == null || mc.options.hudHidden || !mc.options.getPerspective().isFirstPerson()) return;
-        double speed = new Vec3d(mc.player.getX() - mc.player.prevX, mc.player.getY() - mc.player.prevY, mc.player.getZ() - mc.player.prevZ).length();
-        float k = (float) MathHelper.clamp((speed - 0.85) / 1.4, 0, 1);
+        float k = (float) MathHelper.clamp((localSpeed - 0.85) / 1.4, 0, 1);
         if (k <= 0) return;
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
         float cx = w / 2f, cy = h / 2f;

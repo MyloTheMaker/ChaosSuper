@@ -163,14 +163,14 @@ say "setblock 6 95 -6 air"; sleep 0.5
 say "tp Tester 2 100.6 60 -90 15"; sleep 1
 say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~2.4 100.6 ~\"}"
 shot 32_sonic_boom 0.25; shot 32b_sonic_boom 0.3
-say "setblock 6 95 -6 air"; key F5; sleep 0.4
+say "setblock 6 95 -6 air"; key F5; sleep 0.3; key F5; sleep 0.4
 say "tp Tester 2 100.6 60 -90 0"; sleep 1
 say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~1.6 100.6 ~\"}"
 shot 33_speed_lines 1
-say "setblock 6 95 -6 air"; key F5; sleep 0.3; key F5; sleep 0.3
-say "tp Tester 0.5 100 -12.5 0 10"; sleep 1.5
-say "tp Tester 0.5 135 -12.5 0 10"
-shot 34_landing_a 2.35; shot 34b_landing_b 0.25; shot 34c_landing_c 0.3
-key F5; sleep 0.3
+say "setblock 6 95 -6 air"; key F5; sleep 0.4
+say "tp Tester 0.5 100 -12.5 0 40"; sleep 1.5
+say "tp Tester 0.5 135 -12.5 0 40"
+shot 34_landing_a 2.3; shot 34b_landing_b 0.25; shot 34c_landing_c 0.25; shot 34d_landing_d 0.25
+key F5; sleep 0.3; key F5; sleep 0.3
 say "gamemode survival Tester"; say "gamerule sendCommandFeedback true"
 echo done

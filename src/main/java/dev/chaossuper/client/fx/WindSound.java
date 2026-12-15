@@ -32,7 +32,7 @@ public class WindSound extends MovingSoundInstance {
             setDone();
             return;
         }
-        double speed = new net.minecraft.util.math.Vec3d(player.getX() - player.prevX, player.getY() - player.prevY, player.getZ() - player.prevZ).length();
+        double speed = SonicFx.localSpeed;
         float k = (float) MathHelper.clamp((speed - 0.45) / 1.6, 0, 1);
         float target = k * 0.9f + SonicFx.waterRush * 0.3f;
         volume += (target - volume) * 0.25f;
