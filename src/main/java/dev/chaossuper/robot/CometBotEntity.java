@@ -245,9 +245,14 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
             case GUARD -> {
                 if (post == null) post = getBlockPos();
                 if (t == null || t.squaredDistanceTo(Vec3d.ofCenter(post)) > 20 * 20) {
-                    setTarget(w.getClosestEntity(LivingEntity.class, net.minecraft.entity.ai.TargetPredicate.DEFAULT,
-                        this, post.getX(), post.getY(), post.getZ(), new net.minecraft.util.math.Box(post).expand(14),
-                        e -> e instanceof Monster && !friendly(e)));
+                    LivingEntity best = null;
+                    double bestD = Double.MAX_VALUE;
+                    for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(post).expand(14),
+                        e -> e instanceof Monster && e.isAlive() && !friendly(e))) {
+                        double dd = e.squaredDistanceTo(Vec3d.ofCenter(post));
+                        if (dd < bestD) { bestD = dd; best = e; }
+                    }
+                    setTarget(best);
                     t = getTarget();
                 }
                 if (owner != null) defend(owner);
