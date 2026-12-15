@@ -268,7 +268,7 @@ key F5; sleep 0.3; key F5; shot 43d_drones_front 1.5; key F5; sleep 0.3
 say "kill @e[type=chaossuper:eggman_drone]"
 # Comet robots: the workshop screen, a few custom builds side by side, orders, and the Chrome Comet boss
 say "gamemode creative Tester"; say "clear Tester"; say "kill @e[type=!player]"
-say "setblock 0 100 -24 chaossuper:robot_workshop"; say "tp Tester 0.5 100 -26.5 0 30"; sleep 1.5
+say "setblock 0 100 -24 chaossuper:robot_workshop"; say "tp Tester 0.5 100 -26 0 18"; sleep 1.5
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.5
 shot 48_workshop_screen 0.5
 key Escape; sleep 0.5
