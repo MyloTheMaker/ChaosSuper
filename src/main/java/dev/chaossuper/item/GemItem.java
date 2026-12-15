@@ -71,6 +71,10 @@ public class GemItem extends Item {
         tooltip.add(Text.translatable("tooltip.chaossuper." + k).formatted(Formatting.GRAY));
         if (set != null) tooltip.add(Text.translatable("tooltip.chaossuper.set", Text.translatable("set.chaossuper." + set.id)).formatted(Formatting.DARK_GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper." + k + ".use").formatted(Formatting.DARK_AQUA));
+        if (kind == Kind.TRUE) {
+            tooltip.add(Text.translatable("tooltip.chaossuper.true_power",
+                Math.round(dev.chaossuper.config.Config.forms().trueEmeraldMultiplier)).formatted(Formatting.GOLD, Formatting.BOLD));
+        }
         if ((kind == Kind.CHAOS || kind == Kind.TRUE) && color != null) {
             tooltip.add(Text.translatable("tooltip.chaossuper.hyper_ability", Text.translatable("ability.chaossuper." + color.name))
                 .formatted(Formatting.LIGHT_PURPLE));

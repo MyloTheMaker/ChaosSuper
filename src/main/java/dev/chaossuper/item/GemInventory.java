@@ -18,6 +18,8 @@ public final class GemInventory {
     public boolean ruby;
     public int rings;
     public int trueCount;
+    /** The colours of True Chaos Emeralds carried. */
+    public final EnumSet<EmeraldColor> trueColors = EnumSet.noneOf(EmeraldColor.class);
     /** The most power left in any (charged) Chaos Emerald of each colour, 0..1. */
     public final Map<EmeraldColor, Float> chaosCharge = new EnumMap<>(EmeraldColor.class);
 
@@ -64,6 +66,7 @@ public final class GemInventory {
                         g.chaos.add(gem.color);
                         g.perSet.computeIfAbsent(GemSet.CHAOS, k -> EnumSet.noneOf(EmeraldColor.class)).add(gem.color);
                         g.trueCount++;
+                        g.trueColors.add(gem.color);
                     }
                     case FRACTURED -> g.fractured.add(gem.set);
                     case SOL -> g.sol.add(gem.color);

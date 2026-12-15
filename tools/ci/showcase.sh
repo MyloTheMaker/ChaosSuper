@@ -238,6 +238,17 @@ say "tp Tester 0.5 100 -38.5 0 -5"; sleep 20
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.6
 xdotool keydown w; sleep 3.5; xdotool keyup w
 shot 41d_far_portal 3
+# across dimensions, while Super (this took the server down)
+say "chaossuper super Tester"; sleep 5
+say "execute in minecraft:the_nether run tp Tester 0.5 120 0.5"; sleep 4
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool click 3; sleep 0.3; xdotool keyup shift
+say "execute in minecraft:overworld run tp Tester 0.5 100 -38.5 0 -5"; sleep 4
+say "summon minecraft:pig 0.5 100 -30.5"
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.6
+xdotool keydown w; sleep 3.5; xdotool keyup w
+shot 41e_nether_via_ring 4
+say "chaossuper revert Tester"; sleep 2
+say "execute in minecraft:overworld run tp Tester 0.5 100 -28.5 0 25"; sleep 3; shot 41f_back_home 1
 say "tp Tester 0.5 100 -28.5 0 25"; sleep 1
 # Sonic's Quill: blue lightning on a crowd
 say "gamemode survival Tester"; say "effect give Tester resistance 60 4 true"; say "time set night"

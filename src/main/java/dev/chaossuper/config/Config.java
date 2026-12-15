@@ -191,6 +191,11 @@ public final class Config {
         public double masterRechargeMultiplier = 6.0;
         /** In Hyper form each Chaos Emerald colour you carry gives its own ability. */
         public boolean hyperColorAbilities = true;
+        /**
+         * True Chaos Emeralds are this many times as good as normal ones: Super, Hyper and TRUE Super power, and how
+         * long your rings last, scale with the share of your emeralds that are True (all seven True = this many times).
+         */
+        public double trueEmeraldMultiplier = 10.0;
         /** Team Super: players near each other who hold all seven colours between them transform together. */
         public boolean teamEnabled = true;
         /** How close teammates must be to be invited (blocks). */

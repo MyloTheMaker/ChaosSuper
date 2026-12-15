@@ -396,6 +396,7 @@ L.update({
     "tooltip.chaossuper.ring_bag.store": "Sweeps up rings in your inventory (not your hotbar). Right-click it in your inventory to take a stack out, or with rings to put them in.",
     "item.chaossuper.ring_bag.count": "%s (%s)",
     "tooltip.chaossuper.hyper_ability": "Hyper ability: %s",
+    "tooltip.chaossuper.true_power": "%sx the power of a normal Chaos Emerald. Never burns out.",
     "ability.chaossuper.green": "Life (regeneration, plants grow around you)",
     "ability.chaossuper.red": "Power (strength, your hits burn)",
     "ability.chaossuper.blue": "Water (breathe and swim like Sonic wishes he could)",

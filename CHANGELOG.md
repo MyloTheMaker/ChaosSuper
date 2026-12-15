@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.6] - 2026-12-15
+
+### Changed
+- **True Chaos Emeralds are 10× as good as normal ones.** Super, Hyper and TRUE Super power scale with the share of
+  your Chaos Emeralds that are True, and so does how long your rings last. All seven True gives 10× the power and
+  rings that last 10× as long; three True and four normal gives about 4.9×. They never burn out. The multiplier is
+  `forms.trueEmeraldMultiplier`.
+
 ## [1.9.5] - 2026-12-15
 
 ### Fixed

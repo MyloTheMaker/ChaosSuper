@@ -102,6 +102,8 @@ public final class SuperForms {
         }
         public int emeralds;
         public float power = 1f;
+        /** How much the True Chaos Emeralds carried multiply power and stretch the ring drain (1 = none). */
+        public float trueBoost = 1f;
         public int transformLeft;
         public int drainTimer;
         public boolean gaveFlight;
@@ -169,6 +171,17 @@ public final class SuperForms {
     /** What a player's inventory would allow: the strongest form, and every form available (form -> power). */
     public record Eligibility(int form, int emeralds, float power, GemInventory gems, java.util.LinkedHashMap<Integer, Float> avail) {}
 
+    /**
+     * The True Chaos Emerald boost: each True emerald is worth {@code trueEmeraldMultiplier} normal ones, so the boost
+     * is 1 + (multiplier - 1) x (share of your Chaos Emeralds that are True). All seven True = 10x.
+     */
+    public static float trueBoost(GemInventory g) {
+        int n = g.chaos.size();
+        if (n == 0 || g.trueColors.isEmpty()) return 1f;
+        double k = Math.max(1.0, Config.forms().trueEmeraldMultiplier);
+        return (float) (1 + (k - 1) * Math.min(g.trueColors.size(), n) / (double) n);
+    }
+
     /** Every form some gems allow (strongest first on ties). Neo only for an unlocked Copycat. */
     public static java.util.LinkedHashMap<Integer, Float> forms(GemInventory g, boolean neo) {
         Config.Forms f = Config.forms();
@@ -182,15 +195,16 @@ public final class SuperForms {
             m.put(DARK, (float) f.darkPower);
         }
         if (f.burningEnabled && g.sol.size() >= 7) m.put(BURNING, (float) f.burningPower);
-        if (f.sevenEmeraldsGrantSuper && n >= 7) m.put(SUPER, 1f);
+        float tb = trueBoost(g);
+        if (f.sevenEmeraldsGrantSuper && n >= 7) m.put(SUPER, tb);
         if (neo && f.neoEnabled) m.put(NEO, (float) f.neoPower);
         // TRUE Super: Super, Burning, Omega and Dark all at once
         if (f.trueEnabled && m.containsKey(SUPER) && m.containsKey(BURNING) && m.containsKey(OMEGA) && m.containsKey(DARK)) {
-            m.put(TRUE_SUPER, (float) f.truePower);
+            m.put(TRUE_SUPER, (float) f.truePower * tb);
         }
         // Hyper is the partial-set form: offered while you don't have the full seven
         if (f.hyperEnabled && n >= Math.max(1, f.hyperMinEmeralds) && n < 7) {
-            m.put(HYPER, (float) MathHelper.clamp(f.hyperMaxPower * n / 6.0, f.hyperMinPower, f.hyperMaxPower));
+            m.put(HYPER, (float) MathHelper.clamp(f.hyperMaxPower * n / 6.0, f.hyperMinPower, f.hyperMaxPower) * tb);
         }
         return m;
     }
@@ -392,6 +406,7 @@ public final class SuperForms {
         s.team = -1;
         s.emeralds = e.emeralds();
         s.power = power;
+        s.trueBoost = force ? 1f : trueBoost(e.gems());
         s.drainTimer = 0;
         s.lastPos = p.getPos();
         int ticks = Math.max(0, f.transformTicks) * (form == OMEGA ? 2 : form == TRUE_SUPER ? 3 : 1);
@@ -698,10 +713,10 @@ public final class SuperForms {
         // rings
         boolean inBattle = Compat.turnbattle && Compat.inBattle(p);
         if (!freeRings(p) && !(inBattle && Config.get().compat.turnbattlePauseDrainInBattle)) {
-            int per = burnTicks(s.form, s.emeralds);
+            int per = Math.max(1, Math.round(burnTicks(s.form, s.emeralds) * s.trueBoost));
             if (s.form2 != NONE) {
                 // merged: both forms burn at once
-                int per2 = burnTicks(s.form2, s.emeralds);
+                int per2 = Math.max(1, Math.round(burnTicks(s.form2, s.emeralds) * s.trueBoost));
                 per = (int) Math.max(1, Math.round(1.0 / (1.0 / per + 1.0 / per2)));
             }
             if (Config.get().compat.turnbattleDarkWorldBonus && Compat.isDarkWorld(w.getRegistryKey())) per *= 2;
@@ -736,11 +751,13 @@ public final class SuperForms {
                 else if (kept != null) { newForm = s.form; newPower = kept; }
                 else if (kept2 != null) { newForm = s.form2; newPower = kept2; }
                 else { newForm = e.form(); newPower = e.power(); }
-                if (newForm != s.form || newForm2 != s.form2 || Math.abs(newPower - s.power) > 1e-3 || e.emeralds() != s.emeralds) {
+                if (newForm != s.form || newForm2 != s.form2 || Math.abs(newPower - s.power) > 1e-3 || e.emeralds() != s.emeralds
+                    || Math.abs(trueBoost(e.gems()) - s.trueBoost) > 1e-3) {
                     int old = s.form;
                     s.form = newForm;
                     s.form2 = newForm2;
                     s.power = newPower;
+                    s.trueBoost = trueBoost(e.gems());
                     s.emeralds = e.emeralds();
                     applyAttributes(p, s);
                     applyFormEffect(p, s);
