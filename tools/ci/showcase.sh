@@ -259,7 +259,7 @@ say "item replace entity Tester weapon.mainhand with chaossuper:sonic_quill"; sl
 key F5; sleep 0.3; key F5; sleep 0.5
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3
 shot 42_quill_lightning 0.15; shot 42b_quill_after 0.5
-say "kill @e[type=husk]"; say "gamerule doMobSpawning true"; key F5; sleep 0.3
+say "kill @e[type=zombie]"; say "time set day"; key F5; sleep 0.3
 # Eggman drones: they circle you and fire after a charge-up
 say "item replace entity Tester weapon.mainhand with air"; say "tp Tester 0.5 100 -28.5 0 -10"
 say "summon chaossuper:eggman_drone 2 104 -22"; say "summon chaossuper:eggman_drone -3 103 -24"; sleep 2
@@ -295,7 +295,7 @@ xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool cli
 say "tp Tester 0.5 100 -28.5 0 10"; sleep 1
 shot 48d_bot_fights 1.5; shot 48e_bot_fights 1.5
 key F5; sleep 0.3; key F5; shot 48f_bot_front 1.5; key F5; sleep 0.3
-say "kill @e[type=husk]"; say "gamerule doMobSpawning true"
+say "kill @e[type=husk]"; say "gamerule doMobSpawning false"
 xdotool click 3; sleep 0.5; xdotool click 3; sleep 0.5; shot 48g_bot_stay 1
 say "kill @e[type=chaossuper:comet_bot]"; sleep 0.5
 # the Chrome Comet boss
