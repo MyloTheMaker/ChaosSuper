@@ -127,9 +127,66 @@ public final class CustomParts {
         return PARTS.containsKey(id);
     }
 
+    /** Parts packed into the mod itself (the repo's bundled_parts folder): always there, can't be deleted in game. */
+    private static void loadBundled() {
+        String base = "/assets/chaossuper/bundled_parts/";
+        try (var in = CustomParts.class.getResourceAsStream(base + "index.json")) {
+            if (in == null) return;
+            for (JsonElement e : JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonArray()) {
+                String path = e.getAsString();
+                int cut = path.indexOf('/');
+                if (cut < 0) continue;
+                int slot = java.util.Arrays.asList(SLOTS).indexOf(path.substring(0, cut));
+                if (slot < 0) continue;
+                try (var f = CustomParts.class.getResourceAsStream(base + path)) {
+                    if (f == null) continue;
+                    JsonObject model = JsonParser.parseString(new String(f.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                    String err = validate(model);
+                    if (err != null) {
+                        ChaosSuper.LOGGER.warn("Skipping bundled robot part {}: {}", path, err);
+                        continue;
+                    }
+                    String name = clean(path.substring(cut + 1));
+                    String id = SLOTS[slot] + "/" + name;
+                    byte[] gz = gzip(model.toString().getBytes(StandardCharsets.UTF_8));
+                    PARTS.put(id, new Stored(new Info(id, name, slot, greyscale(model), BUNDLED, java.util.Arrays.hashCode(gz)), gz));
+                } catch (Exception ex) {
+                    ChaosSuper.LOGGER.warn("Couldn't read bundled robot part {}", path, ex);
+                }
+            }
+        } catch (Exception ex) {
+            ChaosSuper.LOGGER.warn("Couldn't read the bundled robot part list", ex);
+        }
+    }
+
+    /** Owner name for parts packed into the mod. */
+    public static final String BUNDLED = "(built in)";
+
+    /** A part whose first texture is all greys takes the robot's paint colours. */
+    static boolean greyscale(JsonObject model) {
+        try {
+            String src = model.getAsJsonArray("textures").get(0).getAsJsonObject().get("source").getAsString();
+            byte[] png = java.util.Base64.getDecoder().decode(src.substring(src.indexOf(',') + 1));
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new ByteArrayInputStream(png));
+            if (img == null) return false;
+            for (int y = 0; y < img.getHeight(); y++) {
+                for (int x = 0; x < img.getWidth(); x++) {
+                    int c = img.getRGB(x, y);
+                    if ((c >>> 24) < 16) continue;
+                    int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+                    if (Math.abs(r - g) > 6 || Math.abs(g - b) > 6) return false;
+                }
+            }
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
     /** Loads every stored part (and any .bbmodel dropped into the folders). */
     public static void reload() {
         PARTS.clear();
+        loadBundled();
         for (int slot = 0; slot < SLOTS.length; slot++) {
             Path d = dir().resolve(SLOTS[slot]);
             if (!Files.isDirectory(d)) continue;
@@ -273,6 +330,10 @@ public final class CustomParts {
             }
             Stored old = PARTS.get(id);
             String me = p.getGameProfile().getName();
+            if (old != null && BUNDLED.equals(old.info().owner())) {
+                p.sendMessage(Text.translatable("message.chaossuper.part.taken", id).formatted(Formatting.RED), false);
+                return;
+            }
             if (old != null && !old.info().owner().equals(me) && !p.hasPermissionLevel(2)) {
                 p.sendMessage(Text.translatable("message.chaossuper.part.taken", id).formatted(Formatting.RED), false);
                 return;
@@ -307,7 +368,7 @@ public final class CustomParts {
     /** /chaossuper parts delete: removes a part (its owner or an operator). */
     public static boolean delete(String id, ServerPlayerEntity by) {
         Stored s = PARTS.get(id);
-        if (s == null) return false;
+        if (s == null || BUNDLED.equals(s.info().owner())) return false;
         if (by != null && !by.hasPermissionLevel(2) && !s.info().owner().equals(by.getGameProfile().getName())) return false;
         PARTS.remove(id);
         Path d = dir().resolve(SLOTS[s.info().slot()]);

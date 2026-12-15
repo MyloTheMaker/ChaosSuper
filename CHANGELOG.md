@@ -13,6 +13,11 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   - Open one in Blockbench, change it, save, and it shows up in the import list. Templates and your own files in
     subfolders are listed too.
   - The same templates are in the repo under `docs/robot_part_templates/`.
+- **Bundled parts**: `.bbmodel` files placed in the repo's `bundled_parts/<slot>/` folder are packed into the built
+  mod as ready-made robot parts.
+  - They load on every server and can't be deleted or overwritten in game.
+  - A part with an all-grey texture takes the robot's paint colours automatically.
+  - See `bundled_parts/README.md`.
 
 ## [1.9.8] - 2026-12-15
 

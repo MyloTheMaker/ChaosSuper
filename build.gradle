@@ -82,4 +82,32 @@ tasks.register('chaosTextures') {
 }
 sourceSets.main.resources.srcDir(chaosTexturesDir)
 processResources.dependsOn 'chaosTextures'
-tasks.named('sourcesJar') { dependsOn 'chaosTextures' }
+
+// Parts in bundled_parts/<slot>/*.bbmodel are packed into the mod as ready-made robot parts (with an index of them).
+def bundledPartsDir = layout.buildDirectory.dir('generated/bundledParts')
+tasks.register('bundledParts') {
+    def src = file('bundled_parts')
+    inputs.dir(src).optional(true)
+    outputs.dir bundledPartsDir
+    doLast {
+        def out = new File(bundledPartsDir.get().asFile, 'assets/chaossuper/bundled_parts')
+        out.deleteDir()
+        out.mkdirs()
+        def names = []
+        ['head', 'arms', 'legs', 'back', 'body'].each { slot ->
+            def d = new File(src, slot)
+            if (!d.isDirectory()) return
+            d.listFiles().findAll { it.name.toLowerCase().endsWith('.bbmodel') }.sort { it.name }.each { f ->
+                new File(out, slot).mkdirs()
+                java.nio.file.Files.copy(f.toPath(), new File(new File(out, slot), f.name).toPath())
+                names << "${slot}/${f.name}"
+            }
+        }
+        new File(out, 'index.json').text = groovy.json.JsonOutput.toJson(names)
+        logger.lifecycle("bundledParts: packed ${names.size()} part(s)")
+    }
+}
+sourceSets.main.resources.srcDir(bundledPartsDir)
+processResources.dependsOn 'bundledParts'
+
+tasks.named('sourcesJar') { dependsOn 'chaosTextures', 'bundledParts' }
