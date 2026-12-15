@@ -16,7 +16,7 @@ public class RingParticle extends SpriteBillboardParticle {
     private final Vec3d a, b;
     private final float radius;
 
-    protected RingParticle(ClientWorld world, double x, double y, double z, double nx, double ny, double nz) {
+    public RingParticle(ClientWorld world, double x, double y, double z, double nx, double ny, double nz) {
         super(world, x, y, z);
         Vec3d n = new Vec3d(nx, ny, nz);
         this.radius = (float) Math.max(0.5, n.length());
@@ -64,5 +64,9 @@ public class RingParticle extends SpriteBillboardParticle {
         // both sides, so it shows from above and below
         for (int i = 0; i < 4; i++) vc.vertex(c[i][0], c[i][1], c[i][2]).texture(uv[i][0], uv[i][1]).color(red, green, blue, al).light(light);
         for (int i = 3; i >= 0; i--) vc.vertex(c[i][0], c[i][1], c[i][2]).texture(uv[i][0], uv[i][1]).color(red, green, blue, al).light(light);
+    }
+
+    public void pick(net.minecraft.client.particle.SpriteProvider sprites) {
+        setSprite(sprites.getSprite(random));
     }
 }

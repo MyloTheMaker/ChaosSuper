@@ -91,25 +91,25 @@ public class ChaosSuperClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(dev.chaossuper.client.fx.SonicFx::speedLines);
         HudRenderCallback.EVENT.register(SuperHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(dev.chaossuper.client.fx.SonicFx::tick);
-        var pr = net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry.getInstance();
-        pr.register(dev.chaossuper.ModParticles.WIND, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
+        var fxParticles = net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry.getInstance();
+        fxParticles.register(dev.chaossuper.ModParticles.WIND, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
             var p = new dev.chaossuper.client.fx.WindParticle(world, x, y, z, vx, vy, vz);
-            p.setSprite(sprites.getSprite(world.random));
+            p.pick(sprites);
             return p;
         });
-        pr.register(dev.chaossuper.ModParticles.SPRAY, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
+        fxParticles.register(dev.chaossuper.ModParticles.SPRAY, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
             var p = new dev.chaossuper.client.fx.SprayParticle(world, x, y, z, vx, vy, vz, false);
-            p.setSprite(sprites.getSprite(world.random));
+            p.pick(sprites);
             return p;
         });
-        pr.register(dev.chaossuper.ModParticles.MIST, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
+        fxParticles.register(dev.chaossuper.ModParticles.MIST, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
             var p = new dev.chaossuper.client.fx.SprayParticle(world, x, y, z, vx, vy, vz, true);
-            p.setSprite(sprites.getSprite(world.random));
+            p.pick(sprites);
             return p;
         });
-        pr.register(dev.chaossuper.ModParticles.SHOCKWAVE, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
+        fxParticles.register(dev.chaossuper.ModParticles.SHOCKWAVE, sprites -> (type, world, x, y, z, vx, vy, vz) -> {
             var p = new dev.chaossuper.client.fx.RingParticle(world, x, y, z, vx, vy, vz);
-            p.setSprite(sprites.getSprite(world.random));
+            p.pick(sprites);
             return p;
         });
         dev.chaossuper.client.model.GemModels.register();

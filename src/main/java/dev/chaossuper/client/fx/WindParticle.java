@@ -12,7 +12,7 @@ import net.minecraft.util.math.Vec3d;
 public class WindParticle extends SpriteBillboardParticle {
     private final float length;
 
-    protected WindParticle(ClientWorld world, double x, double y, double z, double vx, double vy, double vz) {
+    public WindParticle(ClientWorld world, double x, double y, double z, double vx, double vy, double vz) {
         super(world, x, y, z);
         this.velocityX = vx;
         this.velocityY = vy;
@@ -66,5 +66,9 @@ public class WindParticle extends SpriteBillboardParticle {
         vc.vertex(hx + sx, hy + sy, hz + sz).texture(u1, v0).color(red, green, blue, alpha).light(light);
         vc.vertex(tx + sx, ty + sy, tz + sz).texture(u0, v0).color(red, green, blue, alpha).light(light);
         vc.vertex(tx - sx, ty - sy, tz - sz).texture(u0, v1).color(red, green, blue, alpha).light(light);
+    }
+
+    public void pick(net.minecraft.client.particle.SpriteProvider sprites) {
+        setSprite(sprites.getSprite(random));
     }
 }

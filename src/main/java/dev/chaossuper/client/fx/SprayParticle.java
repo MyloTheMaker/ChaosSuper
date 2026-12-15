@@ -9,7 +9,7 @@ public class SprayParticle extends SpriteBillboardParticle {
     private final boolean mist;
     private final float startScale;
 
-    protected SprayParticle(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, boolean mist) {
+    public SprayParticle(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, boolean mist) {
         super(world, x, y, z);
         this.mist = mist;
         this.velocityX = vx;
@@ -51,5 +51,9 @@ public class SprayParticle extends SpriteBillboardParticle {
             alpha = 0.85f * (1f - t * t);
             if (onGround) markDead();
         }
+    }
+
+    public void pick(net.minecraft.client.particle.SpriteProvider sprites) {
+        setSprite(sprites.getSprite(random));
     }
 }
