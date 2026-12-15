@@ -259,7 +259,7 @@ say "item replace entity Tester weapon.mainhand with chaossuper:sonic_quill"; sl
 key F5; sleep 0.3; key F5; sleep 0.5
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3
 shot 42_quill_lightning 0.15; shot 42b_quill_after 0.5
-say "kill @e[type=zombie]"; say "time set day"; key F5; sleep 0.3
+say "kill @e[type=husk]"; say "gamerule doMobSpawning true"; key F5; sleep 0.3
 # Eggman drones: they circle you and fire after a charge-up
 say "item replace entity Tester weapon.mainhand with air"; say "tp Tester 0.5 100 -28.5 0 -10"
 say "summon chaossuper:eggman_drone 2 104 -22"; say "summon chaossuper:eggman_drone -3 103 -24"; sleep 2
@@ -284,17 +284,18 @@ say "tp Tester 5 101 -18 160 15"; shot 48c_bot_lineup_back 1.5
 say "kill @e[type=chaossuper:comet_bot]"
 # a working bot: deploy from a core, give orders
 say "gamemode survival Tester"; say "effect give Tester resistance 120 4 true"
-say "time set night"; say "tp Tester 0.5 100 -28.5 0 50"; sleep 1
+say "gamerule doMobSpawning false"; say "kill @e[type=chaossuper:motobug]"; say "effect give Tester resistance 200 4 true"
+say "tp Tester 0.5 100 -28.5 0 50"; sleep 1
 say "give Tester chaossuper:bot_core[custom_data={Design:{Parts:[I;1,2,1,1,1],Colors:[I;15234090,3817290,15234090,3817290,3817290,15909424,11054260,4187903]}}]"
 say "item replace entity Tester hotbar.1 with chaossuper:bot_remote"; sleep 1; key 1; sleep 0.3
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.5
 key 2; sleep 0.3; say "tp Tester 0.5 100 -28.5 0 10"; shot 48c2_bot_deployed 1
-for xz in "4 -20" "-3 -19"; do say "summon zombie ${xz% *} 100 ${xz#* }"; done
+for xz in "4 -20" "-3 -19"; do say "summon husk ${xz% *} 100 ${xz#* }"; done
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 0.3; xdotool click 3; sleep 0.3
 say "tp Tester 0.5 100 -28.5 0 10"; sleep 1
 shot 48d_bot_fights 1.5; shot 48e_bot_fights 1.5
 key F5; sleep 0.3; key F5; shot 48f_bot_front 1.5; key F5; sleep 0.3
-say "kill @e[type=zombie]"; say "time set day"
+say "kill @e[type=husk]"; say "gamerule doMobSpawning true"
 xdotool click 3; sleep 0.5; xdotool click 3; sleep 0.5; shot 48g_bot_stay 1
 say "kill @e[type=chaossuper:comet_bot]"; sleep 0.5
 # the Chrome Comet boss
