@@ -78,6 +78,8 @@ public final class MachineForm {
         .persistent(Codec.INT).buildAndRegister(ChaosSuper.id("machine_away"));
 
     private static final Map<UUID, Integer> BLASTER_COOLDOWN = new HashMap<>();
+    /** Minds that just respawned: woken at their Data Core on the next tick (once their data has been carried over). */
+    private static final java.util.Set<UUID> WAKING = new java.util.HashSet<>();
 
     /** In a robot body. */
     public static boolean isMachine(PlayerEntity p) {
@@ -456,7 +458,25 @@ public final class MachineForm {
         if (v != 0) inst.addTemporaryModifier(new EntityAttributeModifier(id, v, op));
     }
 
+    /** A mind whose body was destroyed wakes up at its Data Core, as a projection. */
+    private static void wake(ServerPlayerEntity p) {
+        p.removeAttached(BODY);
+        p.removeAttached(AWAY);
+        projectionAbilities(p);
+        applyStats(p, null);
+        if (toCore(p)) p.sendMessage(Text.translatable("message.chaossuper.projection.respawn").formatted(Formatting.AQUA), false);
+        else p.sendMessage(Text.translatable("message.chaossuper.projection.no_core").formatted(Formatting.YELLOW), false);
+        sync(p);
+    }
+
     private static void tick(MinecraftServer server) {
+        if (!WAKING.isEmpty()) {
+            for (UUID id : new java.util.ArrayList<>(WAKING)) {
+                ServerPlayerEntity p = server.getPlayerManager().getPlayer(id);
+                WAKING.remove(id);
+                if (p != null && p.isAlive() && isMind(p)) wake(p);
+            }
+        }
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (!isMind(p) || !p.isAlive()) continue;
             ServerWorld w = p.getServerWorld();
@@ -610,13 +630,12 @@ public final class MachineForm {
             }
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> {
-            if (!alive && isMind(newP)) {
+            if (!alive && isMind(oldP)) {
+                // carry the mind over ourselves (don't rely on when attachments get copied), then wake it next tick
                 newP.removeAttached(BODY);
-                newP.removeAttached(AWAY);
-                projectionAbilities(newP);
-                applyStats(newP, null);
-                if (toCore(newP)) newP.sendMessage(Text.translatable("message.chaossuper.projection.respawn").formatted(Formatting.AQUA), false);
-                else newP.sendMessage(Text.translatable("message.chaossuper.projection.no_core").formatted(Formatting.YELLOW), false);
+                newP.setAttached(PROJECTION, oldP.getAttached(PROJECTION) != null ? oldP.getAttached(PROJECTION).copy() : oldP.getAttached(BODY).copy());
+                if (oldP.getAttached(ANCHOR) != null) newP.setAttached(ANCHOR, oldP.getAttached(ANCHOR).copy());
+                WAKING.add(newP.getUuid());
             } else {
                 applyStats(newP, isMachine(newP) ? design(newP) : null);
                 if (isProjection(newP)) projectionAbilities(newP);

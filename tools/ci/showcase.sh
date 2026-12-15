@@ -366,8 +366,8 @@ shot 53b_machine_broken_legs 1
 key F5; sleep 0.3; shot 53c_machine_parts_hud 0.5
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool key g; sleep 0.3; xdotool keyup shift; sleep 1
 say "tp Tester 0.5 100 -26.5 180 8"; shot 54_ejected_projection 1.5
-key F5; sleep 0.3; key F5; shot 54a_projection_hologram 1
-key F5; sleep 0.3
+key F5; shot 54a_projection_hologram 1.2
+key F5; sleep 0.3; key F5; sleep 0.3
 key g; sleep 1; key F5; sleep 0.3; key F5; shot 54b_hopped_back 1.2
 key F5; sleep 0.3
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool key g; sleep 0.3; xdotool keyup shift; sleep 1
