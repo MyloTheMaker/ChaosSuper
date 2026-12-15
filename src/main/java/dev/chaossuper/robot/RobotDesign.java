@@ -76,9 +76,9 @@ public final class RobotDesign {
         n.putIntArray("Colors", colors.clone());
         n.putString("Skin", skin);
         n.putBoolean("UseSkin", useSkin);
-        net.minecraft.nbt.NbtList c = new net.minecraft.nbt.NbtList();
-        for (String s : custom) c.add(net.minecraft.nbt.NbtString.of(s));
-        n.put("Custom", c);
+        net.minecraft.nbt.NbtList cl = new net.minecraft.nbt.NbtList();
+        for (String s : custom) cl.add(net.minecraft.nbt.NbtString.of(s));
+        n.put("Custom", cl);
         return n;
     }
 
@@ -94,9 +94,9 @@ public final class RobotDesign {
         d.skin = s.replaceAll("[^A-Za-z0-9_]", "");
         if (d.skin.length() > 16) d.skin = d.skin.substring(0, 16);
         d.useSkin = n.getBoolean("UseSkin") && !d.skin.isEmpty();
-        net.minecraft.nbt.NbtList c = n.getList("Custom", net.minecraft.nbt.NbtElement.STRING_TYPE);
-        for (int i = 0; i < Math.min(c.size(), d.custom.length); i++) {
-            String id = c.getString(i);
+        net.minecraft.nbt.NbtList cl = n.getList("Custom", net.minecraft.nbt.NbtElement.STRING_TYPE);
+        for (int i = 0; i < Math.min(cl.size(), d.custom.length); i++) {
+            String id = cl.getString(i);
             d.custom[i] = id.matches("[a-z]+/[a-z0-9_]{1,32}") ? id : "";
         }
         return d;
