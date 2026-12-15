@@ -67,6 +67,39 @@ changes to match.
 | **OMEGA** | both Fractured Emeralds, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
 | **TRUE Super** | Super, Burning, Omega **and** Dark all available at once (7 Chaos, 7 Sol, 7 Dark Chaos and both Fractured Emeralds), 200 rings | **2000%** | **all four forms in one**: Burning's fire, Dark's aura and black lightning, Omega's power (Chaos Control included); an aura that cycles through all their colours, a huge transformation and about 3.3 rings a second |
 
+### Emerald power
+
+Chaos, Sol and Fractured Emeralds hold a charge. While they keep you transformed they spend it: each gem a form uses
+drains together, and a full gem lasts about **20 minutes** of transformation (TRUE Super burns twice as fast). Spare
+gems of the same colour wait their turn. A gem with nothing left is **burned out**: it doesn't count until it's
+recharged, so you'll drop to Hyper or revert. Its item bar and the HUD's emerald row show how much is left.
+
+Recharging:
+- **Resting**: gems in your inventory recover while you're not transformed (full in about 30 minutes).
+- **Emerald Pedestal**: set a gem on one and it's full again in about 3 minutes.
+- **Master Emerald**: everything recharges 6× faster near a placed Master Emerald (pedestals within 8 blocks, you
+  within 4). Standing on it still powers you up for free.
+
+The Master Emerald never runs dry, and Neo uses no emeralds. Settings are under `forms`: `emeraldCharge`,
+`emeraldPowerMinutes`, `emeraldRechargeMinutes`, `pedestalRechargeMinutes` and `masterRechargeMultiplier`.
+`/chaossuper charge <players> <percent>` sets it.
+
+### Hyper abilities
+
+In **Hyper** each Chaos Emerald colour you carry gives its own ability, so even one emerald is worth something:
+
+| Colour | Ability |
+|---|---|
+| Green | Life: Regeneration, and plants around you grow |
+| Red | Power: Strength, and your hits set things on fire |
+| Blue | Water: Water Breathing, Dolphin's Grace, Conduit Power |
+| Yellow | Speed: Speed II, Haste II |
+| Cyan | Wind: Jump Boost III |
+| Purple | Chaos sense: Night Vision, and hostile mobs within 20 blocks glow |
+| White | Protection: Resistance II, Fire Resistance |
+
+`forms.hyperColorAbilities` turns this off.
+
 ### The form wheel and merged forms
 
 When you press H and more than one form is open to you, a **form wheel** pops up. It shows every form your own gems
@@ -381,10 +414,15 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
 
 ### From the movies
 
-- **Ring Bag** (leather, string and a ring): the bag of rings from the films. **Sneak-use** to remember where you're
-  standing; **use** to throw a ring (it uses one of your rings). Where it lands (or after a second in the air) it opens
-  a spinning golden portal back to that spot for 10 seconds. Anything that goes through comes out there, even across
-  dimensions. Settings: `sonic.ringBagPortalSeconds`, `sonic.ringBagCrossDimension`.
+- **Ring Bag** (leather, string and a ring): the bag of rings from the films, and where your rings live.
+  - **Storage**: it holds up to **2,147,483,647 rings** in one slot. Rings in your main inventory (not the hotbar)
+    are swept into it, and rings in the bag count for everything: transforming, the ring drain and abilities. Getting
+    hit spills loose rings first. Right-click the bag in your inventory to take out a stack, or right-click it while
+    holding rings to put them in. Its name and bar show how many it holds.
+  - **Portals**: **sneak-use** to remember where you're standing; **use** to throw a ring from the bag. It flies as a
+    small spinning ring (the same model as a Warp Ring) and, where it lands, swells into a full-size golden ring with
+    a glowing portal inside, back to that spot, for 10 seconds. Anything that goes through comes out there, even
+    across dimensions. Settings: `sonic.ringBagPortalSeconds`, `sonic.ringBagCrossDimension`.
 - **Sonic's Quill**: one of Sonic's quills, crackling with the energy that blacked out the Pacific Northwest. Use it
   for a burst of **blue lightning** that arcs to every hostile mob within 8 blocks, knocking them back and slowing
   them, and destroys Badniks outright. It has a 10-second cooldown and 64 uses. Drones sometimes drop one, and the

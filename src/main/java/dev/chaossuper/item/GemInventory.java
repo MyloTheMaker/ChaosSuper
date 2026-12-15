@@ -18,6 +18,8 @@ public final class GemInventory {
     public boolean ruby;
     public int rings;
     public int trueCount;
+    /** The most power left in any (charged) Chaos Emerald of each colour, 0..1. */
+    public final Map<EmeraldColor, Float> chaosCharge = new EnumMap<>(EmeraldColor.class);
 
     /** Combines several players' gems (Team Super). */
     public void addAll(GemInventory o) {
@@ -44,13 +46,17 @@ public final class GemInventory {
         }
         // standing on a placed Master Emerald lends you its power for a while
         if (p instanceof net.minecraft.server.network.ServerPlayerEntity sp && dev.chaossuper.power.MasterCharge.has(sp)) g.master = true;
+        long ringTotal = 0;
         for (ItemStack st : all) {
-            if (st.isOf(ModItems.RING)) g.rings += st.getCount();
+            if (st.isOf(ModItems.RING)) ringTotal += st.getCount();
+            else if (st.isOf(ModItems.RING_BAG)) ringTotal += dev.chaossuper.movie.RingBagItem.stored(st);
+            else if (Charge.burnedOut(st)) continue; // a burned-out gem powers nothing
             else if (st.isOf(ModItems.MASTER_EMERALD)) g.master = true;
             else if (st.getItem() instanceof GemItem gem) {
                 switch (gem.kind) {
                     case CHAOS -> {
                         g.chaos.add(gem.color);
+                        g.chaosCharge.merge(gem.color, Charge.left(st), Math::max);
                         g.perSet.computeIfAbsent(gem.set, k -> EnumSet.noneOf(EmeraldColor.class)).add(gem.color);
                     }
                     case TRUE -> {
@@ -69,6 +75,7 @@ public final class GemInventory {
                 }
             }
         }
+        g.rings = (int) Math.min(Integer.MAX_VALUE, ringTotal);
         return g;
     }
 

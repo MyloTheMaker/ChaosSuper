@@ -96,6 +96,39 @@ public final class SuperCommands {
                     .then(CommandManager.argument("kind", StringArgumentType.word())
                         .suggests((c, b) -> CommandSource.suggestMatching(KINDS, b))
                         .executes(c -> emeralds(c, EntityArgumentType.getPlayers(c, "targets"), StringArgumentType.getString(c, "kind"))))))
+            .then(CommandManager.literal("charge").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.argument("targets", EntityArgumentType.players())
+                    .then(CommandManager.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
+                        .executes(c -> {
+                            int pct = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "percent");
+                            var ps = EntityArgumentType.getPlayers(c, "targets");
+                            for (var p : ps) dev.chaossuper.power.EmeraldPower.setAll(p, pct);
+                            c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Set the emerald power of " + ps.size() + " player(s) to " + pct + "%"), true);
+                            return ps.size();
+                        }))))
+            .then(CommandManager.literal("rings").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.argument("targets", EntityArgumentType.players())
+                    .then(CommandManager.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                        .executes(c -> {
+                            int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "amount");
+                            var ps = EntityArgumentType.getPlayers(c, "targets");
+                            for (var p : ps) {
+                                // straight into their Ring Bag (a new one if they have none)
+                                net.minecraft.item.ItemStack bag = null;
+                                for (int i = 0; i < p.getInventory().size(); i++) {
+                                    if (p.getInventory().getStack(i).isOf(dev.chaossuper.item.ModItems.RING_BAG)) { bag = p.getInventory().getStack(i); break; }
+                                }
+                                if (bag == null) {
+                                    bag = new net.minecraft.item.ItemStack(dev.chaossuper.item.ModItems.RING_BAG);
+                                    dev.chaossuper.movie.RingBagItem.add(bag, n);
+                                    if (!p.giveItemStack(bag)) p.dropItem(bag, false);
+                                } else {
+                                    dev.chaossuper.movie.RingBagItem.add(bag, n);
+                                }
+                            }
+                            c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Bagged " + n + " rings for " + ps.size() + " player(s)"), true);
+                            return ps.size();
+                        }))))
             .then(CommandManager.literal("config").requires(s -> s.hasPermissionLevel(2))
                 .executes(SuperCommands::listConfig)
                 .then(CommandManager.literal("reload").executes(c -> {

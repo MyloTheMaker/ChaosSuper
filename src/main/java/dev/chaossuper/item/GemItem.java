@@ -22,6 +22,21 @@ public class GemItem extends Item {
         this.color = color;
     }
 
+    @Override
+    public boolean isItemBarVisible(ItemStack stack) {
+        return Charge.enabled() && Charge.chargeable(stack) && Charge.spent(stack) > 0;
+    }
+
+    @Override
+    public int getItemBarStep(ItemStack stack) {
+        return Math.round(13f * Math.max(0f, Charge.left(stack)));
+    }
+
+    @Override
+    public int getItemBarColor(ItemStack stack) {
+        return Charge.barColor(stack);
+    }
+
     /** A fake passes for the real thing until it's exposed. */
     @Override
     public Text getName(ItemStack stack) {
@@ -56,5 +71,13 @@ public class GemItem extends Item {
         tooltip.add(Text.translatable("tooltip.chaossuper." + k).formatted(Formatting.GRAY));
         if (set != null) tooltip.add(Text.translatable("tooltip.chaossuper.set", Text.translatable("set.chaossuper." + set.id)).formatted(Formatting.DARK_GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper." + k + ".use").formatted(Formatting.DARK_AQUA));
+        if ((kind == Kind.CHAOS || kind == Kind.TRUE) && color != null) {
+            tooltip.add(Text.translatable("tooltip.chaossuper.hyper_ability", Text.translatable("ability.chaossuper." + color.name))
+                .formatted(Formatting.LIGHT_PURPLE));
+        }
+        if (Charge.enabled() && Charge.chargeable(stack)) {
+            if (Charge.spent(stack) >= Charge.MAX) tooltip.add(Text.translatable("tooltip.chaossuper.burned_out").formatted(Formatting.DARK_RED));
+            else tooltip.add(Text.translatable("tooltip.chaossuper.charge", Math.round(Charge.left(stack) * 100)).formatted(Formatting.AQUA));
+        }
     }
 }

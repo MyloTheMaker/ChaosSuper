@@ -32,6 +32,10 @@ public class GuideScreen extends Screen {
             + "then let go of crouch. Speedy players get a lighter version of all this. Hold a snowboard to ride it down snowy slopes (no fall damage while you ride). "
             + "Springs and Dash Panels launch you; Warp Rings (linked with a Warp Linker) take you to their partner, and show you "
             + "what's on the other side."),
+        new Page("Emerald power", "Emeralds spend their power while they keep you transformed (a full one lasts about 20 minutes). "
+            + "A burned-out emerald doesn't count until it recharges: slowly in your inventory, in a few minutes on an Emerald Pedestal, "
+            + "and much faster near a placed Master Emerald. In Hyper, every colour you carry gives an ability: green life, red "
+            + "power, blue water, yellow speed, cyan jumps, purple chaos sense, white protection."),
         new Page("Chaos Control", "Z uses Chaos Control: stop time, warp to where you look, Time Warp, or the Phantom Ruby's illusions "
             + "(choose in the menu's Abilities tab). Sneak + Z is Chaos Blast. B is the homing attack: it locks onto the nearest "
             + "enemy in front of you."),
@@ -48,7 +52,8 @@ public class GuideScreen extends Screen {
         new Page("The world", "Look for Emerald Shrines, Green Hill Outposts, Snowy Lodges, Hidden Palace Altars (one emerald still on its pedestal), Chaos Crystal Geodes deep underground, Ruined Emerald Towers (is the emerald on top real?) the very rare Angel Island Altar, home of a Master Emerald, Eggman Badnik Bases, Giant Rings and, floating high in the sky, the Sky Sanctuary. A Zone Compass (or /chaossuper zone) points to the nearest one nobody has looted yet. Motobugs roll around grassy places in "
             + "the day: wreck one to free the animal inside. Break item monitors for Speed Shoes, a Shield, Invincibility or a 1-Up. "
             + "Touch a Star Post to set your checkpoint. Chili dogs make you fast."),
-        new Page("From the movies", "Ring Bag: sneak-use to remember a spot, then use to throw a ring (it costs one) that opens a "
+        new Page("From the movies", "Ring Bag: holds all your rings (billions of them) and sweeps them out of your inventory. Sneak-use to remember a spot, "
+            + "then use to throw a ring that opens a "
             + "golden portal back there for 10 seconds. Sonic's Quill: a burst of blue lightning that strikes hostile mobs around you "
             + "and wrecks Badniks. Watch out for Eggman Drones in open country: when one's eye glows red, a laser is coming. "
             + "Donuts give a quick burst of speed."),

@@ -179,6 +179,18 @@ public final class Config {
         /** TRUE Super: with Super, Burning, Omega and Dark all available at once, become all of them together. */
         public boolean trueEnabled = true;
         public double truePower = 20.0;
+        /** Emeralds hold a charge: they spend it while they keep you transformed and burn out when it's gone. */
+        public boolean emeraldCharge = true;
+        /** Minutes of transformation one full emerald lasts (all the gems a form uses drain together). */
+        public double emeraldPowerMinutes = 20.0;
+        /** Minutes for a burned-out emerald to fully recharge in your inventory (only while you're not transformed). */
+        public double emeraldRechargeMinutes = 30.0;
+        /** Minutes to fully recharge on an Emerald Pedestal. */
+        public double pedestalRechargeMinutes = 3.0;
+        /** Recharging goes this many times faster near a placed Master Emerald (pedestals within 8 blocks, or you within 4). */
+        public double masterRechargeMultiplier = 6.0;
+        /** In Hyper form each Chaos Emerald colour you carry gives its own ability. */
+        public boolean hyperColorAbilities = true;
         /** Team Super: players near each other who hold all seven colours between them transform together. */
         public boolean teamEnabled = true;
         /** How close teammates must be to be invited (blocks). */

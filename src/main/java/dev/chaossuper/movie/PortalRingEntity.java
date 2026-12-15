@@ -39,6 +39,11 @@ public class PortalRingEntity extends ThrownItemEntity {
     private static final Vector3f GOLD = new Vector3f(1f, 0.8f, 0.15f), PALE = new Vector3f(1f, 0.95f, 0.6f);
     private static final double RADIUS = 1.3;
 
+    private static final net.minecraft.entity.data.TrackedData<Boolean> OPEN = net.minecraft.entity.data.DataTracker.registerData(
+        PortalRingEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+    private static final net.minecraft.entity.data.TrackedData<Float> FACING = net.minecraft.entity.data.DataTracker.registerData(
+        PortalRingEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.FLOAT);
+
     private boolean open;
     private int openTicks, flightTicks;
     private float facing;
@@ -57,6 +62,25 @@ public class PortalRingEntity extends ThrownItemEntity {
         this.dest = dest;
         this.destYaw = yaw;
     }
+
+    @Override
+    protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(OPEN, false);
+        builder.add(FACING, 0f);
+    }
+
+    /** For the renderer: whether it has opened into a portal, and which way the opening faces. */
+    public boolean isOpen() {
+        return dataTracker.get(OPEN);
+    }
+
+    public float facing() {
+        return dataTracker.get(FACING);
+    }
+
+    /** The portal's size, opening up over its first few ticks (client side, counted from when it opened). */
+    public int clientOpenAge;
 
     @Override
     protected Item getDefaultItem() {
@@ -79,6 +103,8 @@ public class PortalRingEntity extends ThrownItemEntity {
         facing = (float) Math.atan2(v.z, v.x);
         open = true;
         openTicks = 0;
+        dataTracker.set(OPEN, true);
+        dataTracker.set(FACING, facing);
         setVelocity(Vec3d.ZERO);
         setNoGravity(true);
         setPosition(at);
@@ -92,6 +118,11 @@ public class PortalRingEntity extends ThrownItemEntity {
 
     @Override
     public void tick() {
+        if (getWorld().isClient) {
+            if (isOpen()) age++; // hangs in place; the server runs the portal
+            else super.tick();
+            return;
+        }
         if (!open) {
             super.tick();
             if (!getWorld().isClient && !isRemoved() && ++flightTicks > 20) openAt(getPos()); // opens in mid-air if it hits nothing
@@ -110,12 +141,14 @@ public class PortalRingEntity extends ThrownItemEntity {
         double r = RADIUS * grow;
         Vec3d along = new Vec3d(-Math.sin(facing), 0, Math.cos(facing)); // across the opening
         Vec3d up = new Vec3d(0, 1, 0);
-        int n = 28;
         double spin = openTicks * 0.15;
-        for (int i = 0; i < n; i++) {
-            double a = spin + i * Math.PI * 2 / n;
-            Vec3d p = getPos().add(along.multiply(Math.cos(a) * r)).add(up.multiply(Math.sin(a) * r));
-            w.spawnParticles(new DustParticleEffect(i % 3 == 0 ? PALE : GOLD, 1.2f), p.x, p.y, p.z, 1, 0, 0, 0, 0);
+        if (openTicks % 4 == 0) {
+            // sparkles around the rim (the ring itself is drawn by the game)
+            for (int i = 0; i < 4; i++) {
+                double a = spin * 3 + i * Math.PI / 2;
+                Vec3d p = getPos().add(along.multiply(Math.cos(a) * r)).add(up.multiply(Math.sin(a) * r));
+                w.spawnParticles(new DustParticleEffect(PALE, 0.8f), p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
         }
         for (int i = 0; i < 6; i++) {
             double a = -spin * 2 + i * Math.PI / 3, rr = r * (0.3 + 0.6 * ((openTicks + i * 3) % 10) / 10.0);
@@ -176,6 +209,10 @@ public class PortalRingEntity extends ThrownItemEntity {
         destDim = nbt.getString("DestDim");
         dest = new Vec3d(nbt.getDouble("DestX"), nbt.getDouble("DestY"), nbt.getDouble("DestZ"));
         destYaw = nbt.getFloat("DestYaw");
-        if (open) setNoGravity(true);
+        if (open) {
+            setNoGravity(true);
+            dataTracker.set(OPEN, true);
+            dataTracker.set(FACING, facing);
+        }
     }
 }

@@ -51,15 +51,8 @@ public final class RingLoss {
     }
 
     private static int take(PlayerInventory inv, int max) {
-        int took = 0;
-        for (int i = 0; i < inv.size() && took < max; i++) {
-            ItemStack s = inv.getStack(i);
-            if (!s.isOf(ModItems.RING)) continue;
-            int n = Math.min(s.getCount(), max - took);
-            s.decrement(n);
-            took += n;
-        }
-        return took;
+        // loose rings go first; the bag spills only what's left of the hit
+        return dev.chaossuper.movie.RingBagItem.take(inv, max, false);
     }
 
     private static void scatter(ServerPlayerEntity p, int n, long life) {

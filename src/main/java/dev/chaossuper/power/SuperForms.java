@@ -247,16 +247,8 @@ public final class SuperForms {
     /** Takes rings from the inventory; false (and nothing taken) if there aren't enough. Free in creative if so configured. */
     public static boolean takeRings(ServerPlayerEntity p, int amount) {
         if (amount <= 0 || freeRings(p)) return true;
-        if (countRings(p) < amount) return false;
-        PlayerInventory inv = p.getInventory();
-        for (int i = 0; i < inv.size() && amount > 0; i++) {
-            ItemStack st = inv.getStack(i);
-            if (!st.isOf(ModItems.RING)) continue;
-            int take = Math.min(amount, st.getCount());
-            st.decrement(take);
-            amount -= take;
-        }
-        return true;
+        // loose rings first, then Ring Bags
+        return dev.chaossuper.movie.RingBagItem.take(p.getInventory(), amount, true) == amount;
     }
 
     public static boolean freeRings(ServerPlayerEntity p) {

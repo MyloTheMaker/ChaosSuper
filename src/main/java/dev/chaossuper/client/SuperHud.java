@@ -75,6 +75,15 @@ public final class SuperHud {
                 ctx.drawItem(new ItemStack(ModItems.EMERALDS.get(c)), 0, 0);
                 ctx.getMatrices().pop();
                 if (!have.contains(c)) ctx.fill(ix, y, ix + 14, y + 14, 0xB0101010);
+                else if (dev.chaossuper.item.Charge.enabled()) {
+                    // power left in that emerald
+                    float left = gems.chaosCharge.getOrDefault(c, 1f);
+                    if (left < 0.999f) {
+                        ctx.fill(ix + 1, y + 13, ix + 13, y + 14, 0xFF202020);
+                        ctx.fill(ix + 1, y + 13, ix + 1 + Math.max(1, Math.round(12 * left)), y + 14,
+                            0xFF000000 | net.minecraft.util.math.MathHelper.hsvToRgb(left / 3f, 0.9f, 1f));
+                    }
+                }
             }
             int extra = 0;
             if (!gems.fractured.isEmpty()) {

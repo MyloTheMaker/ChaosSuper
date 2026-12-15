@@ -3,6 +3,32 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.4] - 2026-12-14
+
+### Added
+- **Emerald power**: Chaos, Sol and Fractured Emeralds now spend their power while they keep you transformed.
+  - A full gem lasts about 20 minutes of transformation, and TRUE Super burns them twice as fast.
+  - A gem with nothing left **burns out** and stops counting until it's recharged, so you'll drop to Hyper or revert.
+  - Recharging: slowly in your inventory while you're not transformed, in about 3 minutes on an Emerald Pedestal,
+    and 6× faster near a placed Master Emerald.
+  - Gems show their power on an item bar and in their tooltip, and the HUD's emerald row shows a little power bar.
+  - `/chaossuper charge <players> <percent>` sets it. Everything is configurable, and it can be turned off.
+- **Hyper abilities**: in Hyper each Chaos Emerald colour you carry gives an ability. Green heals and grows plants,
+  red gives strength and burning hits, blue gives water powers, yellow speed and haste, cyan high jumps, purple
+  night vision and makes hostile mobs glow, and white gives resistance. Go Hyper with just one emerald and you still
+  get its ability. Each emerald's tooltip says which it gives.
+- **The Ring Bag holds your rings**: up to 2,147,483,647 of them in one slot.
+  - It sweeps up rings from your main inventory (your hotbar is left alone).
+  - Rings in it count for transforming, the drain and abilities.
+  - Right-click it in your inventory to take out a stack, or click it with rings to put them in.
+  - Its name and item bar show the count, and so does the HUD.
+  - `/chaossuper rings <players> <amount>` bags rings directly.
+
+### Changed
+- **Thrown rings use the Warp Ring model**: a small spinning golden ring in flight that swells into a full-size ring
+  with the glowing portal inside when it opens.
+- Getting hit spills loose rings before any from the bag.
+
 ## [1.9.3] - 2026-12-14
 
 ### Added

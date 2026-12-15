@@ -249,6 +249,17 @@ key F5; sleep 0.3; key F5; shot 43d_drones_front 1.5; key F5; sleep 0.3
 say "kill @e[type=chaossuper:eggman_drone]"; say "gamemode creative Tester"; say "clear Tester"
 for it in ring_bag sonic_quill donut eggman_drone_spawn_egg; do say "give Tester chaossuper:$it"; done
 sleep 1; key e; shot 44_movie_items 1.2; key Escape; sleep 0.5
+# Ring Bag storage: a million rings in one slot (and loose rings get swept in)
+say "gamemode survival Tester"; say "effect give Tester resistance 60 4 true"; say "clear Tester"
+say "chaossuper rings Tester 1000000"; say "give Tester chaossuper:ring 64"; sleep 2
+key e; shot 45_ring_bag_storage 1.5; key Escape; sleep 0.5
+# emerald power: spent emeralds show it on their item bars and the HUD
+say "clear Tester"; say "chaossuper emeralds Tester chaos"; sleep 1; say "chaossuper charge Tester 35"; sleep 1.5
+key e; shot 46_emerald_charge 1.2; key Escape; sleep 0.5
+say "chaossuper charge Tester 0"; sleep 1.5; shot 46b_burned_out 0.5
+# Hyper with only the yellow emerald: its ability is Speed II and Haste II
+say "clear Tester"; say "give Tester chaossuper:yellow_chaos_emerald"; say "chaossuper hyper Tester"; sleep 4
+key e; shot 47_hyper_yellow 1.2; key Escape; sleep 0.3; say "chaossuper revert Tester"; sleep 2
 # focus test (reported: the game stops responding after tabbing out). Super, moving fast, then lose focus.
 say "gamemode creative Tester"; say "chaossuper super Tester"; sleep 4
 say "tp Tester 0.5 103 -12.5 0 10"

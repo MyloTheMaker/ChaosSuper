@@ -27,8 +27,8 @@ import org.joml.Matrix4f;
  * what's on the other side (the side you'd come out on), shrunk to fit the ring.
  */
 public class WarpRingRenderer implements BlockEntityRenderer<WarpRingBlockEntity> {
-    private static final Identifier GOLD = ChaosSuper.id("textures/entity/warp_ring.png");
-    private static final Identifier PORTAL = ChaosSuper.id("textures/entity/warp_portal.png");
+    static final Identifier GOLD = ChaosSuper.id("textures/entity/warp_ring.png");
+    static final Identifier PORTAL = ChaosSuper.id("textures/entity/warp_portal.png");
     private static final float R = (float) WarpRingBlockEntity.RADIUS, TUBE = 0.15f;
     private static final float SCALE = 0.36f;
     private static final int SEG = 40, SIDES = 8;
@@ -71,7 +71,7 @@ public class WarpRingRenderer implements BlockEntityRenderer<WarpRingBlockEntity
         matrices.pop();
     }
 
-    private static void torus(MatrixStack matrices, VertexConsumer vc, int light, float t) {
+    static void torus(MatrixStack matrices, VertexConsumer vc, int light, float t) {
         MatrixStack.Entry e = matrices.peek();
         Matrix4f m = e.getPositionMatrix();
         for (int i = 0; i < SEG; i++) {
@@ -97,7 +97,7 @@ public class WarpRingRenderer implements BlockEntityRenderer<WarpRingBlockEntity
         vc.vertex(m, x, y, z).color(shade, shade, shade, 255).texture(tu, tvv).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, nx, ny, nz);
     }
 
-    private static void disc(MatrixStack matrices, VertexConsumer vc, int light, float t) {
+    static void disc(MatrixStack matrices, VertexConsumer vc, int light, float t) {
         MatrixStack.Entry e = matrices.peek();
         Matrix4f m = e.getPositionMatrix();
         float r = R - TUBE * 0.5f;
