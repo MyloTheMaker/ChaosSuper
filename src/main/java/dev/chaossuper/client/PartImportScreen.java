@@ -41,17 +41,18 @@ public class PartImportScreen extends Screen {
         files.clear();
         try {
             Files.createDirectories(folder());
-            try (var s = Files.list(folder())) {
+            try (var s = Files.walk(folder(), 2)) {
                 s.filter(p -> p.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".bbmodel")).sorted().forEach(files::add);
             }
         } catch (IOException ignored) {
             // shown as an empty list
         }
         int cx = width / 2;
-        int y = 44;
-        for (int i = scroll; i < Math.min(files.size(), scroll + 7); i++) {
+        int y = 38;
+        int rows = Math.max(2, (height - 74 - 24 - 14 - 38) / 20);
+        for (int i = scroll; i < Math.min(files.size(), scroll + rows); i++) {
             final int idx = i;
-            String name = files.get(i).getFileName().toString();
+            String name = folder().relativize(files.get(i)).toString().replace('\\', '/');
             addDrawableChild(ButtonWidget.builder(Text.literal((idx == selected ? "> " : "") + name), b -> {
                 selected = idx;
                 guessSlot(name);
@@ -59,10 +60,10 @@ public class PartImportScreen extends Screen {
             }).dimensions(cx - 150, y, 300, 18).build());
             y += 20;
         }
-        if (files.size() > 7) {
-            addDrawableChild(ButtonWidget.builder(Text.literal("^"), b -> { scroll = Math.max(0, scroll - 7); clearAndInit(); }).dimensions(cx + 154, 44, 20, 18).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("v"), b -> { scroll = Math.min(files.size() - 1, scroll + 7); clearAndInit(); })
-                .dimensions(cx + 154, 64, 20, 18).build());
+        if (files.size() > rows) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("^"), b -> { scroll = Math.max(0, scroll - rows); clearAndInit(); }).dimensions(cx + 154, 38, 20, 18).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("v"), b -> { scroll = Math.min(files.size() - 1, scroll + rows); clearAndInit(); })
+                .dimensions(cx + 154, 58, 20, 18).build());
         }
         int by = height - 74;
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.chaossuper.import.slot",
@@ -75,10 +76,43 @@ public class PartImportScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.chaossuper.import.folder"), b -> Util.getOperatingSystem().open(folder().toFile()))
             .dimensions(cx - 49, by + 24, 98, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.back"), b -> close()).dimensions(cx + 52, by + 24, 98, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.chaossuper.import.templates"), b -> {
+            int n = saveTemplates();
+            status = Text.translatable("gui.chaossuper.import.templates_saved", n).formatted(Formatting.GREEN);
+            clearAndInit();
+        }).dimensions(cx - 150, by - 24, 300, 18).build());
+    }
+
+    /**
+     * Copies a Blockbench template of every built-in part (from the mod) into chaossuper_parts/templates, ready to
+     * open in Blockbench and change.
+     */
+    public static int saveTemplates() {
+        int n = 0;
+        try {
+            Path out = folder().resolve("templates");
+            Files.createDirectories(out);
+            String base = "/assets/chaossuper/robot_templates/";
+            try (var in = PartImportScreen.class.getResourceAsStream(base + "index.json")) {
+                if (in == null) return 0;
+                var names = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray();
+                for (var e : names) {
+                    String name = e.getAsString().replaceAll("[^a-z0-9_]", "");
+                    try (var t = PartImportScreen.class.getResourceAsStream(base + name + ".bbmodel")) {
+                        if (t == null) continue;
+                        Files.write(out.resolve(name + ".bbmodel"), t.readAllBytes());
+                        n++;
+                    }
+                }
+            }
+        } catch (IOException ex) {
+            dev.chaossuper.ChaosSuper.LOGGER.warn("Couldn't save robot part templates", ex);
+        }
+        return n;
     }
 
     private void guessSlot(String file) {
-        String f = file.toLowerCase(java.util.Locale.ROOT);
+        String f = file.toLowerCase(java.util.Locale.ROOT).replaceFirst("^templates/", "");
         for (int i = 0; i < CustomParts.SLOTS.length; i++) if (f.startsWith(CustomParts.SLOTS[i])) slot = i;
     }
 
@@ -115,11 +149,11 @@ public class PartImportScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         int cx = width / 2;
         ctx.drawCenteredTextWithShadow(textRenderer, title, cx, 10, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.import.help").formatted(Formatting.GRAY), cx, 24, 0xA0A0A0);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.import.help").formatted(Formatting.GRAY), cx, 22, 0xA0A0A0);
         if (files.isEmpty()) {
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.import.empty").formatted(Formatting.YELLOW), cx, 70, 0xFFFF55);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.import.empty").formatted(Formatting.YELLOW), cx, 60, 0xFFFF55);
         }
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.import.bones").formatted(Formatting.DARK_GRAY), cx, height - 96, 0x808080);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.import.bones").formatted(Formatting.DARK_GRAY), cx, height - 110, 0x808080);
         ctx.drawCenteredTextWithShadow(textRenderer, status, cx, height - 24, 0xFFFFFF);
     }
 

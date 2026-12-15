@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.9] - 2026-12-15
+
+### Added
+- **Templates of every built-in robot part, in game.** In the Robot Workshop's **Import part...** screen,
+  **Get templates** saves a Blockbench model of each built-in part into `chaossuper_parts/templates`.
+  - That's all four heads, three arms, three legs, three backs and the body.
+  - Each one is laid out exactly the way the importer expects (joint at 0,0,0, greyscale texture embedded).
+  - Open one in Blockbench, change it, save, and it shows up in the import list. Templates and your own files in
+    subfolders are listed too.
+  - The same templates are in the repo under `docs/robot_part_templates/`.
+
 ## [1.9.8] - 2026-12-15
 
 ### Added

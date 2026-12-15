@@ -485,7 +485,9 @@ Looking after your bots:
 Settings are under `robots` (cost, how many bots each player can have, base health and damage, remote range).
 
 **Custom parts**: put Blockbench `.bbmodel` files in your `chaossuper_parts` folder, then use **Import part...** in
-the workshop. Save the model with its texture embedded.
+the workshop. Save the model with its texture embedded. To start from an existing piece, press **Get templates** in
+the import screen: it saves a Blockbench model of every built-in part into `chaossuper_parts/templates`, already set up
+for the importer. The same files are in `docs/robot_part_templates/`.
 - **Slots**: pick head, arms, legs, back or body. A part replaces that slot's built-in pieces and moves with the
   robot.
 - **Joints**: model around 0,0,0 at the joint: the neck for heads, the right shoulder for arms, the right hip for

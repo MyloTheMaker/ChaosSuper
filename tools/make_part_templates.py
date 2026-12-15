@@ -46,15 +46,41 @@ def template(name, bones, tag_ok):
         "textures": [{"name": "comet_robot", "source": SRC, "uuid": str(uuid.uuid4())}],
     }
 
-os.makedirs("docs/robot_part_templates", exist_ok=True)
-always = lambda t: t is None
-out = {
-    "head_template": (["head"], lambda t: t is None or t == "head:0"),
-    "arm_template": (["right_arm", "right_fore"], lambda t: t is None or t == "arms:0"),
-    "leg_template": (["right_leg", "right_shin"], lambda t: t is None or t == "legs:0,2"),
-    "body_template": (["body"], always),
-}
+# every built-in piece, so players can start from any of them
+def tagged(slot, value):
+    def ok(t):
+        if t is None:
+            return True
+        s, vals = t.split(":")
+        return s == slot and str(value) in vals.split(",")
+    return ok
+
+def only(slot, value):
+    """Only the pieces for this part, not the always-there ones (used for back parts)."""
+    def ok(t):
+        return t is not None and t.split(":")[0] == slot and str(value) in t.split(":")[1].split(",")
+    return ok
+
+PARTS = {"head": ["dome", "crest", "horned", "hood"], "arms": ["claws", "heavy", "blaster"],
+         "legs": ["standard", "thrusters", "springs"], "back": ["none", "jetpack", "shield", "fins"]}
+BONES = {"head": ["head"], "arms": ["right_arm", "right_fore"], "legs": ["right_leg", "right_shin"], "back": ["back"]}
+out = {}
+for slot, names in PARTS.items():
+    for i, n in enumerate(names):
+        if slot == "back" and n == "none":
+            continue
+        out[f"{slot}_{n}"] = (BONES[slot], only(slot, i) if slot == "back" else tagged(slot, i))
+out["body_standard"] = (["body"], lambda t: t is None)
+
+dirs = ["docs/robot_part_templates", "src/main/resources/assets/chaossuper/robot_templates"]
+for d in dirs:
+    os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d):
+        if f.endswith(".bbmodel"):
+            os.remove(os.path.join(d, f))
 for name, (bones, ok) in out.items():
-    p = f"docs/robot_part_templates/{name}.bbmodel"
-    json.dump(template(name, bones, ok), open(p, "w"))
-    print("wrote", p, len(template(name, bones, ok)["elements"]), "cubes")
+    model = template(name, bones, ok)
+    for d in dirs:
+        json.dump(model, open(f"{d}/{name}.bbmodel", "w"))
+    print("wrote", name, len(model["elements"]), "cubes")
+json.dump(sorted(out), open(f"{dirs[1]}/index.json", "w"))
