@@ -29,7 +29,7 @@ public class RobotWorkshopScreen extends Screen {
     private final RobotDesign design;
     private CometBotEntity preview;
     private final TextFieldWidget[] hex = new TextFieldWidget[8];
-    private TextFieldWidget skinField;
+    private TextFieldWidget skinField, nameField;
     private float spin = 200f;
     private boolean dragging;
     private double lastMouseX;
@@ -90,6 +90,13 @@ public class RobotWorkshopScreen extends Screen {
             hex[c] = f;
             addDrawableChild(f);
         }
+        // the robot's name
+        nameField = new TextFieldWidget(textRenderer, left + 4, top + h - 46, 108, 16, Text.translatable("gui.chaossuper.workshop.name"));
+        nameField.setMaxLength(32);
+        nameField.setText(design.name);
+        nameField.setPlaceholder(Text.translatable("gui.chaossuper.workshop.name_hint").formatted(Formatting.DARK_GRAY));
+        nameField.setChangedListener(t -> design.name = t);
+        addDrawableChild(nameField);
         // actions
         int by = top + h - 24;
         addDrawableChild(ButtonWidget.builder(Text.translatable(editing ? "gui.chaossuper.workshop.save" : "gui.chaossuper.workshop.build"), b -> send())
@@ -162,6 +169,8 @@ public class RobotWorkshopScreen extends Screen {
         System.arraycopy(d.parts, 0, design.parts, 0, d.parts.length);
         System.arraycopy(d.colors, 0, design.colors, 0, d.colors.length);
         java.util.Arrays.fill(design.custom, "");
+        design.name = "";
+        nameField.setText("");
         for (int c = 0; c < 8; c++) hex[c].setText(String.format("%06X", design.colors[c]));
         refresh();
     }
@@ -190,10 +199,13 @@ public class RobotWorkshopScreen extends Screen {
             preview.setYaw(spin);
             preview.headYaw = preview.prevHeadYaw = spin;
             preview.setPitch(0);
-            InventoryScreen.drawEntity(ctx, left + 4, top + 26, left + 112, top + h - 42, 42, 0.0625f, left + 58, top + 80, preview);
+            InventoryScreen.drawEntity(ctx, left + 4, top + 34, left + 112, top + h - 50, 40, 0.0625f, left + 58, top + 80, preview);
+            if (!design.name.isBlank()) {
+                ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(design.name), left + 58, top + 36, 0xFFFFFF);
+            }
         }
         ctx.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.workshop.drag").formatted(Formatting.DARK_GRAY),
-            left + 58, top + h - 38, 0x808080);
+            left + 58, top + 24, 0x808080);
         // part names
         int px = left + 122, py = top + 22;
         for (int r = 0; r < ROWS.length; r++) {
@@ -218,7 +230,7 @@ public class RobotWorkshopScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (mouseX >= left && mouseX < left + 116 && mouseY >= top + 20 && mouseY < top + 196) {
+        if (mouseX >= left && mouseX < left + 116 && mouseY >= top + 20 && mouseY < top + 176) {
             dragging = true;
             lastMouseX = mouseX;
             return true;

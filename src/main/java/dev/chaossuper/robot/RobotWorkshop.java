@@ -47,6 +47,7 @@ public final class RobotWorkshop {
             ItemStack held = p.getMainHandStack();
             if (!held.isOf(ModItems.BOT_CORE)) return;
             BotCoreItem.setDesign(held, d);
+            BotCoreItem.applyName(held, d);
             p.sendMessage(Text.translatable("message.chaossuper.workshop.saved").formatted(Formatting.GREEN), true);
             p.getWorld().playSound(null, msg.pos(), SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 1f, 1.2f);
             return;
@@ -65,6 +66,7 @@ public final class RobotWorkshop {
             take(inv, ModItems.CHAOS_SHARD, c.costChaosShards);
         }
         ItemStack core = BotCoreItem.withDesign(d);
+        BotCoreItem.applyName(core, d);
         if (!p.giveItemStack(core)) p.dropItem(core, false);
         p.sendMessage(Text.translatable("message.chaossuper.workshop.built").formatted(Formatting.GREEN), true);
         p.getWorld().playSound(null, msg.pos(), SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 0.7f, 1.4f);

@@ -52,11 +52,11 @@ public final class Config {
         public int costRedstone = 4;
         public int costChaosShards = 1;
         /** Most bots one player can have out at once. */
-        public int maxPerPlayer = 4;
+        public int maxPerPlayer = 24;
         public double baseHealth = 40.0;
         public double baseDamage = 5.0;
         /** How far a Bot Remote reaches to give orders. */
-        public double remoteRange = 64.0;
+        public double remoteRange = 128.0;
         /** Custom parts: Blockbench models imported at a Robot Workshop and stored on the server. */
         public boolean customParts = true;
         /** Who can import parts: 0 = everyone, 2 = operators only. */

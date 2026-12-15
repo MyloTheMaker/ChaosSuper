@@ -35,6 +35,12 @@ public class BotCoreItem extends Item {
         return s;
     }
 
+    /** The design's name goes on the core (and from there onto the robot). */
+    public static void applyName(ItemStack s, RobotDesign d) {
+        if (d.name.isEmpty()) s.remove(DataComponentTypes.CUSTOM_NAME);
+        else s.set(DataComponentTypes.CUSTOM_NAME, Text.literal(d.name));
+    }
+
     public static RobotDesign design(ItemStack s) {
         NbtComponent c = s.get(DataComponentTypes.CUSTOM_DATA);
         return c == null ? new RobotDesign() : RobotDesign.fromNbt(c.copyNbt().getCompound("Design"));

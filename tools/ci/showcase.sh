@@ -337,6 +337,19 @@ say "tp Tester 0.5 100.2 -46.5 0 10"; sleep 1
 xdotool keydown ctrl; xdotool keydown w; sleep 1.2; shot 51e_water_run 0.4; shot 51f_water_run 0.3; xdotool keyup w; xdotool keyup ctrl; sleep 1
 key F5; sleep 0.3
 say "fill -6 99 -45 6 99 -20 minecraft:smooth_stone"; say "chaossuper personality clear Tester"; say "effect clear Tester"; say "clear Tester"
+# 1.9.10: an army of named bots following in formation
+say "gamemode creative Tester"; say "kill @e[type=chaossuper:comet_bot]"; say "tp Tester 0.5 100 -30.5 0 55"; sleep 1
+for n in Alpha Bravo Charlie Delta Echo; do
+  say "give Tester chaossuper:bot_core[custom_name='\"$n\"',custom_data={Design:{Parts:[I;1,0,1,0,0],Name:\"$n\"}}]"
+done
+say "item replace entity Tester hotbar.8 with chaossuper:bot_remote"; sleep 1
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null
+for k in 1 2 3 4 5; do key $k; sleep 0.2; xdotool click 3; sleep 0.4; done
+key 9; sleep 0.3; say "tp Tester 0.5 100 -30.5 0 10"; sleep 1
+xdotool keydown w; sleep 2.5; xdotool keyup w; sleep 2.5
+key F5; sleep 0.3; key F5; shot 52_bot_army 1.5
+key F5; sleep 0.3; say "tp Tester 0.5 112 -20 0 70"; shot 52b_bot_army_top 2
+say "kill @e[type=chaossuper:comet_bot]"; say "clear Tester"
 for it in ring_bag sonic_quill donut eggman_drone_spawn_egg eggman_remote chrome_comet_spawn_egg bot_core bot_remote robot_workshop; do say "give Tester chaossuper:$it"; done
 sleep 1; key e; shot 44_movie_items 1.2; key Escape; sleep 0.5
 # Ring Bag storage: a million rings in one slot (and loose rings get swept in)

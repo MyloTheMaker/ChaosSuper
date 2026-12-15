@@ -476,9 +476,13 @@ Looking after your bots:
 - Sneak-right-click it with an empty hand to pack it back into its core; its design, name and health are kept.
 - If it's destroyed, its core drops so you can rebuild it.
 
-**Bot Remote** orders reach every bot of yours within 64 blocks:
+Name your robot in the field under the preview; the name goes on the core and over the robot's head.
+
+**Bot Remote** commands your army (up to 24 bots each, within 128 blocks). Bots stand in formation around you or
+around the spot you send them to. Right-click a bot with the remote to move it to the next squad (1 to 5), and
+sneak-use the remote at nothing to pick which squad it commands (or All bots):
 - **Use**: cycles **Follow → Stay → Guard**. Follow defends you like a wolf and flies after you with a jetpack. Stay
-  powers down in place. Guard patrols its spot and attacks hostile mobs.
+  powers down in place. Guard holds the spot where you are and attacks hostile mobs.
 - **Sneak-use at a creature**: attack it.
 - **Sneak-use on a block**: go there and wait.
 

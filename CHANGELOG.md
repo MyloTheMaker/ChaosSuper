@@ -3,6 +3,19 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.10] - 2026-12-15
+
+### Added
+- **Name your robot in the workshop**: a name field under the preview. The name goes on the Bot Core and over the
+  robot's head, and stays with it when you pack it up.
+- **Command an army**:
+  - You can now have up to 24 bots out (was 4), and the remote reaches 128 blocks (was 64).
+  - **Squads**: right-click a bot with the remote to move it to the next squad (1 to 5). Sneak-use the remote at
+    nothing to pick which squad it commands, or All bots. Every order goes to the squad you've picked.
+  - **Formations**: bots stand in rings around and behind you when following, spread around the spot when guarding
+    or sent somewhere, instead of piling up. Guard now holds the spot where you are when you give the order.
+  - Messages say how many bots took the order.
+
 ## [1.9.9] - 2026-12-15
 
 ### Added

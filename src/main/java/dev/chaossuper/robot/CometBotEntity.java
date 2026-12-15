@@ -58,7 +58,12 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     private static final TrackedData<Boolean> FLYING = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> AIMING = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
+    private static final TrackedData<Integer> SQUAD = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    public static final int SQUADS = 5;
+
     private RobotDesign design = new RobotDesign();
+    /** Where in the formation this bot stands (set whenever the remote gives an order). */
+    private int formationSlot, formationSize = 1;
     private NbtCompound designNbt;
     private BlockPos post;
     private UUID attackTarget;
@@ -90,6 +95,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         builder.add(OWNER, Optional.empty());
         builder.add(FLYING, false);
         builder.add(AIMING, false);
+        builder.add(SQUAD, 1);
     }
 
     @Override
@@ -186,6 +192,35 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         return owner().map(id -> getWorld().getPlayerByUuid(id)).orElse(null);
     }
 
+    /** Squads 1..5, so a remote can command part of an army. */
+    public int squad() {
+        return dataTracker.get(SQUAD);
+    }
+
+    public void setSquad(int s) {
+        dataTracker.set(SQUAD, MathHelper.clamp(s, 1, SQUADS));
+    }
+
+    /** Places this bot in a formation of {@code size} (it keeps its own spot when following or guarding). */
+    public void setFormation(int slot, int size) {
+        formationSlot = slot;
+        formationSize = Math.max(1, size);
+    }
+
+    /**
+     * Its spot in the formation, relative to a centre facing {@code yaw}: rings of 8 around and behind the leader,
+     * each ring further out.
+     */
+    private Vec3d formationOffset(float yaw) {
+        int ring = formationSlot / 8, inRing = formationSlot % 8;
+        int count = Math.min(8, formationSize - ring * 8);
+        double radius = 2.5 + ring * 1.8;
+        // spread across the back half first, then all the way round
+        double spread = count <= 4 ? Math.PI * 0.9 : Math.PI * 2 * (count - 1) / count;
+        double a = Math.toRadians(yaw + 180) + (count <= 1 ? 0 : -spread / 2 + spread * inRing / (count - 1));
+        return new Vec3d(-Math.sin(a) * radius, 0, Math.cos(a) * radius);
+    }
+
     public int order() {
         return dataTracker.get(ORDER);
     }
@@ -209,7 +244,13 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         post = pos.toImmutable();
         dataTracker.set(ORDER, GOTO);
         setTarget(null);
-        getNavigation().startMovingTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.2);
+        Vec3d spot = Vec3d.ofBottomCenter(pos).add(formationOffset(0));
+        getNavigation().startMovingTo(spot.x, spot.y, spot.z, 1.2);
+    }
+
+    /** Guard a given spot (the remote's "hold here" for the whole army). */
+    public void setPost(BlockPos pos) {
+        post = pos.toImmutable();
     }
 
     private boolean friendly(Entity e) {
@@ -256,8 +297,9 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
                     t = getTarget();
                 }
                 if (owner != null) defend(owner);
-                if (t == null && getBlockPos().getSquaredDistance(post) > 4 && getNavigation().isIdle()) {
-                    getNavigation().startMovingTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1.0);
+                Vec3d myPost = Vec3d.ofBottomCenter(post).add(formationOffset(0));
+                if (t == null && squaredDistanceTo(myPost) > 2 && getNavigation().isIdle()) {
+                    getNavigation().startMovingTo(myPost.x, myPost.y, myPost.z, 1.0);
                 }
             }
             case ATTACK -> {
@@ -269,12 +311,13 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
                 }
             }
             case GOTO -> {
-                if (post != null && getBlockPos().getSquaredDistance(post) <= 3) {
+                Vec3d mySpot = post == null ? null : Vec3d.ofBottomCenter(post).add(formationOffset(0));
+                if (mySpot != null && squaredDistanceTo(mySpot) <= 3) {
                     dataTracker.set(ORDER, STAY);
                     previousOrder = STAY;
                     getNavigation().stop();
-                } else if (post != null && getNavigation().isIdle()) {
-                    if (!canFly() || !flyTo(Vec3d.ofCenter(post), w)) getNavigation().startMovingTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1.2);
+                } else if (mySpot != null && getNavigation().isIdle()) {
+                    if (!canFly() || !flyTo(mySpot.add(0, 0.5, 0), w)) getNavigation().startMovingTo(mySpot.x, mySpot.y, mySpot.z, 1.2);
                 }
             }
             default -> { }
@@ -344,12 +387,17 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
             if (owner.getWorld() == getWorld()) teleportNear(owner);
             return;
         }
+        Vec3d spot = owner.getPos().add(formationOffset(owner.getYaw()));
         if (needsToFly(owner) && canFly()) {
-            flyTo(owner.getPos().add(owner.getRotationVector().multiply(-2).multiply(1, 0, 1)).add(0, 1.5, 0), w);
+            flyTo(spot.add(0, 1.5, 0), w);
             return;
         }
-        if (dist > 5 * 5) getNavigation().startMovingTo(owner, dist > 12 * 12 ? 1.4 : 1.1);
-        else getNavigation().stop();
+        double toSpot = squaredDistanceTo(spot);
+        if (toSpot > 2.5 * 2.5) {
+            if (getNavigation().isIdle() || age % 10 == 0) getNavigation().startMovingTo(spot.x, spot.y, spot.z, toSpot > 12 * 12 ? 1.4 : 1.1);
+        } else {
+            getNavigation().stop();
+        }
     }
 
     private boolean needsToFly(PlayerEntity owner) {
@@ -446,6 +494,14 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
         if (!isOwner(player)) return ActionResult.PASS;
+        if (held.isOf(ModItems.BOT_REMOTE)) {
+            if (!getWorld().isClient) {
+                setSquad(squad() % SQUADS + 1);
+                player.sendMessage(Text.translatable("message.chaossuper.bot.squad_set", getDisplayName(), squad()).formatted(Formatting.AQUA), true);
+                getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), SoundCategory.NEUTRAL, 0.6f, 0.8f + squad() * 0.2f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
         if (held.isOf(net.minecraft.item.Items.IRON_INGOT) && getHealth() < getMaxHealth()) {
             if (!getWorld().isClient) {
                 heal(10f);
@@ -469,7 +525,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         if (held.isEmpty()) {
             if (!getWorld().isClient) {
                 player.sendMessage(Text.translatable("message.chaossuper.bot.status", getDisplayName(), Math.round(getHealth()), Math.round(getMaxHealth()),
-                    Text.translatable("order.chaossuper." + ORDERS[order()])).formatted(Formatting.AQUA), true);
+                    Text.translatable("order.chaossuper." + ORDERS[order()]), squad()).formatted(Formatting.AQUA), true);
             }
             return ActionResult.success(getWorld().isClient);
         }
@@ -516,6 +572,9 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         nbt.putInt("Order", order() == ATTACK ? previousOrder : order());
         owner().ifPresent(u -> nbt.putUuid("Owner", u));
         if (post != null) nbt.put("Post", NbtHelper.fromBlockPos(post));
+        nbt.putInt("Squad", squad());
+        nbt.putInt("FormationSlot", formationSlot);
+        nbt.putInt("FormationSize", formationSize);
     }
 
     @Override
@@ -526,6 +585,8 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         previousOrder = order();
         if (nbt.containsUuid("Owner")) setOwner(nbt.getUuid("Owner"));
         post = NbtHelper.toBlockPos(nbt, "Post").orElse(null);
+        setSquad(nbt.contains("Squad") ? nbt.getInt("Squad") : 1);
+        setFormation(nbt.getInt("FormationSlot"), nbt.contains("FormationSize") ? nbt.getInt("FormationSize") : 1);
     }
 
     @Override
