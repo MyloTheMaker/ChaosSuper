@@ -57,6 +57,14 @@ public final class Config {
         public double baseDamage = 5.0;
         /** How far a Bot Remote reaches to give orders. */
         public double remoteRange = 64.0;
+        /** Custom parts: Blockbench models imported at a Robot Workshop and stored on the server. */
+        public boolean customParts = true;
+        /** Who can import parts: 0 = everyone, 2 = operators only. */
+        public int importPermissionLevel = 0;
+        /** Largest part file accepted (KB), most parts kept on the server, and most parts one player can import. */
+        public int maxPartKilobytes = 512;
+        public int maxParts = 200;
+        public int maxPartsPerPlayer = 20;
     }
 
     public static final class Gear {

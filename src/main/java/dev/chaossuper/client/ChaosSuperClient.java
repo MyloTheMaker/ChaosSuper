@@ -58,6 +58,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
         TrueSwirl.register();
+        ClientParts.init();
+        PoseTracker.register();
         dev.chaossuper.robot.RobotWorkshopBlock.openScreen = (pos, design) ->
             net.minecraft.client.MinecraftClient.getInstance().setScreen(new RobotWorkshopScreen(pos, design));
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(dev.chaossuper.gear.PouchScreenHandler.TYPE, PouchScreen::new);
@@ -78,6 +80,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(SpinDashClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(GearClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(BoardClient::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(ShieldClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(BoardClient::track);
         ClientTickEvents.START_CLIENT_TICK.register(mc -> dev.chaossuper.sonic.SnowboardEntity.clientJump = mc.player != null
             && mc.player.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity && mc.options.jumpKey.isPressed());

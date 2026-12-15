@@ -23,6 +23,8 @@ public final class ModEffects {
     /** Hidden: amplifier = personality (0 speedy, 1 clever, 2 tough, 3 edgy, 4 kind, 5 fiery, 6 psychic, 7 sly,
      * 8 easygoing, 9 mechanical, 10 copycat). A Copycat shows what it's copying. */
     public static RegistryEntry<StatusEffect> PERSONALITY;
+    /** Elemental shields from monitors: each blocks one hit and gives an air move (press jump in mid-air). */
+    public static RegistryEntry<StatusEffect> FLAME_SHIELD, BUBBLE_SHIELD, LIGHTNING_SHIELD;
 
     /** Amplifier of super_form for each form id (SuperForms constants). */
     public static final String[] AMPLIFIERS = {"super", "hyper", "master", "burning", "omega", "dark", "neo", "true"};
@@ -43,5 +45,8 @@ public final class ModEffects {
         EXTRA_LIFE = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("extra_life"), new FormEffect(0x40E040));
         MERGED_FORM = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("merged_form"), new FormEffect(0xFF66CC));
         PERSONALITY = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("personality"), new FormEffect(0x55CCFF));
+        FLAME_SHIELD = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("flame_shield"), new FormEffect(0xFF7A1A));
+        BUBBLE_SHIELD = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("bubble_shield"), new FormEffect(0x55B8FF));
+        LIGHTNING_SHIELD = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("lightning_shield"), new FormEffect(0xFFE040));
     }
 }

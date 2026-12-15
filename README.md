@@ -207,6 +207,13 @@ personality that fits. Ops can skip the quiz and pick one directly from the same
 | **Easygoing** | slower hunger, hold your breath twice as long, +1 luck |
 | **Mechanical** | +2 armor, never drown, poison and wither don't take |
 | **Copycat** | **senses** transformed players and anyone carrying emeralds within 48 blocks (a chat alert, at most once a minute per player). Biocopying someone **while they're transformed** unlocks **Neo** for good. **Can't use Chaos Control.** Instead the Chaos Control key **scans the biodata** of whoever you're looking at and copies their personality for 3 minutes (20 s cooldown). It works on mobs too: a fox is Sly, a blaze is Fiery, an iron golem is Tough, and so on. |
+| **Acrobatic** | jump again in midair for a flipping double jump; half fall damage |
+| **Noble** | +2 hearts; players near you take less damage |
+| **Reckless** | Strength and Speed while below half health; your hits knock harder |
+| **Cheerful** | Jump Boost all the time, +1 luck, and a happy jump |
+
+Each movement perk has its own animation: Clever's flight, Tough's flat glide, Psychic's float down, Acrobatic's
+flip and Cheerful's jump.
 
 Server settings are in the menu's Server tab under `personality`. They cover whether the system is on, the free quiz
 on join, retakes, whether everyone can pick directly, Speedy's strength, the Copycat's scan range, copy length and
@@ -476,6 +483,21 @@ Looking after your bots:
 - **Sneak-use on a block**: go there and wait.
 
 Settings are under `robots` (cost, how many bots each player can have, base health and damage, remote range).
+
+**Custom parts**: put Blockbench `.bbmodel` files in your `chaossuper_parts` folder, then use **Import part...** in
+the workshop. Save the model with its texture embedded.
+- **Slots**: pick head, arms, legs, back or body. A part replaces that slot's built-in pieces and moves with the
+  robot.
+- **Joints**: model around 0,0,0 at the joint: the neck for heads, the right shoulder for arms, the right hip for
+  legs, the mid-back for back parts, and the waist for bodies. Model the right arm or leg; the left is mirrored. Rotated
+  groups and cubes are fine.
+- **Colours**: tick "Take the robot's colours" and a greyscale texture is painted with that slot's colour. Any texture
+  whose name contains "glow" is drawn glowing.
+- **Storage**: the server keeps parts in `config/chaossuper/robot_parts/<slot>/` and sends them to players as needed.
+  Owners can drop `.bbmodel` files there and run `/chaossuper parts reload`. `/chaossuper parts list` and
+  `/chaossuper parts delete <id>` manage them.
+- **Settings**: `robots.customParts`, `importPermissionLevel` (0 = anyone, 2 = ops), `maxPartKilobytes`, `maxParts`
+  and `maxPartsPerPlayer`.
 
 **Chrome Comet (boss)**: Eggman's top Comet robot, in chrome and black with a red glow. Call it down with **Eggman's
 Remote**.

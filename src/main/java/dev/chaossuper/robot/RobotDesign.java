@@ -25,6 +25,12 @@ public final class RobotDesign {
     public static final String[] CHANNELS = {"head", "body", "arms", "legs", "back", "trim", "joints", "glow"};
 
     public final int[] parts = new int[5];
+    /**
+     * Imported custom parts (ids like "head/my_part"), one per geometry slot: head, arms, legs, back, body. Empty =
+     * the built-in part. A custom part replaces that slot's built-in pieces.
+     */
+    public static final String[] CUSTOM_SLOTS = {"head", "arms", "legs", "back", "body"};
+    public final String[] custom = {"", "", "", "", ""};
     public final int[] colors = new int[8];
     public String skin = "";
     public boolean useSkin;
@@ -70,6 +76,9 @@ public final class RobotDesign {
         n.putIntArray("Colors", colors.clone());
         n.putString("Skin", skin);
         n.putBoolean("UseSkin", useSkin);
+        net.minecraft.nbt.NbtList c = new net.minecraft.nbt.NbtList();
+        for (String s : custom) c.add(net.minecraft.nbt.NbtString.of(s));
+        n.put("Custom", c);
         return n;
     }
 
@@ -85,13 +94,18 @@ public final class RobotDesign {
         d.skin = s.replaceAll("[^A-Za-z0-9_]", "");
         if (d.skin.length() > 16) d.skin = d.skin.substring(0, 16);
         d.useSkin = n.getBoolean("UseSkin") && !d.skin.isEmpty();
+        net.minecraft.nbt.NbtList c = n.getList("Custom", net.minecraft.nbt.NbtElement.STRING_TYPE);
+        for (int i = 0; i < Math.min(c.size(), d.custom.length); i++) {
+            String id = c.getString(i);
+            d.custom[i] = id.matches("[a-z]+/[a-z0-9_]{1,32}") ? id : "";
+        }
         return d;
     }
 
     @Override
     public boolean equals(Object o) {
         return o instanceof RobotDesign d && Arrays.equals(parts, d.parts) && Arrays.equals(colors, d.colors) && skin.equals(d.skin)
-            && useSkin == d.useSkin;
+            && useSkin == d.useSkin && Arrays.equals(custom, d.custom);
     }
 
     @Override

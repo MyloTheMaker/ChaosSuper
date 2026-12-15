@@ -47,6 +47,7 @@ public class RobotRenderer<T extends MobEntity & RobotBody> extends MobEntityRen
                 getContextModel().renderGroup(m, vcp.getBuffer(GLOW), 0xF000F0, OverlayTexture.DEFAULT_UV, 0xFFFFFFFF, RobotModel.GLOW);
             }
         });
+        addFeature(new CustomPartFeature<>(this));
         wide = new SkinBody<>(ctx, false);
         slim = new SkinBody<>(ctx, true);
     }

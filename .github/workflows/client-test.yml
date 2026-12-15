@@ -23,6 +23,7 @@ jobs:
       - run: gradle build --no-daemon
       - name: Server with the mod
         run: |
+          mkdir -p srv/config/chaossuper/robot_parts/head && (python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q pillow) && python3 tools/ci/make_test_part.py srv/config/chaossuper/robot_parts/head/test_top_hat.bbmodel
           mkdir -p srv/mods && cd srv
           curl -sSLo installer.jar https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.0.1/fabric-installer-1.0.1.jar
           java -jar installer.jar server -mcversion 1.21.1 -loader 0.16.14 -downloadMinecraft

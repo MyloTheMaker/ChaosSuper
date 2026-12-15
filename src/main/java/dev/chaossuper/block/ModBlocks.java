@@ -63,6 +63,10 @@ public final class ModBlocks {
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);
     public static final Block GOAL_SIGN = add("goal_sign", new GoalSignBlock(metal().nonOpaque()), true);
     public static final Block SPEED_MONITOR = add("speed_monitor", new MonitorBlock(MonitorBlock.Kind.SPEED, monitor()), true);
+    public static final Block FLAME_MONITOR = add("flame_shield_monitor", new MonitorBlock(MonitorBlock.Kind.FLAME, monitor()), true);
+    public static final Block BUBBLE_MONITOR = add("bubble_shield_monitor", new MonitorBlock(MonitorBlock.Kind.BUBBLE, monitor()), true);
+    public static final Block LIGHTNING_MONITOR = add("lightning_shield_monitor", new MonitorBlock(MonitorBlock.Kind.LIGHTNING, monitor()), true);
+    public static final Block BUMPER = add("bumper", new dev.chaossuper.sonic.BumperBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(2f)), false);
     public static final Block SHIELD_MONITOR = add("shield_monitor", new MonitorBlock(MonitorBlock.Kind.SHIELD, monitor()), true);
     public static final Block INVINCIBILITY_MONITOR = add("invincibility_monitor", new MonitorBlock(MonitorBlock.Kind.INVINCIBLE, monitor()), true);
     public static final Block LIFE_MONITOR = add("life_monitor", new MonitorBlock(MonitorBlock.Kind.ONE_UP, monitor()), true);

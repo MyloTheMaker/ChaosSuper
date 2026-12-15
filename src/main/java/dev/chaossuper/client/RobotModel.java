@@ -60,7 +60,38 @@ public class RobotModel<T extends MobEntity & RobotBody> extends SinglePartEntit
         this.design = d;
     }
 
+    /** Which custom-part slot a bone belongs to (head, arms, legs, back, body). */
+    static int customSlot(String bone) {
+        return switch (bone) {
+            case "head" -> 0;
+            case "right_arm", "right_fore", "left_arm", "left_fore" -> 1;
+            case "right_leg", "right_shin", "left_leg", "left_shin" -> 2;
+            case "back" -> 3;
+            default -> 4;
+        };
+    }
+
+    /** The bones a custom part hangs from, outermost first (e.g. body, head). */
+    public ModelPart[] chain(String bone) {
+        return switch (bone) {
+            case "body" -> new ModelPart[]{root, body};
+            case "head" -> new ModelPart[]{root, body, head};
+            case "back" -> new ModelPart[]{root, body, body.getChild("back")};
+            case "right_arm" -> new ModelPart[]{root, body, rightArm};
+            case "left_arm" -> new ModelPart[]{root, body, leftArm};
+            case "right_leg" -> new ModelPart[]{root, rightLeg};
+            default -> new ModelPart[]{root, leftLeg};
+        };
+    }
+
+    public RobotDesign design() {
+        return design;
+    }
+
     private boolean fitted(RobotModelData.Leaf l) {
+        String bone = l.path()[l.path().length - 1];
+        String custom = design.custom[customSlot(bone)];
+        if (!custom.isEmpty() && ClientParts.get(custom) != null) return false; // replaced by an imported part
         if (l.slot() < 0) return true;
         int v = design.part(l.slot());
         for (int x : l.values()) if (x == v) return true;

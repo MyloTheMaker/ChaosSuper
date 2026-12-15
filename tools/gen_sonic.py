@@ -3,7 +3,9 @@
 
 # ------------------------------------------------------------------ item monitors
 MONITORS = {"speed_monitor": ("Speed Shoes Monitor", "minecraft:sugar"), "shield_monitor": ("Shield Monitor", "minecraft:shield"),
-            "invincibility_monitor": ("Invincibility Monitor", None), "life_monitor": ("1-Up Monitor", None)}
+            "invincibility_monitor": ("Invincibility Monitor", None), "life_monitor": ("1-Up Monitor", None),
+            "flame_shield_monitor": ("Flame Shield Monitor", None), "bubble_shield_monitor": ("Bubble Shield Monitor", None),
+            "lightning_shield_monitor": ("Lightning Shield Monitor", None)}
 for n, (title, extra) in MONITORS.items():
     model(n, {"parent": "minecraft:block/block", "textures": {"screen": t(f"{n}_screen"), "top": t("monitor_top"), "particle": t("monitor_side")},
               "elements": [{"from": [2, 0, 2], "to": [14, 15, 14], "faces": {
@@ -19,6 +21,12 @@ shapeless("speed_monitor", [f"{NS}:ring_monitor", "minecraft:sugar", "minecraft:
 shapeless("shield_monitor", [f"{NS}:ring_monitor", "minecraft:shield"], f"{NS}:shield_monitor")
 shapeless("invincibility_monitor", [f"{NS}:ring_monitor", "minecraft:golden_apple", "minecraft:glowstone_dust", "minecraft:blaze_powder"],
           f"{NS}:invincibility_monitor")
+shapeless("flame_shield_monitor", [f"{NS}:shield_monitor", "minecraft:blaze_powder"], f"{NS}:flame_shield_monitor")
+shapeless("bubble_shield_monitor", [f"{NS}:shield_monitor", "minecraft:prismarine_crystals"], f"{NS}:bubble_shield_monitor")
+shapeless("lightning_shield_monitor", [f"{NS}:shield_monitor", "minecraft:copper_ingot", "minecraft:glowstone_dust"], f"{NS}:lightning_shield_monitor")
+simple("bumper")
+loot_self("bumper")
+shaped("bumper", ["WRW", "RSR", "WRW"], {"W": "minecraft:white_concrete", "R": "minecraft:red_concrete", "S": "minecraft:slime_ball"}, f"{NS}:bumper", 4)
 shapeless("life_monitor", [f"{NS}:ring_monitor", "minecraft:golden_apple"] + [f"{NS}:ring"] * 7, f"{NS}:life_monitor")
 
 # ------------------------------------------------------------------ star post
@@ -467,6 +475,49 @@ L.update({
     "message.chaossuper.bot.goto": "Bots: go to %s, %s, %s",
 })
 
+L.update({
+    "block.chaossuper.bumper": "Bumper",
+    "effect.chaossuper.flame_shield": "Flame Shield",
+    "effect.chaossuper.bubble_shield": "Bubble Shield",
+    "effect.chaossuper.lightning_shield": "Lightning Shield",
+    "slot.chaossuper.body": "Body",
+    "part.chaossuper.body.standard": "Standard",
+    "gui.chaossuper.workshop.import": "Import part...",
+    "gui.chaossuper.import": "Import a Custom Part",
+    "gui.chaossuper.import.help": "Put .bbmodel files (texture embedded) in your chaossuper_parts folder, pick one, then upload it to the server.",
+    "gui.chaossuper.import.empty": "No .bbmodel files yet: open the folder and add some.",
+    "gui.chaossuper.import.slot": "Slot: %s",
+    "gui.chaossuper.import.tint": "Take the robot's colours",
+    "gui.chaossuper.import.upload": "Upload",
+    "gui.chaossuper.import.folder": "Open folder",
+    "gui.chaossuper.import.pick": "Pick a file first",
+    "gui.chaossuper.import.sent": "Uploading %s...",
+    "gui.chaossuper.import.bones": "Model around 0,0,0 = the joint (neck, right shoulder, right hip, mid-back or waist). Arms and legs: model the right one.",
+    "message.chaossuper.part.imported": "Imported robot part %s. Pick it in the Robot Workshop.",
+    "message.chaossuper.part.invalid": "That part couldn't be imported: %s",
+    "message.chaossuper.part.too_big": "That part is too big (the limit is %s KB)",
+    "message.chaossuper.part.taken": "%s belongs to someone else: rename your file",
+    "message.chaossuper.part.full": "No room for more parts on this server",
+    "message.chaossuper.part.no_permission": "You can't import parts on this server",
+    "quiz.chaossuper.q9": "Pick a way to cross a canyon.",
+    "quiz.chaossuper.a9a": "Backflip across it.",
+    "quiz.chaossuper.a9b": "Build a bridge so everyone can cross.",
+    "quiz.chaossuper.a9c": "Jump. I'll figure out the landing.",
+    "quiz.chaossuper.a9d": "Sing until someone carries me over.",
+    "quiz.chaossuper.q10": "Your team just won. You...",
+    "quiz.chaossuper.a10a": "...do a victory flip.",
+    "quiz.chaossuper.a10b": "...thank every single teammate.",
+    "quiz.chaossuper.a10c": "...want a harder fight next time.",
+    "quiz.chaossuper.a10d": "...throw a party.",
+    "personality.chaossuper.acrobatic": "Acrobatic",
+    "personality.chaossuper.acrobatic.perk": "Jump again in midair for a flipping double jump. Half fall damage.",
+    "personality.chaossuper.noble": "Noble",
+    "personality.chaossuper.noble.perk": "+2 hearts, and players near you take less damage.",
+    "personality.chaossuper.reckless": "Reckless",
+    "personality.chaossuper.reckless.perk": "Below half health you get Strength and Speed. Your hits knock harder.",
+    "personality.chaossuper.cheerful": "Cheerful",
+    "personality.chaossuper.cheerful.perk": "Jump Boost all the time, +1 luck, and a happy jump.",
+})
 L.update({
     "item.chaossuper.ring_bag": "Ring Bag",
     "tooltip.chaossuper.ring_bag": "Sneak-use: remember this spot. Use: throw a ring to open a portal back here.",

@@ -13,6 +13,15 @@ def monitor_icon(kind):
     elif kind == "invincibility":  # sparkling stars
         rows = ["...Y....", "..YYY...", "YYYYYYY.", ".YYYYY..", ".YY.YY.W", "Y.....WW", "......W.", "..W....."]
         pal = {"Y": (255, 220, 40, 255), "W": (255, 255, 255, 255)}
+    elif kind == "flame_shield":  # a flame
+        rows = ["...O....", "...OO...", "..OOO.O.", ".OOYOOO.", ".OYYYOO.", "OOYWYYOO", ".OYYYYO.", "..OOOO.."]
+        pal = {"O": (255, 110, 20, 255), "Y": (255, 210, 50, 255), "W": (255, 250, 220, 255)}
+    elif kind == "bubble_shield":  # a bubble with a bubble inside
+        rows = ["..CCCC..", ".C....C.", "C.LL...C", "C.L..C.C", "C...CCC.", "C....C.C", ".C....C.", "..CCCC.."]
+        pal = {"C": (90, 200, 255, 255), "L": (230, 250, 255, 255)}
+    elif kind == "lightning_shield":  # a lightning bolt
+        rows = ["....YY..", "...YY...", "..YY....", ".YYYYY..", "...YY...", "..YY....", ".YW.....", "Y......."]
+        pal = {"Y": (255, 225, 50, 255), "W": (255, 255, 255, 255)}
     else:  # 1-UP
         rows = ["GGG.GGGG", "GG..GGGG", "GGG.GGGG", "GG...GGG", ".G.G...G", ".G.G.G.G", ".G.G...G", "...G.GGG"]
         pal = {"G": (60, 200, 70, 255), ".": (255, 255, 255, 255)}
@@ -23,7 +32,7 @@ def monitor_icon(kind):
     return ic
 
 
-for kind in ("speed", "shield", "invincibility", "life"):
+for kind in ("speed", "shield", "invincibility", "life", "flame_shield", "bubble_shield", "lightning_shield"):
     strip = Image.new("RGBA", (16, 16 * 8))
     icon = monitor_icon(kind)
     for fi in range(8):
@@ -595,3 +604,29 @@ for x in range(6, 10):
 for (x, y), c in zip([(5, 12), (7, 12), (9, 12), (10, 11)], [(230, 40, 40, 255), (60, 200, 80, 255), (60, 120, 230, 255), (240, 210, 60, 255)]):
     _px(img, x, y, c)
 img.save(f"{ITEM}/bot_remote.png")
+
+
+# ================================================================== elemental shields, bumper
+for kind in ("flame_shield", "bubble_shield", "lightning_shield"):
+    e = Image.new("RGBA", (18, 18))
+    e.alpha_composite(monitor_icon(kind).resize((16, 16), Image.NEAREST), (1, 1))
+    e.save(f"{A}/textures/mob_effect/{kind}.png")
+bump = Image.new("RGBA", (16, 16))
+bp = bump.load()
+for y in range(16):
+    for x in range(16):
+        d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+        if d > 7.2:
+            c = (120, 124, 134, 255)
+        elif d > 5.6:
+            c = (235, 235, 240, 255)
+        elif d > 4.0:
+            c = (225, 40, 40, 255)
+        elif d > 2.4:
+            c = (245, 245, 245, 255)
+        else:
+            c = (250, 205, 40, 255)
+        if d <= 7.2 and (x + y) % 7 == 0 and d > 5.6:
+            c = (200, 200, 210, 255)
+        bp[x, y] = c
+bump.save(f"{BLOCK}/bumper.png")

@@ -35,7 +35,12 @@ public final class SuperPoses {
 
     public static boolean flying(LivingEntity e) {
         if (e instanceof PlayerEntity p && p == MinecraftClient.getInstance().player) return p.getAbilities().flying;
-        return !e.isOnGround() && !e.isTouchingWater() && !e.hasVehicle();
+        return !e.isOnGround() && !e.isTouchingWater() && !e.hasVehicle() && !PoseTracker.onWater(e);
+    }
+
+    /** On the ground, or running across water (which should look like running, not walking or flying). */
+    private static boolean grounded(LivingEntity e) {
+        return e.isOnGround() || PoseTracker.onWater(e);
     }
 
     private static float smooth(float edge0, float edge1, float x) {
@@ -72,7 +77,7 @@ public final class SuperPoses {
             snowboard(m, board, age);
         } else if (dev.chaossuper.sonic.Boarding.isBoarding(e)) {
             board(m, e, age);
-        } else if (!speedy(m, e, limbAngle, limbDistance, age)) {
+        } else if (!speedy(m, e, limbAngle, limbDistance, age) && !personalityPose(m, e, limbAngle, limbDistance, age)) {
             return;
         }
         m.hat.copyTransform(m.head);
@@ -86,7 +91,7 @@ public final class SuperPoses {
 
     /** A Speedy player in mid-air at speed: Sonic's spin jump. */
     private static boolean spinJumping(LivingEntity e) {
-        if (!isSpeedy(e) || e.isOnGround() || e.hasVehicle() || e.isTouchingWater() || e.isFallFlying()) return false;
+        if (!isSpeedy(e) || grounded(e) || e.hasVehicle() || e.isTouchingWater() || e.isFallFlying()) return false;
         if (e instanceof PlayerEntity p && p.getAbilities().flying) return false;
         Vec3d v = motion(e);
         return e.isSprinting() && Math.sqrt(v.x * v.x + v.z * v.z) > 0.18 && Math.abs(v.y) > 0.02;
@@ -106,7 +111,7 @@ public final class SuperPoses {
             set(m.head, 0.6f, 0f, 0f, 1f);
             return true;
         }
-        if (!e.isOnGround()) return false;
+        if (!grounded(e)) return false;
         Vec3d v = motion(e);
         float speed = (float) Math.sqrt(v.x * v.x + v.z * v.z);
         float run = smooth(0.2f, 0.32f, speed);
@@ -235,7 +240,7 @@ public final class SuperPoses {
             set(m.rightLeg, 0.12f + flutter, 0f, 0.03f, boost);
             set(m.leftLeg, 0.12f - flutter, 0f, -0.03f, boost);
             set(m.head, -0.9f, m.head.yaw, 0f, boost * 0.6f);
-        } else if (e.isOnGround()) {
+        } else if (grounded(e)) {
             float run = smooth(0.35f, 0.75f, speed);
             if (run <= 0f) return;
             float swing = MathHelper.cos(limbAngle * 1.25f) * 1.5f * Math.min(1f, limbDistance * 1.3f);
@@ -307,6 +312,116 @@ public final class SuperPoses {
         }
     }
 
+    // ------------------------------------------------------------------ personality moves (outside Super)
+
+    private static dev.chaossuper.personality.Personality per(LivingEntity e) {
+        return ClientState.personalityOf(e.getId());
+    }
+
+    /** In the air long enough, and not dropping like a stone: flying (Clever) or gliding (Tough). */
+    private static boolean airborneSlow(LivingEntity e) {
+        if (grounded(e) || e.isTouchingWater() || e.hasVehicle() || e.isFallFlying() || e.isClimbing()) return false;
+        if (e instanceof PlayerEntity p && p.getAbilities().flying) return false;
+        return PoseTracker.airTicks(e.getId()) >= 7 && motion(e).y > -0.14;
+    }
+
+    private static boolean personalityPose(BipedEntityModel<?> m, LivingEntity e, float limbAngle, float limbDistance, float age) {
+        if (e.isSneaking() && per(e) != dev.chaossuper.personality.Personality.PSYCHIC || e.isSwimming()) return false;
+        Vec3d v = motion(e);
+        float h = (float) Math.sqrt(v.x * v.x + v.z * v.z);
+        float bob = MathHelper.sin(age * 0.35f);
+        switch (per(e)) {
+            case CLEVER -> {
+                if (!airborneSlow(e)) return false;
+                // flying: arms out and up for balance, legs paddling, a bob as you climb
+                float climb = smooth(-0.05f, 0.2f, (float) v.y);
+                set(m.rightArm, -0.35f - 0.25f * climb + bob * 0.08f, 0f, 0.95f, 1f);
+                set(m.leftArm, -0.35f - 0.25f * climb - bob * 0.08f, 0f, -0.95f, 1f);
+                float kick = MathHelper.sin(age * 0.9f) * 0.35f;
+                set(m.rightLeg, 0.2f + kick, 0f, 0.08f, 1f);
+                set(m.leftLeg, 0.2f - kick, 0f, -0.08f, 1f);
+                set(m.head, -0.2f, m.head.yaw, 0f, 0.6f);
+                return true;
+            }
+            case TOUGH -> {
+                if (!airborneSlow(e) || h < 0.1f) return false;
+                // gliding: both arms straight out ahead, legs trailing
+                set(m.rightArm, -2.9f, 0.12f, 0.15f, 1f);
+                set(m.leftArm, -2.9f, -0.12f, -0.15f, 1f);
+                set(m.rightLeg, 0.15f + bob * 0.05f, 0f, 0.06f, 1f);
+                set(m.leftLeg, 0.15f - bob * 0.05f, 0f, -0.06f, 1f);
+                set(m.head, -1.1f, m.head.yaw, 0f, 1f);
+                return true;
+            }
+            case PSYCHIC -> {
+                if (grounded(e) || !e.isSneaking() || v.y > -0.02 || v.y < -0.2) return false;
+                // drifting down: arms spread, palms down, legs crossed
+                set(m.rightArm, -0.2f, 0f, 1.05f + bob * 0.05f, 1f);
+                set(m.leftArm, -0.2f, 0f, -1.05f - bob * 0.05f, 1f);
+                set(m.rightLeg, -0.25f, 0.3f, 0.12f, 1f);
+                set(m.leftLeg, -0.25f, -0.3f, -0.12f, 1f);
+                set(m.head, -0.25f, m.head.yaw, 0f, 1f);
+                return true;
+            }
+            case ACROBATIC -> {
+                float f = PoseTracker.flip(e.getId(), age - (float) Math.floor(age));
+                if (f < 0) return false;
+                // tucked tight for the flip
+                float tuck = pulse(f);
+                set(m.rightArm, -0.6f, 0f, -0.2f, tuck);
+                set(m.leftArm, -0.6f, 0f, 0.2f, tuck);
+                set(m.rightLeg, -1.7f, 0f, 0.05f, tuck);
+                set(m.leftLeg, -1.7f, 0f, -0.05f, tuck);
+                set(m.head, 0.5f, m.head.yaw, 0f, tuck);
+                return true;
+            }
+            case CHEERFUL -> {
+                if (grounded(e) || e.isTouchingWater() || PoseTracker.airTicks(e.getId()) < 2 || v.y < -0.4) return false;
+                // a happy jump: arms up, heels kicked back
+                set(m.rightArm, -2.7f, 0f, 0.45f + bob * 0.1f, 1f);
+                set(m.leftArm, -2.7f, 0f, -0.45f - bob * 0.1f, 1f);
+                set(m.rightLeg, 0.55f, 0f, 0.1f, 1f);
+                set(m.leftLeg, 0.55f, 0f, -0.1f, 1f);
+                set(m.head, -0.3f, m.head.yaw, 0f, 1f);
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    /** The body side of the personality moves: the glide leans flat, the flip spins, flight tips forward. */
+    private static void personalityBody(LivingEntity e, MatrixStack matrices, float tickDelta) {
+        float height = e.getHeight() * 0.5f;
+        Vec3d v = motion(e);
+        float h = (float) Math.sqrt(v.x * v.x + v.z * v.z);
+        switch (per(e)) {
+            case TOUGH -> {
+                if (!airborneSlow(e) || h < 0.1f) return;
+                matrices.translate(0, height, 0);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-75f * smooth(0.1f, 0.25f, h)));
+                matrices.translate(0, -height, 0);
+            }
+            case CLEVER -> {
+                if (!airborneSlow(e)) return;
+                matrices.translate(0, height, 0);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-25f * smooth(0.05f, 0.3f, h)));
+                matrices.translate(0, -height, 0);
+            }
+            case ACROBATIC -> {
+                float f = PoseTracker.flip(e.getId(), tickDelta);
+                if (f < 0) return;
+                float ease = f * f * (3 - 2 * f);
+                matrices.translate(0, height, 0);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-360f * ease));
+                matrices.translate(0, -height, 0);
+            }
+            default -> {
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ whole body (from the renderer's setupTransforms)
 
     private static void speedyBody(LivingEntity e, MatrixStack matrices, float tickDelta) {
@@ -314,7 +429,12 @@ public final class SuperPoses {
             boardBody(e, matrices, tickDelta);
             return;
         }
-        if (e.hasVehicle() || e.isSneaking() || e.isSwimming() || !isSpeedy(e)) return;
+        if (e.hasVehicle() || e.isSwimming()) return;
+        if (!isSpeedy(e)) {
+            personalityBody(e, matrices, tickDelta);
+            return;
+        }
+        if (e.isSneaking()) return;
         float height = e.getHeight() * 0.5f;
         if (spinJumping(e)) {
             matrices.translate(0, height, 0);
@@ -322,7 +442,7 @@ public final class SuperPoses {
             matrices.translate(0, -height, 0);
             return;
         }
-        if (!e.isOnGround()) return;
+        if (!grounded(e)) return;
         Vec3d v = motion(e);
         float speed = (float) Math.sqrt(v.x * v.x + v.z * v.z);
         float run = smooth(0.2f, 0.32f, speed);
@@ -382,7 +502,7 @@ public final class SuperPoses {
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-lean)); // same direction vanilla's elytra pose leans
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(rel));
             matrices.translate(0, -height, 0);
-        } else if (e.isOnGround()) {
+        } else if (grounded(e)) {
             float run = smooth(0.35f, 0.75f, (float) horiz);
             if (run > 0f) matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-14f * run));
         }

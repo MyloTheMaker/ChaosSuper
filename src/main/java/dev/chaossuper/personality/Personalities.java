@@ -144,6 +144,10 @@ public final class Personalities {
         if (t == EntityType.FOX || t == EntityType.CAT || t == EntityType.SPIDER || t == EntityType.CAVE_SPIDER) return Personality.SLY;
         if (t == EntityType.PANDA || t == EntityType.TURTLE || t == EntityType.AXOLOTL || t == EntityType.COW || t == EntityType.FROG) return Personality.EASYGOING;
         if (t == EntityType.SNOW_GOLEM || t == EntityType.GUARDIAN || t == EntityType.ELDER_GUARDIAN || t == EntityType.WARDEN) return Personality.MECHANICAL;
+        if (t == EntityType.GOAT || t == EntityType.BREEZE || t == EntityType.SQUID) return Personality.ACROBATIC;
+        if (t == EntityType.LLAMA || t == EntityType.TRADER_LLAMA || t == EntityType.POLAR_BEAR || t == EntityType.WANDERING_TRADER) return Personality.NOBLE;
+        if (t == EntityType.CREEPER || t == EntityType.PIGLIN_BRUTE || t == EntityType.VINDICATOR || t == EntityType.PILLAGER) return Personality.RECKLESS;
+        if (t == EntityType.DOLPHIN || t == EntityType.GLOW_SQUID || t == EntityType.ARMADILLO || t == EntityType.CHICKEN) return Personality.CHEERFUL;
         return Personality.NONE;
     }
 
@@ -220,7 +224,12 @@ public final class Personalities {
         un(p, EntityAttributes.GENERIC_ATTACK_KNOCKBACK);
         un(p, EntityAttributes.GENERIC_LUCK);
         un(p, EntityAttributes.GENERIC_ARMOR);
+        un(p, EntityAttributes.GENERIC_MAX_HEALTH);
         switch (per) {
+            case ACROBATIC -> mod(p, EntityAttributes.GENERIC_FALL_DAMAGE_MULTIPLIER, -0.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            case NOBLE -> mod(p, EntityAttributes.GENERIC_MAX_HEALTH, 4, EntityAttributeModifier.Operation.ADD_VALUE);
+            case RECKLESS -> mod(p, EntityAttributes.GENERIC_ATTACK_KNOCKBACK, 0.4, EntityAttributeModifier.Operation.ADD_VALUE);
+            case CHEERFUL -> mod(p, EntityAttributes.GENERIC_LUCK, 1, EntityAttributeModifier.Operation.ADD_VALUE);
             case SPEEDY -> mod(p, EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             case CLEVER -> mod(p, EntityAttributes.GENERIC_FALL_DAMAGE_MULTIPLIER, -0.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             case TOUGH -> {
@@ -371,6 +380,30 @@ public final class Personalities {
                     p.removeStatusEffect(StatusEffects.POISON);
                     p.removeStatusEffect(StatusEffects.WITHER);
                 }
+            }
+            case NOBLE -> {
+                // you inspire the people around you: they take less damage
+                if (p.age % 40 == 0) {
+                    for (ServerPlayerEntity o : w.getPlayers(o -> o != p && o.squaredDistanceTo(p) < 64 && o.isAlive())) {
+                        o.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 0, true, false, true));
+                    }
+                }
+            }
+            case RECKLESS -> {
+                // the closer to defeat, the harder you push
+                if (p.age % 20 == 0 && p.getHealth() <= p.getMaxHealth() / 2) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 40, 0, true, false, true));
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 0, true, false, true));
+                }
+            }
+            case CHEERFUL -> {
+                if (p.age % 40 == 0) p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 60, 0, true, false, true));
+                if (!p.isOnGround() && dy > 0.3 && p.age % 3 == 0) {
+                    w.spawnParticles(ParticleTypes.NOTE, p.getX(), p.getY() + 2.1, p.getZ(), 1, 0.3, 0.1, 0.3, 1);
+                }
+            }
+            case ACROBATIC -> {
+                if (!p.isOnGround() && dy > -0.3) p.fallDistance = Math.min(p.fallDistance, 3f);
             }
             default -> {
             }

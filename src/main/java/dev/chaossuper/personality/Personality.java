@@ -18,7 +18,12 @@ public enum Personality {
     SLY("sly", Formatting.DARK_GRAY),
     EASYGOING("easygoing", Formatting.DARK_GREEN),
     MECHANICAL("mechanical", Formatting.DARK_BLUE),
-    COPYCAT("copycat", Formatting.YELLOW);
+    COPYCAT("copycat", Formatting.YELLOW),
+    // added in 1.9.8 (after Copycat, so the Figura numbers of the others stay the same)
+    ACROBATIC("acrobatic", Formatting.GREEN),
+    NOBLE("noble", Formatting.WHITE),
+    RECKLESS("reckless", Formatting.RED),
+    CHEERFUL("cheerful", Formatting.LIGHT_PURPLE);
 
     public final String id;
     public final Formatting color;

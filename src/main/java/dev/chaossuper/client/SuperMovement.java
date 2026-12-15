@@ -150,13 +150,16 @@ public final class SuperMovement {
     }
 
     /** Movement perks of your personality, outside Super. */
+    private static boolean acroUsed;
+
     private static void personality(MinecraftClient mc, ClientPlayerEntity p, Input in, boolean jumpPressed) {
         Personality per = ClientState.personality;
         if (p.isOnGround() || p.isTouchingWater() || p.isClimbing()) {
             stamina = TAILS_STAMINA;
             airJump = false;
-        } else if (jumpPressed) {
-            airJump = true; // a second jump in midair starts Tails flight / Knuckles' glide
+            acroUsed = false;
+        } else if (jumpPressed && !ShieldClient.claimsJump(p)) {
+            airJump = true; // a second jump in midair starts the Clever flight / Tough glide / Acrobatic flip
         }
         if (p.getAbilities().flying || p.isFallFlying()) {
             runSpeed = 0;
@@ -175,6 +178,18 @@ public final class SuperMovement {
                     if (p.age % 2 == 0) p.getWorld().addParticle(ParticleTypes.CLOUD, p.getX(), p.getY(), p.getZ(), 0, -0.05, 0);
                 } else {
                     p.setVelocity(v.x, Math.max(v.y, -0.12), v.z); // tired: glide down
+                }
+            }
+            case ACROBATIC -> {
+                // one extra jump in midair, with a flip
+                if (airJump && !acroUsed) {
+                    acroUsed = true;
+                    Vec3d v = p.getVelocity();
+                    Vec3d push = forward(p).multiply(in.movementForward > 0 ? 0.12 : 0);
+                    p.setVelocity(v.x + push.x, 0.52, v.z + push.z);
+                    p.fallDistance = 0;
+                    PoseTracker.flip(p.getId());
+                    p.getWorld().addParticle(ParticleTypes.CLOUD, p.getX(), p.getY(), p.getZ(), 0, -0.1, 0);
                 }
             }
             case TOUGH -> {

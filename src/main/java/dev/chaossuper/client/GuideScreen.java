@@ -61,7 +61,10 @@ public class GuideScreen extends Screen {
         new Page("Comet robots", "Design your own robot at a Robot Workshop: pick a head, arms, legs, back and core, paint every part, "
             + "or give it a player's skin. Build a Bot Core and use it on the ground to deploy it. A Bot Remote gives orders: use it to "
             + "switch Follow, Stay and Guard; sneak-use at a creature to attack it, or on a block to send your bots there. Repair "
-            + "bots with iron; sneak-right-click with an empty hand to pack one up."),
+            + "bots with iron; sneak-right-click with an empty hand to pack one up. Import your own Blockbench parts with Import part... "
+            + "(files go in your chaossuper_parts folder)."),
+        new Page("Shields & bumpers", "Flame, Bubble and Lightning Shield monitors each take one hit for you. Press jump in midair: "
+            + "Flame dashes forward, Bubble slams down and bounces high, Lightning double-jumps. Bumpers fling you away when you touch them."),
         new Page("Looks", "Give each form its own skin in the menu (Look > Form skins...). The Effects tab controls wind, speed lines, "
             + "sonic booms, landing impacts and water spray. Figura users: the mod exposes your form and personality as effects.")
     );

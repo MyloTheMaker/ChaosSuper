@@ -3,6 +3,40 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.8] - 2026-12-15
+
+### Added
+- **Custom robot parts.** In the Robot Workshop, **Import part...** uploads a Blockbench `.bbmodel` from your
+  `chaossuper_parts` folder as a part for a slot: head, arms, legs, back or the new **body** slot.
+  - The server stores it in `config/chaossuper/robot_parts/<slot>/` and sends it to everyone there who needs to see it.
+  - In the workshop, every slot cycles through its built-in parts and then the imported ones.
+  - An imported part replaces that slot's built-in pieces and moves with the robot's animations. It can take the
+    robot's paint colours for that slot, and any texture named "glow" glows.
+  - Model around 0,0,0 at the joint: the neck, right shoulder, right hip, mid-back or waist. Model the right arm or
+    leg; the left is mirrored.
+  - Server owners can drop `.bbmodel` files into those folders too, then run `/chaossuper parts reload`.
+    `/chaossuper parts list` and `/chaossuper parts delete <id>` are there as well.
+  - Settings: `robots.customParts`, `importPermissionLevel`, `maxPartKilobytes`, `maxParts` and `maxPartsPerPlayer`.
+- **Elemental shields**: Flame, Bubble and Lightning Shield monitors, each made from a Shield Monitor. A shield takes
+  one hit for you, then pops. Press jump in mid-air for its move:
+  - **Flame** dashes forward and makes you immune to fire.
+  - **Bubble** slams down and bounces you high, and lets you breathe underwater.
+  - **Lightning** double-jumps.
+- **Bumper** block: touch it and you're flung away with a "boing". Sneak to stand on it safely.
+- **Four new personalities**: **Acrobatic** (a flipping double jump, half fall damage), **Noble** (+2 hearts, and
+  players near you take less damage), **Reckless** (Strength and Speed below half health, harder hits) and
+  **Cheerful** (Jump Boost, +1 luck, a happy jump). The quiz has two new questions, and Copycats can scan new mobs for
+  them.
+
+### Fixed
+- **Personality moves have their own animations instead of the walk cycle:**
+  - Clever's flight (arms out, legs paddling, a forward tilt)
+  - Tough's glide (body flat, arms straight ahead)
+  - Psychic's float down
+  - Acrobatic's flip
+  - Cheerful's jump
+- **Running on water uses the running animation**, both Speedy's run and Super's, instead of walking or flying.
+
 ## [1.9.7] - 2026-12-15
 
 ### Added

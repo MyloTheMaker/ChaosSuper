@@ -96,6 +96,27 @@ public final class SuperCommands {
                     .then(CommandManager.argument("kind", StringArgumentType.word())
                         .suggests((c, b) -> CommandSource.suggestMatching(KINDS, b))
                         .executes(c -> emeralds(c, EntityArgumentType.getPlayers(c, "targets"), StringArgumentType.getString(c, "kind"))))))
+            .then(CommandManager.literal("parts")
+                .then(CommandManager.literal("list").executes(c -> {
+                    var ids = dev.chaossuper.robot.CustomParts.ids();
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(ids.isEmpty() ? "No custom robot parts" : String.join(", ", ids)), false);
+                    return ids.size();
+                }))
+                .then(CommandManager.literal("reload").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
+                    dev.chaossuper.robot.CustomParts.reload();
+                    dev.chaossuper.robot.CustomParts.broadcastIndex();
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Reloaded custom robot parts"), true);
+                    return 1;
+                }))
+                .then(CommandManager.literal("delete")
+                    .then(CommandManager.argument("id", com.mojang.brigadier.arguments.StringArgumentType.string())
+                        .suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(dev.chaossuper.robot.CustomParts.ids(), b))
+                        .executes(c -> {
+                            String id = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id");
+                            boolean ok = dev.chaossuper.robot.CustomParts.delete(id, c.getSource().getPlayer());
+                            c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(ok ? "Deleted " + id : "Can't delete " + id), true);
+                            return ok ? 1 : 0;
+                        }))))
             .then(CommandManager.literal("charge").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.argument("targets", EntityArgumentType.players())
                     .then(CommandManager.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))

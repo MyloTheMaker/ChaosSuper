@@ -305,6 +305,38 @@ say "kill @e[type=chaossuper:chrome_comet]"; say "summon chaossuper:chrome_comet
 shot 48i_comet_fight 1; shot 48j_comet_fight 1.5
 key F5; sleep 0.3; key F5; shot 48k_comet_front 2; key F5; sleep 0.3
 say "kill @e[type=chaossuper:chrome_comet]"; say "gamemode creative Tester"; say "clear Tester"
+# 1.9.8: an imported custom part (a test top hat from the server's robot_parts folder) on a bot
+say "tp Tester 0.5 101 -27 0 8"
+say "summon chaossuper:comet_bot 0.5 100 -23 {NoAI:1b,Rotation:[180f,0f],Design:{Parts:[I;0,1,0,0,0],Custom:[\"head/test_top_hat\",\"\",\"\",\"\",\"\"]}}"
+sleep 3; shot 49_custom_part 1
+say "tp Tester 3.5 101.5 -21 120 15"; shot 49b_custom_part_side 1.5
+say "kill @e[type=chaossuper:comet_bot]"
+# elemental shields and the bumper
+say "gamemode survival Tester"; say "effect give Tester resistance 200 4 true"; say "tp Tester 0.5 100 -30.5 0 0"
+say "setblock 0 100 -24 chaossuper:flame_shield_monitor"; say "setblock 2 100 -24 chaossuper:bubble_shield_monitor"
+say "setblock -2 100 -24 chaossuper:lightning_shield_monitor"; say "setblock 4 100 -24 chaossuper:bumper"; sleep 1
+shot 50_shield_monitors 0.5
+say "setblock 0 100 -24 air"; say "setblock 2 100 -24 air"; say "setblock -2 100 -24 air"
+say "effect give Tester chaossuper:lightning_shield 120 0"; sleep 0.5
+key F5; sleep 0.3; key F5; sleep 0.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool key space; sleep 0.35; xdotool key space; shot 50b_lightning_jump 0.3; sleep 1.5
+say "effect clear Tester chaossuper:lightning_shield"; say "effect give Tester chaossuper:flame_shield 120 0"; sleep 0.5
+xdotool key space; sleep 0.35; xdotool key space; shot 50c_flame_dash 0.2; sleep 1.5
+say "effect clear Tester chaossuper:flame_shield"; key F5; sleep 0.3
+say "setblock 4 100 -24 air"
+# personality moves: Clever flight, Tough glide, Acrobatic flip, and running on water
+say "gamemode creative Tester"; say "chaossuper personality set Tester clever"; say "tp Tester 0.5 100 -30.5 0 0"; sleep 1
+key F5; sleep 0.3; key F5; sleep 0.3
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool key space; sleep 0.3; xdotool keydown space; sleep 0.9; shot 51_clever_flight 0.3; xdotool keyup space; sleep 2
+say "chaossuper personality set Tester tough"; say "tp Tester 0.5 108 -30.5 0 0"; sleep 1.5
+xdotool keydown w; sleep 0.4; xdotool keydown space; sleep 0.8; shot 51b_tough_glide 0.3; xdotool keyup space; xdotool keyup w; sleep 2
+say "chaossuper personality set Tester acrobatic"; say "tp Tester 0.5 100 -30.5 0 0"; sleep 1
+xdotool key space; sleep 0.3; xdotool key space; shot 51c_acrobatic_flip 0.25; shot 51d_acrobatic_flip 0.2; sleep 1.5
+say "fill -6 99 -45 6 99 -20 minecraft:water"; say "chaossuper personality set Tester speedy"; say "effect give Tester speed 30 6 true"
+say "tp Tester 0.5 100.2 -46.5 0 10"; sleep 1
+xdotool keydown ctrl; xdotool keydown w; sleep 1.2; shot 51e_water_run 0.4; shot 51f_water_run 0.3; xdotool keyup w; xdotool keyup ctrl; sleep 1
+key F5; sleep 0.3
+say "fill -6 99 -45 6 99 -20 minecraft:smooth_stone"; say "chaossuper personality clear Tester"; say "effect clear Tester"; say "clear Tester"
 for it in ring_bag sonic_quill donut eggman_drone_spawn_egg eggman_remote chrome_comet_spawn_egg bot_core bot_remote robot_workshop; do say "give Tester chaossuper:$it"; done
 sleep 1; key e; shot 44_movie_items 1.2; key Escape; sleep 0.5
 # Ring Bag storage: a million rings in one slot (and loose rings get swept in)

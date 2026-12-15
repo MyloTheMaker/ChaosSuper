@@ -25,7 +25,7 @@ import net.minecraft.world.World;
  * is cancelled).
  */
 public class MonitorBlock extends Block {
-    public enum Kind { RINGS, SPEED, SHIELD, INVINCIBLE, ONE_UP }
+    public enum Kind { RINGS, SPEED, SHIELD, INVINCIBLE, ONE_UP, FLAME, BUBBLE, LIGHTNING }
 
     private static final VoxelShape SHAPE = Block.createCuboidShape(2, 0, 2, 14, 15, 14);
     private final Kind kind;
@@ -74,6 +74,7 @@ public class MonitorBlock extends Block {
                     player.sendMessage(Text.translatable("message.chaossuper.one_up").formatted(Formatting.GREEN, Formatting.BOLD), true);
                     sw.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.6f);
                 }
+                case FLAME, BUBBLE, LIGHTNING -> dev.chaossuper.sonic.Shields.give(player, kind);
                 default -> {
                 }
             }
