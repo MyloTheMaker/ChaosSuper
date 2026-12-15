@@ -2,7 +2,7 @@
 
 > **Super Sonic for Minecraft.** Collect the Chaos Emeralds and go Super: Hyper, Master, Burning, Dark, Omega, Neo
 > and more. Fly and run like Sonic, use Chaos Control, and take on a personality. Swing Amy's hammer, climb with
-> Knuckles' claws, smash Badniks, warp through rings, and explore emerald ruins for treasure. Almost everything can be
+> Knuckles' claws, smash Badniks, warp through rings, shred on a snowboard, and explore emerald ruins and a floating Sky Sanctuary for treasure. Almost everything can be
 > configured in-game. See [CHANGELOG.md](CHANGELOG.md) for what's new.
 
 Super Sonic for Minecraft **1.21.1** (Fabric). Collect the seven **Chaos Emeralds** or the **Master Emerald**, then go
@@ -320,8 +320,8 @@ you're Super**. Wearing the **full armor set** means:
 
 ### Finding structures
 
-The **Zone Compass** (a compass, two maps and two Chaos Shards) points to the nearest ChaosSuper zone (any of the seven
-structures above) that **hasn't been looted yet**:
+The **Zone Compass** (a compass, two maps and two Chaos Shards) points to the nearest ChaosSuper zone (any of the
+structures below) that **hasn't been looted yet**:
 
 - Use it to search; the needle swings there, and you're told how far away it is and in which direction.
 - Sneak-use to choose what to look for: any zone, or one kind.
@@ -381,8 +381,7 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
   Its chest may hold a real Chaos Emerald... or a fake.
 - **Green Hill Outpost** (plains, meadows, flower forests, savannas, cherry groves): a checkered course with a Star Post,
   dash panels, a spring, an arc of rings, monitors and a goal sign. The chest has rings and power-ups.
-- **Snowy Lodge** (snowy slopes, plains, groves, taigas and peaks): a spruce cabin. A snowboard waits by the door and
-  another is in the chest.
+- **Snowy Lodge** (snowy slopes, plains, groves, taigas and peaks): a spruce cabin with a snowboard in the chest.
 
 - Standing on a **placed Master Emerald** powers you up: you transform straight away, free of rings, and keep the
   power for 30 seconds after you step off.
@@ -394,6 +393,13 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
   top. It's a Fake two times in three.
 - **Angel Island Altar** (very rare: jungles, windswept hills and forests, meadows, stony peaks, cherry groves): a
   stepped temple with the **Master Emerald** on top and seven empty pedestals around it.
+- **Sky Sanctuary** (rare, anywhere in the Overworld, floating high in the sky): a giant island with a white-and-gold
+  temple, a ring of pillars and four bridges lined with rings. Inside is the altar of the seven Sol Emeralds; one is
+  still there, and the chest always holds a Sol or Chaos Emerald.
+- **Eggman Badnik Base** (plains, savannas, badlands, deserts, windswept hills): a steel factory with two Motobug
+  spawners and a chest of Eggman tech: Dummy Ring Bombs, Fake Emeralds, iron and redstone.
+- **Giant Ring** (plains, meadows, flower fields, savannas): a huge golden ring on a checkered platform. The chest has
+  a one in four chance of a Chaos Emerald, like clearing a Special Stage.
 
 They're all rare and can be found with the Zone Compass, `/chaossuper zone` or `/locate structure chaossuper:<name>`.
 

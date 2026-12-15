@@ -55,7 +55,7 @@ public final class Gear {
         .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(ChaosSuper.id("got_guide"));
 
     private static final Identifier AIR_SPEED = ChaosSuper.id("air_shoes_speed"), AIR_STEP = ChaosSuper.id("air_shoes_step"),
-        CHAOS_SPEED = ChaosSuper.id("chaos_armor_speed");
+        CHAOS_SPEED = ChaosSuper.id("chaos_armor_speed"), BOARD_STEP = ChaosSuper.id("snowboard_step");
 
     /** Players gliding (claws), hovering (Air Shoes) or climbing right now, from their client. */
     private static final Set<UUID> AIRBORNE_SAFE = new HashSet<>();
@@ -141,6 +141,9 @@ public final class Gear {
             boolean shoes = p.getEquippedStack(EquipmentSlot.FEET).isOf(ModItems.AIR_SHOES);
             modifier(p, EntityAttributes.GENERIC_MOVEMENT_SPEED, AIR_SPEED, c.airShoesSpeed, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE, shoes);
             modifier(p, EntityAttributes.GENERIC_STEP_HEIGHT, AIR_STEP, 0.5, EntityAttributeModifier.Operation.ADD_VALUE, shoes);
+            // riding the held snowboard: hop up 1-block bumps
+            modifier(p, EntityAttributes.GENERIC_STEP_HEIGHT, BOARD_STEP, 0.5, EntityAttributeModifier.Operation.ADD_VALUE,
+                dev.chaossuper.sonic.Boarding.isBoarding(p));
             boolean set = fullChaosArmor(p);
             modifier(p, EntityAttributes.GENERIC_MOVEMENT_SPEED, CHAOS_SPEED, 0.1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE, set);
 

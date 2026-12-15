@@ -73,6 +73,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);
         ClientTickEvents.START_CLIENT_TICK.register(SpinDashClient::tick);
         ClientTickEvents.START_CLIENT_TICK.register(GearClient::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(BoardClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(BoardClient::track);
         ClientTickEvents.START_CLIENT_TICK.register(mc -> dev.chaossuper.sonic.SnowboardEntity.clientJump = mc.player != null
             && mc.player.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity && mc.options.jumpKey.isPressed());
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -130,7 +132,10 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.gear.Gear.RING_BOMB,
             net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
-            if (renderer instanceof PlayerEntityRenderer pr) helper.register(new SuperAuraFeature(pr));
+            if (renderer instanceof PlayerEntityRenderer pr) {
+                helper.register(new SuperAuraFeature(pr));
+                helper.register(new SnowboardFeature(pr));
+            }
         });
     }
 }

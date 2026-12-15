@@ -188,9 +188,6 @@ def snowy_lodge():
     t.set(6, 1, 2, "campfire", {"facing": "south", "lit": "false", "signal_fire": "false", "waterlogged": "false"})
     t.set(2, 1, 6, "white_wool")
     t.set(3, 1, 6, "white_wool")
-    # a snowboard waiting by the door
-    t.entity(4.5, 1.05, 8.4, {"id": String(f"{NS}:snowboard"), "Rotation": List[Float]([Float(0), Float(0)]),
-                               "Motion": List[Double]([Double(0), Double(0), Double(0)])})
     t.save("snowy_lodge")
 
 
@@ -345,6 +342,175 @@ def master_emerald_altar():
     t.save("master_emerald_altar")
 
 
+# ------------------------------------------------------------------ Sky Sanctuary (45 x 40 x 45): a floating temple
+def sky_sanctuary(color):
+    r = random.Random(21)
+    W, H = 45, 40
+    t = Template(W, H, W)
+    c = 22
+    top = 14  # the island's grass layer
+    # the island: an upside-down cone of stone, dirt under the grass, with stalactites hanging below
+    for y in range(top + 1):
+        rad = 5 + (y / top) ** 0.7 * 15
+        for x in range(W):
+            for z in range(W):
+                d = math.hypot(x - c, z - c) + r.random() * 1.2
+                if d > rad:
+                    continue
+                if y == top:
+                    t.set(x, y, z, "grass_block", {"snowy": "false"})
+                elif y >= top - 2:
+                    t.set(x, y, z, "dirt")
+                else:
+                    t.set(x, y, z, r.choice(["stone", "stone", "andesite", "cobblestone", "diorite"]))
+    for _ in range(14):
+        x, z = c + r.randint(-9, 9), c + r.randint(-9, 9)
+        for dy in range(r.randint(2, 5)):
+            t.set(x, 0 + 3 - dy if 3 - dy >= 0 else 0, z, "stone")
+    # clear the air above
+    t.fill(0, top + 1, 0, W - 1, H - 1, W - 1, "air")
+    # the courtyard: a disc of white quartz with green shrine inlays
+    for x in range(W):
+        for z in range(W):
+            d = math.hypot(x - c, z - c)
+            if d <= 17:
+                t.set(x, top, z, "smooth_quartz" if int(d) % 4 else f"{NS}:shrine_tiles")
+    # a ring of tall pillars with gold caps (a few have fallen)
+    for i in range(14):
+        a = i * 2 * math.pi / 14
+        x, z = round(c + math.cos(a) * 16), round(c + math.sin(a) * 16)
+        h = 9 if i % 5 else 4
+        t.fill(x, top + 1, z, x, top + h, z, "quartz_pillar", {"axis": "y"})
+        t.set(x, top + h + 1, z, "gold_block" if h == 9 else "chiseled_quartz_block")
+    # the temple: two steps up, quartz walls with tall doorways on all four sides
+    for step, half in ((1, 9), (2, 8)):
+        t.fill(c - half, top + step, c - half, c + half, top + step, c + half, "quartz_bricks")
+    base = top + 2
+    for y in range(base + 1, base + 9):
+        for i in range(-7, 8):
+            for (x, z) in ((c + i, c - 7), (c + i, c + 7), (c - 7, c + i), (c + 7, c + i)):
+                door = abs(i) <= 1 and y <= base + 5
+                window = abs(i) in (4, 5) and y in (base + 3, base + 4, base + 5)
+                if door:
+                    continue
+                if window:
+                    t.set(x, y, z, "white_stained_glass_pane" if False else "glass")
+                elif abs(i) == 7:
+                    t.set(x, y, z, "quartz_pillar", {"axis": "y"})
+                else:
+                    t.set(x, y, z, "quartz_bricks" if (y + i) % 7 else f"{NS}:chiseled_shrine_bricks")
+    # a stepped roof rising to a golden spire
+    for k, y in enumerate(range(base + 9, base + 14)):
+        half = 8 - k * 2 + (1 if k == 0 else 0)
+        if half < 1:
+            break
+        t.fill(c - half, y, c - half, c + half, y, c + half, "smooth_quartz" if k % 2 else "quartz_bricks")
+    spire = base + 14
+    t.fill(c, spire, c, c, spire + 6, c, "gold_block")
+    t.set(c, spire + 7, c, f"{NS}:chaos_crystal_block")
+    t.set(c, spire + 8, c, "end_rod", {"facing": "up"})
+    # inside: the altar of the seven Sol Emeralds; one still rests on it
+    floor = base
+    t.fill(c - 6, floor, c - 6, c + 6, floor, c + 6, "smooth_quartz")
+    for i, col in enumerate(COLORS):
+        a = -math.pi / 2 + i * 2 * math.pi / 7
+        x, z = round(c + math.cos(a) * 4), round(c + math.sin(a) * 4)
+        t.set(x, floor, z, "gold_block")
+        pedestal(t, x, floor + 1, z, f"{NS}:{col}_sol_emerald" if col == color else None)
+    t.set(c, floor + 1, c, f"{NS}:chaos_crystal_block")
+    place(t, c, floor + 2, c, chest("sky_sanctuary", "south"))
+    for (x, z) in ((c - 5, c - 5), (c + 5, c - 5), (c - 5, c + 5), (c + 5, c + 5)):
+        t.set(x, floor + 1, z, "lantern", {"hanging": "false", "waterlogged": "false"})
+    # four bridges of gold-trimmed quartz out to the edge, with rings to collect
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for k in range(10, 21):
+            x, z = c + dx * k, c + dz * k
+            for w in (-1, 0, 1):
+                bx, bz = x + (w if dz else 0), z + (w if dx else 0)
+                t.set(bx, top + 1, bz, "gold_block" if w else "smooth_quartz_slab" if False else "smooth_quartz")
+            if k % 2 == 0 and k > 10:
+                t.set(x, top + 3, z, f"{NS}:ring_pickup")
+    # cloud puffs clinging to the island
+    for _ in range(10):
+        cx, cz, cy = c + r.randint(-16, 16), c + r.randint(-16, 16), r.randint(4, 11)
+        for x in range(cx - 2, cx + 3):
+            for z in range(cz - 1, cz + 2):
+                if math.hypot(x - c, z - c) > 5 + (cy / top) ** 0.7 * 15 and r.random() < 0.8:
+                    t.set(x, cy, z, "white_wool")
+    t.save(f"sky_sanctuary_{color}")
+
+
+# ------------------------------------------------------------------ Eggman Badnik Base (17 x 10 x 13)
+def eggman_base():
+    r = random.Random(9)
+    t = Template(17, 10, 13)
+    t.fill(0, 1, 0, 16, 9, 12, "air")
+    t.fill(0, 0, 0, 16, 0, 12, "iron_block")
+    for x in range(17):
+        for z in range(13):
+            if x in (0, 16) or z in (0, 12):
+                t.set(x, 0, z, "yellow_concrete" if (x + z) % 2 else "black_concrete")
+    for y in range(1, 6):
+        for x in range(1, 16):
+            for z in range(1, 12):
+                if not (x in (1, 15) or z in (1, 11)):
+                    continue
+                door = z == 11 and 7 <= x <= 9 and y <= 3
+                window = y == 3 and (x in (4, 12) or z in (4, 8))
+                if door:
+                    continue
+                if window:
+                    t.set(x, y, z, "gray_stained_glass")
+                elif y == 1:
+                    t.set(x, y, z, "black_concrete")
+                else:
+                    t.set(x, y, z, "iron_block" if (x + y) % 3 else "light_gray_concrete")
+    t.fill(1, 6, 1, 15, 6, 11, "iron_block")
+    t.fill(2, 6, 2, 14, 6, 10, "light_gray_concrete")
+    # a satellite dish on the roof
+    t.fill(13, 7, 3, 13, 8, 3, "iron_bars", {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"})
+    t.set(13, 9, 3, "lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"})
+    t.fill(12, 8, 2, 14, 8, 4, "light_gray_concrete")
+    # inside: lights, two Badnik spawners on the factory floor, the loot
+    for (x, z) in ((4, 4), (12, 4), (4, 8), (12, 8)):
+        t.set(x, 5, z, "sea_lantern")
+    spawner = Compound({"id": String("minecraft:mob_spawner"), "Delay": Int(20),
+                        "SpawnData": Compound({"entity": Compound({"id": String(f"{NS}:motobug")})}),
+                        "SpawnCount": Int(2), "MaxNearbyEntities": Int(4), "RequiredPlayerRange": Int(16),
+                        "MinSpawnDelay": Int(200), "MaxSpawnDelay": Int(600)})
+    t.set(5, 1, 6, "spawner", None, spawner)
+    t.set(11, 1, 6, "spawner", None, Compound(dict(spawner)))
+    t.set(8, 1, 6, f"{NS}:ring_monitor")
+    place(t, 8, 1, 2, chest("eggman_base", "south"))
+    t.set(3, 1, 2, "redstone_block")
+    t.set(13, 1, 2, "redstone_block")
+    t.save("eggman_base")
+
+
+# ------------------------------------------------------------------ Giant Ring (17 x 18 x 7): the way to a Special Stage
+def giant_ring():
+    t = Template(17, 18, 7)
+    t.fill(0, 1, 0, 16, 17, 6, "air")
+    for x in range(17):
+        for z in range(7):
+            t.set(x, 0, z, f"{NS}:checkered_tiles" if (x + z) % 2 else f"{NS}:light_checkered_soil")
+    cx, cy = 8, 9
+    for x in range(17):
+        for y in range(1, 18):
+            d = math.hypot(x - cx, y - cy)
+            if 6.3 <= d <= 7.7:
+                t.set(x, y, 3, "gold_block")
+            elif 5.6 <= d < 6.3 and (x + y) % 3 == 0:
+                t.set(x, y, 3, "glowstone")
+    for x in (1, 15):
+        t.set(x, 1, 1, f"{NS}:star_post", {"active": "false"})
+    for k in range(-3, 4):
+        t.set(cx + k, 2, 0, f"{NS}:ring_pickup")
+        t.set(cx + k, 2, 6, f"{NS}:ring_pickup")
+    place(t, cx, 1, 5, chest("giant_ring", "north"))
+    t.save("giant_ring")
+
+
 if __name__ == "__main__":
     emerald_shrine()
     green_hill_outpost()
@@ -355,3 +521,7 @@ if __name__ == "__main__":
     emerald_tower(True)
     emerald_tower(False)
     master_emerald_altar()
+    for col in COLORS:
+        sky_sanctuary(col)
+    eggman_base()
+    giant_ring()

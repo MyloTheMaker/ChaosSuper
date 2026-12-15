@@ -70,6 +70,8 @@ public final class SuperPoses {
             movement(m, e, limbAngle, limbDistance, age);
         } else if (e.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity board) {
             snowboard(m, board, age);
+        } else if (dev.chaossuper.sonic.Boarding.isBoarding(e)) {
+            board(m, e, age);
         } else if (!speedy(m, e, limbAngle, limbDistance, age)) {
             return;
         }
@@ -125,6 +127,59 @@ public final class SuperPoses {
         set(m.leftLeg, MathHelper.sin(ph + PI) * 1.5f, 0f, -0.12f + MathHelper.cos(ph + PI) * 0.22f, peel);
         set(m.head, -0.35f * run, m.head.yaw, 0f, run);
         return true;
+    }
+
+    /** The body turn for riding the held board (the head turns back by the same amount to keep looking ahead). */
+    private static final float BOARD_TURN = 80f;
+
+    /**
+     * Riding the held snowboard: crouched low and sideways, arms out for balance, sinking deeper with speed and on
+     * landings; in the air the knees tuck and one hand grabs the board.
+     */
+    private static void board(BipedEntityModel<?> m, LivingEntity e, float age) {
+        Vec3d v = motion(e);
+        float speed = (float) Math.min(1.0, Math.sqrt(v.x * v.x + v.z * v.z));
+        int air = BoardClient.airTicks(e.getId());
+        float land = BoardClient.landing(e.getId());
+        float turn = MathHelper.clamp(MathHelper.wrapDegrees(e.bodyYaw - e.prevBodyYaw) / 12f, -1f, 1f);
+        float wob = 0.07f * MathHelper.sin(age * 0.3f);
+        // look ahead over the shoulder
+        m.head.yaw += (float) Math.toRadians(BOARD_TURN);
+        if (air > 4) {
+            // grab: knees tucked, the leading hand down to the board
+            float g = Math.min(1f, (air - 4) / 4f);
+            set(m.rightLeg, -0.9f, 0f, 0.25f, g);
+            set(m.leftLeg, -0.9f, 0f, -0.25f, g);
+            set(m.rightArm, -0.6f, 0f, 0.15f, g);
+            set(m.leftArm, -0.2f, 0f, -1.2f, g);
+            return;
+        }
+        float crouch = 0.15f + 0.35f * speed + 0.5f * land;
+        set(m.rightLeg, -0.3f * crouch, 0f, 0.32f + 0.12f * crouch, 1f);
+        set(m.leftLeg, 0.3f * crouch, 0f, -0.32f - 0.12f * crouch, 1f);
+        set(m.rightArm, -0.25f + wob + 0.4f * turn, 0f, 1.05f + 0.25f * speed - 0.3f * turn, 1f);
+        set(m.leftArm, 0.25f - wob + 0.4f * turn, 0f, -0.95f - 0.25f * speed - 0.3f * turn, 1f);
+    }
+
+    private static void boardBody(LivingEntity e, MatrixStack matrices, float tickDelta) {
+        Vec3d v = motion(e);
+        float speed = (float) Math.min(1.0, Math.sqrt(v.x * v.x + v.z * v.z));
+        float land = BoardClient.landing(e.getId());
+        int air = BoardClient.airTicks(e.getId());
+        float turn = MathHelper.clamp(MathHelper.wrapDegrees(e.bodyYaw - e.prevBodyYaw) / 12f, -1f, 1f);
+        // crouch: sink a little (more on landings)
+        matrices.translate(0, -0.12 * (0.3 + speed) - 0.2 * land, 0);
+        // stand sideways on the board
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(BOARD_TURN));
+        // lean into turns
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-turn * 14f));
+        if (air > 8) {
+            // big air: a slow 360, board and all
+            float h = e.getHeight() * 0.5f;
+            matrices.translate(0, h, 0);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((air - 8 + tickDelta) * 22f));
+            matrices.translate(0, -h, 0);
+        }
     }
 
     /** Standing sideways on the snowboard: feet apart, arms out for balance, leaning with the turns. */
@@ -255,6 +310,10 @@ public final class SuperPoses {
     // ------------------------------------------------------------------ whole body (from the renderer's setupTransforms)
 
     private static void speedyBody(LivingEntity e, MatrixStack matrices, float tickDelta) {
+        if (dev.chaossuper.sonic.Boarding.isBoarding(e)) {
+            boardBody(e, matrices, tickDelta);
+            return;
+        }
         if (e.hasVehicle() || e.isSneaking() || e.isSwimming() || !isSpeedy(e)) return;
         float height = e.getHeight() * 0.5f;
         if (spinJumping(e)) {

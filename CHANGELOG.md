@@ -3,6 +3,28 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.1] - 2026-12-14
+
+### Changed
+- **The snowboard is now held, not placed.** Hold it in your main hand and you're riding: steer by looking, hold
+  forward to push off, back or sneak to brake, and switch items to step off. It picks up speed downhill (fastest on
+  snow and ice), carries it through jumps and hops up 1-block bumps. It throws up snow spray and swishes as you carve.
+- **Snowboard animations**: a sideways crouched stance that sinks lower the faster you go, leaning into turns with
+  the arms out for balance, a board grab when you catch air, a 360 spin on big air, and a squash on landing.
+  The board is drawn under your feet instead of in your hand.
+- The "Gotta Board Fast" advancement is now for getting a snowboard. Snowboards placed in old worlds still work.
+- Versions now go up in small steps (1.9.1, 1.9.2, ...).
+
+### Added
+- **Three new structures** (the Zone Compass and `/chaossuper zone` find them too):
+  - **Sky Sanctuary**: a giant floating island high in the sky with a white-and-gold temple, a ring of pillars, four
+    bridges lined with rings, and the altar of the seven Sol Emeralds; one is still on its pedestal. Its chest
+    has the best loot in the mod (a Sol or Chaos Emerald every time). Rare; anywhere in the Overworld.
+  - **Eggman Badnik Base**: a steel factory with two Motobug spawners, a Ring Monitor and a chest of Eggman tech
+    (Dummy Ring Bombs, Fake Emeralds, iron and redstone). Plains, savanna, badlands, desert and windswept hills.
+  - **Giant Ring**: a huge golden ring on a checkered platform with rings and Star Posts. Its chest has a one in
+    four chance of a Chaos Emerald, as if you'd cleared a Special Stage. Plains, meadows, flower fields and savanna.
+
 ## [1.9.0] - 2026-12-14
 
 ### Added

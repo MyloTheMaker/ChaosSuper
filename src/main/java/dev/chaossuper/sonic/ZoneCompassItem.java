@@ -30,7 +30,7 @@ import net.minecraft.world.World;
  */
 public class ZoneCompassItem extends Item {
     private static final String[] MODES = {"any", "emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode",
-        "emerald_tower", "master_emerald_altar"};
+        "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring"};
 
     public ZoneCompassItem(Settings settings) {
         super(settings);

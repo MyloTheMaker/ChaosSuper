@@ -107,11 +107,13 @@ say "effect clear Tester"; say "tp Tester 0.5 100 -12.5 0 10"; sleep 1
 # a snowy slope and the snowboard
 say "fill -8 99 20 8 99 40 minecraft:snow_block"; say "fill -8 100 20 8 115 40 air"
 for i in $(seq 0 12); do say "fill -3 $((112 - i)) $((22 + i)) 3 $((112 - i)) $((22 + i)) minecraft:snow_block"; done
-say "summon chaossuper:snowboard 0 113.1 22.5 {Rotation:[0f,0f]}"; sleep 1
-say "tp Tester 0 113.2 22.5 0 20"; sleep 0.5
-say "ride Tester mount @e[type=chaossuper:snowboard,limit=1,sort=nearest]"; key F5; sleep 0.3; key F5; shot 22_snowboard 1.5
-xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown w; shot 22b_snowboard_downhill 1.8; xdotool keyup w
-key shift; sleep 0.5; key F5; sleep 0.5
+say "tp Tester 0.5 113 22.5 0 20"; sleep 0.5
+say "item replace entity Tester weapon.mainhand with chaossuper:snowboard"; sleep 0.5
+key F5; sleep 0.3; key F5; shot 22_snowboard 1.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown w; shot 22b_snowboard_downhill 1.6
+xdotool keydown space; shot 22c_snowboard_grab 0.25; xdotool keyup space; shot 22d_snowboard_spin 0.2; xdotool keyup w
+sleep 1; key F5; shot 22e_snowboard_back 0.3
+say "item replace entity Tester weapon.mainhand with air"; key F5; key F5; sleep 0.5
 # Fake Chaos Emerald: six real ones and one fake, then try to transform
 say "clear Tester"; say "chaossuper personality clear Tester"
 for c in red blue yellow cyan purple white; do say "give Tester chaossuper:${c}_chaos_emerald"; done
@@ -148,6 +150,9 @@ say "place structure chaossuper:emerald_shrine 20 100 50"; say "place structure 
 say "place structure chaossuper:snowy_lodge 85 100 50"
 say "place structure chaossuper:emerald_altar 125 100 50"; say "place structure chaossuper:emerald_tower 160 100 50"
 say "place structure chaossuper:master_emerald_altar 125 100 85"; sleep 4
+say "forceload add 0 112 190 175"; sleep 6
+say "place template chaossuper:sky_sanctuary_cyan 30 200 120"; say "place template chaossuper:eggman_base 100 -61 120"
+say "place template chaossuper:giant_ring 140 -61 120"; sleep 4
 for s in emerald_shrine green_hill_outpost snowy_lodge; do say "locate structure chaossuper:$s"; done
 say "kill @e[type=chaossuper:motobug]"; say "gamemode spectator Tester"; key F5; sleep 0.5
 # (the test world is superflat: structures sit on its surface at y -60)
@@ -157,6 +162,12 @@ say "tp Tester 88.5 -53 44.5 10 30"; shot 26_snowy_lodge 5
 say "tp Tester 132.5 -48 45.5 0 50"; shot 26b_emerald_altar 5
 say "tp Tester 164.5 -48 41.5 0 30"; shot 26c_emerald_tower 5
 say "tp Tester 135.5 -42 74.5 0 35"; shot 26d_master_emerald_altar 5
+say "kill @e[type=chaossuper:motobug]"
+say "tp Tester 52.5 240 82 0 22"; shot 26e_sky_sanctuary 8
+say "tp Tester 52.5 219 131 0 12"; shot 26f_sky_sanctuary_altar 4
+say "tp Tester 108.5 -50 146 180 30"; shot 26g_eggman_base 5
+say "tp Tester 148.5 -54 140 180 8"; shot 26h_giant_ring 4
+say "kill @e[type=chaossuper:motobug]"
 # ---------------------------------------------------------------- effects: water blast, sonic boom, speed lines, landing impact
 say "gamemode creative Tester"; say "kill @e[type=chaossuper:motobug]"
 say "fill 0 97 45 60 97 75 minecraft:stone"; say "fill 0 98 45 60 98 75 minecraft:water"; say "fill 0 99 45 60 104 75 air"

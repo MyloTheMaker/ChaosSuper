@@ -72,8 +72,12 @@ L.update({
 })
 
 # ------------------------------------------------------------------ snowboard
+HIDE = {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0, 0, 0]}
 item_model("snowboard", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/snowboard"},
-                         "display": {"fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}}})
+                         # held, it's under your feet (drawn by the game), not in your hand
+                         "display": {"fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+                                     "thirdperson_righthand": HIDE, "thirdperson_lefthand": HIDE,
+                                     "firstperson_righthand": HIDE, "firstperson_lefthand": HIDE}})
 shaped("snowboard", ["  S", "PPP", "S  "], {"P": "#minecraft:planks", "S": "minecraft:slime_ball"}, f"{NS}:snowboard")
 L.update({"item.chaossuper.snowboard": "Snowboard", "entity.chaossuper.snowboard": "Snowboard"})
 
@@ -100,15 +104,14 @@ L.update({
 adv("fake_emerald", f"{NS}:first_emerald", f"{NS}:fake_green_chaos_emerald", "It's a Fake!", "Try to transform with a Fake Chaos Emerald.",
     {"go": {"trigger": "minecraft:impossible"}}, hidden=True)
 adv("warp_ring", f"{NS}:root", f"{NS}:warp_ring", "Ring Warp", "Link two Warp Rings.", {"go": {"trigger": "minecraft:impossible"}})
-adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Ride a snowboard.",
-    {"ride": {"trigger": "minecraft:started_riding", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
-                                                                                 "predicate": {"vehicle": {"type": f"{NS}:snowboard"}}}]}}})
+adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Get a snowboard, then hold it to ride.",
+    {"get": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"{NS}:snowboard"}]}}})
 adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find any of ChaosSuper's zones.",
     {s: {"trigger": "minecraft:location", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                       "predicate": {"location": {"structures": f"{NS}:{s}"}}}]}}
-     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar")})
+     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring")})
 w(f"{D}/advancement/structure.json", {**json.load(open(f"{D}/advancement/structure.json")),
-                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar"))]})
+                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring"))]})
 
 # ------------------------------------------------------------------ structures (the .nbt templates come from tools/gen_structures.py)
 WG = f"{D}/worldgen"
@@ -134,6 +137,12 @@ MORE = {
     "master_emerald_altar": (["#minecraft:is_jungle", "minecraft:windswept_hills", "minecraft:windswept_forest", "minecraft:meadow",
                               "minecraft:stony_peaks", "minecraft:cherry_grove"], 120, 60, 70700777, "beard_box",
                              [("master_emerald_altar", 1)], {}),
+    "sky_sanctuary": (["#minecraft:is_overworld"], 96, 40, 40404040, "none", [(f"sky_sanctuary_{c}", 1) for c in COLORS],
+                      {"start_height": {"absolute": 215}}),
+    "eggman_base": (["minecraft:plains", "#minecraft:is_savanna", "#minecraft:is_badlands", "minecraft:desert", "minecraft:windswept_hills"],
+                    52, 22, 66600666, "beard_thin", [("eggman_base", 1)], {}),
+    "giant_ring": (["minecraft:plains", "minecraft:meadow", "minecraft:flower_forest", "minecraft:cherry_grove", "minecraft:sunflower_plains",
+                    "#minecraft:is_savanna"], 44, 18, 77177177, "beard_thin", [("giant_ring", 1)], {}),
 }
 for name, (biomes, spacing, sep, salt, terrain) in STRUCTS.items():
     MORE[name] = (biomes, spacing, sep, salt, terrain, [(name, 1)], {})
@@ -159,6 +168,9 @@ L.update({
     "zone.chaossuper.emerald_geode": "Chaos Crystal Geode",
     "zone.chaossuper.emerald_tower": "Ruined Emerald Tower",
     "zone.chaossuper.master_emerald_altar": "Angel Island Altar",
+    "zone.chaossuper.sky_sanctuary": "Sky Sanctuary",
+    "zone.chaossuper.eggman_base": "Eggman Badnik Base",
+    "zone.chaossuper.giant_ring": "Giant Ring",
 })
 
 # chest loot
@@ -183,6 +195,23 @@ w(f"{D}/loot_table/chests/green_hill_outpost.json", {"type": "minecraft:chest", 
         entry(f"{NS}:life_monitor", 1), entry(f"{NS}:yellow_spring", 4, 1, 3), entry(f"{NS}:dash_panel", 4, 1, 3), entry(f"{NS}:chaos_shard", 3, 1, 2),
         entry(f"{NS}:star_post", 2), entry("minecraft:apple", 6, 1, 4), entry(f"{NS}:chili_dog", 6, 1, 3),
         entry(f"{NS}:emerald_radar", 1)]}]})
+w(f"{D}/loot_table/chests/sky_sanctuary.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": 1, "entries": [entry(f"{NS}:{c}_sol_emerald", 2) for c in COLORS] + [entry(f"{NS}:{c}_chaos_emerald", 1) for c in COLORS]},
+    {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": [
+        entry(f"{NS}:ring", 10, 20, 60), entry(f"{NS}:chaos_shard", 8, 3, 8), entry("minecraft:gold_block", 4, 1, 3),
+        entry(f"{NS}:air_shoes", 2), entry(f"{NS}:inhibitor_ring", 2), entry(f"{NS}:warp_ring", 3, 1, 2), entry(f"{NS}:zone_compass", 2),
+        entry("minecraft:enchanted_golden_apple", 1)]}]})
+w(f"{D}/loot_table/chests/eggman_base.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": [
+        entry(f"{NS}:fake_{c}_chaos_emerald", 1) for c in COLORS] + [
+        entry(f"{NS}:dummy_ring_bomb", 8, 2, 6), entry("minecraft:iron_ingot", 8, 2, 8), entry("minecraft:redstone", 8, 4, 12),
+        entry(f"{NS}:chaos_shard", 4, 1, 3), entry(f"{NS}:warp_linker", 2), entry(f"{NS}:motobug_spawn_egg", 1),
+        entry(f"{NS}:ring", 6, 5, 20)]}]})
+w(f"{D}/loot_table/chests/giant_ring.json", {"type": "minecraft:chest", "pools": [
+    # the Special Stage: one time in four, a Chaos Emerald
+    {"rolls": 1, "entries": [entry(f"{NS}:{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 21}]},
+    {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5}, "entries": [
+        entry(f"{NS}:ring", 12, 15, 45), entry(f"{NS}:ring_monitor", 3), entry(f"{NS}:star_post", 2), entry(f"{NS}:chili_dog", 4, 1, 3)]}]})
 w(f"{D}/loot_table/chests/emerald_geode.json", {"type": "minecraft:chest", "pools": [
     {"rolls": 1, "entries": [entry(f"{NS}:{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 40}]},
     {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 5}, "entries": [
@@ -290,6 +319,7 @@ L.update({
     "tooltip.chaossuper.chaos_armor": "Full set: Super burns rings half as fast, rings don't scatter when you're hit, a little speed. Mends while you're Super.",
     "tooltip.chaossuper.emerald_pouch": "%s / %s gems. Use: gather your gems. Sneak-use: empty it. Gems inside still count.",
     "message.chaossuper.pouch": "Pouched %s gem(s) (%s inside)",
+    "tooltip.chaossuper.snowboard": "Hold it to ride. Steer by looking; forward pushes off, back or sneak brakes. Fastest on snow and ice.",
     "message.chaossuper.master_charge": "The Master Emerald's power flows into you! (%s s after you step off)",
     "message.chaossuper.chaos_spear.rings": "A Chaos Spear needs %s rings",
 })
@@ -326,7 +356,7 @@ L.update({
     "direction.chaossuper.w": "west", "direction.chaossuper.nw": "northwest",
 })
 # put one in each zone's chest, so finding one zone leads you to the next
-for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode"):
+for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring"):
     path = f"{D}/loot_table/chests/{z}.json"
     t = json.load(open(path))
     t["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:zone_compass", "weight": 1},

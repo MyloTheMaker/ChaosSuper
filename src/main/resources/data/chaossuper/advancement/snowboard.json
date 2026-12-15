@@ -4,25 +4,19 @@
       "id": "chaossuper:snowboard"
     },
     "title": "Gotta Board Fast",
-    "description": "Ride a snowboard.",
+    "description": "Get a snowboard, then hold it to ride.",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false
   },
   "criteria": {
-    "ride": {
-      "trigger": "minecraft:started_riding",
+    "get": {
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "player": [
+        "items": [
           {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "vehicle": {
-                "type": "chaossuper:snowboard"
-              }
-            }
+            "items": "chaossuper:snowboard"
           }
         ]
       }

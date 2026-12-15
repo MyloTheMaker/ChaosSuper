@@ -37,7 +37,7 @@ public final class ZoneFinder {
     private ZoneFinder() {}
 
     public static final String[] ZONES = {"emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode",
-        "emerald_tower", "master_emerald_altar"};
+        "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring"};
 
     public record Found(String zone, BlockPos pos, ChunkPos start) {}
 
