@@ -370,8 +370,10 @@ structures below) that **hasn't been looted yet**:
 
 ### Quality of life
 
-- **Emerald Pouch**: use it to sweep all your gems into one slot, and sneak-use to tip them back out. Gems inside
-  still count for transforming. True Chaos Emeralds stay out, since they're tracked by who holds them.
+- **Emerald Pouch**: one slot for all your gems. **Use** it to open it: six rows of gem slots (gems only) and,
+  beside them, a checklist of every set (Chaos, Dark, Sol, Time Stones, Fractured, Master, Ruby). Gems you have are
+  lit, missing ones are dimmed, spent ones show a power bar and burned-out ones are tinted red. **Sneak-use** sweeps
+  every gem in your inventory into it. Gems inside still count for transforming. True Chaos Emeralds stay out, since they're tracked by who holds them.
 - **Ring magnet**: loose rings within 3.5 blocks fly to you, doubled while Super or in Chaos armor. Rings knocked out
   of you by a hit don't fly back by themselves.
 - **Keep your gems on death** (`gear.keepEmeraldsOnDeath`, on by default): your Chaos Emeralds, other gems and pouch

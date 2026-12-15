@@ -20,12 +20,13 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 /**
- * The Emerald Pouch: one slot for all your gems. Use it to sweep every Chaos Emerald, Fractured Emerald, Sol Emerald,
- * Time Stone, Phantom Ruby and the Master Emerald in your inventory into it; sneak-use to tip them back out. Gems in
- * the pouch still count for transforming. (True Chaos Emeralds stay out: they're tracked by who holds them.)
+ * The Emerald Pouch: one slot for all your gems. Use it to open it (six rows of gem slots, with a summary of which
+ * sets are complete); sneak-use to sweep every Chaos Emerald, Fractured Emerald, Sol Emerald, Time Stone, Phantom Ruby
+ * and the Master Emerald in your inventory into it. Gems in the pouch still count for transforming. (True Chaos
+ * Emeralds stay out: they're tracked by who holds them.)
  */
 public class EmeraldPouchItem extends Item {
-    public static final int CAPACITY = 64;
+    public static final int CAPACITY = PouchScreenHandler.SIZE;
 
     public EmeraldPouchItem(Settings settings) {
         super(settings.component(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT));
@@ -49,12 +50,29 @@ public class EmeraldPouchItem extends Item {
         if (world.isClient) return TypedActionResult.success(pouch, true);
         List<ItemStack> in = contents(pouch);
         PlayerInventory inv = user.getInventory();
-        if (user.isSneaking()) {
-            for (ItemStack s : in) if (!user.giveItemStack(s.copy())) user.dropItem(s.copy(), false);
-            pouch.set(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT);
-            world.playSound(null, user.getBlockPos(), SoundEvents.ITEM_BUNDLE_DROP_CONTENTS, SoundCategory.PLAYERS, 1f, 1f);
+        if (!user.isSneaking()) {
+            // open it
+            int slot = hand == Hand.OFF_HAND ? -1 : inv.selectedSlot;
+            user.openHandledScreen(new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory<Integer>() {
+                @Override
+                public Integer getScreenOpeningData(net.minecraft.server.network.ServerPlayerEntity player) {
+                    return slot;
+                }
+
+                @Override
+                public Text getDisplayName() {
+                    return pouch.getName();
+                }
+
+                @Override
+                public net.minecraft.screen.ScreenHandler createMenu(int syncId, PlayerInventory playerInv, PlayerEntity player) {
+                    return PouchScreenHandler.open(syncId, playerInv, pouch, slot);
+                }
+            });
+            world.playSound(null, user.getBlockPos(), SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), SoundCategory.PLAYERS, 0.8f, 1.3f);
             return TypedActionResult.success(pouch, false);
         }
+        // sneak-use: sweep every gem in
         int moved = 0;
         for (int i = 0; i < inv.size() && in.size() < CAPACITY; i++) {
             ItemStack s = inv.getStack(i);

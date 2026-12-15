@@ -58,6 +58,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         dev.chaossuper.item.QuizBookItem.openScreen = player -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new QuizScreen());
         RevertBurst.register();
         TrueSwirl.register();
+        net.minecraft.client.gui.screen.ingame.HandledScreens.register(dev.chaossuper.gear.PouchScreenHandler.TYPE, PouchScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(Net.TeamPayload.ID, (p, ctx) -> TeamFx.start(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.FormChoicesPayload.ID, (p, ctx) -> ctx.client().setScreen(new FormWheelScreen(p)));
         TeamFx.register();

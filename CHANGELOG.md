@@ -3,6 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.5] - 2026-12-15
+
+### Fixed
+- **Ring Bag portals no longer crash the game when they lead somewhere unloaded.** The destination chunk is loaded
+  first and held open with a portal ticket (as Nether portals do). The trip happens just after the world tick
+  instead of in the middle of it. If anything still goes wrong, it's logged and the trip is skipped instead of taking
+  the server down.
+
+### Changed
+- **The Emerald Pouch has its own screen**: use it to open six rows of gem slots (gems only) above your inventory.
+  - Beside the slots is a checklist of every set (Chaos, Dark Chaos, Sol, Time Stones, Fractured, Master Emerald,
+    Phantom Ruby), so you can see exactly what's inside.
+  - Gems you have are lit, missing ones are dimmed, spent ones show a power bar and burned-out ones are tinted red.
+  - The pouch is locked in its slot while it's open.
+  - Sneak-use still sweeps all your gems in.
+  - Its capacity is now 54. A pouch holding more gives the extras back when you open it.
+
 ## [1.9.4] - 2026-12-14
 
 ### Added

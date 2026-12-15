@@ -20,7 +20,7 @@ public class GuideScreen extends Screen {
         new Page("Chaos Emeralds", "Mine Chaos ore (deep underground, and anywhere in other dimensions) for Chaos Shards. "
             + "Four shards make an emerald; there are seven colours. The Emerald Radar beeps faster the closer you are to one. "
             + "Emerald Shrines may hide one in their chest... or one of Eggman's fakes, which blows up if you try to transform with it. "
-            + "Keep them together in an Emerald Pouch: one slot, and they still count."),
+            + "Keep them together in an Emerald Pouch: one slot, they still count, and opening it shows exactly which you have."),
         new Page("Rings", "Rings fuel every form. Craft them from gold nuggets (1 nugget = 20 rings), break Ring Monitors, collect "
             + "floating rings, or wreck Motobugs. Loose rings fly to you when you're close. Get hit while not Super and up to 20 "
             + "of your rings scatter: grab them back before they blink out."),

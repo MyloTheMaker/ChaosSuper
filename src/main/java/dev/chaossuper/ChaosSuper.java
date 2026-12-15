@@ -45,6 +45,7 @@ public class ChaosSuper implements ModInitializer {
         SuperForms.init();
         dev.chaossuper.power.MasterCharge.init();
         dev.chaossuper.power.EmeraldPower.init();
+        dev.chaossuper.gear.PouchScreenHandler.init();
         Abilities.init();
         TimeStop.init();
         OreGen.init();

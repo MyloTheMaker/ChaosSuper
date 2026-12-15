@@ -231,6 +231,14 @@ xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool cli
 shot 41b_ring_portal_open 1.6
 xdotool keydown w; sleep 3.5; xdotool keyup w
 shot 41c_through_the_portal 0.5
+# a portal to somewhere far away, whose chunks have long unloaded (this used to crash)
+say "tp Tester 30000 100 30000"; sleep 2
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool click 3; sleep 0.3; xdotool keyup shift
+say "tp Tester 0.5 100 -38.5 0 -5"; sleep 20
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool click 3; sleep 1.6
+xdotool keydown w; sleep 3.5; xdotool keyup w
+shot 41d_far_portal 3
+say "tp Tester 0.5 100 -28.5 0 25"; sleep 1
 # Sonic's Quill: blue lightning on a crowd
 say "gamemode survival Tester"; say "effect give Tester resistance 60 4 true"; say "time set night"
 say "tp Tester 0.5 100 -28.5 0 25"; sleep 1
@@ -256,6 +264,12 @@ key e; shot 45_ring_bag_storage 1.5; key Escape; sleep 0.5
 # emerald power: spent emeralds show it on their item bars and the HUD
 say "clear Tester"; say "chaossuper emeralds Tester chaos"; sleep 1; say "chaossuper charge Tester 35"; sleep 1.5
 key e; shot 46_emerald_charge 1.2; key Escape; sleep 0.5
+# the Emerald Pouch's screen: sweep the gems in (sneak-use), then open it
+say "chaossuper emeralds Tester sol"; say "give Tester chaossuper:dark_purple_chaos_emerald"; say "give Tester chaossuper:dark_green_chaos_emerald"
+say "give Tester chaossuper:chaos_fractured_emerald"; sleep 1
+say "item replace entity Tester hotbar.8 with chaossuper:emerald_pouch"; key 9; sleep 0.5
+xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool click 3; sleep 0.3; xdotool keyup shift; sleep 0.5
+xdotool click 3; shot 46c_emerald_pouch 1.5; key Escape; sleep 0.5; key 1
 say "chaossuper charge Tester 0"; sleep 1.5; shot 46b_burned_out 0.5
 # Hyper with only the yellow emerald: its ability is Speed II and Haste II
 say "clear Tester"; say "give Tester chaossuper:yellow_chaos_emerald"; say "chaossuper hyper Tester"; sleep 4

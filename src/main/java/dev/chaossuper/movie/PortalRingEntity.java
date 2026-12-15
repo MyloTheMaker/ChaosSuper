@@ -169,13 +169,33 @@ public class PortalRingEntity extends ThrownItemEntity {
             if (depth > 0.6 || across > RADIUS) continue;
             sent.add(e.getUuid());
             w.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.NEUTRAL, 1f, 1.3f);
-            Entity moved = e.teleportTo(new TeleportTarget(to, dest, e.getVelocity(), destYaw, e.getPitch(), TeleportTarget.NO_OP));
-            if (moved != null) {
+            send(w, to, e, dest, destYaw);
+        }
+    }
+
+    /**
+     * Sends an entity through. The destination chunk may be unloaded (or never generated): it's loaded first and held
+     * with a portal ticket, as Nether portals do, and the move happens after the world's entity tick, not inside it.
+     */
+    private static void send(ServerWorld from, ServerWorld to, Entity e, Vec3d dest, float yaw) {
+        net.minecraft.util.math.BlockPos bp = net.minecraft.util.math.BlockPos.ofFloored(dest);
+        net.minecraft.util.math.ChunkPos cp = new net.minecraft.util.math.ChunkPos(bp);
+        to.getChunkManager().addTicket(net.minecraft.server.world.ChunkTicketType.PORTAL, cp, 3, bp);
+        // queued (not run inline, which execute() would do on the server thread)
+        from.getServer().send(new net.minecraft.server.ServerTask(from.getServer().getTicks(), () -> {
+            try {
+                if (e.isRemoved() || !e.isAlive()) return;
+                to.getChunk(cp.x, cp.z); // generate/load it now if it still isn't
+                Entity moved = e.teleportTo(new TeleportTarget(to, dest, e.getVelocity(), yaw, e.getPitch(), TeleportTarget.NO_OP));
+                if (moved == null) return;
                 to.spawnParticles(new DustParticleEffect(GOLD, 1.5f), dest.x, dest.y + 1, dest.z, 30, 0.5, 0.8, 0.5, 0);
                 to.playSound(null, dest.x, dest.y, dest.z, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.NEUTRAL, 1f, 1.5f);
                 if (moved instanceof ServerPlayerEntity p) ChaosSuper.grant(p, "ring_portal");
+            } catch (RuntimeException ex) {
+                // never take the server down over a ring
+                ChaosSuper.LOGGER.warn("Ring portal couldn't send {}", e, ex);
             }
-        }
+        }));
     }
 
     private ServerWorld target(ServerWorld here) {

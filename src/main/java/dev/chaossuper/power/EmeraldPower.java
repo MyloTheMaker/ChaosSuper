@@ -67,7 +67,15 @@ public final class EmeraldPower {
         for (int i = 0; i < inv.size(); i++) {
             ItemStack st = inv.getStack(i);
             if (st.isEmpty()) continue;
-            if (st.isOf(ModItems.EMERALD_POUCH)) {
+            if (st.isOf(ModItems.EMERALD_POUCH) && p.currentScreenHandler instanceof dev.chaossuper.gear.PouchScreenHandler h && h.isFor(st)) {
+                // it's open: work on the live slots (they're saved back into the pouch)
+                boolean changed = false;
+                for (int k = 0; k < h.pouchInv.size(); k++) {
+                    ItemStack g = h.pouchInv.getStack(k);
+                    if (Charge.chargeable(g)) changed |= action.test(g);
+                }
+                if (changed) h.pouchInv.markDirty();
+            } else if (st.isOf(ModItems.EMERALD_POUCH)) {
                 List<ItemStack> in = new ArrayList<>(dev.chaossuper.gear.EmeraldPouchItem.contents(st));
                 boolean changed = false;
                 for (ItemStack g : in) if (Charge.chargeable(g)) changed |= action.test(g);
