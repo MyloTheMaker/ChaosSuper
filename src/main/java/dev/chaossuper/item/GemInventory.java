@@ -42,6 +42,8 @@ public final class GemInventory {
             // gems in an Emerald Pouch count too
             if (st.isOf(ModItems.EMERALD_POUCH)) all.addAll(dev.chaossuper.gear.EmeraldPouchItem.contents(st));
         }
+        // standing on a placed Master Emerald lends you its power for a while
+        if (p instanceof net.minecraft.server.network.ServerPlayerEntity sp && dev.chaossuper.power.MasterCharge.has(sp)) g.master = true;
         for (ItemStack st : all) {
             if (st.isOf(ModItems.RING)) g.rings += st.getCount();
             else if (st.isOf(ModItems.MASTER_EMERALD)) g.master = true;

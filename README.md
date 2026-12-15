@@ -384,6 +384,8 @@ few rings. They never crowd an area (`sonic.badniks` turns them off).
 - **Snowy Lodge** (snowy slopes, plains, groves, taigas and peaks): a spruce cabin. A snowboard waits by the door and
   another is in the chest.
 
+- Standing on a **placed Master Emerald** powers you up: you transform straight away, free of rings, and keep the
+  power for 30 seconds after you step off.
 - **Hidden Palace Altar** (forests, jungles, taigas, plains, meadows, savannas, cherry groves): a round shrine with seven
   pedestals for the seven emeralds. One still holds its Chaos Emerald, a random colour each time.
 - **Chaos Crystal Geode** (deep underground, anywhere in the Overworld): a hollow geode of Chaos Crystal and chaos ore,

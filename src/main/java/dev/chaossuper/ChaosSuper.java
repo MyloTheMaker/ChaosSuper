@@ -42,6 +42,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.skin.FormSkins.init();
         Net.init();
         SuperForms.init();
+        dev.chaossuper.power.MasterCharge.init();
         Abilities.init();
         TimeStop.init();
         OreGen.init();

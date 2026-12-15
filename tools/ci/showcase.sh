@@ -198,5 +198,28 @@ shot 36b_hammer_slam 0.15
 key F5; sleep 0.4
 for it in shovel_claws air_shoes inhibitor_ring dummy_ring_bomb emerald_pouch zone_compass chaossuper_guide chaos_shard_sword chaos_shard_pickaxe chaos_shard_axe chaos_shard_shovel chaos_shard_hoe; do say "give Tester chaossuper:$it"; done
 sleep 1; key e; shot 37_gear_inventory 1.2; key Escape; sleep 0.5
+# Master Emerald: stand on one to go Super for a while
+say "gamemode survival Tester"; say "clear Tester"; say "chaossuper revert Tester"
+say "setblock 0 100 -9 chaossuper:master_emerald"; say "tp Tester 0.5 101.2 -8.5 180 10"; sleep 1
+key F5; sleep 0.3; key F5; sleep 0.3
+shot 39_master_emerald_stand 4
+key F5; sleep 0.3
+say "setblock 0 100 -9 air"; say "chaossuper status"
+# focus test (reported: the game stops responding after tabbing out). Super, moving fast, then lose focus.
+say "gamemode creative Tester"; say "chaossuper super Tester"; sleep 4
+say "tp Tester 0.5 103 -12.5 0 10"
+say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~ ~ ~0.05\"}"
+sleep 1
+WID=$(xdotool search --name "Minecraft" | head -1)
+echo "focus test: window $WID"
+xmessage -geometry 300x100+0+0 "another window" & XM=$!
+sleep 1; xdotool search --name "another window" windowactivate 2>/dev/null; sleep 5
+shot 40a_unfocused 0.1
+xdotool windowminimize "$WID" 2>/dev/null; sleep 5
+kill $XM 2>/dev/null
+xdotool windowmap "$WID" 2>/dev/null; xdotool windowactivate --sync "$WID" 2>/dev/null; sleep 3
+key Escape; sleep 1
+shot 40b_refocused 0.5
+say "setblock 6 95 -6 air"; say "chaossuper revert Tester"; shot 40c_still_alive 2
 say "gamemode survival Tester"; say "gamerule sendCommandFeedback true"
 echo done

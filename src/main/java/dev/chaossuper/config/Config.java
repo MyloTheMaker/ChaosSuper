@@ -132,6 +132,10 @@ public final class Config {
     }
 
     public static final class Forms {
+        /** Standing on a placed Master Emerald turns you Master Super (free of rings) for a while. */
+        public boolean masterEmeraldStandEnabled = true;
+        /** How long that lasts after you step off, in seconds. */
+        public int masterEmeraldStandSeconds = 30;
         /** Master switch: can anyone transform at all. */
         public boolean superEnabled = true;
         /** Holding all seven Chaos Emeralds lets you go Super. */

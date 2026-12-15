@@ -242,6 +242,7 @@ public final class SuperForms {
     }
 
     public static boolean freeRings(ServerPlayerEntity p) {
+        if (MasterCharge.has(p)) return true; // the Master Emerald's power costs no rings
         return !Config.rings().drainEnabled || (Config.rings().creativeFreeRings && p.isCreative());
     }
 

@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.0] - 2026-12-14
+
+### Added
+- **Standing on a placed Master Emerald** powers you up: you transform straight away (Master Super, or better if your
+  own gems allow it) and it costs no rings. The power lasts 30 seconds after you step off; then, unless you carry
+  emeralds of your own, you revert. Settings: `forms.masterEmeraldStandEnabled` and
+  `forms.masterEmeraldStandSeconds`.
+
+### Testing
+- Investigating the report that the game stops responding after tabbing out. The automated test now loses focus,
+  minimizes and comes back while Super and moving.
+
 ## [1.8.0] - 2026-12-14
 
 ### Changed

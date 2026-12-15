@@ -19,7 +19,7 @@ jobs:
         with:
           gradle-version: 8.12
       - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick mesa-utils libgl1-mesa-dri >/dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick mesa-utils libgl1-mesa-dri x11-utils >/dev/null
       - run: gradle build --no-daemon
       - name: Server with the mod
         run: |
@@ -37,7 +37,7 @@ jobs:
       - name: Client options
         run: |
           mkdir -p run-ci
-          printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:5\nsimulationDistance:5\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\n' > run-ci/options.txt
+          printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:true\nrenderDistance:5\nsimulationDistance:5\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\n' > run-ci/options.txt
       - name: Run the showcase
         run: |
           export LIBGL_ALWAYS_SOFTWARE=1

@@ -290,6 +290,7 @@ L.update({
     "tooltip.chaossuper.chaos_armor": "Full set: Super burns rings half as fast, rings don't scatter when you're hit, a little speed. Mends while you're Super.",
     "tooltip.chaossuper.emerald_pouch": "%s / %s gems. Use: gather your gems. Sneak-use: empty it. Gems inside still count.",
     "message.chaossuper.pouch": "Pouched %s gem(s) (%s inside)",
+    "message.chaossuper.master_charge": "The Master Emerald's power flows into you! (%s s after you step off)",
     "message.chaossuper.chaos_spear.rings": "A Chaos Spear needs %s rings",
 })
 adv("piko_hammer", f"{NS}:root", f"{NS}:piko_piko_hammer", "Hammer Time", "Get Amy's Piko Piko Hammer.",
