@@ -8,7 +8,8 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 ### Added
 - **Emerald power**: Chaos, Sol and Fractured Emeralds now spend their power while they keep you transformed.
   - A full gem lasts about 20 minutes of transformation, and TRUE Super burns them twice as fast.
-  - A gem with nothing left **burns out** and stops counting until it's recharged, so you'll drop to Hyper or revert.
+  - A gem with nothing left **burns out** and stops counting until it has recharged to a quarter, so you'll drop to
+    Hyper or revert.
   - Recharging: slowly in your inventory while you're not transformed, in about 3 minutes on an Emerald Pedestal,
     and 6× faster near a placed Master Emerald.
   - Gems show their power on an item bar and in their tooltip, and the HUD's emerald row shows a little power bar.

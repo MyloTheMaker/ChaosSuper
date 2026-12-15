@@ -23,6 +23,13 @@ public final class Charge {
     public static final ComponentType<Integer> SPENT = Registry.register(Registries.DATA_COMPONENT_TYPE, ChaosSuper.id("spent"),
         ComponentType.<Integer>builder().codec(Codec.intRange(0, MAX)).packetCodec(PacketCodecs.VAR_INT).build());
 
+    /** Set when a gem burns out; it stays out until it has recovered a quarter of its power. */
+    public static final ComponentType<Boolean> BURNED = Registry.register(Registries.DATA_COMPONENT_TYPE, ChaosSuper.id("burned_out"),
+        ComponentType.<Boolean>builder().codec(Codec.BOOL).packetCodec(PacketCodecs.BOOL).build());
+
+    /** How much a burned-out gem must recover before it works again. */
+    public static final int RELIGHT = MAX * 3 / 4;
+
     public static void init() {}
 
     public static boolean enabled() {
@@ -44,22 +51,38 @@ public final class Charge {
     }
 
     public static boolean burnedOut(ItemStack s) {
-        return enabled() && chargeable(s) && spent(s) >= MAX;
+        return enabled() && chargeable(s) && isBurned(s);
     }
 
-    /** Adds to (positive) or recharges (negative) a gem's spent power. Returns true if this burned it out. */
+    /** Burned out (whether or not the feature is on). */
+    public static boolean isBurned(ItemStack s) {
+        return s.getOrDefault(BURNED, false);
+    }
+
+    /**
+     * Adds to (positive) or recharges (negative) a gem's spent power. Returns true if this burned it out (or, when
+     * recharging, brought it back).
+     */
     public static boolean spend(ItemStack s, int amount) {
         if (!chargeable(s) || amount == 0) return false;
         int before = spent(s);
         int after = MathHelper.clamp(before + amount, 0, MAX);
         if (after == 0) s.remove(SPENT);
         else s.set(SPENT, after);
-        return before < MAX && after >= MAX;
+        if (after >= MAX && !isBurned(s)) {
+            s.set(BURNED, true);
+            return true;
+        }
+        if (isBurned(s) && after <= RELIGHT) {
+            s.remove(BURNED);
+            return true;
+        }
+        return false;
     }
 
     /** Item bar colour: green when full, through yellow, to red; grey when burned out. */
     public static int barColor(ItemStack s) {
-        if (spent(s) >= MAX) return 0x606060;
+        if (isBurned(s)) return 0x707070;
         return MathHelper.hsvToRgb(Math.max(0f, left(s)) / 3f, 0.9f, 1f);
     }
 }

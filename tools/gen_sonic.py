@@ -399,6 +399,7 @@ L.update({
     "ability.chaossuper.white": "Protection (Resistance II, fire resistance)",
     "tooltip.chaossuper.charge": "Power: %s%%",
     "tooltip.chaossuper.burned_out": "Burned out! Recharge it on an Emerald Pedestal (or rest)",
+    "tooltip.chaossuper.relight": "Recovered %s%% (works again at %s%%)",
     "message.chaossuper.burned_out": "%s has burned out!",
     "message.chaossuper.recharged": "Your emeralds are glowing again",
     "tooltip.chaossuper.ring_bag.dest": "Leads to %s, %s, %s (%s)",

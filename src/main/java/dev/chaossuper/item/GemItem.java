@@ -24,7 +24,7 @@ public class GemItem extends Item {
 
     @Override
     public boolean isItemBarVisible(ItemStack stack) {
-        return Charge.enabled() && Charge.chargeable(stack) && Charge.spent(stack) > 0;
+        return Charge.enabled() && Charge.chargeable(stack) && (Charge.spent(stack) > 0 || Charge.isBurned(stack));
     }
 
     @Override
@@ -76,7 +76,11 @@ public class GemItem extends Item {
                 .formatted(Formatting.LIGHT_PURPLE));
         }
         if (Charge.enabled() && Charge.chargeable(stack)) {
-            if (Charge.spent(stack) >= Charge.MAX) tooltip.add(Text.translatable("tooltip.chaossuper.burned_out").formatted(Formatting.DARK_RED));
+            if (Charge.isBurned(stack)) {
+                tooltip.add(Text.translatable("tooltip.chaossuper.burned_out").formatted(Formatting.DARK_RED));
+                tooltip.add(Text.translatable("tooltip.chaossuper.relight", Math.round(Charge.left(stack) * 100), 100 - Charge.RELIGHT * 100 / Charge.MAX)
+                    .formatted(Formatting.DARK_GRAY));
+            }
             else tooltip.add(Text.translatable("tooltip.chaossuper.charge", Math.round(Charge.left(stack) * 100)).formatted(Formatting.AQUA));
         }
     }

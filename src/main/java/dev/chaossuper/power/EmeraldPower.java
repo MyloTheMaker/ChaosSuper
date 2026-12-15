@@ -134,7 +134,7 @@ public final class EmeraldPower {
         List<ItemStack> burned = new ArrayList<>();
         eachGem(p, g -> {
             GemItem gem = (GemItem) g.getItem();
-            if (!matches(gem, uses) || Charge.spent(g) >= Charge.MAX) return false;
+            if (!matches(gem, uses) || Charge.isBurned(g)) return false;
             String key = gem.kind + ":" + gem.set + ":" + gem.color;
             if (!done.add(key)) return false;
             if (Charge.spend(g, amount)) burned.add(g.copy());
@@ -155,9 +155,9 @@ public final class EmeraldPower {
         boolean[] any = {false};
         eachGem(p, g -> {
             if (Charge.spent(g) == 0) return false;
-            boolean wasOut = Charge.spent(g) >= Charge.MAX;
+            boolean wasOut = Charge.isBurned(g);
             Charge.spend(g, -amount);
-            if (wasOut) any[0] = true;
+            if (wasOut && !Charge.isBurned(g)) any[0] = true;
             return true;
         });
         if (master && p.age % 40 == 0) {
@@ -169,7 +169,7 @@ public final class EmeraldPower {
     /** A pedestal's gem recovers (called once a second by the pedestal). */
     public static void rechargePedestal(ServerWorld w, BlockPos pos, ItemStack gem) {
         Config.Forms f = Config.forms();
-        if (!f.emeraldCharge || !Charge.chargeable(gem) || Charge.spent(gem) == 0) return;
+        if (!f.emeraldCharge || !Charge.chargeable(gem) || Charge.spent(gem) == 0 && !Charge.isBurned(gem)) return;
         boolean master = nearMaster(w, pos, 8);
         double minutes = f.pedestalRechargeMinutes / (master ? Math.max(1, f.masterRechargeMultiplier) : 1);
         Charge.spend(gem, -Math.max(1, (int) Math.round(Charge.MAX / Math.max(0.05, minutes * 60))));
@@ -188,6 +188,7 @@ public final class EmeraldPower {
         int spent = Math.round(Charge.MAX * (100 - percent) / 100f);
         eachGem(p, g -> {
             Charge.spend(g, spent - Charge.spent(g));
+            if (percent > 0) g.remove(Charge.BURNED);
             return true;
         });
     }

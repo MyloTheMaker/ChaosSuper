@@ -72,7 +72,7 @@ changes to match.
 Chaos, Sol and Fractured Emeralds hold a charge. While they keep you transformed they spend it: each gem a form uses
 drains together, and a full gem lasts about **20 minutes** of transformation (TRUE Super burns twice as fast). Spare
 gems of the same colour wait their turn. A gem with nothing left is **burned out**: it doesn't count until it's
-recharged, so you'll drop to Hyper or revert. Its item bar and the HUD's emerald row show how much is left.
+recharged to at least a quarter of its power, so you'll drop to Hyper or revert. Its item bar and the HUD's emerald row show how much is left.
 
 Recharging:
 - **Resting**: gems in your inventory recover while you're not transformed (full in about 30 minutes).

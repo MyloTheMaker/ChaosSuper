@@ -65,7 +65,7 @@ public class EmeraldPedestalBlock extends BlockWithEntity {
                                                                                            net.minecraft.block.entity.BlockEntityType<T> type) {
         if (world.isClient) return null;
         return validateTicker(type, ModBlocks.PEDESTAL_ENTITY, (w, pos, st, be) -> {
-            if (w.getTime() % 20 != 0 || be.getStack().isEmpty() || dev.chaossuper.item.Charge.spent(be.getStack()) == 0) return;
+            if (w.getTime() % 20 != 0 || be.getStack().isEmpty() || dev.chaossuper.item.Charge.spent(be.getStack()) == 0 && !dev.chaossuper.item.Charge.isBurned(be.getStack())) return;
             ItemStack gem = be.getStack().copy();
             dev.chaossuper.power.EmeraldPower.rechargePedestal((net.minecraft.server.world.ServerWorld) w, pos, gem);
             be.setStack(gem);
