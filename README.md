@@ -270,6 +270,23 @@ thing, but it never counts toward any form. Try to transform while carrying one 
 (`sonic.fakeEmeraldsExplode`, or set it to just fizzle). A Copycat's biodata scan exposes everyone's fakes. Once
 exposed, a fake is named as one. Shrine chests hide them alongside the real thing.
 
+### Speed effects
+
+Menu → **Effects**. These are worked out on each player's own screen for everyone they can see, so they add no
+network traffic:
+
+- **Wind:** streaks of wind flow off anyone moving fast, dust kicks up behind runners, and you hear the wind rise
+  with your speed.
+- **Speed lines:** anime-style lines at the edges of your screen at top speed (first person).
+- **Sonic boom:** breaking into top speed sets off a shockwave ring, a cone of cloud and a boom.
+- **Landing impacts:** hard landings send out a ground shockwave, fling dirt from the block you hit and shake the
+  camera (a little for anyone nearby too). Super landings hit harder. Dropping into water throws up a splash column.
+- **Water blast:** race across water, or just above it, and the water is blown aside. You get walls of spray in a V
+  out to both sides, a rooster tail behind, mist over the trench, wake rings and rushing water. The faster and lower
+  you are, the harder it goes.
+
+Each can be switched off, as can camera shake and the effect sounds.
+
 ### Custom skins for every form
 
 Menu → Look → **Form skins...** Put 64x64 skin PNGs in `config/chaossuper/skins/` (there's an **Open skins folder**
