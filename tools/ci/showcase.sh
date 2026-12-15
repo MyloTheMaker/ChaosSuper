@@ -9,7 +9,7 @@ mkdir -p shots
 
 GEMS=(green_chaos_emerald red_chaos_emerald blue_chaos_emerald yellow_chaos_emerald dark_cyan_chaos_emerald
       dark_purple_chaos_emerald white_chaos_emerald chaos_fractured_emerald master_emerald)
-say "op Tester"; say "gamerule doDaylightCycle false"; say "time set noon"; say "weather clear"; say "gamerule doMobSpawning false"
+say "op Tester"; say "gamerule doDaylightCycle false"; say "time set noon"; say "weather clear"; say "gamerule doMobSpawning false"; say "kill @e[type=chaossuper:motobug]"
 say "gamemode survival Tester"
 say "fill -8 99 -8 8 99 12 chaossuper:checkered_soil"; say "fill -8 100 -8 8 110 12 air"; say "fill -8 99 6 8 99 12 chaossuper:shrine_tiles"
 x=-4
@@ -153,16 +153,17 @@ say "tp Tester 25.5 -50 43.5 0 45"; shot 24_emerald_shrine 7
 say "tp Tester 57.5 -50 42.5 0 45"; shot 25_green_hill_outpost 5
 say "tp Tester 88.5 -53 44.5 10 30"; shot 26_snowy_lodge 5
 # ---------------------------------------------------------------- effects: water blast, sonic boom, speed lines, landing impact
-say "gamemode creative Tester"
+say "gamemode creative Tester"; say "kill @e[type=chaossuper:motobug]"
 say "fill 0 97 45 60 97 75 minecraft:stone"; say "fill 0 98 45 60 98 75 minecraft:water"; say "fill 0 99 45 60 104 75 air"
-say "tp Tester 2 99.4 60 -90 30"; sleep 2
+say "tp Tester 2 99.4 60 -90 20"; sleep 2
+key F5; sleep 0.4
 say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~1.0 99.4 ~\"}"
 shot 31_water_blast 1.2; shot 31b_water_blast 0.5
 say "setblock 6 95 -6 air"; sleep 0.5
 say "tp Tester 2 100.6 60 -90 20"; sleep 1
 say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~2.4 100.6 ~\"}"
 shot 32_sonic_boom 0.15; shot 32b_sonic_boom 0.25
-say "setblock 6 95 -6 air"; key F5; sleep 0.3; key F5; sleep 0.4
+say "setblock 6 95 -6 air"; key F5; sleep 0.4
 say "tp Tester 2 100.6 60 -90 0"; sleep 1
 # (now in first person)
 say "setblock 6 95 -6 repeating_command_block{auto:1b,Command:\"execute as Tester at @s run tp @s ~1.6 100.6 ~\"}"

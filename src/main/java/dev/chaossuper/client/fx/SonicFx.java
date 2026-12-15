@@ -123,13 +123,12 @@ public final class SonicFx {
     private static void wind(ClientWorld w, AbstractClientPlayerEntity p, Vec3d v, double speed) {
         MinecraftClient mc = MinecraftClient.getInstance();
         Random r = w.random;
-        boolean self = p == mc.player && mc.options.getPerspective().isFirstPerson();
-        int n = (int) Math.min(6, 1 + (speed - 0.6) * 3);
+        int n = (int) Math.min(7, 2 + (speed - 0.6) * 3);
+        Vec3d dir = v.normalize();
         for (int i = 0; i < n; i++) {
-            // streaks around (and, in first person, mostly beside and ahead of) the body, flowing back past it
-            double ox = (r.nextDouble() - 0.5) * (self ? 4 : 2.2), oy = r.nextDouble() * (self ? 3 : 2.2) - (self ? 0.5 : 0.1),
-                oz = (r.nextDouble() - 0.5) * (self ? 4 : 2.2);
-            Vec3d ahead = v.normalize().multiply(self ? 2.5 + r.nextDouble() * 2 : r.nextDouble());
+            // spawned ahead and around the runner, so they stream past the body (and past your camera)
+            double ox = (r.nextDouble() - 0.5) * 3, oy = r.nextDouble() * 2.6 - 0.3, oz = (r.nextDouble() - 0.5) * 3;
+            Vec3d ahead = dir.multiply(speed * (1.5 + r.nextDouble() * 4));
             Vec3d vel = v.multiply(-(0.35 + r.nextDouble() * 0.3));
             add(mc, ModParticles.WIND, p.getX() + ox + ahead.x, p.getY() + oy + ahead.y, p.getZ() + oz + ahead.z, vel.x, vel.y, vel.z);
         }
@@ -153,7 +152,8 @@ public final class SonicFx {
     private static void boom(ClientWorld w, AbstractClientPlayerEntity p, Vec3d v) {
         MinecraftClient mc = MinecraftClient.getInstance();
         Vec3d n = v.normalize();
-        Vec3d at = p.getPos().add(0, p.getHeight() * 0.5, 0).subtract(n.multiply(0.5));
+        // just ahead, so they burst through it
+        Vec3d at = p.getPos().add(0, p.getHeight() * 0.5, 0).add(v.multiply(2.5));
         Particle ring = add(mc, ModParticles.SHOCKWAVE, at.x, at.y, at.z, n.x * 3.2, n.y * 3.2, n.z * 3.2);
         if (ring != null) ring.setColor(0.9f, 0.95f, 1f);
         Particle ring2 = add(mc, ModParticles.SHOCKWAVE, at.x - n.x, at.y - n.y, at.z - n.z, n.x * 2.0, n.y * 2.0, n.z * 2.0);
