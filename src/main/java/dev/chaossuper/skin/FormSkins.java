@@ -30,7 +30,7 @@ public final class FormSkins {
 
     /** Forms that can have a skin (form ids). */
     public static final int[] FORMS = {SuperForms.SUPER, SuperForms.HYPER, SuperForms.MASTER, SuperForms.BURNING, SuperForms.OMEGA,
-        SuperForms.DARK, SuperForms.NEO};
+        SuperForms.DARK, SuperForms.NEO, SuperForms.TRUE_SUPER};
 
     private static final Map<UUID, Map<Integer, Skin>> ONLINE = new HashMap<>();
 

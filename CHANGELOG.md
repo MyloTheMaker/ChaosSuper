@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.2] - 2026-12-14
+
+### Added
+- **TRUE Super**: when Super, Burning, Omega and Dark are all available to you at once, you can become all four at
+  the same time. That means carrying the seven Chaos, seven Sol and seven Dark Chaos Emeralds and both Fractured
+  Emeralds. It's the strongest form in the mod (2000% power) and has every one of their powers: Burning's fire,
+  Dark's aura and black lightning, and Omega's Chaos Control without Time Stones. Its aura and HUD cycle through all
+  four forms' colours, and it has its own long transformation with a burst of colour. It needs 200 rings to start and
+  burns about 3.3 a second. Pick it on the form wheel, or use `/chaossuper true <player>`. It has a hidden advancement
+  and a Figura amplifier (7), and it can have its own form skin.
+  Settings: `forms.trueEnabled`, `forms.truePower`, `rings.minRingsTrue`, `rings.drainTicksTrue`.
+
 ## [1.9.1] - 2026-12-14
 
 ### Changed

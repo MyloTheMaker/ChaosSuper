@@ -163,6 +163,9 @@ public final class Config {
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;
         public double neoPower = 1.0;
+        /** TRUE Super: with Super, Burning, Omega and Dark all available at once, become all of them together. */
+        public boolean trueEnabled = true;
+        public double truePower = 20.0;
         /** Team Super: players near each other who hold all seven colours between them transform together. */
         public boolean teamEnabled = true;
         /** How close teammates must be to be invited (blocks). */
@@ -209,10 +212,12 @@ public final class Config {
         public int drainTicksHyper = 30;
         public int minRingsOmega = 100;
         public int minRingsNeo = 70;
+        public int minRingsTrue = 200;
         /** Each member of a Team Super needs this many rings. */
         public int minRingsTeam = 20;
         /** Omega burns rings faster: one every this many ticks. */
         public int drainTicksOmega = 10;
+        public int drainTicksTrue = 6;
         /** Creative-mode players don't burn rings. */
         public boolean creativeFreeRings = true;
     }

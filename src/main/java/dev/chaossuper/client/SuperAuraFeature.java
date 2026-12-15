@@ -46,8 +46,24 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             case SuperForms.OMEGA -> MathHelper.hsvToRgb(0.75f + 0.08f * MathHelper.sin(time * 0.15f), (time / 3) % 2 < 1 ? 0.15f : 0.75f, 1f);
             case SuperForms.DARK -> 0x9A4DFF;
             case SuperForms.NEO -> MathHelper.sin(time * 0.3f) > 0.6f ? 0xFFFFFF : 0x6FFFE8;
+            case SuperForms.TRUE_SUPER -> {
+                // blends smoothly through Super gold, Burning orange, Omega violet and Dark purple, with white flashes
+                int[] c = {0xFFD23C, 0xFF6A1A, 0xC9A0FF, 0x9A4DFF};
+                float t = (time / 8f) % 4f;
+                int a = c[(int) t], b = c[((int) t + 1) % 4];
+                float k = t - (int) t;
+                int rgb = lerp(a, b, k);
+                yield MathHelper.sin(time * 0.5f) > 0.85f ? 0xFFFFFF : rgb;
+            }
             default -> 0xFFD23C;
         };
+    }
+
+    private static int lerp(int a, int b, float k) {
+        int r = (int) MathHelper.lerp(k, (a >> 16) & 0xFF, (b >> 16) & 0xFF);
+        int g = (int) MathHelper.lerp(k, (a >> 8) & 0xFF, (b >> 8) & 0xFF);
+        int bl = (int) MathHelper.lerp(k, a & 0xFF, b & 0xFF);
+        return (r << 16) | (g << 8) | bl;
     }
 
     private static int argb(int alpha, int rgb) {

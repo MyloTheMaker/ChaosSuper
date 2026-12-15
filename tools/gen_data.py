@@ -496,6 +496,8 @@ adv("neo_unlocked", f"{NS}:copycat", f"{NS}:cyan_chaos_emerald", "Imitation of P
     {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
 adv("neo", f"{NS}:neo_unlocked", f"{NS}:cyan_chaos_emerald", "NEO", "Go Neo: Super, with no emeralds at all.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+adv("true", f"{NS}:omega", f"{NS}:dark_fractured_emerald", "TRUE Power", "With Super, Burning, Omega and Dark all within reach, become all of them at once: TRUE Super.",
+    {"go": {"trigger": "minecraft:impossible"}}, frame="challenge", hidden=True)
 adv("chaos_control", f"{NS}:first_emerald", f"{NS}:purple_chaos_emerald", "Chaos Control!", "Stop time.",
     {"go": {"trigger": "minecraft:impossible"}})
 
@@ -589,6 +591,7 @@ L.update({
     "tooltip.chaossuper.true_emerald.use": "Counts as a Chaos Emerald. Creative only.",
     "message.chaossuper.dark": "DARK SUPER!",
     "message.chaossuper.neo": "NEO!",
+    "message.chaossuper.true": "T R U E   S U P E R",
     "message.chaossuper.team_super": "TEAM SUPER!",
     "message.chaossuper.team.join_button": "Join",
     "message.chaossuper.team.join_hover": "Join the Team Super (or press your Super key)",
@@ -624,6 +627,7 @@ L.update({
     "form.chaossuper.omega": "Omega",
     "form.chaossuper.dark": "Dark Super",
     "form.chaossuper.neo": "Neo",
+    "form.chaossuper.true": "TRUE Super",
     "form.chaossuper.none": "normal",
     "effect.chaossuper.personality": "Personality",
     "item.chaossuper.personality_quiz": "Personality Quiz",

@@ -14,7 +14,7 @@ public final class ClientState {
     public record FormInfo(int form, int form2, boolean transforming, int emeralds, float power, int transformLeft, long receivedAt, int transformTotal) {
         public boolean active() { return form != SuperForms.NONE && !transforming; }
         public boolean hyper() { return form == SuperForms.HYPER && form2 == SuperForms.NONE; }
-        public boolean has(int f) { return form == f || (form2 == f && f != SuperForms.NONE); }
+        public boolean has(int f) { return form == f || (form2 == f && f != SuperForms.NONE) || (SuperForms.contains(f) && (form == SuperForms.TRUE_SUPER || form2 == SuperForms.TRUE_SUPER)); }
         public boolean merged() { return form2 != SuperForms.NONE; }
         /** 0..1 progress of the transformation (1 when done). */
         public float progress(float tickDelta) {

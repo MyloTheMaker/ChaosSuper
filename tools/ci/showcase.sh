@@ -55,6 +55,8 @@ say "chaossuper revert Tester"; sleep 3
 say "chaossuper dark Tester"; sleep 3.5; shot 09b_dark 0.5
 say "chaossuper revert Tester"; sleep 3
 say "chaossuper omega Tester"; shot 10_omega_transform 2.5; sleep 3; shot 11_omega 0.5
+say "chaossuper revert Tester"; sleep 3
+say "chaossuper true Tester"; shot 11b_true_transform 3; sleep 7; shot 11c_true_super 0.5; shot 11d_true_super_b 0.4
 say "chaossuper revert Tester"; sleep 2
 key F5; sleep 0.5
 say "tp Tester 0.5 100 -1.5 0 40"; shot 12_pedestals_close 2

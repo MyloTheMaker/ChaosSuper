@@ -60,6 +60,7 @@ public final class SuperCommands {
             .then(formCmd("omega", SuperForms.OMEGA))
             .then(formCmd("dark", SuperForms.DARK))
             .then(formCmd("neo", SuperForms.NEO))
+            .then(formCmd("true", SuperForms.TRUE_SUPER))
             .then(formCmd("revert", SuperForms.NONE))
             .then(CommandManager.literal("team").then(CommandManager.literal("join").executes(c -> {
                 dev.chaossuper.power.TeamSuper.accept(c.getSource().getPlayerOrThrow());

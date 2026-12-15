@@ -1,6 +1,6 @@
 # ChaosSuper
 
-> **Super Sonic for Minecraft.** Collect the Chaos Emeralds and go Super: Hyper, Master, Burning, Dark, Omega, Neo
+> **Super Sonic for Minecraft.** Collect the Chaos Emeralds and go Super: Hyper, Master, Burning, Dark, Omega, Neo, TRUE
 > and more. Fly and run like Sonic, use Chaos Control, and take on a personality. Swing Amy's hammer, climb with
 > Knuckles' claws, smash Badniks, warp through rings, shred on a snowboard, and explore emerald ruins and a floating Sky Sanctuary for treasure. Almost everything can be
 > configured in-game. See [CHANGELOG.md](CHANGELOG.md) for what's new.
@@ -65,6 +65,7 @@ changes to match.
 | **Dark Super** | all 7 Dark Chaos Emeralds, 50 rings | 130% | its own aura: dark-tinted skin, a flickering shell of black smoke, a violet crackle and black lightning |
 | **Neo** | Copycats only, once unlocked (see Personalities); **no emeralds needed**, 70 rings | 100% | burns rings **7× as fast**; every Chaos Emerald colour you carry cuts that by one step (to normal speed at six) |
 | **OMEGA** | both Fractured Emeralds, 100 rings | **1000%** | everything above, plus 2 rings a second and a longer transformation |
+| **TRUE Super** | Super, Burning, Omega **and** Dark all available at once (7 Chaos, 7 Sol, 7 Dark Chaos and both Fractured Emeralds), 200 rings | **2000%** | **all four forms in one**: Burning's fire, Dark's aura and black lightning, Omega's power (Chaos Control included); an aura that cycles through all their colours, a huge transformation and about 3.3 rings a second |
 
 ### The form wheel and merged forms
 
@@ -184,6 +185,7 @@ While you're transformed you have the status effect **`chaossuper:super_form`**.
 | 4 | Omega |
 | 5 | Dark Super |
 | 6 | Neo |
+| 7 | TRUE Super |
 
 When two forms are merged you also have the hidden **`chaossuper:merged_form`**. Its amplifier is the second form
 (same numbers).

@@ -108,6 +108,7 @@ public final class SuperHud {
                     case dev.chaossuper.power.SuperForms.OMEGA -> "OMEGA";
                     case dev.chaossuper.power.SuperForms.DARK -> "DARK SUPER";
                     case dev.chaossuper.power.SuperForms.NEO -> "NEO";
+                    case dev.chaossuper.power.SuperForms.TRUE_SUPER -> "TRUE SUPER";
                     default -> "SUPER";
                 };
                 col = 0xFF000000 | SuperAuraFeature.formColor(f, now);

@@ -69,8 +69,22 @@ import org.joml.Vector3f;
 public final class SuperForms {
     private SuperForms() {}
 
-    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7;
-    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo"};
+    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8;
+    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true"};
+
+    /** The forms TRUE Super is made of: it needs all of them available, and has all of their powers. */
+    public static final int[] TRUE_PARTS = {SUPER, BURNING, OMEGA, DARK};
+
+    public static boolean contains(int f) {
+        for (int x : TRUE_PARTS) if (x == f) return true;
+        return false;
+    }
+
+    /** Whether an active form is (or includes) Omega's power: Omega itself, or TRUE Super. */
+    public static boolean omegaLevel(Entity e) {
+        State s = get(e);
+        return s != null && s.active() && s.has(OMEGA);
+    }
 
     public static String name(int form) {
         return form >= 0 && form < NAMES.length ? NAMES[form] : "none";
@@ -84,7 +98,7 @@ public final class SuperForms {
 
         /** Whether this is (or is merged with) a form. */
         public boolean has(int f) {
-            return form == f || (form2 == f && f != NONE);
+            return form == f || (form2 == f && f != NONE) || (contains(f) && (form == TRUE_SUPER || form2 == TRUE_SUPER));
         }
         public int emeralds;
         public float power = 1f;
@@ -170,6 +184,10 @@ public final class SuperForms {
         if (f.burningEnabled && g.sol.size() >= 7) m.put(BURNING, (float) f.burningPower);
         if (f.sevenEmeraldsGrantSuper && n >= 7) m.put(SUPER, 1f);
         if (neo && f.neoEnabled) m.put(NEO, (float) f.neoPower);
+        // TRUE Super: Super, Burning, Omega and Dark all at once
+        if (f.trueEnabled && m.containsKey(SUPER) && m.containsKey(BURNING) && m.containsKey(OMEGA) && m.containsKey(DARK)) {
+            m.put(TRUE_SUPER, (float) f.truePower);
+        }
         // Hyper is the partial-set form: offered while you don't have the full seven
         if (f.hyperEnabled && n >= Math.max(1, f.hyperMinEmeralds) && n < 7) {
             m.put(HYPER, (float) MathHelper.clamp(f.hyperMaxPower * n / 6.0, f.hyperMinPower, f.hyperMaxPower));
@@ -252,6 +270,7 @@ public final class SuperForms {
             case HYPER -> r.minRingsHyper;
             case OMEGA -> r.minRingsOmega;
             case NEO -> r.minRingsNeo;
+            case TRUE_SUPER -> r.minRingsTrue;
             default -> r.minRingsSuper;
         };
     }
@@ -267,6 +286,7 @@ public final class SuperForms {
         return switch (form) {
             case HYPER -> r.drainTicksHyper;
             case OMEGA -> r.drainTicksOmega;
+            case TRUE_SUPER -> r.drainTicksTrue;
             case NEO -> r.drainTicksSuper; // divided by the Neo multiplier in tickActive
             default -> r.drainTicksSuper;
         };
@@ -361,6 +381,7 @@ public final class SuperForms {
             case OMEGA -> (float) f.omegaPower;
             case DARK -> (float) f.darkPower;
             case NEO -> (float) f.neoPower;
+            case TRUE_SUPER -> (float) f.truePower;
             default -> 1f;
         };
         if (form == NONE) {
@@ -381,7 +402,7 @@ public final class SuperForms {
         s.power = power;
         s.drainTimer = 0;
         s.lastPos = p.getPos();
-        int ticks = Math.max(0, f.transformTicks) * (form == OMEGA ? 2 : 1);
+        int ticks = Math.max(0, f.transformTicks) * (form == OMEGA ? 2 : form == TRUE_SUPER ? 3 : 1);
         ServerWorld w = p.getServerWorld();
         Net.sendAction(p, Net.ACTION_TRANSFORM, ticks);
         if (ticks == 0) {
@@ -411,6 +432,7 @@ public final class SuperForms {
             case OMEGA -> Formatting.DARK_PURPLE;
             case DARK -> Formatting.DARK_PURPLE;
             case NEO -> Formatting.AQUA;
+            case TRUE_SUPER -> Formatting.WHITE;
             default -> Formatting.GOLD;
         };
     }
@@ -437,6 +459,17 @@ public final class SuperForms {
             w.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.7, 0.4, 0.2);
         }
         if (s.has(NEO)) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.2f, 2f);
+        if (s.has(TRUE_SUPER)) {
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1.5f, 1.0f);
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.PLAYERS, 1.2f, 1.6f);
+            // a ring of the four forms' colours bursting outward
+            for (int i = 0; i < 48; i++) {
+                double a = i * Math.PI * 2 / 48;
+                w.spawnParticles(new DustParticleEffect(auraColor(TRUE_PARTS[i % 4], 0), 2f), p.getX() + Math.cos(a) * 2.5, p.getY() + 1,
+                    p.getZ() + Math.sin(a) * 2.5, 2, 0.1, 0.1, 0.1, 0);
+            }
+            w.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 150, 0.4, 0.8, 0.4, 0.8);
+        }
         Text title = s.form2 != NONE
             ? Text.translatable("message.chaossuper.merged", Text.translatable("form.chaossuper." + name(s.form)), Text.translatable("form.chaossuper." + name(s.form2)))
             : Text.translatable(s.team >= 0 ? "message.chaossuper.team_super" : "message.chaossuper." + name(s.form), Math.round(s.power * 100));
@@ -751,6 +784,8 @@ public final class SuperForms {
             case OMEGA -> (age / 4) % 2 == 0 ? new Vector3f(1f, 1f, 1f) : new Vector3f(0.55f, 0.1f, 0.9f);
             case DARK -> (age / 3) % 3 == 0 ? new Vector3f(0.05f, 0.0f, 0.1f) : new Vector3f(0.42f, 0.1f, 0.7f);
             case NEO -> new Vector3f(0.45f, 1f, 0.92f);
+            // TRUE Super cycles through the four forms it's made of
+            case TRUE_SUPER -> auraColor(TRUE_PARTS[(age / 5) % TRUE_PARTS.length], age);
             default -> new Vector3f(1f, 0.85f, 0.2f);
         };
     }

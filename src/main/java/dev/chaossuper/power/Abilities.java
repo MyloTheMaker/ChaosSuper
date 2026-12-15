@@ -125,7 +125,7 @@ public final class Abilities {
         boolean stones = gems.allTimeStones();
         if (mode == TIME_WARP) {
             if (!c.timeWarpEnabled) { deny(p, "message.chaossuper.cc_off"); return; }
-            if (!stones && SuperForms.formOf(p) != SuperForms.OMEGA) { deny(p, "message.chaossuper.needs_time_stones"); return; }
+            if (!stones && !SuperForms.omegaLevel(p)) { deny(p, "message.chaossuper.needs_time_stones"); return; }
             if (!ready(p, 4)) return;
             if (timeWarp(p)) {
                 shout(p);
@@ -288,7 +288,7 @@ public final class Abilities {
         if (now % 2 != 0) return; // one snapshot every 2 ticks is plenty
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (!Config.chaosControl().timeWarpEnabled) { HISTORY.clear(); return; }
-            boolean eligible = SuperForms.formOf(p) == SuperForms.OMEGA || (p.age % 20 == 0 ? GemInventory.of(p).allTimeStones() : HISTORY.containsKey(p.getUuid()));
+            boolean eligible = SuperForms.omegaLevel(p) || (p.age % 20 == 0 ? GemInventory.of(p).allTimeStones() : HISTORY.containsKey(p.getUuid()));
             if (!eligible) { HISTORY.remove(p.getUuid()); continue; }
             java.util.ArrayDeque<Snapshot> h = HISTORY.computeIfAbsent(p.getUuid(), u -> new java.util.ArrayDeque<>());
             h.addLast(new Snapshot(p.getWorld().getRegistryKey(), p.getPos(), p.getYaw(), p.getPitch(), p.getHealth()));

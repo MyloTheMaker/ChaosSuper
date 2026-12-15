@@ -180,10 +180,12 @@ public class ChaosMenuScreen extends Screen {
                 case dev.chaossuper.power.SuperForms.OMEGA -> "OMEGA";
                 case dev.chaossuper.power.SuperForms.DARK -> "Dark Super";
                 case dev.chaossuper.power.SuperForms.NEO -> "Neo";
+                case dev.chaossuper.power.SuperForms.TRUE_SUPER -> "TRUE Super";
                 default -> "Super";
             };
         int sets = dev.chaossuper.item.GemSet.values().length;
-        String ready = gems.fractured.size() >= sets ? "Omega ready" : master ? "Master Super ready" : gems.sol.size() >= 7 ? "Burning Super ready"
+        String ready = dev.chaossuper.power.SuperForms.forms(gems, false).containsKey(dev.chaossuper.power.SuperForms.TRUE_SUPER) ? "TRUE Super ready"
+            : gems.fractured.size() >= sets ? "Omega ready" : master ? "Master Super ready" : gems.sol.size() >= 7 ? "Burning Super ready"
             : have.size() == 7 ? "Super ready" : have.isEmpty() ? "Find a Chaos Emerald" : "Hyper ready (" + have.size() + "/7)";
         var per = ClientState.personality;
         if (per != dev.chaossuper.personality.Personality.NONE) {

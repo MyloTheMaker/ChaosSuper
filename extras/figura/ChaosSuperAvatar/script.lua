@@ -1,6 +1,6 @@
 --[[ ChaosSuper base avatar for Figura
   ChaosSuper puts status effects on you that this script reads:
-    chaossuper:super_form    while transformed; amplifier = form   (0 super, 1 hyper, 2 master, 3 burning, 4 omega, 5 dark, 6 neo)
+    chaossuper:super_form    while transformed; amplifier = form   (0 super, 1 hyper, 2 master, 3 burning, 4 omega, 5 dark, 6 neo, 7 true)
     chaossuper:transforming  during the transformation animation   (same amplifiers)
     chaossuper:merged_form   hidden, when two forms are merged; amplifier = the second form (same numbers)
     chaossuper:personality   always, hidden; amplifier = personality (see PERSONALITIES; a Copycat shows its copy)
@@ -12,12 +12,12 @@
     animations: transform, super_idle, revert
   and edit the ON_* functions at the bottom. ]]
 
-local FORMS = {[0] = "super", "hyper", "master", "burning", "omega", "dark", "neo"}
+local FORMS = {[0] = "super", "hyper", "master", "burning", "omega", "dark", "neo", "true"}
 local PERSONALITIES = {[0] = "speedy", "clever", "tough", "edgy", "kind", "fiery", "psychic", "sly", "easygoing", "mechanical", "copycat"}
 local FORM_COLOR = {none = "white", super = "gold", hyper = "light_purple", master = "green", burning = "red", omega = "dark_purple",
-                    dark = "dark_purple", neo = "aqua"}
+                    dark = "dark_purple", neo = "aqua", ["true"] = "white"}
 local FORM_PARTICLE = {super = "minecraft:end_rod", hyper = "minecraft:glow", master = "minecraft:happy_villager",
-                       burning = "minecraft:flame", omega = "minecraft:reverse_portal", dark = "minecraft:smoke", neo = "minecraft:glow"}
+                       burning = "minecraft:flame", omega = "minecraft:reverse_portal", dark = "minecraft:smoke", neo = "minecraft:glow", ["true"] = "minecraft:totem_of_undying"}
 
 -- state everyone knows (set by pings)
 local state = {form = "none", form2 = "none", transforming = false, personality = "none"}
