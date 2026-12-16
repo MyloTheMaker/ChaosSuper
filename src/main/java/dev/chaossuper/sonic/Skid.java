@@ -16,20 +16,22 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class Skid {
     private Skid() {}
 
-    /** C2S: the sender started (true) or stopped (false) skidding. */
-    public record SkidPayload(boolean skidding) implements CustomPayload {
+    public static final int SKIDDING = 1, SKYDIVING = 2;
+
+    /** C2S: what the sender's body is doing now (flags: 1 skidding, 2 skydiving). */
+    public record SkidPayload(int flags) implements CustomPayload {
         public static final Id<SkidPayload> ID = new Id<>(ChaosSuper.id("skid"));
-        public static final PacketCodec<RegistryByteBuf, SkidPayload> CODEC = PacketCodec.of((p, b) -> b.writeBoolean(p.skidding()),
-            b -> new SkidPayload(b.readBoolean()));
+        public static final PacketCodec<RegistryByteBuf, SkidPayload> CODEC = PacketCodec.of((p, b) -> b.writeByte(p.flags()),
+            b -> new SkidPayload(b.readByte()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
-    /** S2C: this player started or stopped skidding. */
-    public record SkidStatePayload(int entityId, boolean skidding) implements CustomPayload {
+    /** S2C: this player's body flags changed. */
+    public record SkidStatePayload(int entityId, int flags) implements CustomPayload {
         public static final Id<SkidStatePayload> ID = new Id<>(ChaosSuper.id("skid_state"));
         public static final PacketCodec<RegistryByteBuf, SkidStatePayload> CODEC = PacketCodec.of(
-            (p, b) -> { b.writeVarInt(p.entityId()); b.writeBoolean(p.skidding()); },
-            b -> new SkidStatePayload(b.readVarInt(), b.readBoolean()));
+            (p, b) -> { b.writeVarInt(p.entityId()); b.writeByte(p.flags()); },
+            b -> new SkidStatePayload(b.readVarInt(), b.readByte()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
@@ -38,7 +40,7 @@ public final class Skid {
         PayloadTypeRegistry.playS2C().register(SkidStatePayload.ID, SkidStatePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SkidPayload.ID, (msg, ctx) -> {
             ServerPlayerEntity p = ctx.player();
-            SkidStatePayload out = new SkidStatePayload(p.getId(), msg.skidding());
+            SkidStatePayload out = new SkidStatePayload(p.getId(), msg.flags());
             for (ServerPlayerEntity o : PlayerLookup.tracking(p)) {
                 if (o != p && ServerPlayNetworking.canSend(o, SkidStatePayload.ID)) ServerPlayNetworking.send(o, out);
             }

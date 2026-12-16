@@ -56,6 +56,8 @@ public final class ClientConfig {
         public boolean everyoneMomentum = true;
         /** Super themes play at all; and whether you hear other players' themes. */
         public boolean superThemes = true;
+        /** Freefall becomes a skydive: face-down pose, steering, dive and arch. */
+        public boolean skydiving = true;
         public boolean othersThemes = true;
         /** Form name -> theme ("off" = silence; missing = the default theme). */
         public java.util.Map<String, String> formThemes = new java.util.HashMap<>();

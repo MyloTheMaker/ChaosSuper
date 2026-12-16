@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.22] - 2026-12-16
+
+### Added
+- **Skydiving.** A long freefall becomes a skydive.
+  - **Pose:** you tip face-down, spread-eagle, with your head up to look where you're falling.
+  - **Steering:** your movement keys steer you, and your body banks into turns.
+  - **W** tucks into a head-down dive (faster fall), **S** arches you flat (slower fall), and sneak tucks hardest.
+  - Other players see the pose. Fall damage still applies.
+  - Off while flying, gliding, swimming, riding or in Super. Toggle: **Skydiving** in the Chaos menu.
+
 ## [1.9.21] - 2026-12-16
 
 ### Fixed

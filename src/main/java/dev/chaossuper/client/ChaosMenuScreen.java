@@ -80,6 +80,8 @@ public class ChaosMenuScreen extends Screen {
                 toggle(1, y, "Sonic running", "Speed builds up the longer you run and carries through jumps.", () -> c.dynamicRunning, b -> c.dynamicRunning = b);
                 toggle(0, y + 24, "Run on water", "Run across water when you're going fast enough.", () -> c.waterRunning, b -> c.waterRunning = b);
                 addDrawableChild(new FloatSlider(col(1), y + 24, 150, "Speed", 0.2f, 1f, c.speedScale, v -> c.speedScale = v));
+                toggle(1, y + 96, "Skydiving", "Long falls become a skydive: steer with WASD, W to dive, S to slow down.",
+                    () -> c.skydiving, b -> c.skydiving = b);
                 toggle(1, y + 48, "Momentum for all", "Ordinary running has momentum too: you skid to a stop and turn wide at speed.",
                     () -> c.everyoneMomentum, b -> c.everyoneMomentum = b);
                 addDrawableChild(new FloatSlider(col(0), y + 48, 150, "Turn response", 0.04f, 0.4f, c.flightResponsiveness, v -> c.flightResponsiveness = v));

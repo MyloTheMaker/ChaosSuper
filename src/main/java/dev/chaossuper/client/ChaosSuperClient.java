@@ -43,8 +43,10 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(ThemeClient::tick);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> ThemeClient.sendPrefs());
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.sonic.Skid.SkidStatePayload.ID, (p, ctx) -> {
-            if (p.skidding()) ClientState.SKIDDING.add(p.entityId());
+            if ((p.flags() & dev.chaossuper.sonic.Skid.SKIDDING) != 0) ClientState.SKIDDING.add(p.entityId());
             else ClientState.SKIDDING.remove(p.entityId());
+            if ((p.flags() & dev.chaossuper.sonic.Skid.SKYDIVING) != 0) ClientState.SKYDIVING.add(p.entityId());
+            else ClientState.SKYDIVING.remove(p.entityId());
         });
         ClientTickEvents.END_CLIENT_TICK.register(SuperMovement::otherSkids);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackPayload.ID, (p, ctx) -> HackClient.onStart(p));
@@ -100,6 +102,7 @@ public class ChaosSuperClient implements ClientModInitializer {
             PilotClient.clear();
             HackClient.clear();
             ClientState.SKIDDING.clear();
+            ClientState.SKYDIVING.clear();
             ThemeClient.clear();
         });
 

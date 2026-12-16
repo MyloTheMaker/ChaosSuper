@@ -71,6 +71,8 @@ public final class SuperPoses {
             action(m, a.action(), a.progress(delta), age);
         } else if (f != null && f.transforming()) {
             transform(m, f.progress(delta), age);
+        } else if (ClientState.skydiving(e) && !e.isOnGround()) {
+            skydive(m, e, age);
         } else if (ClientState.skidding(e) && e.isOnGround() && !e.hasVehicle()) {
             skid(m, age);
         } else if (f != null && f.active()) {
@@ -100,6 +102,51 @@ public final class SuperPoses {
         set(m.body, 0f, 0f, 0f, 1f);
         // eyes stay on where you're going while the body leans back
         m.head.pitch -= 0.3f;
+    }
+
+    /** How hard a skydiver is diving (0 flat and spread, 1 a head-down tuck), from how fast they fall. */
+    private static float dive(LivingEntity e) {
+        double vy = e.getY() - e.prevY;
+        return MathHelper.clamp((float) ((-vy - 1.6) / 1.2), 0f, 1f);
+    }
+
+    /** Skydiving: spread-eagle, sweeping back into a tuck as the dive steepens. */
+    private static void skydive(BipedEntityModel<?> m, LivingEntity e, float age) {
+        float d = dive(e), flap = MathHelper.sin(age * 1.3f) * 0.05f;
+        set(m.rightArm, MathHelper.lerp(d, -0.2f, 0.25f), 0f, MathHelper.lerp(d, 1.55f, 0.45f) + flap, 1f);
+        set(m.leftArm, MathHelper.lerp(d, -0.2f, 0.25f), 0f, MathHelper.lerp(d, -1.55f, -0.45f) - flap, 1f);
+        set(m.rightLeg, MathHelper.lerp(d, 0.35f, 0.05f), 0f, MathHelper.lerp(d, 0.4f, 0.06f), 1f);
+        set(m.leftLeg, MathHelper.lerp(d, 0.35f, 0.05f), 0f, MathHelper.lerp(d, -0.4f, -0.06f), 1f);
+        set(m.body, 0f, 0f, 0f, 1f);
+        // the head comes up to look where you're falling
+        m.head.pitch = MathHelper.lerp(d, -1.1f, -0.5f);
+    }
+
+    private static final java.util.Map<Integer, float[]> SKYDIVE_TILT = new java.util.HashMap<>();
+
+    /** Tips a skydiver face-down (steeper in a dive) and banks them into turns, eased over a few frames. */
+    private static void skydiveBody(LivingEntity e, MatrixStack matrices) {
+        boolean on = ClientState.skydiving(e) && !e.isOnGround();
+        float[] t = SKYDIVE_TILT.computeIfAbsent(e.getId(), k -> new float[2]);
+        float pitchT = on ? -(75f + 25f * dive(e)) : 0f;
+        // bank from sideways drift relative to where the body faces
+        float bankT = 0f;
+        if (on) {
+            double dx = e.getX() - e.prevX, dz = e.getZ() - e.prevZ;
+            Vec3d right = Vec3d.fromPolar(0, e.bodyYaw + 90);
+            bankT = (float) MathHelper.clamp((dx * right.x + dz * right.z) * 60, -35, 35);
+        }
+        t[0] += (pitchT - t[0]) * 0.2f;
+        t[1] += (bankT - t[1]) * 0.2f;
+        if (!on && Math.abs(t[0]) < 0.5f) {
+            SKYDIVE_TILT.remove(e.getId());
+            return;
+        }
+        // pivot at the middle of the body
+        matrices.translate(0, 0.9, 0);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(t[0]));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t[1]));
+        matrices.translate(0, -0.9, 0);
     }
 
     /** How far back to lean while skidding (degrees), eased in and out over a few ticks. */
@@ -489,6 +536,7 @@ public final class SuperPoses {
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
         if (!ClientConfig.v.poses) return;
         skidBody(e, matrices, tickDelta);
+        skydiveBody(e, matrices);
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
         float height = e.getHeight() * 0.5f;

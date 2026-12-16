@@ -56,8 +56,13 @@ public final class SuperMovement {
     public static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.isPaused()) return;
+        skydiveNow = skydive(p, p.input);
         updateSkid();
         speed = p.getVelocity().length();
+        if (skydiveNow) {
+            carrying = false;
+            return;
+        }
         if (p.hasVehicle() || p.isSpectator()) {
             reset();
             return;
@@ -249,7 +254,36 @@ public final class SuperMovement {
 
     // ------------------------------------------------------------------ skidding, as others see it
 
-    private static boolean skidThisTick, skidShown;
+    private static boolean skidThisTick, skydiveNow;
+    private static int shownFlags;
+
+    public static boolean skydiving() {
+        return skydiveNow;
+    }
+
+    /**
+     * Skydiving: in a long freefall you steer with your movement keys. Forward tucks into a dive (falling faster),
+     * back arches you out flat (falling slower), and side keys bank you round. Fall damage still applies.
+     */
+    private static boolean skydive(ClientPlayerEntity p, Input in) {
+        if (!ClientConfig.v.skydiving || p.isOnGround() || p.getAbilities().flying || p.isFallFlying() || p.isTouchingWater()
+            || p.isInLava() || p.isClimbing() || p.hasVehicle() || p.isSpectator()) return false;
+        var f = ClientState.form(p.getId());
+        if (f != null && f.active()) return false;
+        Vec3d v = p.getVelocity();
+        // start once you're properly falling; carry on until you land
+        if (!skydiveNow && (v.y > -0.6 || p.fallDistance < 4)) return false;
+        float fwd = in.movementForward, side = in.movementSideways;
+        Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side));
+        if (dir.lengthSquared() > 1) dir = dir.normalize();
+        Vec3d h = new Vec3d(v.x, 0, v.z);
+        h = h.add(dir.multiply(0.55).subtract(h).multiply(dir.lengthSquared() > 1e-4 ? 0.06 : 0.02));
+        double terminal = fwd > 0.1 ? -3.0 : fwd < -0.1 ? -1.3 : -2.0;
+        if (in.sneaking) terminal = -3.2;
+        double vy = v.y < terminal ? v.y + (terminal - v.y) * 0.15 : v.y;
+        p.setVelocity(h.x, vy, h.z);
+        return true;
+    }
     private static int skidHold;
 
     /** Whether the local player is skidding (held a few ticks so the pose doesn't flicker). */
@@ -262,11 +296,11 @@ public final class SuperMovement {
         if (skidThisTick) skidHold = 4;
         else if (skidHold > 0) skidHold--;
         skidThisTick = false;
-        boolean show = skidHold > 0;
-        if (show != skidShown && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.chaossuper.sonic.Skid.SkidPayload.ID)) {
-            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.chaossuper.sonic.Skid.SkidPayload(show));
+        int flags = (skidHold > 0 ? dev.chaossuper.sonic.Skid.SKIDDING : 0) | (skydiveNow ? dev.chaossuper.sonic.Skid.SKYDIVING : 0);
+        if (flags != shownFlags && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.chaossuper.sonic.Skid.SkidPayload.ID)) {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.chaossuper.sonic.Skid.SkidPayload(flags));
         }
-        skidShown = show;
+        shownFlags = flags;
     }
 
     /** Dust under other players who are skidding. */
