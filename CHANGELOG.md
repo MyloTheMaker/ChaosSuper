@@ -10,7 +10,8 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   2 seconds, leaning in toward it, then slowly sink. Other players see it.
 - **Wall jumping** (outside Super): press jump in mid-air next to a wall to kick off it, up and away. Chain them to
   climb between two walls.
-- Both reset your fall distance and can be turned off with **Wall run & jump** in the Chaos menu.
+- A wall run doesn't count toward fall damage. A wall jump doesn't either until you start falling again.
+- Both can be turned off with **Wall run & jump** in the Chaos menu.
 
 ## [1.9.24] - 2026-12-16
 

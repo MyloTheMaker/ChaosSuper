@@ -47,7 +47,10 @@ public final class Skid {
     private static void tick(net.minecraft.server.MinecraftServer server) {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             Double last = LAST_Y.put(p.getUuid(), p.getY());
-            if ((FLAGS.getOrDefault(p.getUuid(), 0) & SKYDIVING) == 0 || last == null) continue;
+            int flags = FLAGS.getOrDefault(p.getUuid(), 0);
+            // running along a wall isn't falling
+            if ((flags & (WALL_LEFT | WALL_RIGHT)) != 0) p.fallDistance = 0;
+            if ((flags & SKYDIVING) == 0 || last == null) continue;
             double speed = Math.max(0, last - p.getY());
             float cap = (float) (3 + 25 * Math.pow(Math.min(speed, 3.2) / 3.0, 2));
             if (p.fallDistance > cap) p.fallDistance = cap;
