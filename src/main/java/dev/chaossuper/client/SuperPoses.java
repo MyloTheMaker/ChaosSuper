@@ -71,6 +71,8 @@ public final class SuperPoses {
             action(m, a.action(), a.progress(delta), age);
         } else if (f != null && f.transforming()) {
             transform(m, f.progress(delta), age);
+        } else if (ClientState.skidding(e) && e.isOnGround() && !e.hasVehicle()) {
+            skid(m, age);
         } else if (f != null && f.active()) {
             movement(m, e, limbAngle, limbDistance, age);
         } else if (e.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity board) {
@@ -81,6 +83,37 @@ public final class SuperPoses {
             return;
         }
         m.hat.copyTransform(m.head);
+    }
+
+    // ------------------------------------------------------------------ skidding
+
+    /**
+     * The skid: leaning back on the heels, lead foot planted out front, back knee bent, arms flung out for balance
+     * (and wobbling a little).
+     */
+    private static void skid(BipedEntityModel<?> m, float age) {
+        float wob = MathHelper.sin(age * 1.9f) * 0.06f;
+        set(m.rightLeg, -0.85f, 0.1f, 0.06f, 1f);
+        set(m.leftLeg, 0.45f, -0.1f, -0.08f, 1f);
+        set(m.rightArm, -0.35f, 0.2f, 1.25f + wob, 1f);
+        set(m.leftArm, -0.75f, -0.3f, -0.95f - wob, 1f);
+        set(m.body, 0f, 0f, 0f, 1f);
+        // eyes stay on where you're going while the body leans back
+        m.head.pitch -= 0.3f;
+    }
+
+    /** How far back to lean while skidding (degrees), eased in and out over a few ticks. */
+    private static final java.util.Map<Integer, Float> SKID_LEAN = new java.util.HashMap<>();
+
+    private static void skidBody(LivingEntity e, MatrixStack matrices, float tickDelta) {
+        float target = ClientState.skidding(e) && e.isOnGround() ? 22f : 0f;
+        float cur = SKID_LEAN.getOrDefault(e.getId(), 0f);
+        cur += (target - cur) * 0.25f;
+        if (cur < 0.1f && target == 0f) SKID_LEAN.remove(e.getId());
+        else SKID_LEAN.put(e.getId(), cur);
+        if (cur <= 0.1f) return;
+        // pivot at the feet: the whole body tips back onto its heels
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(cur));
     }
 
     // ------------------------------------------------------------------ outside Super
@@ -455,6 +488,7 @@ public final class SuperPoses {
 
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
         if (!ClientConfig.v.poses) return;
+        skidBody(e, matrices, tickDelta);
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
         float height = e.getHeight() * 0.5f;

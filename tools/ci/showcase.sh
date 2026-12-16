@@ -108,6 +108,11 @@ xdotool keyup w keyup ctrl; sleep 0.5
 # 1.9.17: momentum: build up speed, let go, and skid to a stop (positions logged to measure the slide)
 xdotool keydown ctrl keydown w; sleep 1.6; xdotool keyup w keyup ctrl; say "data get entity Tester Pos"
 shot 21b_skid 0.25; sleep 1.5; say "data get entity Tester Pos"; shot 21c_skid_stopped 0.2
+# 1.9.18: an ordinary player's sprint has momentum too: a short skid, with the skid pose
+say "chaossuper personality clear Tester"; say "tp Tester -10.5 100 -13.5 90 5"; sleep 1.5
+xdotool keydown ctrl keydown w; sleep 1.5; xdotool keyup w keyup ctrl; say "data get entity Tester Pos"
+shot 21f_normal_skid_pose 0.15; sleep 1.2; say "data get entity Tester Pos"
+say "chaossuper personality set Tester speedy"
 # the same in Super, from full speed
 say "item replace entity Tester inventory.0 with chaossuper:ring 99"; say "tp Tester -10.5 100 -13.5 90 5"; say "chaossuper super Tester"; sleep 5
 xdotool keydown ctrl keydown w; sleep 2.2; xdotool keyup w keyup ctrl; say "data get entity Tester Pos"

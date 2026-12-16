@@ -39,6 +39,11 @@ public class ChaosSuperClient implements ClientModInitializer {
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         // robot bodies and remote piloting
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.sonic.Skid.SkidStatePayload.ID, (p, ctx) -> {
+            if (p.skidding()) ClientState.SKIDDING.add(p.entityId());
+            else ClientState.SKIDDING.remove(p.entityId());
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(SuperMovement::otherSkids);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackPayload.ID, (p, ctx) -> HackClient.onStart(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackResultPayload.ID, (p, ctx) -> HackClient.onResult(p));
         ClientTickEvents.START_CLIENT_TICK.register(HackClient::tick);
@@ -91,6 +96,7 @@ public class ChaosSuperClient implements ClientModInitializer {
             MachineClient.clear();
             PilotClient.clear();
             HackClient.clear();
+            ClientState.SKIDDING.clear();
         });
 
         ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);

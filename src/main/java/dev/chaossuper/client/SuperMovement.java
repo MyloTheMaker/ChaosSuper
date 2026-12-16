@@ -56,6 +56,7 @@ public final class SuperMovement {
     public static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.isPaused()) return;
+        updateSkid();
         speed = p.getVelocity().length();
         if (p.hasVehicle() || p.isSpectator()) {
             reset();
@@ -133,6 +134,45 @@ public final class SuperMovement {
     private static void run(MinecraftClient mc, ClientPlayerEntity p, Input in, double k) {
         var ms = ClientState.move;
         ClientConfig.Values cfg = ClientConfig.v;
+        double max = Math.min(ms.cap(), ms.runSpeed() * k * (mc.options.sprintKey.isPressed() ? 1.0 : 0.7));
+        // you skid above half your run's top speed (so Speedy skids too, just from lower speeds)
+        double skidAt = Math.max(0.3, Math.min(SKID_SPEED, 0.5 * ms.runSpeed() * k));
+        boolean running = momentum(p, in, max, ms.runAccel() * k, skidAt, k, 0.6);
+        if (ms.waterRun() && cfg.waterRunning && runSpeed >= ms.waterRunMin() * k && running) {
+            BlockPos below = BlockPos.ofFloored(p.getX(), p.getY() - 0.1, p.getZ());
+            boolean waterBelow = p.getWorld().getFluidState(below).isIn(FluidTags.WATER);
+            if (p.isTouchingWater()) {
+                p.setVelocity(p.getVelocity().x, Math.max(p.getVelocity().y, 0.25), p.getVelocity().z);
+            } else if (waterBelow && p.getVelocity().y <= 0) {
+                p.setVelocity(p.getVelocity().x, 0, p.getVelocity().z);
+                p.setOnGround(true);
+                p.fallDistance = 0;
+                if (p.age % 2 == 0) p.getWorld().addParticle(ParticleTypes.SPLASH, p.getX(), p.getY(), p.getZ(), 0, 0.1, 0);
+            }
+        }
+    }
+
+    /**
+     * Ordinary running with momentum (everyone, outside Super and Speedy): the same feel at your normal speed. Your
+     * top speed is what vanilla would give you (sprinting, Speed and Slowness all count), so only the handling
+     * changes: you slide to a stop from a sprint and turn a bit wider. Off in water, on ladders, while flying, riding,
+     * crawling or using an item.
+     */
+    private static void baseRun(ClientPlayerEntity p, Input in) {
+        if (p.isTouchingWater() || p.isInLava() || p.isClimbing() || p.isUsingItem() || p.isCrawling() || p.isSwimming()
+            || p.getAbilities().flying || p.isFallFlying() || p.hasVehicle() || p.isSneaking()) {
+            carrying = false;
+            mom = Vec3d.ZERO;
+            return;
+        }
+        double attr = p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        double max = attr * 2.15;
+        double skidAt = Math.max(0.24, 0.75 * max);
+        momentum(p, in, max, 0.03, skidAt, 0, 1.0);
+    }
+
+    /** The momentum itself, shared by every kind of running. Returns whether you're pushing forward. */
+    private static boolean momentum(ClientPlayerEntity p, Input in, double max, double accel, double skidAt, double k, double sideWeight) {
         float fwd = in.movementForward, side = in.movementSideways;
         Vec3d v = p.getVelocity();
         Vec3d real = new Vec3d(v.x, 0, v.z);
@@ -148,18 +188,20 @@ public final class SuperMovement {
             mom = real.multiply(1 / fr);
         }
         if (p.horizontalCollision) mom = mom.multiply(0.35);
-        if (p.isTouchingWater() && !ms.waterRun()) mom = mom.multiply(0.8);
+        if (p.isTouchingWater() && !ClientState.move.waterRun()) mom = mom.multiply(0.8);
+        // soul sand, honey and the like slow you as usual
+        double slow = speedFactor(p);
+        if (slow < 1) {
+            max *= slow;
+            if (mom.length() > max) mom = mom.multiply(Math.max(slow, max / mom.length()));
+        }
 
-        double max = Math.min(ms.cap(), ms.runSpeed() * k * (mc.options.sprintKey.isPressed() ? 1.0 : 0.7));
-        double accel = ms.runAccel() * k;
         boolean running = fwd > 0.1 && !in.sneaking;
         double sp = mom.length();
         boolean skidding = false;
-        // you skid above half your run's top speed (so Speedy skids too, just from lower speeds)
-        double skidAt = Math.max(0.3, Math.min(SKID_SPEED, 0.5 * ms.runSpeed() * k));
 
         if (running) {
-            Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side * 0.6));
+            Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side * sideWeight));
             dir = dir.lengthSquared() > 1e-4 ? dir.normalize() : forward(p);
             if (sp < 0.22) {
                 // getting going: straight to where you're heading
@@ -201,19 +243,49 @@ public final class SuperMovement {
         carrying = running || runSpeed > 0.12;
         if (carrying) p.setVelocity(mom.x, v.y, mom.z);
         else mom = Vec3d.ZERO;
-        if (skidding && ground) skidEffects(p);
-        if (ms.waterRun() && cfg.waterRunning && runSpeed >= ms.waterRunMin() * k && running) {
-            BlockPos below = BlockPos.ofFloored(p.getX(), p.getY() - 0.1, p.getZ());
-            boolean waterBelow = p.getWorld().getFluidState(below).isIn(FluidTags.WATER);
-            if (p.isTouchingWater()) {
-                p.setVelocity(p.getVelocity().x, Math.max(p.getVelocity().y, 0.25), p.getVelocity().z);
-            } else if (waterBelow && p.getVelocity().y <= 0) {
-                p.setVelocity(p.getVelocity().x, 0, p.getVelocity().z);
-                p.setOnGround(true);
-                p.fallDistance = 0;
-                if (p.age % 2 == 0) p.getWorld().addParticle(ParticleTypes.SPLASH, p.getX(), p.getY(), p.getZ(), 0, 0.1, 0);
-            }
+        if (skidding && ground) {
+            skidThisTick = true;
+            skidEffects(p);
         }
+        return running;
+    }
+
+    // ------------------------------------------------------------------ skidding, as others see it
+
+    private static boolean skidThisTick, skidShown;
+    private static int skidHold;
+
+    /** Whether the local player is skidding (held a few ticks so the pose doesn't flicker). */
+    public static boolean skidding() {
+        return skidHold > 0;
+    }
+
+    /** Turns this tick's skidding into the shown state, and tells the server when it changes. */
+    private static void updateSkid() {
+        if (skidThisTick) skidHold = 4;
+        else if (skidHold > 0) skidHold--;
+        skidThisTick = false;
+        boolean show = skidHold > 0;
+        if (show != skidShown && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.chaossuper.sonic.Skid.SkidPayload.ID)) {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.chaossuper.sonic.Skid.SkidPayload(show));
+        }
+        skidShown = show;
+    }
+
+    /** Dust under other players who are skidding. */
+    public static void otherSkids(MinecraftClient mc) {
+        if (mc.world == null || ClientState.SKIDDING.isEmpty()) return;
+        for (int id : ClientState.SKIDDING) {
+            if (mc.world.getEntityById(id) instanceof net.minecraft.entity.player.PlayerEntity o && o != mc.player && o.isOnGround()) skidEffects(o);
+        }
+    }
+
+    private static double speedFactor(ClientPlayerEntity p) {
+        var w = p.getWorld();
+        float a = w.getBlockState(p.getBlockPos()).getBlock().getVelocityMultiplier();
+        if (a != 1f) return a;
+        BlockPos below = BlockPos.ofFloored(p.getX(), p.getY() - 0.5000001, p.getZ());
+        return w.getBlockState(below).getBlock().getVelocityMultiplier();
     }
 
     private static double slipperiness(ClientPlayerEntity p) {
@@ -231,7 +303,7 @@ public final class SuperMovement {
     }
 
     /** Dust kicked up from the ground under your feet, and the scrape of it. */
-    private static void skidEffects(ClientPlayerEntity p) {
+    private static void skidEffects(net.minecraft.entity.player.PlayerEntity p) {
         var w = p.getWorld();
         BlockPos below = BlockPos.ofFloored(p.getX(), p.getY() - 0.2, p.getZ());
         var state = w.getBlockState(below);
@@ -244,8 +316,8 @@ public final class SuperMovement {
         }
         if (p.age % 2 == 0) w.addParticle(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), 0, 0.02, 0);
         if (++skidFx % 4 == 0 && !state.isAir()) {
-            w.playSound(p, p.getX(), p.getY(), p.getZ(), state.getSoundGroup().getStepSound(), net.minecraft.sound.SoundCategory.PLAYERS,
-                0.5f, 1.6f);
+            w.playSound(p.getX(), p.getY(), p.getZ(), state.getSoundGroup().getStepSound(), net.minecraft.sound.SoundCategory.PLAYERS,
+                0.5f, 1.6f, false);
         }
     }
 
@@ -265,6 +337,7 @@ public final class SuperMovement {
             runSpeed = 0;
             return;
         }
+        if (per != Personality.SPEEDY && ClientConfig.v.dynamicRunning && ClientConfig.v.everyoneMomentum) baseRun(p, in);
         switch (per) {
             case SPEEDY -> {
                 if (ClientConfig.v.dynamicRunning) run(mc, p, in, MathHelper.clamp(ClientState.speedyStrength, 0, 1));

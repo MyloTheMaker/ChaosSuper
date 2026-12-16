@@ -52,6 +52,8 @@ public final class ClientConfig {
         // controls
         public boolean dynamicFlight = true;
         public boolean dynamicRunning = true;
+        /** Sonic-style momentum (skids, wide turns) for ordinary running too, not just Super and Speedy. */
+        public boolean everyoneMomentum = true;
         public boolean waterRunning = true;
         /** Your own cap on the server's speeds (0.2 - 1.0). */
         public float speedScale = 1.0f;

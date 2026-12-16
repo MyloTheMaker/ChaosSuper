@@ -149,6 +149,9 @@ Every copy gets its own identity, and the **whole server is told in chat**:
 - **Running**: speed builds the longer you run, carries through jumps, and lets you run across water. It has real
   momentum: let go and you skid to a stop (sneak to brake harder), turns get wider the faster you go, and reversing at
   speed digs in and skids first.
+- **Skidding** has its own pose (leaning back, lead foot planted, arms out) that everyone sees, with dust and sound.
+  Ordinary players get momentum too (at their normal speed): sprint and let go and you slide to a stop. It's on by
+  default and can be turned off with "Momentum for all" in the Chaos menu.
 - **Damage**: none by default (the void and /kill still work). No fall damage, fire, drowning, hunger or bad effects.
 - **Huge damage**: dealt damage scales with power, plus faster attacks, faster mining, longer reach and ramming.
   Movement scales only up to 2× power, so Omega is still controllable.

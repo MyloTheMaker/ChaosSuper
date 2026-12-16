@@ -32,6 +32,13 @@ public final class ClientState {
     }
 
     private static final Map<Integer, Action> ACTIONS = new HashMap<>();
+    /** Other players who are skidding right now (the local player's own skid is in SuperMovement). */
+    public static final java.util.Set<Integer> SKIDDING = new java.util.HashSet<>();
+
+    public static boolean skidding(net.minecraft.entity.Entity e) {
+        var mc = net.minecraft.client.MinecraftClient.getInstance();
+        return e == mc.player ? SuperMovement.skidding() : SKIDDING.contains(e.getId());
+    }
 
     public static Action action(int entityId) {
         Action a = ACTIONS.get(entityId);

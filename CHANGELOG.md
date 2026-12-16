@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.18] - 2026-12-15
+
+### Added
+- **Skid animation.** You lean back on your heels with your lead foot planted, back knee bent and arms flung out,
+  while dust and a scraping sound come off the ground. Everyone nearby sees it, robot bodies included.
+- **Momentum for everyone.** Ordinary running handles like a Sonic game too: sprint and let go and you slide to a
+  stop, and turns at speed are a little wider.
+  - Your top speed doesn't change. It's still what vanilla gives you, so sprinting, Speed and Slowness all count.
+  - It's off in water, on ladders, while flying, riding, crawling, sneaking or using an item.
+  - Soul sand and honey slow you as usual.
+  - Turn it off with "Momentum for all" in the Chaos menu's movement page.
+
 ## [1.9.17] - 2026-12-15
 
 ### Changed
