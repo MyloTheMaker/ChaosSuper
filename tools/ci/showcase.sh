@@ -108,6 +108,11 @@ xdotool keyup w keyup ctrl; sleep 0.5
 # 1.9.17: momentum: build up speed, let go, and skid to a stop (positions logged to measure the slide)
 xdotool keydown ctrl keydown w; sleep 1.6; xdotool keyup w keyup ctrl; say "data get entity Tester Pos"
 shot 21b_skid 0.25; sleep 1.5; say "data get entity Tester Pos"; shot 21c_skid_stopped 0.2
+# the same in Super, from full speed
+say "item replace entity Tester inventory.0 with chaossuper:ring 99"; say "tp Tester -10.5 100 -13.5 90 5"; say "chaossuper super Tester"; sleep 5
+xdotool keydown ctrl keydown w; sleep 2.2; xdotool keyup w keyup ctrl; say "data get entity Tester Pos"
+shot 21d_super_skid 0.3; sleep 2; say "data get entity Tester Pos"; shot 21e_super_skid_stopped 0.2
+say "chaossuper revert Tester"; sleep 3; say "clear Tester chaossuper:ring"
 say "effect clear Tester"; say "tp Tester 0.5 100 -12.5 0 10"; sleep 1
 # a snowy slope and the snowboard
 say "fill -8 99 20 8 99 90 minecraft:snow_block"; say "fill -8 100 20 8 115 90 air"

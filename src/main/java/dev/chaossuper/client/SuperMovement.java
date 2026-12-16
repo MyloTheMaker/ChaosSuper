@@ -155,6 +155,8 @@ public final class SuperMovement {
         boolean running = fwd > 0.1 && !in.sneaking;
         double sp = mom.length();
         boolean skidding = false;
+        // you skid above half your run's top speed (so Speedy skids too, just from lower speeds)
+        double skidAt = Math.max(0.3, Math.min(SKID_SPEED, 0.5 * ms.runSpeed() * k));
 
         if (running) {
             Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side * 0.6));
@@ -167,17 +169,17 @@ public final class SuperMovement {
                 double top = Math.max(0.5, max);
                 // grip: sharp at low speed, wide at top speed (and much less in the air)
                 double grip = MathHelper.lerp(MathHelper.clamp(sp / top, 0, 1), 28.0, 6.0) * (ground ? 1 : 0.35);
-                if (ground && sp > SKID_SPEED && ang > 110) {
+                if (ground && sp > skidAt && ang > 110) {
                     // reversing at speed: dig in and skid, then turn round once you've slowed
-                    double ns = Math.max(0, sp - 0.07 - 0.04 * k);
-                    mom = ns < SKID_SPEED * 0.6 ? dir.multiply(ns) : mom.normalize().multiply(ns);
+                    double ns = Math.max(0, sp - 0.05 - 0.06 * k);
+                    mom = ns < skidAt * 0.6 ? dir.multiply(ns) : mom.normalize().multiply(ns);
                     skidding = true;
                 } else {
                     double turn = Math.min(ang, grip);
                     Vec3d h = rotateToward(mom.normalize(), dir, Math.toRadians(turn));
                     double ns = ground ? Math.min(max, sp + accel) : sp;
                     // cornering harder than you can grip bleeds speed (a drift)
-                    if (ground && ang > grip * 1.5 && sp > SKID_SPEED) {
+                    if (ground && ang > grip * 1.5 && sp > skidAt) {
                         ns = Math.max(0.22, ns - 0.03 * (ang / 90.0));
                         skidding = true;
                     }
@@ -187,16 +189,16 @@ public final class SuperMovement {
             }
         } else if (ground) {
             // let go: you don't stop dead, you slide (sneak brakes harder)
-            double decel = in.sneaking ? 0.09 : 0.045;
+            double decel = in.sneaking ? 0.08 : 0.022 + 0.023 * k;
             double ns = Math.max(0, sp - decel);
             mom = sp > 1e-4 ? mom.multiply(ns / sp) : Vec3d.ZERO;
-            skidding = sp > SKID_SPEED;
+            skidding = sp > skidAt;
         } else {
             mom = mom.multiply(0.99); // in the air your momentum carries
         }
 
         runSpeed = mom.length();
-        carrying = running || runSpeed > 0.2;
+        carrying = running || runSpeed > 0.12;
         if (carrying) p.setVelocity(mom.x, v.y, mom.z);
         else mom = Vec3d.ZERO;
         if (skidding && ground) skidEffects(p);
