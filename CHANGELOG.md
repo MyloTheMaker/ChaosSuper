@@ -11,6 +11,8 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   a UV offset are also laid out properly.
 - Semi-transparent pixels in a custom part's texture now blend, as in Blockbench, instead of being cut out.
 - Groups hidden in Blockbench (eye icon off) are left out, as hidden cubes already were.
+- **Blockbench 5 files**: group rotations, pivots and visibility (kept in a separate list in that format) are now
+  read, so rotated groups come out the way they look in Blockbench.
 
 ## [1.9.14] - 2026-12-15
 

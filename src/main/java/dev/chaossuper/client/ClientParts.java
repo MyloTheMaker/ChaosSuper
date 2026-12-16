@@ -156,7 +156,15 @@ public final class ClientParts {
         // group transforms (the outliner), so rotated groups come out right
         Map<String, Matrix4f> groupOf = new HashMap<>();
         java.util.Set<String> hidden = new java.util.HashSet<>();
-        if (m.has("outliner")) for (JsonElement g : m.getAsJsonArray("outliner")) walk(g, new Matrix4f(), groupOf, hidden, false);
+        // Blockbench 5 keeps each group's pivot, rotation and visibility in a separate "groups" list (the outliner
+        // only has their ids); older files put them in the outliner itself
+        Map<String, JsonObject> groupInfo = new HashMap<>();
+        if (m.has("groups")) {
+            for (JsonElement ge : m.getAsJsonArray("groups")) {
+                if (ge.isJsonObject() && ge.getAsJsonObject().has("uuid")) groupInfo.put(ge.getAsJsonObject().get("uuid").getAsString(), ge.getAsJsonObject());
+            }
+        }
+        if (m.has("outliner")) for (JsonElement g : m.getAsJsonArray("outliner")) walk(g, new Matrix4f(), groupOf, hidden, false, groupInfo);
         List<Quad> quads = new ArrayList<>();
         for (JsonElement ee : m.getAsJsonArray("elements")) {
             JsonObject e = ee.getAsJsonObject();
@@ -246,15 +254,17 @@ public final class ClientParts {
         return false;
     }
 
-    private static void walk(JsonElement node, Matrix4f parent, Map<String, Matrix4f> out, java.util.Set<String> hidden, boolean hide) {
+    private static void walk(JsonElement node, Matrix4f parent, Map<String, Matrix4f> out, java.util.Set<String> hidden, boolean hide,
+                             Map<String, JsonObject> groupInfo) {
         if (node.isJsonPrimitive()) {
             out.put(node.getAsString(), new Matrix4f(parent));
             if (hide) hidden.add(node.getAsString());
             return;
         }
         JsonObject g = node.getAsJsonObject();
-        boolean h = hide || g.has("visibility") && !g.get("visibility").getAsBoolean();
-        Matrix4f m = new Matrix4f(parent).mul(rot(g.getAsJsonArray("origin"), g.getAsJsonArray("rotation")));
-        if (g.has("children")) for (JsonElement c : g.getAsJsonArray("children")) walk(c, m, out, hidden, h);
+        JsonObject info = g.has("uuid") && groupInfo.containsKey(g.get("uuid").getAsString()) ? groupInfo.get(g.get("uuid").getAsString()) : g;
+        boolean h = hide || info.has("visibility") && !info.get("visibility").getAsBoolean();
+        Matrix4f m = new Matrix4f(parent).mul(rot(info.getAsJsonArray("origin"), info.getAsJsonArray("rotation")));
+        if (g.has("children")) for (JsonElement c : g.getAsJsonArray("children")) walk(c, m, out, hidden, h, groupInfo);
     }
 }
