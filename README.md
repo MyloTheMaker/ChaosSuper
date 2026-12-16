@@ -565,6 +565,9 @@ the repo's `bundled_parts/<slot>/` folder (see `bundled_parts/README.md`).
 - **Joints**: model around 0,0,0 at the joint: the neck for heads, the right shoulder for arms, the right hip for
   legs, the mid-back for back parts, and the waist for bodies. Model the right arm or leg; the left is mirrored. Rotated
   groups and cubes are fine.
+- **Textures**: any size works. Per-face UV or Box UV are both fine, and so is a texture whose UV size differs from
+  the project's (Blockbench 4.9+ saves it per texture). Only cubes are read (no meshes), and the texture must be
+  embedded in the file, not linked.
 - **Colours**: tick "Take the robot's colours" and a greyscale texture is painted with that slot's colour. Any texture
   whose name contains "glow" is drawn glowing.
 - **Storage**: the server keeps parts in `config/chaossuper/robot_parts/<slot>/` and sends them to players as needed.

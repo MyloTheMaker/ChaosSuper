@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.15] - 2026-12-15
+
+### Fixed
+- **Custom part textures map correctly** when the texture's size doesn't match the project resolution. The importer
+  now reads each texture's own UV size, which Blockbench 4.9 and later save per texture. Box UV cubes that store only
+  a UV offset are also laid out properly.
+
 ## [1.9.14] - 2026-12-15
 
 ### Fixed

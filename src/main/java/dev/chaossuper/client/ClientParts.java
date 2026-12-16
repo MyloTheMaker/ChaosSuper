@@ -115,6 +115,9 @@ public final class ClientParts {
         int n = Math.min(texs.size(), 8);
         Identifier[] ids = new Identifier[n];
         boolean[] glow = new boolean[n];
+        // Blockbench 4.9+ gives each texture its own UV size ("UV size" in the texture's properties); older files
+        // only have the project's resolution
+        float[] texW = new float[n], texH = new float[n];
         for (int i = 0; i < n; i++) {
             JsonObject t = texs.get(i).getAsJsonObject();
             String src = t.get("source").getAsString();
@@ -135,11 +138,17 @@ public final class ClientParts {
             }
             String name = t.has("name") ? t.get("name").getAsString().toLowerCase(java.util.Locale.ROOT) : "";
             glow[i] = name.contains("glow") || name.contains("emissive");
+            texW[i] = t.has("uv_width") ? t.get("uv_width").getAsFloat() : -1;
+            texH[i] = t.has("uv_height") ? t.get("uv_height").getAsFloat() : -1;
         }
         float uw = 16, uh = 16;
         if (m.has("resolution")) {
             uw = m.getAsJsonObject("resolution").get("width").getAsFloat();
             uh = m.getAsJsonObject("resolution").get("height").getAsFloat();
+        }
+        for (int i = 0; i < n; i++) {
+            if (texW[i] <= 0) texW[i] = uw;
+            if (texH[i] <= 0) texH[i] = uh;
         }
         // group transforms (the outliner), so rotated groups come out right
         Map<String, Matrix4f> groupOf = new HashMap<>();
@@ -169,13 +178,35 @@ public final class ClientParts {
                 {{x0, y0, z1}, {x1, y0, z1}, {x1, y0, z0}, {x0, y0, z0}}, // down
             };
             String[] names = {"north", "south", "east", "west", "up", "down"};
+            // a Box UV cube may store only its offset: lay the faces out the way Blockbench does
+            float[][] boxUv = null;
+            if (e.has("uv_offset") && e.getAsJsonArray("uv_offset").size() >= 2) {
+                float ou = f(e.getAsJsonArray("uv_offset"), 0), ov = f(e.getAsJsonArray("uv_offset"), 1);
+                float sx = (float) Math.floor(x1 - x0 - 2 * inf + 0.0001f), sy = (float) Math.floor(y1 - y0 - 2 * inf + 0.0001f),
+                    sz = (float) Math.floor(z1 - z0 - 2 * inf + 0.0001f);
+                boxUv = new float[][]{
+                    {ou + sz, ov + sz, ou + sz + sx, ov + sz + sy},                     // north
+                    {ou + 2 * sz + sx, ov + sz, ou + 2 * sz + 2 * sx, ov + sz + sy},    // south
+                    {ou, ov + sz, ou + sz, ov + sz + sy},                               // east
+                    {ou + sz + sx, ov + sz, ou + 2 * sz + sx, ov + sz + sy},            // west
+                    {ou + sz + sx, ov + sz, ou + sz, ov},                               // up
+                    {ou + sz + 2 * sx, ov, ou + sz + sx, ov + sz},                      // down
+                };
+            }
             for (int fi = 0; fi < 6; fi++) {
                 JsonObject face = faces.getAsJsonObject(names[fi]);
-                if (face == null || !face.has("uv") || face.get("texture") == null || face.get("texture").isJsonNull()) continue;
+                if (face == null || face.get("texture") == null || face.get("texture").isJsonNull()) continue;
+                if (!face.has("uv") && boxUv == null) continue;
                 int tex = face.get("texture").getAsInt();
                 if (tex < 0 || tex >= n) continue;
-                JsonArray uv = face.getAsJsonArray("uv");
-                float u1 = f(uv, 0) / uw, v1 = f(uv, 1) / uh, u2 = f(uv, 2) / uw, v2 = f(uv, 3) / uh;
+                float[] raw = new float[4];
+                if (face.has("uv")) {
+                    JsonArray uv = face.getAsJsonArray("uv");
+                    for (int q = 0; q < 4; q++) raw[q] = f(uv, q);
+                } else {
+                    raw = boxUv[fi];
+                }
+                float u1 = raw[0] / texW[tex], v1 = raw[1] / texH[tex], u2 = raw[2] / texW[tex], v2 = raw[3] / texH[tex];
                 float[][] uvs = {{u1, v1}, {u2, v1}, {u2, v2}, {u1, v2}};
                 int r = face.has("rotation") ? Math.floorMod(face.get("rotation").getAsInt() / 90, 4) : 0;
                 float[] pos = new float[12], tx = new float[8];
