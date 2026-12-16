@@ -224,6 +224,11 @@ Server settings are in the menu's Server tab under `personality`. They cover whe
 on join, retakes, whether everyone can pick directly, Speedy's strength, the Copycat's scan range, copy length and
 cooldown, mob scanning, and Edgy's warp range and recharge.
 
+## Your own sounds
+
+Put sound files in the repo's `bundled_sounds/` folder, named after the slot they replace (for example
+`spring.wav`). They're packed into the mod when it's built; see `bundled_sounds/README.md` for the slots.
+
 ## Building it yourself
 
 - **One click:** on GitHub, open the **Actions** tab, pick **Build the mod (no release)**, press **Run workflow**

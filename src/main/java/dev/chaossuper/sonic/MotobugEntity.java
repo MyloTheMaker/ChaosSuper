@@ -84,7 +84,7 @@ public class MotobugEntity extends HostileEntity {
         super.onDeath(source);
         if (!(getWorld() instanceof ServerWorld w) || isRemoved()) return;
         w.spawnParticles(ParticleTypes.EXPLOSION, getX(), getBodyY(0.5), getZ(), 1, 0, 0, 0, 0);
-        w.playSound(null, getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 0.5f, 1.6f);
+        dev.chaossuper.sonic.Sfx.play(w, null, getX(), getY(), getZ(), "badnik_destroy", SoundCategory.HOSTILE, 0.5f, 1.6f);
         // the animal inside goes free
         AnimalEntity animal = ANIMALS.get(random.nextInt(ANIMALS.size())).create(w);
         if (animal != null) {

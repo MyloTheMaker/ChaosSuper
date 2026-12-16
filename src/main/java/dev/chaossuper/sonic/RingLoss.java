@@ -72,7 +72,7 @@ public final class RingLoss {
             w.spawnEntity(ring);
             LOST.put(ring, until);
         }
-        w.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.PLAYERS, 1f, 1.7f);
+        dev.chaossuper.sonic.Sfx.play(w, null, p.getX(), p.getY(), p.getZ(), "ring_loss", SoundCategory.PLAYERS, 1f, 1.7f);
         w.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.PLAYERS, 1f, 1.4f);
     }
 
@@ -86,7 +86,7 @@ public final class RingLoss {
             if (e.isRemoved()) {
                 // grabbed back: the ring chime
                 PlayerEntity near = e.getWorld().getClosestPlayer(e, 2.5);
-                if (near != null) e.getWorld().playSound(null, e.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.PLAYERS, 0.5f, 2f);
+                if (near != null) dev.chaossuper.sonic.Sfx.play(e.getWorld(), null, e.getX(), e.getY(), e.getZ(), "ring", SoundCategory.PLAYERS, 0.5f, 2f);
                 it.remove();
             } else if (now >= en.getValue()) {
                 e.discard();

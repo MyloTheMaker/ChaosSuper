@@ -453,7 +453,7 @@ public final class SuperForms {
         if (Config.movement().flight && !p.isOnGround()) p.getAbilities().flying = true; // you finish the transformation airborne
         updateFlight(p, s, true);
         ChaosSuper.grant(p, name(s.form));
-        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 1.0f, s.form == HYPER ? 1.7f : 1.4f);
+        dev.chaossuper.sonic.Sfx.play(w, null, p.getX(), p.getY(), p.getZ(), "transform", SoundCategory.PLAYERS, 1.0f, s.form == HYPER ? 1.7f : 1.4f);
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, s.has(OMEGA) ? 1.5f : 0.5f, 1.8f);
         if (s.has(OMEGA)) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 2f, 0.6f);
         if (s.has(BURNING)) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 1.5f, 0.8f);
@@ -523,7 +523,7 @@ public final class SuperForms {
         Net.sendCooldown(p, 3, Math.max(0, Config.forms().cooldownTicks));
         Net.sendAction(p, Net.ACTION_REVERT, 36);
         ServerWorld w = p.getServerWorld();
-        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 1.2f, 1.2f);
+        dev.chaossuper.sonic.Sfx.play(w, null, p.getX(), p.getY(), p.getZ(), "revert", SoundCategory.PLAYERS, 1.2f, 1.2f);
         w.spawnParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.5, 0.3, 0.05);
         if (messageKey != null) p.sendMessage(Text.translatable(messageKey).formatted(Formatting.GRAY), true);
         sendForm(p, NONE, NONE, false, 0, 0f, 0);

@@ -83,6 +83,6 @@ public class DashPanelBlock extends Block {
         if (along > 1.6) return;
         entity.setVelocity(d.getOffsetX() * 2.2, Math.max(v.y, 0.1), d.getOffsetZ() * 2.2);
         entity.velocityModified = true;
-        if (!world.isClient) world.playSound(null, pos, SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.BLOCKS, 0.6f, 1.8f);
+        if (!world.isClient) dev.chaossuper.sonic.Sfx.play(world, null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "dash_panel", SoundCategory.BLOCKS, 0.6f, 1.8f);
     }
 }

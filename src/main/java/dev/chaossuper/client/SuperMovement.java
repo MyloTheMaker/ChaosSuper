@@ -220,11 +220,8 @@ public final class SuperMovement {
                     double turn = Math.min(ang, grip);
                     Vec3d h = rotateToward(mom.normalize(), dir, Math.toRadians(turn));
                     double ns = ground ? Math.min(max, sp + accel) : sp;
-                    // cornering harder than you can grip bleeds speed (a drift)
-                    if (ground && ang > grip * 1.5 && sp > skidAt) {
-                        ns = Math.max(0.22, ns - 0.03 * (ang / 90.0));
-                        skidding = true;
-                    }
+                    // cornering much harder than you can grip bleeds a little speed (no skid: turning never skids)
+                    if (ground && ang > Math.max(45, grip * 3) && sp > skidAt) ns = Math.max(0.22, ns - 0.02 * (ang / 90.0));
                     if (ns > max) ns = Math.max(max, ns - 0.04); // over the cap (after a boost): ease back down
                     mom = h.multiply(ns);
                 }
@@ -316,8 +313,8 @@ public final class SuperMovement {
         }
         if (p.age % 2 == 0) w.addParticle(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), 0, 0.02, 0);
         if (++skidFx % 4 == 0 && !state.isAir()) {
-            w.playSound(p.getX(), p.getY(), p.getZ(), state.getSoundGroup().getStepSound(), net.minecraft.sound.SoundCategory.PLAYERS,
-                0.5f, 1.6f, false);
+            w.playSound(p.getX(), p.getY(), p.getZ(), dev.chaossuper.sonic.Sfx.event("skid"), net.minecraft.sound.SoundCategory.PLAYERS,
+                0.5f, dev.chaossuper.sonic.Sfx.pitch("skid", 1.6f), false);
         }
     }
 

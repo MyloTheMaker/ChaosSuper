@@ -51,7 +51,7 @@ public final class SpinDash {
         ServerWorld w = p.getServerWorld();
         if (phase == 0) {
             Net.sendAction(p, Net.ACTION_SPIN_CHARGE, 14);
-            w.playSound(null, p.getBlockPos(), SoundEvents.ITEM_TRIDENT_RIPTIDE_1.value(), SoundCategory.PLAYERS, 0.7f, 1.2f + c * 0.15f);
+            dev.chaossuper.sonic.Sfx.play(w, null, p.getX(), p.getY(), p.getZ(), "spin_dash_charge", SoundCategory.PLAYERS, 0.7f, 1.2f + c * 0.15f);
             w.spawnParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), 4, 0.3, 0.05, 0.3, 0.02);
             return;
         }
@@ -59,7 +59,7 @@ public final class SpinDash {
         float dmg = (float) (Config.sonic().spinDashDamage * (1 + c * 0.15) * (SuperForms.isActive(p) ? 1 + SuperForms.power(p) : 1));
         DASHES.put(p.getUuid(), new Dash(ticks, dmg));
         Net.sendAction(p, Net.ACTION_SPIN_DASH, ticks);
-        w.playSound(null, p.getBlockPos(), SoundEvents.ITEM_TRIDENT_RIPTIDE_3.value(), SoundCategory.PLAYERS, 1f, 1.3f);
+        dev.chaossuper.sonic.Sfx.play(w, null, p.getX(), p.getY(), p.getZ(), "spin_dash_release", SoundCategory.PLAYERS, 1f, 1.3f);
         if (c >= 3) ChaosSuper.grant(p, "spin_dash");
     }
 

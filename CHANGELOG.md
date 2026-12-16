@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.19] - 2026-12-15
+
+### Fixed
+- **Turning no longer triggers a skid.** You only skid when you let go at speed or reverse hard. Very sharp cuts at
+  speed still bleed a little speed, but without the skid.
+
+### Added
+- **Your own sound effects**: the repo's `bundled_sounds/` folder is packed into the mod at build time. Name a file
+  after its slot and it replaces that sound; `.wav` and `.mp3` files are converted automatically. The slots are
+  spin dash charge and release, ring loss, ring pickup, badnik destroyed, spring, dash panel, monitor break,
+  transform, revert and skid. Empty slots keep their vanilla sound. See `bundled_sounds/README.md`.
+
 ## [1.9.18] - 2026-12-15
 
 ### Added

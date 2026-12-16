@@ -54,7 +54,7 @@ public class MonitorBlock extends Block {
         if (!world.isClient && world instanceof ServerWorld sw) {
             double x = pos.getX() + 0.5, y = pos.getY() + 0.6, z = pos.getZ() + 0.5;
             sw.spawnParticles(ParticleTypes.POOF, x, y, z, 12, 0.3, 0.3, 0.3, 0.05);
-            sw.playSound(null, pos, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.BLOCKS, 0.4f, 1.8f);
+            dev.chaossuper.sonic.Sfx.play(sw, null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "monitor_break", SoundCategory.BLOCKS, 0.4f, 1.8f);
             switch (kind) {
                 case SPEED -> {
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 400, 2));

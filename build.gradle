@@ -110,4 +110,50 @@ tasks.register('bundledParts') {
 sourceSets.main.resources.srcDir(bundledPartsDir)
 processResources.dependsOn 'bundledParts'
 
-tasks.named('sourcesJar') { dependsOn 'chaosTextures', 'bundledParts' }
+// Your own sound effects: bundled_sounds/<slot>.ogg (or .wav / .mp3, converted with ffmpeg) replace the mod's
+// default sound for that slot. Empty slots keep the vanilla sound they always had.
+def bundledSoundsDir = layout.buildDirectory.dir('generated/bundledSounds')
+def SOUND_SLOTS = [
+    spin_dash_charge: 'minecraft:item.trident.riptide_1', spin_dash_release: 'minecraft:item.trident.riptide_3',
+    ring_loss: 'minecraft:block.note_block.bell', ring: 'minecraft:block.note_block.bell',
+    badnik_destroy: 'minecraft:entity.generic.explode', spring: 'minecraft:block.piston.extend',
+    dash_panel: 'minecraft:entity.firework_rocket.launch', monitor_break: 'minecraft:entity.dragon_fireball.explode',
+    transform: 'minecraft:item.totem.use', revert: 'minecraft:block.beacon.deactivate', skid: 'minecraft:block.gravel.step',
+]
+tasks.register('bundledSounds') {
+    def src = file('bundled_sounds')
+    inputs.dir(src).optional(true)
+    outputs.dir bundledSoundsDir
+    doLast {
+        def root = new File(bundledSoundsDir.get().asFile, 'assets/chaossuper')
+        root.deleteDir()
+        def oggDir = new File(root, 'sounds/bundled')
+        oggDir.mkdirs()
+        def json = [:]
+        def filled = []
+        SOUND_SLOTS.each { slot, fallback ->
+            def f = ['ogg', 'wav', 'mp3'].collect { new File(src, "${slot}.${it}") }.find { it.isFile() }
+            def out = new File(oggDir, "${slot}.ogg")
+            if (f != null && f.name.endsWith('.ogg')) {
+                java.nio.file.Files.copy(f.toPath(), out.toPath())
+            } else if (f != null) {
+                def proc = ['ffmpeg', '-y', '-loglevel', 'error', '-i', f.absolutePath, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '5', out.absolutePath].execute()
+                proc.waitForProcessOutput(System.out, System.err)
+                if (proc.exitValue() != 0) { logger.warn("bundledSounds: couldn't convert ${f.name} (is ffmpeg installed?)"); f = null }
+            }
+            if (f != null) {
+                json[slot] = [sounds: ["chaossuper:bundled/${slot}"]]
+                filled << slot
+            } else {
+                json[slot] = [sounds: [[name: fallback, type: 'event']]]
+            }
+        }
+        new File(root, 'sounds.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+        new File(root, 'bundled_sounds.txt').text = filled.join('\n')
+        logger.lifecycle("bundledSounds: ${filled.size()} of ${SOUND_SLOTS.size()} slot(s) filled ${filled}")
+    }
+}
+sourceSets.main.resources.srcDir(bundledSoundsDir)
+processResources.dependsOn 'bundledSounds'
+
+tasks.named('sourcesJar') { dependsOn 'chaosTextures', 'bundledParts', 'bundledSounds' }

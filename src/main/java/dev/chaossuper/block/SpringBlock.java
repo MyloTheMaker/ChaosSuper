@@ -57,6 +57,6 @@ public class SpringBlock extends Block {
         entity.fallDistance = 0;
         if (entity instanceof LivingEntity) entity.velocityModified = true;
         World w = entity.getWorld();
-        if (!w.isClient) w.playSound(null, entity.getBlockPos(), SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.7f, 1.6f);
+        if (!w.isClient) dev.chaossuper.sonic.Sfx.play(w, null, entity.getX(), entity.getY(), entity.getZ(), "spring", SoundCategory.BLOCKS, 0.7f, 1.6f);
     }
 }
