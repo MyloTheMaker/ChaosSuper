@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.21] - 2026-12-16
+
+### Fixed
+- The build failed when `bundled_sounds/` or `bundled_themes/` held a .wav or .mp3, because the build machine had no
+  ffmpeg to convert it. The workflows now install ffmpeg, and a file that can't be converted is skipped with a warning
+  instead of failing the build.
+
 ## [1.9.20] - 2026-12-16
 
 ### Added

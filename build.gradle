@@ -120,6 +120,19 @@ def SOUND_SLOTS = [
     dash_panel: 'minecraft:entity.firework_rocket.launch', monitor_break: 'minecraft:entity.dragon_fireball.explode',
     transform: 'minecraft:item.totem.use', revert: 'minecraft:block.beacon.deactivate', skid: 'minecraft:block.gravel.step',
 ]
+// converts a .wav/.mp3 to Ogg Vorbis with ffmpeg; a missing ffmpeg or a bad file skips that file instead of failing the build
+def convert(File f, File out, List extra) {
+    try {
+        def proc = (['ffmpeg', '-y', '-loglevel', 'error', '-i', f.absolutePath] + extra + ['-c:a', 'libvorbis', out.absolutePath]).execute()
+        proc.waitForProcessOutput(System.out, System.err)
+        if (proc.exitValue() == 0) return true
+    } catch (IOException e) {
+        logger.warn("bundledSounds: ffmpeg isn't installed")
+    }
+    logger.warn("bundledSounds: skipped ${f.name} (couldn't convert it; .ogg files need no conversion)")
+    out.delete()
+    return false
+}
 tasks.register('bundledSounds') {
     def src = file('bundled_sounds')
     inputs.dir(src).optional(true)
@@ -138,9 +151,7 @@ tasks.register('bundledSounds') {
             if (f != null && f.name.endsWith('.ogg')) {
                 java.nio.file.Files.copy(f.toPath(), out.toPath())
             } else if (f != null) {
-                def proc = ['ffmpeg', '-y', '-loglevel', 'error', '-i', f.absolutePath, '-ac', '1', '-c:a', 'libvorbis', '-q:a', '5', out.absolutePath].execute()
-                proc.waitForProcessOutput(System.out, System.err)
-                if (proc.exitValue() != 0) { logger.warn("bundledSounds: couldn't convert ${f.name} (is ffmpeg installed?)"); f = null }
+                if (!convert(f, out, ['-ac', '1', '-q:a', '5'])) f = null
             }
             if (f != null) {
                 json[slot] = [sounds: ["chaossuper:bundled/${slot}"]]
@@ -162,9 +173,7 @@ tasks.register('bundledSounds') {
                 if (f.name.toLowerCase().endsWith('.ogg')) {
                     java.nio.file.Files.copy(f.toPath(), out.toPath())
                 } else {
-                    def proc = ['ffmpeg', '-y', '-loglevel', 'error', '-i', f.absolutePath, '-c:a', 'libvorbis', '-q:a', '4', out.absolutePath].execute()
-                    proc.waitForProcessOutput(System.out, System.err)
-                    if (proc.exitValue() != 0) { logger.warn("bundledSounds: couldn't convert theme ${f.name}"); return }
+                    if (!convert(f, out, ['-q:a', '4'])) return
                 }
                 json["theme.${name}"] = [sounds: [[name: "chaossuper:themes/${name}", stream: true]]]
                 themes << name
