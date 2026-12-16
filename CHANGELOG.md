@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.23] - 2026-12-16
+
+### Changed
+- **Skydiving softens your landing the slower you fall.** Fall damage is capped by your fall speed while skydiving:
+  - arched out flat (S): a couple of hearts at most;
+  - a normal skydive: about half of what a long fall would do;
+  - a full-speed dive (W or sneak): still hits hard.
+
 ## [1.9.22] - 2026-12-16
 
 ### Added
