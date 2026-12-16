@@ -49,6 +49,36 @@ public class CustomPartFeature<T extends MobEntity & RobotBody> extends FeatureR
         }
     }
 
+    /**
+     * Draws every custom part's shape in one colour, for overlays on a robot body (the Super tint, the energy aura,
+     * Dark Super's smoke). layerFor picks the layer from each part's texture (or ignores it, for a fixed one).
+     */
+    public static void drawShape(RobotModel<?> model, RobotDesign d, MatrixStack m, VertexConsumerProvider vcp,
+                                 java.util.function.Function<net.minecraft.util.Identifier, RenderLayer> layerFor, int light, int overlay, int argb) {
+        for (int slot = 0; slot < d.custom.length; slot++) {
+            String id = d.custom[slot];
+            if (id.isEmpty()) continue;
+            ClientParts.Part part = ClientParts.get(id);
+            if (part == null) continue;
+            m.push();
+            for (ModelPart bone : model.chain(BONES[slot])) bone.rotate(m);
+            if (slot >= 5) m.scale(-1f, 1f, 1f);
+            MatrixStack.Entry entry = m.peek();
+            for (int t = 0; t < part.textures().length; t++) {
+                VertexConsumer vc = vcp.getBuffer(layerFor.apply(part.textures()[t]));
+                for (ClientParts.Quad q : part.quads()) {
+                    if (q.texture() != t) continue;
+                    for (int k = 0; k < 4; k++) {
+                        vc.vertex(entry, q.pos()[k * 3], q.pos()[k * 3 + 1], q.pos()[k * 3 + 2]).color(argb)
+                            .texture(q.uv()[k * 2], q.uv()[k * 2 + 1]).overlay(overlay).light(light)
+                            .normal(entry, q.nx(), q.ny(), q.nz());
+                    }
+                }
+            }
+            m.pop();
+        }
+    }
+
     /** holo: a projection's see-through colour (ARGB), or 0 to draw the part normally. */
     private static void draw(MatrixStack m, VertexConsumerProvider vcp, ClientParts.Part part, int light, int overlay, int rgb, int glowRgb, int holo) {
         MatrixStack.Entry entry = m.peek();

@@ -88,8 +88,11 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             int alpha = (int) ((dark ? 190 : 150) * build);
             // Dark Super: the skin goes a deep navy-violet; everything else is tinted with the form's colour
             if (robot != null) {
-                robot.model().renderShape(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(RobotRenderer.TEXTURE)),
-                    dark ? light : LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha * 2 / 3, dark ? 0x2A1A55 : rgb));
+                int tl = dark ? light : LightmapTextureManager.MAX_LIGHT_COORDINATE, tc = argb(alpha * 2 / 3, dark ? 0x2A1A55 : rgb);
+                robot.model().renderShape(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(RobotRenderer.TEXTURE)), tl, OverlayTexture.DEFAULT_UV, tc);
+                // custom parts take the tint too, over their own textures
+                CustomPartFeature.drawShape(robot.model(), robot.bot().robotDesign(), matrices, vcp, RenderLayer::getEntityTranslucent, tl,
+                    OverlayTexture.DEFAULT_UV, tc);
             } else {
                 model.render(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(player.getSkinTextures().texture())),
                     dark ? light : LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha, dark ? 0x2A1A55 : rgb));
@@ -103,7 +106,11 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             matrices.scale(flicker, flicker * 1.03f, flicker);
             matrices.translate(0, -0.75, 0);
             int a = (int) (200 * MathHelper.clamp(cfg.auraOpacity, 0f, 1f) * build);
-            if (robot != null) robot.model().renderShape(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(DARK_SHELL)), light, OverlayTexture.DEFAULT_UV, argb(a, 0x140820));
+            if (robot != null) {
+                robot.model().renderShape(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(DARK_SHELL)), light, OverlayTexture.DEFAULT_UV, argb(a, 0x140820));
+                CustomPartFeature.drawShape(robot.model(), robot.bot().robotDesign(), matrices, vcp, id -> RenderLayer.getEntityTranslucent(DARK_SHELL),
+                    light, OverlayTexture.DEFAULT_UV, argb(a, 0x140820));
+            }
             else model.render(matrices, vcp.getBuffer(RenderLayer.getEntityTranslucent(DARK_SHELL)), light, OverlayTexture.DEFAULT_UV, argb(a, 0x140820));
             matrices.pop();
         }
@@ -117,7 +124,12 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             float u = time * 0.012f;
             int alpha = (int) (255 * MathHelper.clamp(cfg.auraOpacity, 0f, 1f) * build);
             var swirl = vcp.getBuffer(RenderLayer.getEnergySwirl(SWIRL, u % 1f, (u * 1.3f) % 1f));
-            if (robot != null) robot.model().renderShape(matrices, swirl, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha, rgb));
+            if (robot != null) {
+                robot.model().renderShape(matrices, swirl, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha, rgb));
+                RenderLayer swirlLayer = RenderLayer.getEnergySwirl(SWIRL, u % 1f, (u * 1.3f) % 1f);
+                CustomPartFeature.drawShape(robot.model(), robot.bot().robotDesign(), matrices, vcp, id -> swirlLayer,
+                    LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha, rgb));
+            }
             else model.render(matrices, swirl, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, argb(alpha, rgb));
             matrices.pop();
         }
