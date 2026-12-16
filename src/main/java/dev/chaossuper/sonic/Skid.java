@@ -17,7 +17,7 @@ public final class Skid {
     private Skid() {}
 
     /** Flags: skidding, skydiving, and (a setting, not a state) "my spin dash is a peel out". */
-    public static final int SKIDDING = 1, SKYDIVING = 2, PEEL_OUT = 4;
+    public static final int SKIDDING = 1, SKYDIVING = 2, PEEL_OUT = 4, WALL_LEFT = 8, WALL_RIGHT = 16;
 
     /** C2S: what the sender's body is doing now (flags: 1 skidding, 2 skydiving). */
     public record SkidPayload(int flags) implements CustomPayload {

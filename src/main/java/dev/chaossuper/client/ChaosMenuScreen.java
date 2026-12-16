@@ -80,6 +80,8 @@ public class ChaosMenuScreen extends Screen {
                 toggle(1, y, "Sonic running", "Speed builds up the longer you run and carries through jumps.", () -> c.dynamicRunning, b -> c.dynamicRunning = b);
                 toggle(0, y + 24, "Run on water", "Run across water when you're going fast enough.", () -> c.waterRunning, b -> c.waterRunning = b);
                 addDrawableChild(new FloatSlider(col(1), y + 24, 150, "Speed", 0.2f, 1f, c.speedScale, v -> c.speedScale = v));
+                toggle(0, y + 120, "Wall run & jump", "Outside Super: sprint-jump along a wall to run on it, and jump off walls in mid-air.",
+                    () -> c.wallMoves, b -> c.wallMoves = b);
                 toggle(0, y + 96, "Peel out dash", "Your spin dash revs up as a peel out (figure-8 legs) instead of a ball. Others see it too.",
                     () -> c.peelOut, b -> c.peelOut = b);
                 toggle(1, y + 96, "Skydiving", "Long falls become a skydive: steer with WASD, W to dive, S to slow down.",

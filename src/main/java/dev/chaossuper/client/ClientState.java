@@ -36,6 +36,13 @@ public final class ClientState {
     public static final java.util.Set<Integer> SKIDDING = new java.util.HashSet<>();
     public static final java.util.Set<Integer> SKYDIVING = new java.util.HashSet<>();
     public static final java.util.Set<Integer> PEEL_OUT = new java.util.HashSet<>();
+    /** Players wall running: -1 wall on their left, 1 on their right. */
+    public static final java.util.Map<Integer, Integer> WALL_RUN = new java.util.HashMap<>();
+
+    public static int wallRun(net.minecraft.entity.Entity e) {
+        var mc = net.minecraft.client.MinecraftClient.getInstance();
+        return e == mc.player ? SuperMovement.wallSide() : WALL_RUN.getOrDefault(e.getId(), 0);
+    }
 
     /** Whether this player's spin dash is shown as a peel out. */
     public static boolean peelOut(net.minecraft.entity.Entity e) {

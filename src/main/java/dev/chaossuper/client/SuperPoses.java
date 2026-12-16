@@ -73,6 +73,8 @@ public final class SuperPoses {
             action(m, a.action(), a.progress(delta), age);
         } else if (f != null && f.transforming()) {
             transform(m, f.progress(delta), age);
+        } else if (ClientState.wallRun(e) != 0) {
+            wallRun(m, age);
         } else if (ClientState.skydiving(e) && !e.isOnGround()) {
             skydive(m, e, age);
         } else if (ClientState.skidding(e) && e.isOnGround() && !e.hasVehicle()) {
@@ -104,6 +106,15 @@ public final class SuperPoses {
         set(m.body, 0f, 0f, 0f, 1f);
         // eyes stay on where you're going while the body leans back
         m.head.pitch -= 0.3f;
+    }
+
+    /** Running along a wall: quick strides, arms pumping. */
+    private static void wallRun(BipedEntityModel<?> m, float age) {
+        float w = age * 1.6f;
+        set(m.rightLeg, MathHelper.sin(w) * 1.1f, 0f, 0f, 1f);
+        set(m.leftLeg, -MathHelper.sin(w) * 1.1f, 0f, 0f, 1f);
+        set(m.rightArm, -MathHelper.sin(w) * 0.9f, 0f, 0.1f, 1f);
+        set(m.leftArm, MathHelper.sin(w) * 0.9f, 0f, -0.1f, 1f);
     }
 
     /**
@@ -553,6 +564,11 @@ public final class SuperPoses {
         if (!ClientConfig.v.poses) return;
         skidBody(e, matrices, tickDelta);
         skydiveBody(e, matrices);
+        int wall = ClientState.wallRun(e);
+        if (wall != 0) {
+            // lean in toward the wall (pivot at the feet)
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wall * 28f));
+        }
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
         float height = e.getHeight() * 0.5f;

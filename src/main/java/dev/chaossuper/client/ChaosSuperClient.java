@@ -47,6 +47,9 @@ public class ChaosSuperClient implements ClientModInitializer {
             else ClientState.SKIDDING.remove(p.entityId());
             if ((p.flags() & dev.chaossuper.sonic.Skid.SKYDIVING) != 0) ClientState.SKYDIVING.add(p.entityId());
             else ClientState.SKYDIVING.remove(p.entityId());
+            int wall = (p.flags() & dev.chaossuper.sonic.Skid.WALL_LEFT) != 0 ? -1 : (p.flags() & dev.chaossuper.sonic.Skid.WALL_RIGHT) != 0 ? 1 : 0;
+            if (wall != 0) ClientState.WALL_RUN.put(p.entityId(), wall);
+            else ClientState.WALL_RUN.remove(p.entityId());
             if ((p.flags() & dev.chaossuper.sonic.Skid.PEEL_OUT) != 0) ClientState.PEEL_OUT.add(p.entityId());
             else ClientState.PEEL_OUT.remove(p.entityId());
         });

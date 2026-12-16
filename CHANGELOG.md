@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.25] - 2026-12-16
+
+### Added
+- **Wall running** (outside Super): sprint-jump alongside a wall while holding forward and you run along it for up to
+  2 seconds, leaning in toward it, then slowly sink. Other players see it.
+- **Wall jumping** (outside Super): press jump in mid-air next to a wall to kick off it, up and away. Chain them to
+  climb between two walls.
+- Both reset your fall distance and can be turned off with **Wall run & jump** in the Chaos menu.
+
 ## [1.9.24] - 2026-12-16
 
 ### Added

@@ -56,10 +56,11 @@ public final class SuperMovement {
     public static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.isPaused()) return;
-        skydiveNow = skydive(p, p.input);
+        boolean walled = wallMoves(p, p.input);
+        skydiveNow = !walled && skydive(p, p.input);
         updateSkid();
         speed = p.getVelocity().length();
-        if (skydiveNow) {
+        if (skydiveNow || walled) {
             carrying = false;
             return;
         }
@@ -270,6 +271,84 @@ public final class SuperMovement {
         return skydiveNow;
     }
 
+    // ------------------------------------------------------------------ wall running and wall jumping (outside Super)
+
+    private static int wallSide, wallTicks, wallCooldown;
+    private static boolean jumpWas;
+
+    public static int wallSide() {
+        return wallSide;
+    }
+
+    /** The wall within reach in a horizontal direction (its outward normal), or null. */
+    private static Vec3d wallNormal(ClientPlayerEntity p, Vec3d dir) {
+        Vec3d from = p.getPos().add(0, 0.9, 0);
+        var hit = p.getWorld().raycast(new net.minecraft.world.RaycastContext(from, from.add(dir.multiply(0.75)),
+            net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
+        if (hit.getType() != net.minecraft.util.hit.HitResult.Type.BLOCK) return null;
+        var n = hit.getSide().getVector();
+        return n.getY() != 0 ? null : new Vec3d(n.getX(), 0, n.getZ());
+    }
+
+    /**
+     * Wall running: sprint-jump alongside a wall (holding forward) and you run along it for up to two seconds, sinking
+     * slowly. Wall jumping: press jump in mid-air next to a wall and you kick off it, up and away (chain them up a
+     * shaft). Not in Super, flying, swimming or riding. Returns whether a wall run is in control this tick.
+     */
+    private static boolean wallMoves(ClientPlayerEntity p, Input in) {
+        boolean jumpPressed = in.jumping && !jumpWas;
+        jumpWas = in.jumping;
+        if (wallCooldown > 0) wallCooldown--;
+        var f = ClientState.form(p.getId());
+        if (!ClientConfig.v.wallMoves || p.isOnGround() || p.getAbilities().flying || p.isFallFlying() || p.isTouchingWater()
+            || p.isClimbing() || p.hasVehicle() || p.isSpectator() || f != null && f.active()) {
+            wallSide = 0;
+            wallTicks = 0;
+            return false;
+        }
+        Vec3d right = left(p).multiply(-1);
+        Vec3d nl = wallNormal(p, left(p)), nr = wallNormal(p, right), nf = wallNormal(p, forward(p));
+        Vec3d v = p.getVelocity();
+        // wall jump: off whatever wall is next to you (the one in front first)
+        Vec3d jumpOff = nf != null ? nf : wallSide < 0 ? nl : wallSide > 0 ? nr : nl != null ? nl : nr;
+        if (jumpPressed && jumpOff != null && wallCooldown == 0) {
+            Vec3d along = new Vec3d(v.x, 0, v.z);
+            along = along.subtract(jumpOff.multiply(along.dotProduct(jumpOff))).multiply(0.6);
+            p.setVelocity(jumpOff.x * 0.55 + along.x, 0.62, jumpOff.z * 0.55 + along.z);
+            p.fallDistance = 0;
+            wallSide = 0;
+            wallTicks = 0;
+            wallCooldown = 6;
+            p.getWorld().playSound(p, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP,
+                net.minecraft.sound.SoundCategory.PLAYERS, 0.5f, 1.6f);
+            return false;
+        }
+        // wall run: moving fast, holding forward, wall on one side
+        Vec3d wall = wallSide < 0 ? nl : wallSide > 0 ? nr : null;
+        double horiz = Math.sqrt(v.x * v.x + v.z * v.z);
+        if (wallSide == 0 && wallCooldown == 0 && in.movementForward > 0.5 && horiz > 0.2 && v.y < 0.25) {
+            if (nl != null) { wallSide = -1; wall = nl; }
+            else if (nr != null) { wallSide = 1; wall = nr; }
+            wallTicks = 0;
+        }
+        if (wallSide == 0) return false;
+        if (wall == null || in.movementForward <= 0.1 || ++wallTicks > 40) {
+            // off the end of the wall, let go, or out of steam
+            wallSide = 0;
+            wallTicks = 0;
+            wallCooldown = 8;
+            return false;
+        }
+        // run along the wall: keep the speed you came in with, hug it, and sink slowly as it wears on
+        Vec3d along = new Vec3d(v.x, 0, v.z).subtract(wall.multiply(new Vec3d(v.x, 0, v.z).dotProduct(wall)));
+        double speed = Math.max(0.3, Math.max(horiz, along.length()));
+        Vec3d dir = along.lengthSquared() > 1e-4 ? along.normalize() : forward(p);
+        double vy = wallTicks < 15 ? Math.max(v.y, 0.0) * 0.6 : -0.03 * (wallTicks - 14);
+        p.setVelocity(dir.x * speed - wall.x * 0.05, Math.max(vy, -0.5), dir.z * speed - wall.z * 0.05);
+        p.fallDistance = 0;
+        return true;
+    }
+
     /**
      * Skydiving: in a long freefall you steer with your movement keys. Forward tucks into a dive (falling faster),
      * back arches you out flat (falling slower), and side keys bank you round. Fall damage still applies.
@@ -306,7 +385,8 @@ public final class SuperMovement {
         else if (skidHold > 0) skidHold--;
         skidThisTick = false;
         int flags = (skidHold > 0 ? dev.chaossuper.sonic.Skid.SKIDDING : 0) | (skydiveNow ? dev.chaossuper.sonic.Skid.SKYDIVING : 0)
-            | (ClientConfig.v.peelOut ? dev.chaossuper.sonic.Skid.PEEL_OUT : 0);
+            | (ClientConfig.v.peelOut ? dev.chaossuper.sonic.Skid.PEEL_OUT : 0)
+            | (wallSide < 0 ? dev.chaossuper.sonic.Skid.WALL_LEFT : wallSide > 0 ? dev.chaossuper.sonic.Skid.WALL_RIGHT : 0);
         if (flags != shownFlags && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.chaossuper.sonic.Skid.SkidPayload.ID)) {
             net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.chaossuper.sonic.Skid.SkidPayload(flags));
         }
