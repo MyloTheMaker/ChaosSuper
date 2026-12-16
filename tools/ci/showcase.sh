@@ -381,6 +381,14 @@ say "item replace entity Tester hotbar.8 with chaossuper:bot_remote"; say "tp Te
 xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null; xdotool keydown shift; sleep 0.3; xdotool click 3; sleep 0.3; xdotool keyup shift; sleep 1
 xdotool keydown w; sleep 1.5; xdotool keyup w; shot 55_piloting 0.5
 key g; shot 55b_disconnected 1.2
+# 1.9.16: hijack someone else's bot (as a projection), then an EMP burst
+say "summon chaossuper:comet_bot 0.5 100 -23.5 {Owner:[I;1,2,3,4],PersistenceRequired:1b,CustomName:'\"Stranger\"'}"
+say "tp Tester 0.5 100 -19.5 180 12"; sleep 1.5
+key g; shot 57_hack_qte 0.8
+hs=$(grep -o "hack sequence: [0-9]*" client.log | tail -1 | awk '{print $3}'); echo "hack sequence $hs"
+for c in $(echo "$hs" | grep -o .); do case $c in 0) k=w;; 1) k=a;; 2) k=s;; *) k=d;; esac; key $k; sleep 0.3; done
+shot 57b_hack_granted 0.4
+say "summon chaossuper:emp_grenade 0.5 102 -24.5 {Motion:[0.0,-0.6,0.0]}"; shot 57c_emp 0.6; shot 57d_emp_stunned 1.5
 # back into the bot, then the body is destroyed: wake at the Data Core as a projection
 say "tp Tester 0.5 100 -26.5 180 8"; sleep 1; key g; sleep 1
 say "tp Tester 0.5 100 -20.5 0 10"; sleep 1; say "kill Tester"; sleep 3

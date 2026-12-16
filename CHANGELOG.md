@@ -3,6 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.16] - 2026-12-15
+
+### Added
+- **Hijacking.** A machine (in a body or projected) can press **G** at someone else's bot within 8 blocks to hack it.
+  The bot freezes, and a quick-time event starts: type the arrow sequence with your movement keys before time runs
+  out.
+  - Success: the bot is yours.
+  - Failure: you get shocked and the bot attacks you.
+  - Tougher bots (armoured core, hood) have longer sequences. Damaged or stunned ones have shorter sequences.
+  - The owner is warned either way.
+- **EMP Grenade** (crafts 4): thrown, it bursts into a 7-block pulse.
+  - Comet bots: knocked out for 10 seconds, with any pilot link cut.
+  - Robot bodies: blaster, jetpack and shield jammed, plus a stagger.
+  - Projections: flicker.
+  - Badniks, drones, golems and the Chrome Comet: heavy damage.
+- Advancement: Hostile Takeover.
+
 ## [1.9.15] - 2026-12-15
 
 ### Fixed

@@ -663,3 +663,35 @@ L.update({
 })
 
 L.update({"message.chaossuper.machine.copycat": "A machine mind has no personality of its own: you're a Copycat now. Scan others to borrow theirs."})
+
+
+# 1.9.16: hijacking bots, the EMP grenade
+item_flat("emp_grenade")
+shaped("emp_grenade", ["CIC", "IRI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "R": "minecraft:redstone_block"},
+       f"{NS}:emp_grenade", 4)
+adv("hijack", f"{NS}:machine", f"{NS}:bot_remote", "Hostile Takeover", "Hack someone else's Comet bot and make it yours.",
+    {"go": {"trigger": "minecraft:impossible"}})
+L.update({
+    "item.chaossuper.emp_grenade": "EMP Grenade",
+    "entity.chaossuper.emp_grenade": "EMP Grenade",
+    "tooltip.chaossuper.emp_grenade": "Throw it: knocks out Comet bots, jams robot bodies, fries badniks and drones",
+    "message.chaossuper.machine.not_yours": "That bot isn't yours (a machine could hack it)",
+    "message.chaossuper.machine.jammed": "EMP! Your systems are jammed",
+    "message.chaossuper.pilot.emp": "Link lost: EMP!",
+    "message.chaossuper.pilot.hijacked": "Link lost: someone hijacked that bot!",
+    "message.chaossuper.hijack.machines_only": "Only a machine can hack a bot",
+    "message.chaossuper.hijack.too_far": "Get within 8 blocks to hack it",
+    "message.chaossuper.hijack.busy": "Someone's already hacking that bot",
+    "message.chaossuper.hijack.limit": "You can't control any more bots",
+    "message.chaossuper.hijack.alert": "%s is being hacked by %s!",
+    "message.chaossuper.hijack.success": "Access granted: %s is yours now",
+    "message.chaossuper.hijack.lost": "%s was hijacked by %s!",
+    "message.chaossuper.hijack.failed": "Access denied! %s fought back",
+    "message.chaossuper.hijack.repelled": "%s fought off a hack from %s",
+    "message.chaossuper.hijack.lost_signal": "Hack called off: lost the signal",
+    "hud.chaossuper.hack": "HACKING %s",
+    "hud.chaossuper.hack.keys": "Type the arrows with your movement keys",
+    "hud.chaossuper.hack.granted": "ACCESS GRANTED",
+    "hud.chaossuper.hack.denied": "ACCESS DENIED",
+    "message.chaossuper.machine.help": "Machine key (G) on one of your bots: hop into it; on someone else's: hack it. Sneak + G: eject (the body stays, you become a projection). If a body is destroyed you wake up at your Data Core.",
+})

@@ -13,5 +13,6 @@ public abstract class KeyboardInputMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void chaossuper$pilot(CallbackInfo ci) {
         PilotClient.capture((KeyboardInput) (Object) this);
+        dev.chaossuper.client.HackClient.capture((KeyboardInput) (Object) this);
     }
 }

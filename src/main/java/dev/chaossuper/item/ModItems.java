@@ -103,6 +103,7 @@ public final class ModItems {
     public static final Item CHROME_COMET_SPAWN_EGG = add("chrome_comet_spawn_egg",
         new net.minecraft.item.SpawnEggItem(dev.chaossuper.movie.Movie.CHROME_COMET, 0xC9CED6, 0xE02020, new Item.Settings()));
     public static final Item DUMMY_RING_BOMB = add("dummy_ring_bomb", new dev.chaossuper.gear.DummyRingBombItem(new Item.Settings().maxCount(16)));
+    public static final Item EMP_GRENADE = add("emp_grenade", new dev.chaossuper.robot.Emp.GrenadeItem(new Item.Settings().maxCount(16)));
     public static final Item INHIBITOR_RING = add("inhibitor_ring", new dev.chaossuper.gear.InhibitorRingItem(new Item.Settings().maxCount(1)
         .rarity(Rarity.RARE)));
     public static final Item CHAOS_SWORD = add("chaos_shard_sword", new net.minecraft.item.SwordItem(dev.chaossuper.gear.GearMaterials.CHAOS_TOOLS,

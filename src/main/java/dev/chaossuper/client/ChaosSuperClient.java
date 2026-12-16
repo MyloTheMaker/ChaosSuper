@@ -39,6 +39,10 @@ public class ChaosSuperClient implements ClientModInitializer {
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         // robot bodies and remote piloting
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackPayload.ID, (p, ctx) -> HackClient.onStart(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackResultPayload.ID, (p, ctx) -> HackClient.onResult(p));
+        ClientTickEvents.START_CLIENT_TICK.register(HackClient::tick);
+        HudRenderCallback.EVENT.register(HackClient::hud);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.SignalPayload.ID, (p, ctx) -> MachineClient.onSignal(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.PilotStatePayload.ID, (p, ctx) -> PilotClient.onState(p.botId()));
         dev.chaossuper.robot.RobotWorkshopBlock.selfDesign = MachineClient::selfNbt;
@@ -86,6 +90,7 @@ public class ChaosSuperClient implements ClientModInitializer {
             FormSkinsClient.clear();
             MachineClient.clear();
             PilotClient.clear();
+            HackClient.clear();
         });
 
         ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);
@@ -154,6 +159,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.CHROME_COMET, RobotRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.COMET_BOT, RobotRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.movie.Movie.PORTAL_RING, PortalRingRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.robot.Emp.GRENADE,
+            net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.gear.Gear.RING_BOMB,
             net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

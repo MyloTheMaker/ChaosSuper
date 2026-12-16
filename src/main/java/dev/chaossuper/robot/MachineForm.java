@@ -78,6 +78,29 @@ public final class MachineForm {
         .persistent(Codec.INT).buildAndRegister(ChaosSuper.id("machine_away"));
 
     private static final Map<UUID, Integer> BLASTER_COOLDOWN = new HashMap<>();
+    /** Machines hit by an EMP: the server tick their systems come back online. */
+    private static final Map<UUID, Integer> JAMMED = new HashMap<>();
+
+    public static boolean jammed(ServerPlayerEntity p) {
+        Integer until = JAMMED.get(p.getUuid());
+        return until != null && p.getServer().getTicks() < until;
+    }
+
+    /** An EMP hit: blaster, jetpack and shield go offline and the body staggers; a projection just flickers. */
+    public static void emp(ServerPlayerEntity p, int ticks) {
+        ServerWorld w = p.getServerWorld();
+        w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getBodyY(0.5), p.getZ(), 25, 0.3, 0.5, 0.3, 0.3);
+        if (isProjection(p)) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 60, 0, false, false, false));
+            return;
+        }
+        JAMMED.put(p.getUuid(), p.getServer().getTicks() + ticks);
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, ticks, 1, false, false, true));
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, ticks, 1, false, false, true));
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 60, 0, false, false, false));
+        p.damage(w.getDamageSources().magic(), 3f);
+        p.sendMessage(Text.translatable("message.chaossuper.machine.jammed").formatted(Formatting.RED), true);
+    }
     /** Minds that just respawned: woken at their Data Core on the next tick (once their data has been carried over). */
     private static final java.util.Set<UUID> WAKING = new java.util.HashSet<>();
 
@@ -377,7 +400,9 @@ public final class MachineForm {
         double r = Config.get().robots.remoteRange;
         if (e instanceof CometBotEntity b && b.isAlive()) {
             if (!b.isOwner(p)) {
-                p.sendMessage(Text.translatable("message.chaossuper.machine.not_yours").formatted(Formatting.RED), true);
+                // someone else's bot: a machine can try to hack it
+                if (isMind(p)) Hijack.start(p, b);
+                else p.sendMessage(Text.translatable("message.chaossuper.machine.not_yours").formatted(Formatting.RED), true);
             } else if (b.squaredDistanceTo(p) > r * r) {
                 p.sendMessage(Text.translatable("message.chaossuper.pilot.range").formatted(Formatting.RED), true);
             } else {
@@ -400,6 +425,10 @@ public final class MachineForm {
     }
 
     private static void fireBlaster(ServerPlayerEntity p, RobotDesign d) {
+        if (jammed(p)) {
+            p.sendMessage(Text.translatable("message.chaossuper.machine.jammed").formatted(Formatting.RED), true);
+            return;
+        }
         int now = p.age;
         Integer ready = BLASTER_COOLDOWN.get(p.getUuid());
         if (ready != null && now < ready && now > ready - 100) return;
@@ -512,12 +541,14 @@ public final class MachineForm {
             boolean repairCore = d.has(RobotDesign.CORE, "repair") && !d.broken(RobotDesign.CORE);
             if (p.getHealth() < p.getMaxHealth() && p.age % (repairCore ? 40 : 160) == 0) p.heal(1f);
             // shield generator: a barrier every 20 seconds
-            if (d.has(RobotDesign.BACK, "shield") && !d.broken(RobotDesign.BACK) && p.age % 400 == 0) {
+            boolean jam = jammed(p);
+            if (jam && p.age % 6 == 0) w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getBodyY(0.6), p.getZ(), 1, 0.25, 0.3, 0.25, 0.15);
+            if (!jam && d.has(RobotDesign.BACK, "shield") && !d.broken(RobotDesign.BACK) && p.age % 400 == 0) {
                 p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 4f));
                 w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.4f, 1.8f);
             }
             // jetpack: falling slows to a glide unless you sneak
-            if (d.has(RobotDesign.BACK, "jetpack") && !d.broken(RobotDesign.BACK) && !p.isOnGround() && !p.getAbilities().flying
+            if (!jam && d.has(RobotDesign.BACK, "jetpack") && !d.broken(RobotDesign.BACK) && !p.isOnGround() && !p.getAbilities().flying
                 && p.getVelocity().y < -0.3 && !p.isSneaking() && !p.isFallFlying()) {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 10, 0, false, false, false));
                 w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 0.8, p.getZ(), 2, 0.15, 0.05, 0.15, 0.01);

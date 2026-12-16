@@ -69,7 +69,41 @@ public final class RobotNet {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** S2C: a hack has started on this bot: the arrow sequence (0 up, 1 left, 2 down, 3 right) and the time allowed. */
+    public record HackPayload(int botId, int[] seq, int ticks) implements CustomPayload {
+        public static final Id<HackPayload> ID = new Id<>(ChaosSuper.id("hack"));
+        public static final PacketCodec<RegistryByteBuf, HackPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.botId()); b.writeVarInt(p.seq().length); for (int v : p.seq()) b.writeByte(v); b.writeVarInt(p.ticks()); },
+            b -> {
+                int id = b.readVarInt();
+                int n = Math.min(16, b.readVarInt());
+                int[] seq = new int[n];
+                for (int i = 0; i < n; i++) seq[i] = b.readByte();
+                return new HackPayload(id, seq, b.readVarInt());
+            });
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** S2C: how the hack ended (1 success, 0 failed, -1 called off). */
+    public record HackResultPayload(int result) implements CustomPayload {
+        public static final Id<HackResultPayload> ID = new Id<>(ChaosSuper.id("hack_result"));
+        public static final PacketCodec<RegistryByteBuf, HackResultPayload> CODEC = PacketCodec.of(
+            (p, b) -> b.writeVarInt(p.result() + 1), b -> new HackResultPayload(b.readVarInt() - 1));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** C2S: one arrow of the hack sequence. */
+    public record HackInputPayload(int dir) implements CustomPayload {
+        public static final Id<HackInputPayload> ID = new Id<>(ChaosSuper.id("hack_input"));
+        public static final PacketCodec<RegistryByteBuf, HackInputPayload> CODEC = PacketCodec.of(
+            (p, b) -> b.writeVarInt(p.dir()), b -> new HackInputPayload(b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     public static void init() {
+        PayloadTypeRegistry.playS2C().register(HackPayload.ID, HackPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(HackResultPayload.ID, HackResultPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(HackInputPayload.ID, HackInputPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SignalPayload.ID, SignalPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(MachineKeyPayload.ID, MachineKeyPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(PilotInputPayload.ID, PilotInputPayload.CODEC);
@@ -77,6 +111,8 @@ public final class RobotNet {
         PayloadTypeRegistry.playS2C().register(PilotStatePayload.ID, PilotStatePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MachinePayload.ID, MachinePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(MachineKeyPayload.ID, (msg, ctx) -> MachineForm.key(ctx.player(), msg.sneaking(), msg.target()));
+        Emp.init();
+        Hijack.init();
         MachineForm.init();
         Pilot.init();
     }

@@ -507,6 +507,72 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
 
     // ------------------------------------------------------------------ remote piloting
 
+    // ------------------------------------------------------------------ EMP and hijacking
+
+    /** Knocked out (by an EMP, or frozen while it's being hacked): no thinking, no moving. */
+    private int stunTicks;
+
+    public boolean isStunned() {
+        return stunTicks > 0;
+    }
+
+    /** An EMP hit: out cold for a while, and whoever was piloting it is cut off. */
+    public void emp(int ticks) {
+        stunTicks = Math.max(stunTicks, ticks);
+        if (pilot != null && getWorld() instanceof ServerWorld w) {
+            ServerPlayerEntity p = w.getServer().getPlayerManager().getPlayer(pilot);
+            if (p != null) Pilot.end(p, "message.chaossuper.pilot.emp");
+            setPilot(null);
+        }
+        setTarget(null);
+        getNavigation().stop();
+        if (dataTracker.get(FLYING)) {
+            dataTracker.set(FLYING, false);
+            setNoGravity(false);
+        }
+    }
+
+    /** Frozen in place for a hack (short; ends early when the hack does). */
+    public void freeze(int ticks) {
+        stunTicks = Math.max(stunTicks, ticks);
+        setTarget(null);
+        getNavigation().stop();
+    }
+
+    public void unfreeze() {
+        stunTicks = 0;
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || stunTicks > 0;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (stunTicks > 0 && getWorld() instanceof ServerWorld w) {
+            stunTicks--;
+            if (age % 4 == 0) w.spawnParticles(net.minecraft.particle.ParticleTypes.ELECTRIC_SPARK, getX(), getBodyY(0.4 + random.nextDouble() * 0.5), getZ(),
+                2, 0.25, 0.2, 0.25, 0.15);
+        }
+    }
+
+    /** Taken over by a hacker: now theirs, following them, with no memory of old orders. */
+    public void hijack(ServerPlayerEntity by) {
+        if (pilot != null && getWorld() instanceof ServerWorld w) {
+            ServerPlayerEntity p = w.getServer().getPlayerManager().getPlayer(pilot);
+            if (p != null) Pilot.end(p, "message.chaossuper.pilot.hijacked");
+            setPilot(null);
+        }
+        setOwner(by.getUuid());
+        setSquad(1);
+        setOrder(FOLLOW);
+        setTarget(null);
+        setAttacker(null);
+        stunTicks = 0;
+    }
+
     public boolean isPiloted() {
         return pilot != null;
     }

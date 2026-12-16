@@ -678,3 +678,25 @@ for y in range(16):
         if x in (0, 15) or y in (0, 15):
             _px(bottom, x, y, DC_L)
 bottom.save(f"{BLOCK}/data_core_bottom.png")
+
+
+# EMP Grenade: a dark steel sphere with a glowing blue band and a pin
+img = Image.new("RGBA", (16, 16))
+pp = img.load()
+for y in range(16):
+    for x in range(16):
+        d = math.hypot(x - 7.5, y - 8.5)
+        if d < 5.6:
+            shade = 0.55 + 0.45 * max(0.0, 1 - math.hypot(x - 5.5, y - 6.5) / 6.5)
+            pp[x, y] = (int(52 * shade), int(58 * shade), int(72 * shade), 255)
+            if abs(y - 8.5) < 1.1:
+                pp[x, y] = (70, 200, 255, 255) if (x + y) % 3 else (190, 245, 255, 255)
+        elif d < 6.3:
+            pp[x, y] = (20, 22, 30, 255)
+for (x, y) in [(7, 2), (8, 2), (7, 1), (8, 1)]:
+    pp[x, y] = (110, 116, 130, 255)
+pp[10, 1] = (150, 156, 170, 255)
+pp[11, 1] = (150, 156, 170, 255)
+pp[11, 2] = (150, 156, 170, 255)
+pp[5, 6] = (230, 240, 255, 255)
+img.save(f"{ITEM}/emp_grenade.png")

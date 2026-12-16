@@ -536,6 +536,19 @@ Becoming a machine is permanent: once you've uploaded, only an operator's `/chao
 
 Settings: `robots.machineForm`, `robots.dataCoreRange` (96) and `robots.projectionMinutes` (49).
 
+### Hijacking and EMPs
+
+- **Hijack**: only a machine (in a body or projected) can do it. Look at someone else's bot within 8 blocks and press
+  **G**. The bot freezes and a sequence of arrows appears: type it with your movement keys before the timer runs out.
+  Armoured cores and hoods make the sequence longer; a broken head or a stunned bot makes it shorter. Succeed and the
+  bot is yours (following you, squad 1). Slip up and you take a shock and the bot turns on you. Its owner is warned
+  either way, and loses any pilot link when it's taken.
+- **EMP Grenade** (copper ingots in the corners, iron ingots on the sides, a redstone block in the middle; makes 4):
+  throw it.
+  Within 7 blocks, Comet bots are knocked out for 10 seconds and their pilots cut off. Robot bodies stagger and their
+  blaster, jetpack and shield are jammed for 10 seconds. Projections flicker. Badniks, Eggman drones, golems and the
+  Chrome Comet take heavy damage. People who aren't machines aren't affected.
+
 ### Pilot a bot remotely
 
 **Sneak-use the Bot Remote at one of your bots** to take the controls without leaving your body. You see through the
