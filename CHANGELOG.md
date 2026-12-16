@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.24] - 2026-12-16
+
+### Added
+- **Peel out dash**: a Chaos menu toggle that turns your spin dash into a peel out. You lean forward with your arms
+  swept back and your legs whirling in a figure-8 that speeds up as you rev. It plays the same way, only the animation
+  changes, and other players see it too.
+- **Slope physics**: running downhill speeds you up (past your normal top speed) and uphill slows you down. Coasting
+  downhill keeps picking up speed. This works for every kind of running with momentum.
+
 ## [1.9.23] - 2026-12-16
 
 ### Changed

@@ -47,6 +47,8 @@ public class ChaosSuperClient implements ClientModInitializer {
             else ClientState.SKIDDING.remove(p.entityId());
             if ((p.flags() & dev.chaossuper.sonic.Skid.SKYDIVING) != 0) ClientState.SKYDIVING.add(p.entityId());
             else ClientState.SKYDIVING.remove(p.entityId());
+            if ((p.flags() & dev.chaossuper.sonic.Skid.PEEL_OUT) != 0) ClientState.PEEL_OUT.add(p.entityId());
+            else ClientState.PEEL_OUT.remove(p.entityId());
         });
         ClientTickEvents.END_CLIENT_TICK.register(SuperMovement::otherSkids);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackPayload.ID, (p, ctx) -> HackClient.onStart(p));

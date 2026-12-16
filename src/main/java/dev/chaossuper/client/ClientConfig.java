@@ -58,6 +58,8 @@ public final class ClientConfig {
         public boolean superThemes = true;
         /** Freefall becomes a skydive: face-down pose, steering, dive and arch. */
         public boolean skydiving = true;
+        /** Show your spin dash as a peel out (figure-8 legs) instead of a ball. */
+        public boolean peelOut = false;
         public boolean othersThemes = true;
         /** Form name -> theme ("off" = silence; missing = the default theme). */
         public java.util.Map<String, String> formThemes = new java.util.HashMap<>();

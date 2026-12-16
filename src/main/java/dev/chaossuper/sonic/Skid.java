@@ -16,7 +16,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class Skid {
     private Skid() {}
 
-    public static final int SKIDDING = 1, SKYDIVING = 2;
+    /** Flags: skidding, skydiving, and (a setting, not a state) "my spin dash is a peel out". */
+    public static final int SKIDDING = 1, SKYDIVING = 2, PEEL_OUT = 4;
 
     /** C2S: what the sender's body is doing now (flags: 1 skidding, 2 skydiving). */
     public record SkidPayload(int flags) implements CustomPayload {

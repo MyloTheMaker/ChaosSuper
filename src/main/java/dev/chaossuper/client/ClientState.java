@@ -35,6 +35,13 @@ public final class ClientState {
     /** Other players who are skidding right now (the local player's own skid is in SuperMovement). */
     public static final java.util.Set<Integer> SKIDDING = new java.util.HashSet<>();
     public static final java.util.Set<Integer> SKYDIVING = new java.util.HashSet<>();
+    public static final java.util.Set<Integer> PEEL_OUT = new java.util.HashSet<>();
+
+    /** Whether this player's spin dash is shown as a peel out. */
+    public static boolean peelOut(net.minecraft.entity.Entity e) {
+        var mc = net.minecraft.client.MinecraftClient.getInstance();
+        return e == mc.player ? ClientConfig.v.peelOut : PEEL_OUT.contains(e.getId());
+    }
 
     public static boolean skydiving(net.minecraft.entity.Entity e) {
         var mc = net.minecraft.client.MinecraftClient.getInstance();

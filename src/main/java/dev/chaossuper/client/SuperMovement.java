@@ -204,6 +204,10 @@ public final class SuperMovement {
         boolean running = fwd > 0.1 && !in.sneaking;
         double sp = mom.length();
         boolean skidding = false;
+        // slopes: downhill lets you go faster than your top speed, uphill holds you back
+        double slope = ground && sp > 0.15 ? slope(p, mom.normalize()) : 0;
+        if (slope < 0) max *= 1 + 0.6 * Math.min(1, -slope);
+        else if (slope > 0) max *= 1 - 0.4 * Math.min(1, slope);
 
         if (running) {
             Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side * sideWeight));
@@ -241,6 +245,11 @@ public final class SuperMovement {
             mom = mom.multiply(0.99); // in the air your momentum carries
         }
 
+        // gravity along the slope: speeds you up going down (even coasting), drags you going up
+        if (slope != 0 && mom.lengthSquared() > 1e-4) {
+            double g = MathHelper.clamp(-slope * 0.05, -0.05, 0.05);
+            mom = mom.multiply(Math.max(0, mom.length() + g) / mom.length());
+        }
         runSpeed = mom.length();
         carrying = running || runSpeed > 0.12;
         if (carrying) p.setVelocity(mom.x, v.y, mom.z);
@@ -296,7 +305,8 @@ public final class SuperMovement {
         if (skidThisTick) skidHold = 4;
         else if (skidHold > 0) skidHold--;
         skidThisTick = false;
-        int flags = (skidHold > 0 ? dev.chaossuper.sonic.Skid.SKIDDING : 0) | (skydiveNow ? dev.chaossuper.sonic.Skid.SKYDIVING : 0);
+        int flags = (skidHold > 0 ? dev.chaossuper.sonic.Skid.SKIDDING : 0) | (skydiveNow ? dev.chaossuper.sonic.Skid.SKYDIVING : 0)
+            | (ClientConfig.v.peelOut ? dev.chaossuper.sonic.Skid.PEEL_OUT : 0);
         if (flags != shownFlags && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.chaossuper.sonic.Skid.SkidPayload.ID)) {
             net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.chaossuper.sonic.Skid.SkidPayload(flags));
         }
@@ -309,6 +319,20 @@ public final class SuperMovement {
         for (int id : ClientState.SKIDDING) {
             if (mc.world.getEntityById(id) instanceof net.minecraft.entity.player.PlayerEntity o && o != mc.player && o.isOnGround()) skidEffects(o);
         }
+    }
+
+    /** The ground's slope along dir (rise over run; negative = downhill), from the ground height here and 1.5 blocks on. */
+    private static double slope(ClientPlayerEntity p, Vec3d dir) {
+        double here = groundY(p, p.getX(), p.getZ()), ahead = groundY(p, p.getX() + dir.x * 1.5, p.getZ() + dir.z * 1.5);
+        if (Double.isNaN(here) || Double.isNaN(ahead)) return 0; // a ledge: not a slope
+        return MathHelper.clamp((ahead - here) / 1.5, -1, 1);
+    }
+
+    private static double groundY(ClientPlayerEntity p, double x, double z) {
+        Vec3d from = new Vec3d(x, p.getY() + 1.6, z), to = new Vec3d(x, p.getY() - 2.6, z);
+        var hit = p.getWorld().raycast(new net.minecraft.world.RaycastContext(from, to, net.minecraft.world.RaycastContext.ShapeType.COLLIDER,
+            net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
+        return hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? Double.NaN : hit.getPos().y;
     }
 
     private static double speedFactor(ClientPlayerEntity p) {

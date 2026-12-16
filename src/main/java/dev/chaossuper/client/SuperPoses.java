@@ -67,7 +67,9 @@ public final class SuperPoses {
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
         float delta = age - (float) Math.floor(age);
-        if (a != null && a.action() != Net.ACTION_TRANSFORM) {
+        if (a != null && (a.action() == Net.ACTION_SPIN_CHARGE || a.action() == Net.ACTION_SPIN_DASH) && ClientState.peelOut(e)) {
+            peelOut(m, age, a.action() == Net.ACTION_SPIN_CHARGE);
+        } else if (a != null && a.action() != Net.ACTION_TRANSFORM) {
             action(m, a.action(), a.progress(delta), age);
         } else if (f != null && f.transforming()) {
             transform(m, f.progress(delta), age);
@@ -101,6 +103,20 @@ public final class SuperPoses {
         set(m.leftArm, -0.75f, -0.3f, -0.95f - wob, 1f);
         set(m.body, 0f, 0f, 0f, 1f);
         // eyes stay on where you're going while the body leans back
+        m.head.pitch -= 0.3f;
+    }
+
+    /**
+     * The peel out (Sonic CD's Super Peel Out): leaning forward with arms swept back, legs whirling in a blurred
+     * figure-8 that gets faster while revving.
+     */
+    private static void peelOut(BipedEntityModel<?> m, float age, boolean charging) {
+        float w = age * (charging ? 2.6f : 2.0f);
+        set(m.rightLeg, MathHelper.sin(w) * 1.35f, 0f, MathHelper.cos(w * 2) * 0.12f, 1f);
+        set(m.leftLeg, MathHelper.sin(w + MathHelper.PI) * 1.35f, 0f, -MathHelper.cos(w * 2) * 0.12f, 1f);
+        set(m.rightArm, 0.9f, 0f, 0.25f, 1f);
+        set(m.leftArm, 0.9f, 0f, -0.25f, 1f);
+        set(m.body, 0f, 0f, 0f, 1f);
         m.head.pitch -= 0.3f;
     }
 
@@ -540,6 +556,11 @@ public final class SuperPoses {
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
         float height = e.getHeight() * 0.5f;
+        if (a != null && (a.action() == Net.ACTION_SPIN_CHARGE || a.action() == Net.ACTION_SPIN_DASH) && ClientState.peelOut(e)) {
+            // the peel out: leaning hard into the run, pivoting at the feet
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(a.action() == Net.ACTION_SPIN_CHARGE ? -24f : -16f));
+            return;
+        }
         if (a != null && (a.action() == Net.ACTION_SPIN_CHARGE || a.action() == Net.ACTION_SPIN_DASH)) {
             // a fast spin around the waist, lower to the ground while revving
             float t = (ClientState.ticks - a.start()) + tickDelta;
