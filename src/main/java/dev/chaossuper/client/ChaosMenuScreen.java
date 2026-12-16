@@ -83,8 +83,10 @@ public class ChaosMenuScreen extends Screen {
                 toggle(1, y + 48, "Momentum for all", "Ordinary running has momentum too: you skid to a stop and turn wide at speed.",
                     () -> c.everyoneMomentum, b -> c.everyoneMomentum = b);
                 addDrawableChild(new FloatSlider(col(0), y + 48, 150, "Turn response", 0.04f, 0.4f, c.flightResponsiveness, v -> c.flightResponsiveness = v));
+                addDrawableChild(ButtonWidget.builder(Text.literal("Super themes..."), b -> client.setScreen(new ThemesScreen(this)))
+                    .dimensions(col(1), y + 72, 150, 20).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Edit keybinds..."), b -> client.setScreen(new KeybindsScreen(this, client.options)))
-                    .dimensions(col(1), y + 48, 150, 20).build());
+                    .dimensions(col(0), y + 72, 150, 20).build());
             }
             case 3 -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Control: " + modeName(c.chaosControlMode)), b -> {

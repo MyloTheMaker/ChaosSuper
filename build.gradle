@@ -123,6 +123,7 @@ def SOUND_SLOTS = [
 tasks.register('bundledSounds') {
     def src = file('bundled_sounds')
     inputs.dir(src).optional(true)
+    inputs.dir(file('bundled_themes')).optional(true)
     outputs.dir bundledSoundsDir
     doLast {
         def root = new File(bundledSoundsDir.get().asFile, 'assets/chaossuper')
@@ -148,6 +149,31 @@ tasks.register('bundledSounds') {
                 json[slot] = [sounds: [[name: fallback, type: 'event']]]
             }
         }
+        // Super themes: bundled_themes/<name>.ogg|wav|mp3 -> music anyone can pick for a form (streamed, not loaded whole)
+        def themeSrc = file('bundled_themes')
+        def themes = []
+        if (themeSrc.isDirectory()) {
+            def themeDir = new File(root, 'sounds/themes')
+            themeDir.mkdirs()
+            themeSrc.listFiles().findAll { f -> ['ogg', 'wav', 'mp3'].any { f.name.toLowerCase().endsWith('.' + it) } }.sort { it.name }.each { f ->
+                def name = f.name.substring(0, f.name.lastIndexOf('.')).toLowerCase().replaceAll('[^a-z0-9_]', '_').replaceAll('_+', '_')
+                if (name.isEmpty() || themes.contains(name)) return
+                def out = new File(themeDir, "${name}.ogg")
+                if (f.name.toLowerCase().endsWith('.ogg')) {
+                    java.nio.file.Files.copy(f.toPath(), out.toPath())
+                } else {
+                    def proc = ['ffmpeg', '-y', '-loglevel', 'error', '-i', f.absolutePath, '-c:a', 'libvorbis', '-q:a', '4', out.absolutePath].execute()
+                    proc.waitForProcessOutput(System.out, System.err)
+                    if (proc.exitValue() != 0) { logger.warn("bundledSounds: couldn't convert theme ${f.name}"); return }
+                }
+                json["theme.${name}"] = [sounds: [[name: "chaossuper:themes/${name}", stream: true]]]
+                themes << name
+            }
+        }
+        // a theme named "default" goes first: it's what plays when a player hasn't picked one
+        if (themes.remove('default')) themes.add(0, 'default')
+        new File(root, 'themes.txt').text = themes.join('\n')
+        logger.lifecycle("bundledSounds: ${themes.size()} theme(s) ${themes}")
         new File(root, 'sounds.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
         new File(root, 'bundled_sounds.txt').text = filled.join('\n')
         logger.lifecycle("bundledSounds: ${filled.size()} of ${SOUND_SLOTS.size()} slot(s) filled ${filled}")

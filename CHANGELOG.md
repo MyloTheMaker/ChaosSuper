@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.20] - 2026-12-16
+
+### Added
+- **Super themes.** Music in the repo's `bundled_themes/` folder is packed into the mod. Pick a theme for each form,
+  or Off, in **Chaos menu → Super themes...**.
+  - Your theme plays while you're transformed, and players near you hear it coming from you.
+  - A theme named `default` plays for anyone who hasn't picked one.
+  - Toggles: themes on/off, and whether you hear other players' themes.
+  - Themes use the Jukebox/Note Blocks volume slider.
+
 ## [1.9.19] - 2026-12-15
 
 ### Fixed

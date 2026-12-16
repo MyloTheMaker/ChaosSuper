@@ -54,6 +54,11 @@ public final class ClientConfig {
         public boolean dynamicRunning = true;
         /** Sonic-style momentum (skids, wide turns) for ordinary running too, not just Super and Speedy. */
         public boolean everyoneMomentum = true;
+        /** Super themes play at all; and whether you hear other players' themes. */
+        public boolean superThemes = true;
+        public boolean othersThemes = true;
+        /** Form name -> theme ("off" = silence; missing = the default theme). */
+        public java.util.Map<String, String> formThemes = new java.util.HashMap<>();
         public boolean waterRunning = true;
         /** Your own cap on the server's speeds (0.2 - 1.0). */
         public float speedScale = 1.0f;
