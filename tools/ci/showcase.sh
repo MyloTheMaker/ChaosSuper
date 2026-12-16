@@ -105,6 +105,9 @@ xdotool search --name "Minecraft" windowactivate --sync 2>/dev/null
 xdotool keydown ctrl keydown w; sleep 0.8; shot 20_speedy_run 0.4
 xdotool keydown space; shot 21_speedy_spin_jump 0.35; xdotool keyup space; sleep 0.4
 xdotool keyup w keyup ctrl; sleep 0.5
+# 1.9.17: momentum: build up speed, let go, and skid to a stop (positions logged to measure the slide)
+xdotool keydown ctrl keydown w; sleep 1.6; xdotool keyup w keyup ctrl; say "data get entity Tester Pos"
+shot 21b_skid 0.25; sleep 1.5; say "data get entity Tester Pos"; shot 21c_skid_stopped 0.2
 say "effect clear Tester"; say "tp Tester 0.5 100 -12.5 0 10"; sleep 1
 # a snowy slope and the snowboard
 say "fill -8 99 20 8 99 90 minecraft:snow_block"; say "fill -8 100 20 8 115 90 air"

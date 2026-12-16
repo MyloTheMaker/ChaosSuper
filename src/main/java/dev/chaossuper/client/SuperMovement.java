@@ -36,6 +36,8 @@ public final class SuperMovement {
     public static boolean boosting;
 
     public static void reset() {
+        mom = Vec3d.ZERO;
+        carrying = false;
         flyVel = Vec3d.ZERO;
         runSpeed = 0;
         lockTicks = 0;
@@ -115,26 +117,89 @@ public final class SuperMovement {
         return new Vec3d(-MathHelper.sin(yaw), 0, MathHelper.cos(yaw));
     }
 
-    /** Sonic running at strength k (1 = full Super). */
+    /** The horizontal momentum the run is carrying (blocks per tick), kept apart from vanilla's ground friction. */
+    private static Vec3d mom = Vec3d.ZERO;
+    private static boolean carrying;
+    private static int skidFx, lastRunAge = -10;
+
+    /** Speed above which you can't stop dead or turn on the spot: you skid. */
+    private static final double SKID_SPEED = 0.45;
+
+    /**
+     * Sonic running at strength k (1 = full Super), with momentum: speed builds up, carries through jumps and
+     * slopes, and doesn't vanish when you let go. Let go and you slide to a stop (sneak to brake harder); the faster
+     * you go, the wider you have to turn; reverse hard at speed and you plant your feet and skid before turning round.
+     */
     private static void run(MinecraftClient mc, ClientPlayerEntity p, Input in, double k) {
         var ms = ClientState.move;
         ClientConfig.Values cfg = ClientConfig.v;
         float fwd = in.movementForward, side = in.movementSideways;
         Vec3d v = p.getVelocity();
-        double horiz = Math.sqrt(v.x * v.x + v.z * v.z);
-        double max = Math.min(ms.cap(), ms.runSpeed() * k * (mc.options.sprintKey.isPressed() ? 1.0 : 0.7));
-        boolean running = fwd > 0.1 && !in.sneaking;
-        if (running) runSpeed = Math.min(max, Math.max(runSpeed, horiz * 0.9) + ms.runAccel() * k);
-        else runSpeed = Math.max(0, runSpeed - (p.isOnGround() ? 0.2 : 0.02));
-        if (p.horizontalCollision) runSpeed *= 0.35;
-        if (runSpeed > 0.22 && running) {
-            Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side * 0.6));
-            if (dir.lengthSquared() > 1e-4) dir = dir.normalize();
-            Vec3d want = dir.multiply(runSpeed);
-            Vec3d cur = new Vec3d(v.x, 0, v.z);
-            Vec3d hv = p.isOnGround() ? want : cur.add(want.subtract(cur).multiply(0.12));
-            p.setVelocity(hv.x, v.y, hv.z);
+        Vec3d real = new Vec3d(v.x, 0, v.z);
+        boolean ground = p.isOnGround();
+        double fr = ground ? slipperiness(p) * 0.91 : 0.91;
+        // only carry momentum from one tick of running to the next (not across flight, dashes or leaving Super)
+        if (p.age != lastRunAge + 1) carrying = false;
+        lastRunAge = p.age;
+        if (!carrying) {
+            mom = real;
+        } else if (real.length() > mom.length() * fr + 0.15) {
+            // something pushed you faster (a spring, a dash panel, a hit): ride it
+            mom = real.multiply(1 / fr);
         }
+        if (p.horizontalCollision) mom = mom.multiply(0.35);
+        if (p.isTouchingWater() && !ms.waterRun()) mom = mom.multiply(0.8);
+
+        double max = Math.min(ms.cap(), ms.runSpeed() * k * (mc.options.sprintKey.isPressed() ? 1.0 : 0.7));
+        double accel = ms.runAccel() * k;
+        boolean running = fwd > 0.1 && !in.sneaking;
+        double sp = mom.length();
+        boolean skidding = false;
+
+        if (running) {
+            Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side * 0.6));
+            dir = dir.lengthSquared() > 1e-4 ? dir.normalize() : forward(p);
+            if (sp < 0.22) {
+                // getting going: straight to where you're heading
+                mom = dir.multiply(Math.min(max, Math.max(sp, real.length()) + accel));
+            } else {
+                double ang = Math.toDegrees(Math.acos(MathHelper.clamp(mom.normalize().dotProduct(dir), -1, 1)));
+                double top = Math.max(0.5, max);
+                // grip: sharp at low speed, wide at top speed (and much less in the air)
+                double grip = MathHelper.lerp(MathHelper.clamp(sp / top, 0, 1), 28.0, 6.0) * (ground ? 1 : 0.35);
+                if (ground && sp > SKID_SPEED && ang > 110) {
+                    // reversing at speed: dig in and skid, then turn round once you've slowed
+                    double ns = Math.max(0, sp - 0.07 - 0.04 * k);
+                    mom = ns < SKID_SPEED * 0.6 ? dir.multiply(ns) : mom.normalize().multiply(ns);
+                    skidding = true;
+                } else {
+                    double turn = Math.min(ang, grip);
+                    Vec3d h = rotateToward(mom.normalize(), dir, Math.toRadians(turn));
+                    double ns = ground ? Math.min(max, sp + accel) : sp;
+                    // cornering harder than you can grip bleeds speed (a drift)
+                    if (ground && ang > grip * 1.5 && sp > SKID_SPEED) {
+                        ns = Math.max(0.22, ns - 0.03 * (ang / 90.0));
+                        skidding = true;
+                    }
+                    if (ns > max) ns = Math.max(max, ns - 0.04); // over the cap (after a boost): ease back down
+                    mom = h.multiply(ns);
+                }
+            }
+        } else if (ground) {
+            // let go: you don't stop dead, you slide (sneak brakes harder)
+            double decel = in.sneaking ? 0.09 : 0.045;
+            double ns = Math.max(0, sp - decel);
+            mom = sp > 1e-4 ? mom.multiply(ns / sp) : Vec3d.ZERO;
+            skidding = sp > SKID_SPEED;
+        } else {
+            mom = mom.multiply(0.99); // in the air your momentum carries
+        }
+
+        runSpeed = mom.length();
+        carrying = running || runSpeed > 0.2;
+        if (carrying) p.setVelocity(mom.x, v.y, mom.z);
+        else mom = Vec3d.ZERO;
+        if (skidding && ground) skidEffects(p);
         if (ms.waterRun() && cfg.waterRunning && runSpeed >= ms.waterRunMin() * k && running) {
             BlockPos below = BlockPos.ofFloored(p.getX(), p.getY() - 0.1, p.getZ());
             boolean waterBelow = p.getWorld().getFluidState(below).isIn(FluidTags.WATER);
@@ -146,6 +211,39 @@ public final class SuperMovement {
                 p.fallDistance = 0;
                 if (p.age % 2 == 0) p.getWorld().addParticle(ParticleTypes.SPLASH, p.getX(), p.getY(), p.getZ(), 0, 0.1, 0);
             }
+        }
+    }
+
+    private static double slipperiness(ClientPlayerEntity p) {
+        BlockPos below = BlockPos.ofFloored(p.getX(), p.getY() - 0.5000001, p.getZ());
+        return p.getWorld().getBlockState(below).getBlock().getSlipperiness();
+    }
+
+    /** Turns unit vector a toward unit vector b by at most maxRad (horizontal). */
+    private static Vec3d rotateToward(Vec3d a, Vec3d b, double maxRad) {
+        double ta = Math.atan2(a.z, a.x), tb = Math.atan2(b.z, b.x);
+        double d = MathHelper.wrapDegrees(Math.toDegrees(tb - ta));
+        double step = Math.max(-Math.toDegrees(maxRad), Math.min(Math.toDegrees(maxRad), d));
+        double t = ta + Math.toRadians(step);
+        return new Vec3d(Math.cos(t), 0, Math.sin(t));
+    }
+
+    /** Dust kicked up from the ground under your feet, and the scrape of it. */
+    private static void skidEffects(ClientPlayerEntity p) {
+        var w = p.getWorld();
+        BlockPos below = BlockPos.ofFloored(p.getX(), p.getY() - 0.2, p.getZ());
+        var state = w.getBlockState(below);
+        if (!state.isAir()) {
+            var dust = new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, state);
+            for (int i = 0; i < 3; i++) {
+                w.addParticle(dust, p.getX() + (p.getRandom().nextDouble() - 0.5) * 0.6, p.getY() + 0.05,
+                    p.getZ() + (p.getRandom().nextDouble() - 0.5) * 0.6, 0, 0.15, 0);
+            }
+        }
+        if (p.age % 2 == 0) w.addParticle(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), 0, 0.02, 0);
+        if (++skidFx % 4 == 0 && !state.isAir()) {
+            w.playSound(p, p.getX(), p.getY(), p.getZ(), state.getSoundGroup().getStepSound(), net.minecraft.sound.SoundCategory.PLAYERS,
+                0.5f, 1.6f);
         }
     }
 

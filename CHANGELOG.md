@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.17] - 2026-12-15
+
+### Changed
+- **Momentum overhaul** (Super running, and Speedy's run):
+  - **Letting go:** your speed carries on and you skid to a stop, kicking up dust from the ground. Sneak to brake
+    harder.
+  - **Turning:** the faster you go, the wider you turn. Cornering harder than you can grip turns into a drift that
+    bleeds speed.
+  - **Reversing at speed:** you dig in and skid before you can turn around.
+  - **Jumps and boosts:** jumps carry your speed, and springs, dash panels and hits add to it instead of being
+    overwritten. Ice makes it slipperier.
+
 ## [1.9.16] - 2026-12-15
 
 ### Added

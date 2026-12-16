@@ -146,7 +146,9 @@ Every copy gets its own identity, and the **whole server is told in chat**:
 
 **While transformed:**
 - **Flight**, Sonic-style: you fly where you look, build up speed and glide to a stop. **Sprint to boost.**
-- **Running**: speed builds the longer you run, carries through jumps, and lets you run across water.
+- **Running**: speed builds the longer you run, carries through jumps, and lets you run across water. It has real
+  momentum: let go and you skid to a stop (sneak to brake harder), turns get wider the faster you go, and reversing at
+  speed digs in and skids first.
 - **Damage**: none by default (the void and /kill still work). No fall damage, fire, drowning, hunger or bad effects.
 - **Huge damage**: dealt damage scales with power, plus faster attacks, faster mining, longer reach and ramming.
   Movement scales only up to 2× power, so Omega is still controllable.
