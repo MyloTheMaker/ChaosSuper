@@ -85,7 +85,8 @@ public class CustomPartFeature<T extends MobEntity & RobotBody> extends FeatureR
         for (int t = 0; t < part.textures().length; t++) {
             boolean glow = part.glow()[t];
             VertexConsumer vc = vcp.getBuffer(holo != 0 ? RenderLayer.getEntityTranslucent(part.textures()[t])
-                : glow ? RenderLayer.getEyes(part.textures()[t]) : RenderLayer.getEntityCutoutNoCull(part.textures()[t]));
+                : glow ? RenderLayer.getEyes(part.textures()[t])
+                : part.translucent()[t] ? RenderLayer.getEntityTranslucent(part.textures()[t]) : RenderLayer.getEntityCutoutNoCull(part.textures()[t]));
             int color = holo != 0 ? holo : 0xFF000000 | (glow ? glowRgb : rgb);
             for (ClientParts.Quad q : part.quads()) {
                 if (q.texture() != t) continue;

@@ -9,6 +9,8 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 - **Custom part textures map correctly** when the texture's size doesn't match the project resolution. The importer
   now reads each texture's own UV size, which Blockbench 4.9 and later save per texture. Box UV cubes that store only
   a UV offset are also laid out properly.
+- Semi-transparent pixels in a custom part's texture now blend, as in Blockbench, instead of being cut out.
+- Groups hidden in Blockbench (eye icon off) are left out, as hidden cubes already were.
 
 ## [1.9.14] - 2026-12-15
 

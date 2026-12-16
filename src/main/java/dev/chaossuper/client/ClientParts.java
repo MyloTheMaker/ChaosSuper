@@ -34,7 +34,8 @@ public final class ClientParts {
     public record Quad(float[] pos, float[] uv, float nx, float ny, float nz, int texture) {}
 
     /** A loaded part: quads plus one texture per Blockbench texture (some of them glow). */
-    public record Part(List<Quad> quads, Identifier[] textures, boolean[] glow) {}
+    /** translucent: the texture has semi-transparent pixels, so it's blended (as Blockbench shows it) rather than cut out. */
+    public record Part(List<Quad> quads, Identifier[] textures, boolean[] glow, boolean[] translucent) {}
 
     public static final Map<String, CustomParts.Info> INDEX = new HashMap<>();
     public static boolean canImport;
@@ -118,6 +119,7 @@ public final class ClientParts {
         // Blockbench 4.9+ gives each texture its own UV size ("UV size" in the texture's properties); older files
         // only have the project's resolution
         float[] texW = new float[n], texH = new float[n];
+        boolean[] translucent = new boolean[n];
         for (int i = 0; i < n; i++) {
             JsonObject t = texs.get(i).getAsJsonObject();
             String src = t.get("source").getAsString();
@@ -128,6 +130,7 @@ public final class ClientParts {
                     img.close();
                     throw new IllegalArgumentException("texture too big");
                 }
+                translucent[i] = hasPartialAlpha(img);
                 Identifier tid = ChaosSuper.id("robot_part/" + id.replace('/', '_') + "_" + i + "_" + Integer.toHexString(src.hashCode()));
                 MinecraftClient.getInstance().getTextureManager().registerTexture(tid, new NativeImageBackedTexture(img));
                 REGISTERED.add(tid);
@@ -152,7 +155,8 @@ public final class ClientParts {
         }
         // group transforms (the outliner), so rotated groups come out right
         Map<String, Matrix4f> groupOf = new HashMap<>();
-        if (m.has("outliner")) for (JsonElement g : m.getAsJsonArray("outliner")) walk(g, new Matrix4f(), groupOf);
+        java.util.Set<String> hidden = new java.util.HashSet<>();
+        if (m.has("outliner")) for (JsonElement g : m.getAsJsonArray("outliner")) walk(g, new Matrix4f(), groupOf, hidden, false);
         List<Quad> quads = new ArrayList<>();
         for (JsonElement ee : m.getAsJsonArray("elements")) {
             JsonObject e = ee.getAsJsonObject();
@@ -165,6 +169,7 @@ public final class ClientParts {
             float z0 = Math.min(f(from, 2), f(to, 2)) - inf, z1 = Math.max(f(from, 2), f(to, 2)) + inf;
             Matrix4f mat = new Matrix4f();
             String uuid = e.has("uuid") ? e.get("uuid").getAsString() : "";
+            if (hidden.contains(uuid)) continue;
             if (groupOf.containsKey(uuid)) mat.set(groupOf.get(uuid));
             mat.mul(rot(e.getAsJsonArray("origin"), e.getAsJsonArray("rotation")));
             JsonObject faces = e.getAsJsonObject("faces");
@@ -228,16 +233,28 @@ public final class ClientParts {
                 quads.add(new Quad(pos, tx, nrm.x, nrm.y, nrm.z, tex));
             }
         }
-        return new Part(quads, ids, glow);
+        return new Part(quads, ids, glow, translucent);
     }
 
-    private static void walk(JsonElement node, Matrix4f parent, Map<String, Matrix4f> out) {
+    private static boolean hasPartialAlpha(NativeImage img) {
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                int a = (img.getColor(x, y) >>> 24) & 0xFF;
+                if (a > 0 && a < 255) return true;
+            }
+        }
+        return false;
+    }
+
+    private static void walk(JsonElement node, Matrix4f parent, Map<String, Matrix4f> out, java.util.Set<String> hidden, boolean hide) {
         if (node.isJsonPrimitive()) {
             out.put(node.getAsString(), new Matrix4f(parent));
+            if (hide) hidden.add(node.getAsString());
             return;
         }
         JsonObject g = node.getAsJsonObject();
+        boolean h = hide || g.has("visibility") && !g.get("visibility").getAsBoolean();
         Matrix4f m = new Matrix4f(parent).mul(rot(g.getAsJsonArray("origin"), g.getAsJsonArray("rotation")));
-        if (g.has("children")) for (JsonElement c : g.getAsJsonArray("children")) walk(c, m, out);
+        if (g.has("children")) for (JsonElement c : g.getAsJsonArray("children")) walk(c, m, out, hidden, h);
     }
 }
