@@ -39,6 +39,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         // robot bodies and remote piloting
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));
+        net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerDimensionEffects(
+            dev.chaossuper.ChaosSuper.id("future"), new FutureEffects());
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.sonic.Themes.ThemePayload.ID, (p, ctx) -> ThemeClient.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(ThemeClient::tick);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> ThemeClient.sendPrefs());

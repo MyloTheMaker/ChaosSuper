@@ -564,6 +564,8 @@ public final class SuperPoses {
         if (!ClientConfig.v.poses) return;
         skidBody(e, matrices, tickDelta);
         skydiveBody(e, matrices);
+        // a skydive is its own pose: no flips or spins on top of it
+        if (ClientState.skydiving(e) && !e.isOnGround()) return;
         int wall = ClientState.wallRun(e);
         if (wall != 0) {
             // lean in toward the wall (pivot at the feet)

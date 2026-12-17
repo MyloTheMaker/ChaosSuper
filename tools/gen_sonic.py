@@ -695,3 +695,11 @@ L.update({
     "hud.chaossuper.hack.denied": "ACCESS DENIED",
     "message.chaossuper.machine.help": "Machine key (G) on one of your bots: hop into it; on someone else's: hack it. Sneak + G: eject (the body stays, you become a projection). If a body is destroyed you wake up at your Data Core.",
 })
+
+L.update({
+    "message.chaossuper.time.need_stones": "You need all seven Time Stones to travel through time",
+    "message.chaossuper.time.wrong_world": "Time travel only works in the overworld, the Past or the Future",
+    "message.chaossuper.time.arrived.past": "The Past: the land before anyone came",
+    "message.chaossuper.time.arrived.future": "The Future: long after everyone's gone",
+    "message.chaossuper.time.arrived.present": "Back in the Present",
+})

@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.chaossuper.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["LivingEntityDamageMixin"],
+  "mixins": ["LivingEntityDamageMixin", "BlockItemMixin", "ChunkGeneratorMixin", "StructureAccessorAccessor"],
   "injectors": { "defaultRequire": 1 }
 }

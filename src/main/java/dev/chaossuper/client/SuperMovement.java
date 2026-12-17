@@ -273,17 +273,19 @@ public final class SuperMovement {
 
     // ------------------------------------------------------------------ wall running and wall jumping (outside Super)
 
-    private static int wallSide, wallTicks, wallCooldown;
+    private static int wallSide, wallTicks, wallCooldown, wallJumpPulse;
     private static boolean jumpWas;
+    /** The wall you last jumped off: you can't jump off (or run on) the same wall again until you land. */
+    private static Vec3d lastWall;
 
     public static int wallSide() {
         return wallSide;
     }
 
     /** The wall within reach in a horizontal direction (its outward normal), or null. */
-    private static Vec3d wallNormal(ClientPlayerEntity p, Vec3d dir) {
+    private static Vec3d wallNormal(ClientPlayerEntity p, Vec3d dir, double reach) {
         Vec3d from = p.getPos().add(0, 0.9, 0);
-        var hit = p.getWorld().raycast(new net.minecraft.world.RaycastContext(from, from.add(dir.multiply(0.75)),
+        var hit = p.getWorld().raycast(new net.minecraft.world.RaycastContext(from, from.add(dir.multiply(reach)),
             net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
         if (hit.getType() != net.minecraft.util.hit.HitResult.Type.BLOCK) return null;
         var n = hit.getSide().getVector();
@@ -299,6 +301,8 @@ public final class SuperMovement {
         boolean jumpPressed = in.jumping && !jumpWas;
         jumpWas = in.jumping;
         if (wallCooldown > 0) wallCooldown--;
+        if (wallJumpPulse > 0) wallJumpPulse--;
+        if (p.isOnGround()) lastWall = null;
         var f = ClientState.form(p.getId());
         if (!ClientConfig.v.wallMoves || p.isOnGround() || p.getAbilities().flying || p.isFallFlying() || p.isTouchingWater()
             || p.isClimbing() || p.hasVehicle() || p.isSpectator() || f != null && f.active()) {
@@ -307,18 +311,30 @@ public final class SuperMovement {
             return false;
         }
         Vec3d right = left(p).multiply(-1);
-        Vec3d nl = wallNormal(p, left(p)), nr = wallNormal(p, right), nf = wallNormal(p, forward(p));
+        Vec3d nl = wallNormal(p, left(p), 0.75), nr = wallNormal(p, right, 0.75);
         Vec3d v = p.getVelocity();
-        // wall jump: off whatever wall is next to you (the one in front first)
-        Vec3d jumpOff = nf != null ? nf : wallSide < 0 ? nl : wallSide > 0 ? nr : nl != null ? nl : nr;
-        if (jumpPressed && jumpOff != null && wallCooldown == 0) {
+        // wall jump: only off a wall you're touching and pushing toward (or running on), on the way down (or at the
+        // top of a jump), and never the same wall twice before you land, so you can bounce between two walls but
+        // not climb one
+        Vec3d jumpOff = wallSide < 0 ? nl : wallSide > 0 ? nr : null;
+        if (jumpOff == null) {
+            Vec3d input = forward(p).multiply(in.movementForward).add(left(p).multiply(in.movementSideways));
+            for (Vec3d d : new Vec3d[]{forward(p), left(p), right, forward(p).multiply(-1)}) {
+                Vec3d n = wallNormal(p, d, 0.5);
+                if (n != null && input.dotProduct(n.multiply(-1)) > 0.3) { jumpOff = n; break; }
+            }
+        }
+        boolean sameWall = jumpOff != null && lastWall != null && jumpOff.dotProduct(lastWall) > 0.9;
+        if (jumpPressed && jumpOff != null && !sameWall && wallCooldown == 0 && (v.y < 0.2 || wallSide != 0)) {
             Vec3d along = new Vec3d(v.x, 0, v.z);
             along = along.subtract(jumpOff.multiply(along.dotProduct(jumpOff))).multiply(0.6);
             p.setVelocity(jumpOff.x * 0.55 + along.x, 0.62, jumpOff.z * 0.55 + along.z);
             p.fallDistance = 0;
+            lastWall = jumpOff;
             wallSide = 0;
             wallTicks = 0;
-            wallCooldown = 6;
+            wallCooldown = 10;
+            wallJumpPulse = 3;
             p.getWorld().playSound(p, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP,
                 net.minecraft.sound.SoundCategory.PLAYERS, 0.5f, 1.6f);
             return false;
@@ -327,8 +343,8 @@ public final class SuperMovement {
         Vec3d wall = wallSide < 0 ? nl : wallSide > 0 ? nr : null;
         double horiz = Math.sqrt(v.x * v.x + v.z * v.z);
         if (wallSide == 0 && wallCooldown == 0 && in.movementForward > 0.5 && horiz > 0.2 && v.y < 0.25) {
-            if (nl != null) { wallSide = -1; wall = nl; }
-            else if (nr != null) { wallSide = 1; wall = nr; }
+            if (nl != null && (lastWall == null || nl.dotProduct(lastWall) < 0.9)) { wallSide = -1; wall = nl; }
+            else if (nr != null && (lastWall == null || nr.dotProduct(lastWall) < 0.9)) { wallSide = 1; wall = nr; }
             wallTicks = 0;
         }
         if (wallSide == 0) return false;
@@ -362,12 +378,17 @@ public final class SuperMovement {
         // start once you're properly falling; carry on until you land
         if (!skydiveNow && (v.y > -0.6 || p.fallDistance < 4)) return false;
         float fwd = in.movementForward, side = in.movementSideways;
-        Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side));
-        if (dir.lengthSquared() > 1) dir = dir.normalize();
+        // steered with the mouse: look where you want to go. Look down to dive (fast, steep), look ahead to glide
+        // (slower fall, more distance); hold forward to fly toward where you're looking, back to arch and brake
+        double g = MathHelper.clamp((90 - p.getPitch()) / 90.0, 0, 1);
+        boolean push = fwd > 0.1, brake = fwd < -0.1;
+        double hMax = brake ? 0.1 : push ? 0.15 + 0.6 * g : 0.25 * g;
+        Vec3d target = forward(p).multiply(hMax).add(left(p).multiply(side * 0.2));
         Vec3d h = new Vec3d(v.x, 0, v.z);
-        h = h.add(dir.multiply(0.55).subtract(h).multiply(dir.lengthSquared() > 1e-4 ? 0.06 : 0.02));
-        double terminal = fwd > 0.1 ? -3.0 : fwd < -0.1 ? -1.3 : -2.0;
-        if (in.sneaking) terminal = -3.2;
+        h = h.add(target.subtract(h).multiply(0.07));
+        double terminal = brake ? -1.1 : -(1.25 + 1.95 * (1 - g));
+        if (in.sneaking) terminal = -3.4;
+        p.setSprinting(false); // sprinting in the air set off the flip animations
         double vy = v.y < terminal ? v.y + (terminal - v.y) * 0.15 : v.y;
         p.setVelocity(h.x, vy, h.z);
         return true;
@@ -386,7 +407,8 @@ public final class SuperMovement {
         skidThisTick = false;
         int flags = (skidHold > 0 ? dev.chaossuper.sonic.Skid.SKIDDING : 0) | (skydiveNow ? dev.chaossuper.sonic.Skid.SKYDIVING : 0)
             | (ClientConfig.v.peelOut ? dev.chaossuper.sonic.Skid.PEEL_OUT : 0)
-            | (wallSide < 0 ? dev.chaossuper.sonic.Skid.WALL_LEFT : wallSide > 0 ? dev.chaossuper.sonic.Skid.WALL_RIGHT : 0);
+            | (wallSide < 0 ? dev.chaossuper.sonic.Skid.WALL_LEFT : wallSide > 0 ? dev.chaossuper.sonic.Skid.WALL_RIGHT : 0)
+            | (wallJumpPulse > 0 ? dev.chaossuper.sonic.Skid.WALL_JUMP : 0);
         if (flags != shownFlags && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(dev.chaossuper.sonic.Skid.SkidPayload.ID)) {
             net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.chaossuper.sonic.Skid.SkidPayload(flags));
         }

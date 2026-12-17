@@ -45,6 +45,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.sonic.Themes.init();
         Net.init();
         dev.chaossuper.sonic.Skid.init();
+        dev.chaossuper.time.TimeTravel.init();
         SuperForms.init();
         dev.chaossuper.power.MasterCharge.init();
         dev.chaossuper.power.EmeraldPower.init();

@@ -3,6 +3,33 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.26] - 2026-12-16
+
+### Added
+- **Time travel with the Time Stones.** With all seven, the form wheel has **Time jump** buttons (Past, Present,
+  Future). You arrive at the same spot in another time.
+  - **The Past**: the same land as today (it grows from the overworld's seed) but with no structures at all, from
+    before anyone came.
+  - **The Future**: the same land, long dead. Trees are bare trunks, grass has gone to dirt, and plants have
+    withered under a dusty grey sky. Ruins (gutted buildings, tower skeletons, rubble) stand in about every other
+    chunk, on top of the usual villages and temples.
+  - **Your builds in the Future**: everything players build in the overworld turns up there too, weathered: missing
+    blocks, broken glass, cracked and mossy stone, rotted wool. New building shows up the next time those Future
+    chunks load.
+  - It works on servers: the dimensions are part of the mod's data, and the jump runs on the server.
+
+### Fixed
+- **Wall jumping:**
+  - You can't climb a single wall anymore. You can't jump off the same wall twice before landing, but bouncing
+    between two walls still works.
+  - It no longer fires by accident: you have to be touching the wall, pushing toward it, and falling or at the top
+    of a jump.
+  - It no longer causes fall damage: a wall jump resets your fall on the server.
+- **Skydiving:**
+  - It's steered with the mouse now. Look down to dive and look ahead to glide; forward flies toward where you look,
+    back arches to brake.
+  - Holding sprint no longer sets you spinning.
+
 ## [1.9.25] - 2026-12-16
 
 ### Added

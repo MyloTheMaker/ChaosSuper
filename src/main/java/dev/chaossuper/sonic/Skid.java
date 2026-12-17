@@ -17,7 +17,7 @@ public final class Skid {
     private Skid() {}
 
     /** Flags: skidding, skydiving, and (a setting, not a state) "my spin dash is a peel out". */
-    public static final int SKIDDING = 1, SKYDIVING = 2, PEEL_OUT = 4, WALL_LEFT = 8, WALL_RIGHT = 16;
+    public static final int SKIDDING = 1, SKYDIVING = 2, PEEL_OUT = 4, WALL_LEFT = 8, WALL_RIGHT = 16, WALL_JUMP = 32;
 
     /** C2S: what the sender's body is doing now (flags: 1 skidding, 2 skydiving). */
     public record SkidPayload(int flags) implements CustomPayload {
@@ -68,6 +68,8 @@ public final class Skid {
         ServerPlayNetworking.registerGlobalReceiver(SkidPayload.ID, (msg, ctx) -> {
             ServerPlayerEntity p = ctx.player();
             FLAGS.put(p.getUuid(), msg.flags());
+            // a wall jump starts the fall over (fall damage is worked out here, on the server)
+            if ((msg.flags() & (WALL_JUMP | WALL_LEFT | WALL_RIGHT)) != 0) p.fallDistance = 0;
             SkidStatePayload out = new SkidStatePayload(p.getId(), msg.flags());
             for (ServerPlayerEntity o : PlayerLookup.tracking(p)) {
                 if (o != p && ServerPlayNetworking.canSend(o, SkidStatePayload.ID)) ServerPlayNetworking.send(o, out);

@@ -89,6 +89,27 @@ public class FormWheelScreen extends Screen {
         return dx * dx + dy * dy < 30 * 30;
     }
 
+    /** Time travel (needs all seven Time Stones): jump to the same spot in another time. */
+    @Override
+    protected void init() {
+        super.init();
+        if (client == null || client.world == null) return;
+        var here = client.world.getRegistryKey();
+        if (!dev.chaossuper.time.TimeTravel.isTimeWorld(here)) return;
+        String[] names = {"Present", "Past", "Future"};
+        var keys = java.util.List.of(net.minecraft.world.World.OVERWORLD, dev.chaossuper.time.TimeTravel.PAST, dev.chaossuper.time.TimeTravel.FUTURE);
+        int x = width / 2 - 100;
+        for (int era = 0; era < 3; era++) {
+            if (keys.get(era) == here) continue;
+            int target = era;
+            addDrawableChild(net.minecraft.client.gui.widget.ButtonWidget.builder(Text.literal("Time jump: " + names[era]), b -> {
+                ClientPlayNetworking.send(new dev.chaossuper.time.TimeTravel.TimeJumpPayload(target));
+                close();
+            }).dimensions(x, height - 28, 98, 20).build());
+            x += 102;
+        }
+    }
+
     private void pick(Entry e, Entry second) {
         ClientPlayNetworking.send(new Net.ChooseFormPayload(e.form(), second == null ? SuperForms.NONE : second.form(), e.team()));
         close();
