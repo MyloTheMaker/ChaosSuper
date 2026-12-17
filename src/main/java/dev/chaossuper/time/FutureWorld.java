@@ -108,6 +108,13 @@ public final class FutureWorld {
     }
 
     /** Called when a player places a block (BlockItemMixin) or breaks one. */
+    /** Forgets what was built here (a time machine took it away): the Future keeps whatever it had. */
+    static void unlog(ServerWorld overworld, BlockPos pos) {
+        Builds b = Builds.of(overworld);
+        var m = b.chunks.get(net.minecraft.util.math.ChunkPos.toLong(pos.getX() >> 4, pos.getZ() >> 4));
+        if (m != null && m.remove(pos.asLong()) != null) b.markDirty();
+    }
+
     public static void logBuild(World w, BlockPos pos, BlockState state) {
         if (w instanceof ServerWorld sw && sw.getRegistryKey() == World.OVERWORLD) Builds.of(sw).put(pos.toImmutable(), state);
     }
@@ -388,6 +395,9 @@ public final class FutureWorld {
     /** Ages a copied block: some are gone, glass breaks, stone cracks and gets mossy, wool rots. Null = skip. */
     static BlockState weather(BlockState s, Random r) {
         if (s.isOf(dev.chaossuper.block.ModBlocks.TIME_CAPSULE)) return null; // capsules carry themselves forward
+        // time machines travel by themselves: no ghost copies left in the Future
+        if (s.isOf(dev.chaossuper.block.ModBlocks.CHAOS_PLATING) || s.isOf(dev.chaossuper.block.ModBlocks.CHAOS_PLATING_DOOR)
+            || s.isOf(dev.chaossuper.block.ModBlocks.TIME_CORE)) return null;
         // copper goes green all the way (waxed copper keeps its shine)
         if (net.minecraft.block.Oxidizable.getIncreasedOxidationBlock(s.getBlock()).isPresent()) {
             net.minecraft.block.Block o = s.getBlock();

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "chaossuper:block/chaos_plating_door_bottom",
+    "top": "chaossuper:block/chaos_plating_door_top"
+  }
+}

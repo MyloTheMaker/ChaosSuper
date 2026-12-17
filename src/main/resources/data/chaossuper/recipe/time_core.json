@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "STS",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "chaossuper:chaos_plating"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "T": {
+      "tag": "chaossuper:time_stones"
+    }
+  },
+  "result": {
+    "id": "chaossuper:time_core",
+    "count": 1
+  }
+}

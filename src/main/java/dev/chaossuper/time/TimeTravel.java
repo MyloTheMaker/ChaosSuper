@@ -234,5 +234,6 @@ public final class TimeTravel {
         ServerPlayNetworking.registerGlobalReceiver(TimeJumpPayload.ID, (msg, ctx) -> jump(ctx.player(), msg.era()));
         FutureWorld.init();
         TimeRipples.init();
+        TimeMachine.init();
     }
 }

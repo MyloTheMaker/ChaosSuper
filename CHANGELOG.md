@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.34]
+
+- **Time machines!** Build a closed box of any shape and size (up to about 32x32x32 inside) out of **Chaos Plating** and **Chaos Plating Doors**, with a **Time Core** anywhere inside.
+  - Right-click the core to pick a destination.
+  - Sneak + right-click, or give it a redstone pulse, to launch.
+  - After a two-second warp, the whole box lands at the same spot in the Past, Present or Future. Everything inside comes along: blocks, chests with their contents, mobs, items and players.
+  - It needs no Time Stones to fly, so it's also a way home for the stranded.
+- **New blocks:**
+  - **Chaos Plating:** 8 from iron ingots and a Chaos Shard.
+  - **Chaos Plating Door:** 3 from 6 plating. Opens by hand.
+  - **Time Core:** plating, clocks, Chaos Shards and a Time Stone.
+
 ## [1.9.33]
 
 - **JEI integration** (optional): a new "Aging (Time Capsule)" category shows what time does to every item, including the chance-based outcomes. Look up an item's uses or recipes, or click the Time Capsule.

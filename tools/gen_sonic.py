@@ -632,6 +632,48 @@ item_block("time_capsule")
 loot_self("time_capsule")
 shaped("time_capsule", ["ICI", "IBI", "III"], {"I": "minecraft:iron_ingot", "C": "minecraft:clock", "B": "minecraft:barrel"}, f"{NS}:time_capsule")
 PICK += ["time_capsule"]
+
+# the time machine
+model("chaos_plating", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/chaos_plating"}})
+bs("chaos_plating", {"": {"model": f"{NS}:block/chaos_plating"}})
+item_block("chaos_plating")
+loot_self("chaos_plating")
+model("time_core", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/time_core"}})
+bs("time_core", {"": {"model": f"{NS}:block/time_core"}})
+item_block("time_core")
+loot_self("time_core")
+for _h in ("bottom", "top"):
+    for _side in ("left", "right"):
+        for _open in ("", "_open"):
+            model(f"chaos_plating_door_{_h}_{_side}{_open}", {"parent": f"minecraft:block/door_{_h}_{_side}{_open}",
+                "textures": {"bottom": f"{NS}:block/chaos_plating_door_bottom", "top": f"{NS}:block/chaos_plating_door_top"}})
+_door = {}
+_rot = {"east": 0, "south": 90, "west": 180, "north": 270}
+for _f, _y in _rot.items():
+    for _half, _h in (("lower", "bottom"), ("upper", "top")):
+        for _hinge in ("left", "right"):
+            for _op in ("false", "true"):
+                if _op == "false":
+                    _m, _yy = f"chaos_plating_door_{_h}_{_hinge}", _y
+                elif _hinge == "left":
+                    _m, _yy = f"chaos_plating_door_{_h}_left_open", (_y + 90) % 360
+                else:
+                    _m, _yy = f"chaos_plating_door_{_h}_right_open", (_y + 270) % 360
+                _v = {"model": f"{NS}:block/{_m}"}
+                if _yy:
+                    _v["y"] = _yy
+                _door[f"facing={_f},half={_half},hinge={_hinge},open={_op}"] = _v
+bs("chaos_plating_door", _door)
+item_flat("chaos_plating_door")
+w(f"{D}/loot_table/blocks/chaos_plating_door.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
+    {"type": "minecraft:item", "name": f"{NS}:chaos_plating_door", "conditions": [{"condition": "minecraft:block_state_property",
+        "block": f"{NS}:chaos_plating_door", "properties": {"half": "lower"}}]}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+w(f"{D}/tags/item/time_stones.json", {"values": [f"{NS}:{c}_time_stone" for c in ("white", "red", "yellow", "green", "cyan", "blue", "purple")]})
+shaped("chaos_plating", ["III", "ISI", "III"], {"I": "minecraft:iron_ingot", "S": f"{NS}:chaos_shard"}, f"{NS}:chaos_plating", 8)
+shaped("chaos_plating_door", ["PP", "PP", "PP"], {"P": f"{NS}:chaos_plating"}, f"{NS}:chaos_plating_door", 3)
+shaped("time_core", ["PCP", "STS", "PCP"], {"P": f"{NS}:chaos_plating", "C": "minecraft:clock", "S": f"{NS}:chaos_shard",
+    "T": f"#{NS}:time_stones"}, f"{NS}:time_core")
+PICK += ["chaos_plating", "chaos_plating_door", "time_core"]
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})
 
 
@@ -712,6 +754,16 @@ L.update({
     "message.chaossuper.time.arrived.future": "The Future: long after everyone's gone",
     "message.chaossuper.time.arrived.present": "Back in the Present",
     "block.chaossuper.time_capsule": "Time Capsule",
+    "block.chaossuper.chaos_plating": "Chaos Plating",
+    "block.chaossuper.chaos_plating_door": "Chaos Plating Door",
+    "block.chaossuper.time_core": "Time Core",
+    "message.chaossuper.machine.target": "Time Core set for: %s (sneak + right-click or a redstone pulse to launch)",
+    "message.chaossuper.machine.era.past": "the Past",
+    "message.chaossuper.machine.era.present": "the Present",
+    "message.chaossuper.machine.era.future": "the Future",
+    "message.chaossuper.machine.unsealed": "The time machine isn't sealed: it needs a closed box of Chaos Plating (and doors) around the Time Core",
+    "message.chaossuper.machine.wrong_world": "Time only flows here in the Overworld, the Past and the Future",
+    "message.chaossuper.machine.arrived": "The time machine has landed in %s",
     "jei.chaossuper.aging": "Aging (Time Capsule)",
     "jei.chaossuper.aging.note": "Past → Present, Present → Future",
     "jei.chaossuper.aging.chance": "One possible outcome (down to chance)",

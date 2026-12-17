@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PP",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "chaossuper:chaos_plating"
+    }
+  },
+  "result": {
+    "id": "chaossuper:chaos_plating_door",
+    "count": 3
+  }
+}

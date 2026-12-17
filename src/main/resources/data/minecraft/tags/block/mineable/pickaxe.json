@@ -28,6 +28,9 @@
     "chaossuper:warp_ring",
     "chaossuper:robot_workshop",
     "chaossuper:data_core",
-    "chaossuper:time_capsule"
+    "chaossuper:time_capsule",
+    "chaossuper:chaos_plating",
+    "chaossuper:chaos_plating_door",
+    "chaossuper:time_core"
   ]
 }

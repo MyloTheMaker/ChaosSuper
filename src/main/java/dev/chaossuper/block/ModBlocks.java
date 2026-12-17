@@ -99,6 +99,18 @@ public final class ModBlocks {
     public static final Block DATA_CORE = add("data_core", new dev.chaossuper.robot.DataCoreBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(4f, 1200f).requiresTool().luminance(s -> 10)), false);
 
+    // the time machine: a sealed box of Chaos Plating (and Chaos Plating doors) with a Time Core inside
+    public static final net.minecraft.block.BlockSetType CHAOS_PLATING_SET = new net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder()
+        .openableByHand(true).openableByWindCharge(false).soundGroup(BlockSoundGroup.NETHERITE)
+        .doorOpenSound(net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_OPEN).doorCloseSound(net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE)
+        .register(ChaosSuper.id("chaos_plating"));
+    public static final Block CHAOS_PLATING = add("chaos_plating", new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+        .mapColor(MapColor.CYAN).strength(6f, 1200f).requiresTool().sounds(BlockSoundGroup.NETHERITE)), false);
+    public static final Block CHAOS_PLATING_DOOR = add("chaos_plating_door", new net.minecraft.block.DoorBlock(CHAOS_PLATING_SET,
+        AbstractBlock.Settings.copy(Blocks.IRON_DOOR).mapColor(MapColor.CYAN).strength(6f, 1200f).requiresTool().nonOpaque()), true);
+    public static final Block TIME_CORE = add("time_core", new dev.chaossuper.time.TimeCoreBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+        .mapColor(MapColor.LIGHT_BLUE).strength(5f, 1200f).requiresTool().luminance(s -> 12).sounds(BlockSoundGroup.AMETHYST_BLOCK)), false);
+
     public static final Block TIME_CAPSULE = add("time_capsule", new TimeCapsuleBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f, 600f).requiresTool()), false);
     public static final net.minecraft.block.entity.BlockEntityType<TimeCapsuleBlockEntity> TIME_CAPSULE_ENTITY = Registry.register(
