@@ -99,6 +99,12 @@ public final class ModBlocks {
     public static final Block DATA_CORE = add("data_core", new dev.chaossuper.robot.DataCoreBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(4f, 1200f).requiresTool().luminance(s -> 10)), false);
 
+    public static final Block TIME_CAPSULE = add("time_capsule", new TimeCapsuleBlock(
+        AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f, 600f).requiresTool()), false);
+    public static final net.minecraft.block.entity.BlockEntityType<TimeCapsuleBlockEntity> TIME_CAPSULE_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("time_capsule"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(TimeCapsuleBlockEntity::new, TIME_CAPSULE).build(null));
+
     private static Block reg(String name, Block b) {
         return Registry.register(Registries.BLOCK, ChaosSuper.id(name), b);
     }

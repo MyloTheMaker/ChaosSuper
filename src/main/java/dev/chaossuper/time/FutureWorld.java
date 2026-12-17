@@ -99,6 +99,14 @@ public final class FutureWorld {
         }
     }
 
+    /** Whether a player placed something at this overworld spot. */
+    static boolean playerBuilt(ServerWorld overworld, BlockPos pos) {
+        var m = Builds.of(overworld).chunks.get(net.minecraft.util.math.ChunkPos.toLong(pos.getX() >> 4, pos.getZ() >> 4));
+        if (m == null) return false;
+        BlockState s = m.get(pos.asLong());
+        return s != null && !s.isAir();
+    }
+
     /** Called when a player places a block (BlockItemMixin) or breaks one. */
     public static void logBuild(World w, BlockPos pos, BlockState state) {
         if (w instanceof ServerWorld sw && sw.getRegistryKey() == World.OVERWORLD) Builds.of(sw).put(pos.toImmutable(), state);
@@ -313,7 +321,12 @@ public final class FutureWorld {
                 if (r.nextInt(100) < 35) {
                     m.set(ox + 1 + r.nextInt(sx - 2), base - 1, oz + 1 + r.nextInt(sz - 2));
                     w.setBlockState(m, Blocks.BARREL.getDefaultState().with(net.minecraft.block.BarrelBlock.FACING, net.minecraft.util.math.Direction.UP), FLAGS);
-                    if (w.getBlockEntity(m) instanceof net.minecraft.block.entity.BarrelBlockEntity barrel) {
+                    if (r.nextInt(100) < 8) { // a Time Stone someone left behind: a way out for the stranded
+                        if (w.getBlockEntity(m) instanceof net.minecraft.block.entity.BarrelBlockEntity barrel) {
+                            barrel.setStack(13, TimeRipples.randomTimeStone(r));
+                            barrel.setStack(4, new net.minecraft.item.ItemStack(net.minecraft.item.Items.PAPER, 1 + r.nextInt(3)));
+                        }
+                    } else if (w.getBlockEntity(m) instanceof net.minecraft.block.entity.BarrelBlockEntity barrel) {
                         barrel.setLootTable(r.nextInt(4) == 0 ? net.minecraft.loot.LootTables.ANCIENT_CITY_CHEST
                             : net.minecraft.loot.LootTables.ABANDONED_MINESHAFT_CHEST, r.nextLong());
                     }
@@ -352,6 +365,16 @@ public final class FutureWorld {
             Random r = Random.create(key * 7919);
             BlockPos.Mutable m = new BlockPos.Mutable();
             for (var e : blocks.long2ObjectEntrySet()) {
+                // a tree planted in the Present still stands in the Future: a living oasis in the dust
+                if (e.getValue().getBlock() instanceof net.minecraft.block.SaplingBlock sap) {
+                    m.set(e.getLongKey());
+                    if (!future.getBlockState(m).isIn(BlockTags.LOGS)) {
+                        BlockState grown = e.getValue().with(net.minecraft.block.SaplingBlock.STAGE, 1);
+                        future.setBlockState(m, grown, FLAGS);
+                        sap.generate(future, m.toImmutable(), grown, future.getRandom());
+                    }
+                    continue;
+                }
                 BlockState s = weather(e.getValue(), r);
                 if (s == null) continue;
                 m.set(e.getLongKey());
@@ -363,7 +386,8 @@ public final class FutureWorld {
     }
 
     /** Ages a copied block: some are gone, glass breaks, stone cracks and gets mossy, wool rots. Null = skip. */
-    private static BlockState weather(BlockState s, Random r) {
+    static BlockState weather(BlockState s, Random r) {
+        if (s.isOf(dev.chaossuper.block.ModBlocks.TIME_CAPSULE)) return null; // capsules carry themselves forward
         if (s.contains(Properties.DOUBLE_BLOCK_HALF) || s.contains(Properties.BED_PART)) return null; // two-block things don't copy whole
         if (r.nextInt(100) < 12) return Blocks.AIR.getDefaultState();
         if (s.isIn(BlockTags.IMPERMEABLE) || s.isOf(Blocks.GLASS_PANE)) return r.nextBoolean() ? Blocks.AIR.getDefaultState() : s;

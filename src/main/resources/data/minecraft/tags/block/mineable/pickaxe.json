@@ -27,6 +27,7 @@
     "chaossuper:star_post",
     "chaossuper:warp_ring",
     "chaossuper:robot_workshop",
-    "chaossuper:data_core"
+    "chaossuper:data_core",
+    "chaossuper:time_capsule"
   ]
 }

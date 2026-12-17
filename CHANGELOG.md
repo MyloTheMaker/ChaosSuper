@@ -3,6 +3,36 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.32]
+
+Time travel gets much deeper.
+
+- **Time Capsule** (new block: a metal barrel; iron, a clock and a barrel). Close the lid and what's inside travels to the same spot one time later (Past to Present, Present to Future), aged on the way. If something stands in that spot, the capsule won't send.
+- **Aging**, with over 45 recipes:
+  - Food rots. Potatoes turn poisonous, spider eyes ferment, honey crystallises into sugar, and rotten flesh dries to bone.
+  - Seeds grow into wheat, beetroot, pumpkins and melons. Saplings become logs. Flowers wither.
+  - Stone weathers: cobblestone goes mossy, bricks crack, gravel erodes to sand, logs lose their bark.
+  - Copper fully oxidises. Obsidian becomes crying obsidian. Water and milk dry up, lava cools to obsidian, and snow and ice melt away.
+  - Wool gets eaten by moths, TNT decays, and torches burn down.
+  - Potions mature into their long versions. A coal block sometimes becomes a diamond, and a golden apple sometimes becomes an enchanted one.
+  - Gear ages too:
+    - **Aged iron** and chainmail: weaker and slower, but far more durable.
+    - **Timeless gold:** 3x durability.
+    - **Vintage diamond:** sturdier.
+    - **Weathered stone:** slower, sturdier.
+    - **Cracked leather:** less durable.
+    - Wooden tools rot into sticks, and netherite is untouched.
+- **Stranding:** die in the Past or Future and your Time Stones are flung into the Present at that spot. Lose all your stones any other way and the same happens. Either way you're stranded: no timer, no pull-back, and you respawn in that time. Ways out: Time Stones hidden in Past emerald ore, Time Stones in Future ruin barrels, or a friend bringing you one.
+- **The Past changes the Present:**
+  - Saplings become full trees.
+  - Crops are ripe in a patch of farmland.
+  - Buildings stand as ruins.
+  - Ore mined in the Past is missing in the Present.
+  - Animals bred in the Past leave a herd of descendants.
+  - A mob you name in the Past has a descendant in the Present, such as "Bessie LXXIV".
+- **The Present marks the Future:** trees you plant survive as green oases in the dust, and every death in the Present leaves a grave.
+- **Companions:** animals on your lead and your pets (unless sitting) travel through time with you.
+
 ## [1.9.31]
 
 - Machine menu (K): as a machine or projection, see every body you own, wherever it is (any dimension, even far away and unloaded), with its health. Click one to jump straight into it. Far bodies are woken up for the jump.

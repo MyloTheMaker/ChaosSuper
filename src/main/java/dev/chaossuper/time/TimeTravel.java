@@ -76,29 +76,10 @@ public final class TimeTravel {
 
     // ------------------------------------------------------------------ the Past changes the Present
 
-    /** A sapling planted in the Past has had ages to grow: a full tree stands at that spot in the Present. */
+    /** Something placed in the Past (BlockItemMixin): see TimeRipples. */
     public static void placedInPast(net.minecraft.entity.player.PlayerEntity player, World world, net.minecraft.util.math.BlockPos pos,
                                     net.minecraft.block.BlockState state) {
-        if (!(world instanceof ServerWorld past) || past.getRegistryKey() != PAST || !(state.getBlock() instanceof net.minecraft.block.SaplingBlock sapling)) return;
-        ServerWorld present = past.getServer().getOverworld();
-        if (pos.getY() < present.getBottomY() || pos.getY() >= present.getTopY()) return;
-        present.getChunk(pos.getX() >> 4, pos.getZ() >> 4); // load it, so the tree really grows there
-        var here = present.getBlockState(pos);
-        if (!here.isReplaceable() || !state.canPlaceAt(present, pos)) {
-            player.sendMessage(Text.translatable("message.chaossuper.time.ripple_blocked").formatted(Formatting.GRAY), true);
-            return;
-        }
-        var grown = state.with(net.minecraft.block.SaplingBlock.STAGE, 1);
-        present.setBlockState(pos, grown, net.minecraft.block.Block.NOTIFY_ALL);
-        sapling.generate(present, pos, grown, present.getRandom());
-        if (present.getBlockState(pos).getBlock() instanceof net.minecraft.block.SaplingBlock) {
-            // not enough room for a tree there: it stays a sapling and grows like any other
-            player.sendMessage(Text.translatable("message.chaossuper.time.ripple_blocked").formatted(Formatting.GRAY), true);
-            return;
-        }
-        player.sendMessage(Text.translatable("message.chaossuper.time.ripple").formatted(Formatting.GREEN), true);
-        past.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0);
-        past.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 0.8f, 1.4f);
+        if (world instanceof ServerWorld past && past.getRegistryKey() == PAST) TimeRipples.placedInPast(player, past, pos, state);
     }
 
     /** A little air in each era: dust blowing through the Future, spores drifting through the Past (shown only to you). */
@@ -177,7 +158,9 @@ public final class TimeTravel {
         if (to == FUTURE) FutureWorld.process(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
         Vec3d land = new Vec3d(x + 0.5, y, z + 0.5);
+        var friends = TimeRipples.companions(p);
         p.teleportTo(new TeleportTarget(dest, land, Vec3d.ZERO, p.getYaw(), p.getPitch(), TeleportTarget.NO_OP));
+        TimeRipples.bring(p, friends, dest, land);
         p.removeAttached(SPENT);
         p.fallDistance = 0;
         dest.spawnParticles(ParticleTypes.END_ROD, land.x, land.y + 1, land.z, 60, 0.4, 0.9, 0.4, 0.15);
@@ -208,8 +191,11 @@ public final class TimeTravel {
             RegistryKey<World> k = p.getServerWorld().getRegistryKey();
             if (k != PAST && k != FUTURE) {
                 if (p.hasAttached(SPENT)) p.removeAttached(SPENT);
+                if (p.hasAttached(TimeRipples.STRANDED) && p.isAlive()) p.removeAttached(TimeRipples.STRANDED);
                 continue;
             }
+            // no Time Stone in another time: stranded (no clock, and nothing pulls you home)
+            if (TimeRipples.strandTick(p, GemInventory.of(p).time.size())) continue;
             int limit = limitTicks(p);
             if (limit < 0) continue;
             int spent = p.getAttachedOrElse(SPENT, 0) + 20;
@@ -247,5 +233,6 @@ public final class TimeTravel {
         PayloadTypeRegistry.playC2S().register(TimeJumpPayload.ID, TimeJumpPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TimeJumpPayload.ID, (msg, ctx) -> jump(ctx.player(), msg.era()));
         FutureWorld.init();
+        TimeRipples.init();
     }
 }

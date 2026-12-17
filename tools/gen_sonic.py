@@ -625,6 +625,13 @@ for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode"
 
 PICK += ["speed_monitor", "shield_monitor", "invincibility_monitor", "life_monitor", "star_post", "warp_ring"]
 PICK += ["robot_workshop", "data_core"]
+model("time_capsule", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "top": f"{NS}:block/time_capsule_top", "side": f"{NS}:block/time_capsule_side", "bottom": f"{NS}:block/time_capsule_bottom"}})
+bs("time_capsule", {"": {"model": f"{NS}:block/time_capsule"}})
+item_block("time_capsule")
+loot_self("time_capsule")
+shaped("time_capsule", ["ICI", "IBI", "III"], {"I": "minecraft:iron_ingot", "C": "minecraft:clock", "B": "minecraft:barrel"}, f"{NS}:time_capsule")
+PICK += ["time_capsule"]
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})
 
 
@@ -704,6 +711,35 @@ L.update({
     "message.chaossuper.time.arrived.past": "The Past: the land before anyone came",
     "message.chaossuper.time.arrived.future": "The Future: long after everyone's gone",
     "message.chaossuper.time.arrived.present": "Back in the Present",
+    "block.chaossuper.time_capsule": "Time Capsule",
+    "message.chaossuper.capsule.sent.present": "Sealed! The contents will be waiting here in the Present... a little older.",
+    "message.chaossuper.capsule.sent.future": "Sealed! The contents will be waiting here in the Future... a lot older.",
+    "message.chaossuper.capsule.blocked.present": "Something stands in this spot in the Present: the capsule wouldn't survive.",
+    "message.chaossuper.capsule.blocked.future": "Something stands in this spot in the Future: the capsule wouldn't survive.",
+    "message.chaossuper.capsule.full.present": "The capsule in the Present is full: some things stayed behind.",
+    "message.chaossuper.capsule.full.future": "The capsule in the Future is full: some things stayed behind.",
+    "item.chaossuper.aged.aged": "Aged %s",
+    "item.chaossuper.aged.timeless": "Timeless %s",
+    "item.chaossuper.aged.vintage": "Vintage %s",
+    "item.chaossuper.aged.cracked": "Cracked %s",
+    "item.chaossuper.aged.weathered": "Weathered %s",
+    "item.chaossuper.aged.worn": "Worn %s",
+    "lore.chaossuper.aged.aged": "Tarnished by the ages: weaker, but broken in and far sturdier",
+    "lore.chaossuper.aged.timeless": "Gold doesn't tarnish: as good as new, and built to last",
+    "lore.chaossuper.aged.vintage": "Old, well kept and a little sturdier",
+    "lore.chaossuper.aged.cracked": "Dried and cracked with age: it won't last much longer",
+    "lore.chaossuper.aged.weathered": "Worn smooth: a little slower, a lot sturdier",
+    "lore.chaossuper.aged.worn": "Worn by time, but still holding up",
+    "message.chaossuper.time.crop": "Your crop went wild: it's ripe in the Present!",
+    "message.chaossuper.time.named": "That name will be carried down the ages: look for a descendant in the Present.",
+    "entity.chaossuper.descendant": "%s %s",
+    "message.chaossuper.time.stone_found": "A Time Stone, buried in the ore!",
+    "message.chaossuper.time.stones_flung": "Your Time Stones were flung back into the Present (around %s, %s, %s). You're stranded!",
+    "message.chaossuper.time.stranded": "You have no Time Stone: you're stranded in this time!",
+    "message.chaossuper.time.stranded_bar.past": "Stranded in the Past: find a Time Stone (try emerald ore), or wait for a friend",
+    "message.chaossuper.time.stranded_bar.future": "Stranded in the Future: find a Time Stone (try time capsules in the ruins), or wait for a friend",
+    "message.chaossuper.time.stranded_wake": "You wake up still stranded in this time.",
+    "message.chaossuper.time.unstranded": "A Time Stone! You can travel through time again.",
     "key.chaossuper.machine_menu": "Machine menu (jump to any of your bodies)",
     "screen.chaossuper.bodies": "Machine Menu",
     "screen.chaossuper.bodies.current": "In body: %s. Pick a body to jump into it.",
