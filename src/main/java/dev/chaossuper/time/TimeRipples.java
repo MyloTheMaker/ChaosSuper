@@ -90,7 +90,10 @@ public final class TimeRipples {
             boolean tree = !(now.getBlockState(pos).getBlock() instanceof SaplingBlock);
             player.sendMessage(Text.translatable(tree ? "message.chaossuper.time.ripple" : "message.chaossuper.time.ripple_blocked")
                 .formatted(tree ? Formatting.GREEN : Formatting.GRAY), true);
-            if (tree) sparkle(past, pos);
+            if (tree) {
+                sparkle(past, pos);
+                FutureWorld.logBuild(now, pos, state); // and it's still standing in the Future: an oasis in the dust
+            }
             return;
         }
         // 2. crops sown in the Past have gone wild: ripe, in a patch of farmland, in the Present
@@ -134,6 +137,10 @@ public final class TimeRipples {
             if (load(now, pos) && now.getBlockState(pos).isOf(state.getBlock())) {
                 now.setBlockState(pos, (pos.getY() < 0 ? Blocks.DEEPSLATE : Blocks.STONE).getDefaultState(), Block.NOTIFY_ALL);
             }
+        }
+        // untouched by ages of mining, the Past's veins run richer
+        if (state.isIn(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.ORES) && past.getRandom().nextInt(100) < 30) {
+            Block.dropStacks(state, past, pos, null, player, player.getMainHandStack());
         }
         // 5. a way home: emerald ore in the Past sometimes holds a Time Stone
         if ((state.isOf(Blocks.EMERALD_ORE) || state.isOf(Blocks.DEEPSLATE_EMERALD_ORE)) && past.getRandom().nextInt(100) < 4) {
@@ -202,13 +209,10 @@ public final class TimeRipples {
         BlockPos pos = p.getBlockPos();
         if (k == World.OVERWORLD) {
             // 8. a death in the Present leaves a grave in the Future
-            if (pos.getY() > w.getBottomY() && pos.getY() < w.getTopY() - 2) {
-                FutureWorld.logBuild(w, pos, Blocks.MOSSY_COBBLESTONE_WALL.getDefaultState());
-                FutureWorld.logBuild(w, pos.up(), Blocks.SKELETON_SKULL.getDefaultState()
-                    .with(SkullBlock.ROTATION, MathHelper.floor(p.getYaw() * 16 / 360 + 0.5) & 15));
-            }
+            if (pos.getY() > w.getBottomY()) grave(w, pos, p.getYaw(), false);
             return;
         }
+        if (k == TimeTravel.PAST) grave(present(w), pos, p.getYaw(), true); // a death in the Past is a grave in the Present
         if (k != TimeTravel.PAST && k != TimeTravel.FUTURE || p.isCreative()) return;
         // 9. die away from home and your Time Stones are flung back into the Present: you're stranded
         List<ItemStack> stones = new ArrayList<>();
@@ -241,6 +245,35 @@ public final class TimeRipples {
         now.spawnParticles(ParticleTypes.REVERSE_PORTAL, land.getX() + 0.5, land.getY() + 1, land.getZ() + 0.5, 50, 0.3, 0.6, 0.3, 0.1);
         p.sendMessage(Text.translatable("message.chaossuper.time.stones_flung", land.getX(), land.getY(), land.getZ())
             .formatted(Formatting.RED), false);
+    }
+
+    private static void grave(ServerWorld now, BlockPos pos, float yaw, boolean place) {
+        if (!load(now, pos) || pos.getY() >= now.getTopY() - 2) return;
+        BlockState skull = Blocks.SKELETON_SKULL.getDefaultState().with(SkullBlock.ROTATION, MathHelper.floor(yaw * 16 / 360 + 0.5) & 15);
+        if (place && now.getBlockState(pos).isReplaceable() && now.getBlockState(pos.up()).isReplaceable()) {
+            now.setBlockState(pos, Blocks.MOSSY_COBBLESTONE_WALL.getDefaultState(), Block.NOTIFY_ALL);
+            now.setBlockState(pos.up(), skull, Block.NOTIFY_ALL);
+        }
+        FutureWorld.logBuild(now, pos, Blocks.MOSSY_COBBLESTONE_WALL.getDefaultState());
+        FutureWorld.logBuild(now, pos.up(), skull);
+    }
+
+    /** 11. Creatures that die in the Past become fossils, buried under the same spot in the Present. */
+    private static void fossil(ServerWorld past, net.minecraft.entity.LivingEntity e) {
+        if (past.getRandom().nextInt(100) >= 25 || e.getWidth() < 0.5f) return;
+        ServerWorld now = present(past);
+        BlockPos top = surface(now, e.getBlockPos());
+        if (top == null) return;
+        BlockPos at = top.down(4 + past.getRandom().nextInt(6));
+        int size = e.getWidth() > 1.2f ? 4 : e.getWidth() > 0.8f ? 3 : 2;
+        for (int i = 0; i < size; i++) {
+            BlockPos q = i == 0 ? at : at.offset(net.minecraft.util.math.Direction.Type.HORIZONTAL.random(past.getRandom()), i % 2 + 1).down(i / 2);
+            BlockState s = now.getBlockState(q);
+            if (s.hasBlockEntity() || FutureWorld.playerBuilt(now, q)) continue;
+            if (s.isIn(BlockTags.BASE_STONE_OVERWORLD) || s.isIn(BlockTags.DIRT) || s.isIn(BlockTags.SAND) || s.isOf(Blocks.GRAVEL)) {
+                now.setBlockState(q, Blocks.BONE_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+        }
     }
 
     /** Stranded: you wake up in the time you're stuck in. */
@@ -306,6 +339,7 @@ public final class TimeRipples {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> namedInPast(player, world, entity, player.getStackInHand(hand)));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, src) -> {
             if (entity instanceof ServerPlayerEntity p) died(p);
+            else if (entity.getWorld() instanceof ServerWorld sw && sw.getRegistryKey() == TimeTravel.PAST) fossil(sw, entity);
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> {
             if (!alive) respawned(newP);

@@ -48,6 +48,7 @@ public final class Aging {
             out.add(gear(in, path));
             return out;
         }
+        if (i == Items.TIPPED_ARROW) return give(out, Items.STICK, n);
         // potions mature into their long versions
         PotionContentsComponent pc = in.get(DataComponentTypes.POTION_CONTENTS);
         if (pc != null && pc.potion().isPresent()) {
@@ -64,6 +65,20 @@ public final class Aging {
             out.add(in.copy());
             return out;
         }
+
+        // living things in buckets have long since lived their lives
+        if (i == Items.COD_BUCKET || i == Items.SALMON_BUCKET || i == Items.TROPICAL_FISH_BUCKET || i == Items.PUFFERFISH_BUCKET
+            || i == Items.AXOLOTL_BUCKET || i == Items.TADPOLE_BUCKET) {
+            give(out, Items.BONE_MEAL, n);
+            return give(out, Items.BUCKET, n);
+        }
+        if (i == Items.TURTLE_EGG) return give(out, Items.TURTLE_SCUTE, n); // hatched, grew up, shed a scute
+        if (i == Items.SWEET_BERRIES || i == Items.GLOW_BERRIES || i == Items.COCOA_BEANS || i == Items.NETHER_WART) return give(out, i, 3 * n); // spread
+        if (i == Items.CHORUS_FLOWER) return give(out, Items.CHORUS_FRUIT, 4 * n);
+        if (i == Items.PUMPKIN) return give(out, Items.PUMPKIN_SEEDS, 4 * n); // rotted down to its seeds
+        if (i == Items.MELON) return give(out, Items.MELON_SEEDS, 4 * n);
+        if (i == Items.CARVED_PUMPKIN || i == Items.JACK_O_LANTERN) return give(out, Items.PUMPKIN_SEEDS, 2 * n);
+        if (i == Items.HAY_BLOCK) return give(out, Items.BONE_MEAL, 3 * n); // composted
 
         // food goes off
         if (i == Items.POTATO) return give(out, Items.POISONOUS_POTATO, n);
@@ -130,6 +145,32 @@ public final class Aging {
             give(out, Items.DIAMOND, d);
             return give(out, Items.COAL_BLOCK, n - d);
         }
+        if (i == Items.SAND) return give(out, Items.SANDSTONE, n); // pressed by the ages
+        if (i == Items.RED_SAND) return give(out, Items.RED_SANDSTONE, n);
+        if (i == Items.DIRT || i == Items.GRASS_BLOCK || i == Items.ROOTED_DIRT) return give(out, Items.COARSE_DIRT, n);
+        if (i == Items.MUD) return give(out, Items.PACKED_MUD, n); // dried
+        if (i == Items.CLAY) return give(out, Items.TERRACOTTA, n);
+        if (i == Items.WET_SPONGE) return give(out, Items.SPONGE, n);
+        if (i == Items.CACTUS) return give(out, Items.DEAD_BUSH, n);
+        if (in.isIn(ItemTags.LEAVES)) return give(out, Items.STICK, 2 * n);
+        if (i == Items.MAGMA_CREAM) return give(out, Items.SLIME_BALL, n); // cooled
+        if (i == Items.BLAZE_ROD) return give(out, Items.BLAZE_POWDER, 2 * n); // crumbled
+        if (i == Items.RABBIT_HIDE) return give(out, Items.LEATHER, n); // cured
+        if (i == Items.BOOK) return give(out, Items.PAPER, 3 * n); // the binding gave way
+        if (i == Items.MAP || i == Items.FILLED_MAP) return give(out, Items.PAPER, n);
+        if (i == Items.ARROW || i == Items.SPECTRAL_ARROW || i == Items.TIPPED_ARROW) return give(out, Items.STICK, n);
+        if (i == Items.FIREWORK_STAR) return give(out, Items.GUNPOWDER, n);
+        if (i == Items.AMETHYST_SHARD || i == Items.POINTED_DRIPSTONE) return give(out, i, 2 * n); // crystals and stone grow
+        if (i == Items.MOSS_CARPET) return give(out, Items.MOSS_BLOCK, n);
+        if (i == Items.SOUL_SAND) return give(out, Items.SOUL_SOIL, n);
+        if (i == Items.NETHERRACK) return give(out, Items.GRAVEL, n);
+        if (i == Items.END_STONE) return give(out, Items.SAND, n);
+        if (i == Items.IRON_BARS && r.nextBoolean()) return give(out, Items.IRON_NUGGET, 3 * n); // rusted through
+        if (i == Items.EXPERIENCE_BOTTLE) return give(out, Items.GLASS_BOTTLE, n); // the magic faded
+        if (i == Items.ENDER_PEARL && r.nextInt(4) == 0) return give(out, Items.ENDER_EYE, n); // something stirred in it
+        if (in.isIn(ItemTags.CANDLES)) return out; // burned down to nothing
+        if (i == Items.PAINTING || i == Items.ITEM_FRAME) return give(out, Items.STICK, 2 * n);
+        if (i == Items.SNIFFER_EGG) return give(out, Items.MOSS_BLOCK, n);
         if (i == Items.COPPER_INGOT || i == Items.RAW_COPPER) return give(out, i, n);
         Block b = Block.getBlockFromItem(i);
         if (b != null && Oxidizable.getIncreasedOxidationBlock(b).isPresent()) { // copper goes green all the way
@@ -139,6 +180,20 @@ public final class Aging {
         }
         out.add(in.copy()); // timeless
         return out;
+    }
+
+    /** Every way this item can come out (some aging is down to chance), for recipe viewers. */
+    public static List<List<ItemStack>> outcomes(ItemStack in) {
+        List<List<ItemStack>> all = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int seed = 0; seed < 60; seed++) {
+            List<ItemStack> o = age(in, Random.create(seed * 9973L));
+            StringBuilder key = new StringBuilder();
+            for (ItemStack st : o) key.append(Registries.ITEM.getId(st.getItem())).append('x').append(st.getCount()).append(';');
+            if (o.size() == 1 && ItemStack.areItemsAndComponentsEqual(o.get(0), in) && o.get(0).getCount() == in.getCount()) continue;
+            if (seen.add(key.toString())) all.add(o);
+        }
+        return all;
     }
 
     private static List<ItemStack> give(List<ItemStack> out, Item item, int count) {

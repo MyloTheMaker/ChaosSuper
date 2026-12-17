@@ -3,6 +3,26 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.33]
+
+- **JEI integration** (optional): a new "Aging (Time Capsule)" category shows what time does to every item, including the chance-based outcomes. Look up an item's uses or recipes, or click the Time Capsule.
+- **30+ new aging recipes**, now 75+ in all:
+  - Fish and axolotls in buckets leave bone meal, turtle eggs hatch into scutes, and berries, cocoa and nether wart spread.
+  - Pumpkins and melons rot down to seeds, and hay composts.
+  - Sand presses into sandstone, mud dries to packed mud, clay bakes into terracotta, and dirt turns coarse.
+  - Soul sand becomes soul soil, netherrack crumbles to gravel, and end stone to sand.
+  - Wet sponges dry, cacti die, and leaves fall to sticks.
+  - Magma cream cools to slime, blaze rods crumble, and rabbit hide cures into leather.
+  - Books, maps, arrows, paintings and item frames fall apart, and candles burn down.
+  - Amethyst and dripstone grow, iron bars can rust through, and experience bottles lose their magic.
+  - Ender pearls sometimes stir into eyes of ender.
+- **New time changes:**
+  - Creatures that die in the Past become fossils, bone blocks buried under that spot in the Present.
+  - Ore veins in the Past run richer: 30% chance of a second drop.
+  - A death in the Past leaves a grave in the Present, and on into the Future.
+  - Trees grown from Past saplings still stand in the Future as oases.
+  - Copper builds have turned fully green in the Future (waxed copper keeps its shine).
+
 ## [1.9.32]
 
 Time travel gets much deeper.

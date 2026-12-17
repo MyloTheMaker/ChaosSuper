@@ -388,6 +388,12 @@ public final class FutureWorld {
     /** Ages a copied block: some are gone, glass breaks, stone cracks and gets mossy, wool rots. Null = skip. */
     static BlockState weather(BlockState s, Random r) {
         if (s.isOf(dev.chaossuper.block.ModBlocks.TIME_CAPSULE)) return null; // capsules carry themselves forward
+        // copper goes green all the way (waxed copper keeps its shine)
+        if (net.minecraft.block.Oxidizable.getIncreasedOxidationBlock(s.getBlock()).isPresent()) {
+            net.minecraft.block.Block o = s.getBlock();
+            for (var n = net.minecraft.block.Oxidizable.getIncreasedOxidationBlock(o); n.isPresent(); n = net.minecraft.block.Oxidizable.getIncreasedOxidationBlock(o)) o = n.get();
+            return o.getStateWithProperties(s);
+        }
         if (s.contains(Properties.DOUBLE_BLOCK_HALF) || s.contains(Properties.BED_PART)) return null; // two-block things don't copy whole
         if (r.nextInt(100) < 12) return Blocks.AIR.getDefaultState();
         if (s.isIn(BlockTags.IMPERMEABLE) || s.isOf(Blocks.GLASS_PANE)) return r.nextBoolean() ? Blocks.AIR.getDefaultState() : s;
