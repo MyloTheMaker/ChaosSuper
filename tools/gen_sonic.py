@@ -697,7 +697,9 @@ L.update({
 })
 
 L.update({
-    "message.chaossuper.time.need_stones": "You need all seven Time Stones to travel through time",
+    "message.chaossuper.time.need_stones": "You need at least one Time Stone to travel through time",
+    "message.chaossuper.time.left": "Time left here: %s (each Time Stone gives 3 minutes; all seven, no limit)",
+    "message.chaossuper.time.pulled_back": "Your time ran out: the timeline pulled you back to the Present",
     "message.chaossuper.time.wrong_world": "Time travel only works in the overworld, the Past or the Future",
     "message.chaossuper.time.arrived.past": "The Past: the land before anyone came",
     "message.chaossuper.time.arrived.future": "The Future: long after everyone's gone",

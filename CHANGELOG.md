@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.27] - 2026-12-16
+
+### Changed
+- **Time travel no longer needs all seven Time Stones.** One is enough to jump, but your stay is limited: 3 minutes
+  per stone you carry (up to 18 minutes with six). A countdown shows above your hotbar, and when it runs out you're
+  pulled back to the Present. All seven Time Stones remove the limit.
+
 ## [1.9.26] - 2026-12-16
 
 ### Added
