@@ -157,7 +157,9 @@ public final class FutureWorld {
             PENDING.clear();
             return;
         }
-        for (int done = 0; done < 3 && !PENDING.isEmpty(); done++) {
+        long start = System.nanoTime();
+        // at least one chunk a tick, more while there's time to spare (15 ms)
+        for (int done = 0; !PENDING.isEmpty() && (done == 0 || System.nanoTime() - start < 15_000_000L); done++) {
             long key = PENDING.removeFirstLong();
             int cx = ChunkPos.getPackedX(key), cz = ChunkPos.getPackedZ(key);
             if (w.getChunkManager().isChunkLoaded(cx, cz)) process(w, w.getChunk(cx, cz));
@@ -170,10 +172,58 @@ public final class FutureWorld {
         long key = chunk.getPos().toLong();
         PENDING.remove(key);
         if (a.aged.add(key)) {
-            age(w, chunk);
+            boolean lived = copyOverworld(w, chunk);
+            age(w, chunk, !lived);
             a.markDirty();
         }
         copyBuilds(w, chunk, a);
+    }
+
+    /**
+     * If this spot already exists in the overworld (saved on disk or loaded), copy it into the Future first, so builds
+     * from before the build log existed come along. The overworld is never generated just for this. Grass and snow
+     * turn to sand (the Future is all desert), and the water and ice dry up in the ageing that follows. Returns
+     * whether players spent real time there (then no random ruins are dropped on their builds).
+     */
+    private static boolean copyOverworld(ServerWorld future, WorldChunk fc) {
+        ServerWorld over = future.getServer().getOverworld();
+        ChunkPos cp = fc.getPos();
+        var oc = over.getChunkManager().getChunk(cp.x, cp.z, net.minecraft.world.chunk.ChunkStatus.EMPTY, true);
+        if (oc == null || !oc.getStatus().isAtLeast(net.minecraft.world.chunk.ChunkStatus.FULL)) return false;
+        var sections = oc.getSectionArray();
+        BlockPos.Mutable m = new BlockPos.Mutable();
+        int bx = cp.getStartX(), bz = cp.getStartZ();
+        for (int i = 0; i < sections.length && i < fc.getSectionArray().length; i++) {
+            var os = sections[i];
+            if (os.isEmpty() && fc.getSectionArray()[i].isEmpty()) continue;
+            int by = fc.sectionIndexToCoord(i) << 4;
+            for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                BlockState s = desert(os.getBlockState(x, y, z));
+                m.set(bx + x, by + y, bz + z);
+                if (fc.getBlockState(m) != s) future.setBlockState(m, s, FLAGS);
+            }
+        }
+        return oc.getInhabitedTime() > 1200;
+    }
+
+    /** Overworld ground as the desert Future has it. */
+    private static BlockState desert(BlockState s) {
+        if (s.isOf(Blocks.GRASS_BLOCK) || s.isOf(Blocks.PODZOL) || s.isOf(Blocks.MYCELIUM) || s.isOf(Blocks.SNOW_BLOCK)) return Blocks.SAND.getDefaultState();
+        BlockState d = dry(s);
+        return d != null ? d : s;
+    }
+
+    /** No water, ice or snow in the Future: what a block becomes once dried out (null = unchanged). */
+    private static BlockState dry(BlockState s) {
+        if (s.isOf(Blocks.WATER) || s.isOf(Blocks.BUBBLE_COLUMN) || s.isOf(Blocks.KELP) || s.isOf(Blocks.KELP_PLANT) || s.isOf(Blocks.SEAGRASS)
+            || s.isOf(Blocks.TALL_SEAGRASS) || s.isIn(BlockTags.ICE) || s.isOf(Blocks.SNOW) || s.isOf(Blocks.POWDER_SNOW)) return Blocks.AIR.getDefaultState();
+        if (s.isOf(Blocks.SNOW_BLOCK)) return Blocks.SAND.getDefaultState();
+        if (s.contains(Properties.WATERLOGGED) && s.get(Properties.WATERLOGGED)) return s.with(Properties.WATERLOGGED, false);
+        return null;
+    }
+
+    private static boolean wet(BlockState s) {
+        return dry(s) != null;
     }
 
     /** Players arriving: catch up any chunks around them that were already loaded. */
@@ -189,10 +239,20 @@ public final class FutureWorld {
 
     // ------------------------------------------------------------------ ageing the land
 
-    private static void age(ServerWorld w, WorldChunk chunk) {
+    private static void age(ServerWorld w, WorldChunk chunk, boolean ruins) {
         Random r = Random.create(chunk.getPos().toLong() * 31 + w.getSeed());
         int bx = chunk.getPos().getStartX(), bz = chunk.getPos().getStartZ();
         BlockPos.Mutable m = new BlockPos.Mutable();
+        // dry everything out: seas become empty basins, and no ice or snow anywhere (sections with none are skipped)
+        var sections = chunk.getSectionArray();
+        for (int i = 0; i < sections.length; i++) {
+            if (sections[i].isEmpty() || !sections[i].getBlockStateContainer().hasAny(FutureWorld::wet)) continue;
+            int by = chunk.sectionIndexToCoord(i) << 4;
+            for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                BlockState d = dry(sections[i].getBlockState(x, y, z));
+                if (d != null) w.setBlockState(m.set(bx + x, by + y, bz + z), d, FLAGS);
+            }
+        }
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
                 int top = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, lx, lz);
@@ -214,7 +274,7 @@ public final class FutureWorld {
             }
         }
         // ruins in nearly every other chunk (kept inside this chunk, so ageing never loads its neighbours)
-        if (r.nextInt(100) < 55) ruin(w, chunk, r);
+        if (ruins && r.nextInt(100) < 55) ruin(w, chunk, r);
     }
 
     private static final BlockState[] WALLS = {Blocks.STONE_BRICKS.getDefaultState(), Blocks.CRACKED_STONE_BRICKS.getDefaultState(),
@@ -231,7 +291,7 @@ public final class FutureWorld {
         int ox = chunk.getPos().getStartX() + r.nextInt(16 - sx + 1), oz = chunk.getPos().getStartZ() + r.nextInt(16 - sz + 1);
         int base = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, (ox & 15) + sx / 2, (oz & 15) + sz / 2) + 1;
         if (base <= w.getBottomY() + 1 || base > w.getTopY() - 40) return;
-        if (w.getFluidState(new BlockPos(ox + sx / 2, base - 1, oz + sz / 2)).isStill()) return; // not in the sea
+        // (the seas are dry by now, so ruins can stand in old sea beds too)
         BlockPos.Mutable m = new BlockPos.Mutable();
         switch (type) {
             case 0 -> { // a gutted building: broken walls, a floor, no roof, barred windows, cobwebs

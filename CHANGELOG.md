@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.29] - 2026-12-16
+
+### Changed
+- **The Future is all desert.** It's one desert biome with the overworld's landforms, and the ground is sand. There's
+  no water, ice or snow: oceans, rivers, lakes and underground water have all dried up into empty basins.
+- **The Future copies what's already there.** When a Future chunk is first made and that spot already exists in the
+  overworld, the overworld's blocks are copied in first, so builds from before time travel existed come along too.
+  - Grass and snow become sand, and water and ice dry up.
+  - Spots where players spent time don't get random ruins dropped on their builds.
+  - The overworld is never generated just for this.
+- Future chunks are aged in a small time budget each tick, so heavy chunks (like drying out a sea) don't lag the
+  server.
+
+Already-visited Future chunks keep how they were; the changes apply to newly made ones.
+
 ## [1.9.28] - 2026-12-16
 
 ### Fixed
