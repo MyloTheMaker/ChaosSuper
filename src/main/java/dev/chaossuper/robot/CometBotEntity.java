@@ -549,8 +549,15 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy()) Bodies.forget(this);
+        super.remove(reason);
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        if (age % 40 == 7 && getWorld() instanceof ServerWorld bw && owner().isPresent()) Bodies.report(this);
         if (stunTicks > 0 && getWorld() instanceof ServerWorld w) {
             stunTicks--;
             if (age % 4 == 0) w.spawnParticles(net.minecraft.particle.ParticleTypes.ELECTRIC_SPARK, getX(), getBodyY(0.4 + random.nextDouble() * 0.5), getZ(),

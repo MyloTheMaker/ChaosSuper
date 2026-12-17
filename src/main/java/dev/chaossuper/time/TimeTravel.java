@@ -74,6 +74,47 @@ public final class TimeTravel {
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_PORTAL_TRIGGER, SoundCategory.PLAYERS, 0.5f, 1.6f);
     }
 
+    // ------------------------------------------------------------------ the Past changes the Present
+
+    /** A sapling planted in the Past has had ages to grow: a full tree stands at that spot in the Present. */
+    public static void placedInPast(net.minecraft.entity.player.PlayerEntity player, World world, net.minecraft.util.math.BlockPos pos,
+                                    net.minecraft.block.BlockState state) {
+        if (!(world instanceof ServerWorld past) || past.getRegistryKey() != PAST || !(state.getBlock() instanceof net.minecraft.block.SaplingBlock sapling)) return;
+        ServerWorld present = past.getServer().getOverworld();
+        if (pos.getY() < present.getBottomY() || pos.getY() >= present.getTopY()) return;
+        present.getChunk(pos.getX() >> 4, pos.getZ() >> 4); // load it, so the tree really grows there
+        var here = present.getBlockState(pos);
+        if (!here.isReplaceable() || !state.canPlaceAt(present, pos)) {
+            player.sendMessage(Text.translatable("message.chaossuper.time.ripple_blocked").formatted(Formatting.GRAY), true);
+            return;
+        }
+        var grown = state.with(net.minecraft.block.SaplingBlock.STAGE, 1);
+        present.setBlockState(pos, grown, net.minecraft.block.Block.NOTIFY_ALL);
+        sapling.generate(present, pos, grown, present.getRandom());
+        if (present.getBlockState(pos).getBlock() instanceof net.minecraft.block.SaplingBlock) {
+            // not enough room for a tree there: it stays a sapling and grows like any other
+            player.sendMessage(Text.translatable("message.chaossuper.time.ripple_blocked").formatted(Formatting.GRAY), true);
+            return;
+        }
+        player.sendMessage(Text.translatable("message.chaossuper.time.ripple").formatted(Formatting.GREEN), true);
+        past.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0);
+        past.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 0.8f, 1.4f);
+    }
+
+    /** A little air in each era: dust blowing through the Future, spores drifting through the Past (shown only to you). */
+    private static void ambient(net.minecraft.server.MinecraftServer server) {
+        if (server.getTicks() % 4 != 0) return;
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            var key = p.getServerWorld().getRegistryKey();
+            if (key == FUTURE) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.WHITE_ASH, false, p.getX(), p.getY() + 2, p.getZ(), 14, 10, 4, 10, 0.02);
+                if (p.getRandom().nextInt(30) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.ASH, false, p.getX(), p.getY() + 1, p.getZ(), 80, 12, 2, 12, 0.05);
+            } else if (key == PAST) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.SPORE_BLOSSOM_AIR, false, p.getX(), p.getY() + 2, p.getZ(), 4, 10, 4, 10, 0);
+            }
+        }
+    }
+
     public static final int WARP_TICKS = 40;
     private static final Map<UUID, int[]> WARPS = new HashMap<>();
 
@@ -201,6 +242,7 @@ public final class TimeTravel {
     public static void init() {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::warpTick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::ambient);
         PayloadTypeRegistry.playS2C().register(TimeWarpPayload.ID, TimeWarpPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(TimeJumpPayload.ID, TimeJumpPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TimeJumpPayload.ID, (msg, ctx) -> jump(ctx.player(), msg.era()));

@@ -136,7 +136,10 @@ public final class MachineClient {
 
     // ------------------------------------------------------------------ the Machine key
 
+    public static KeyBinding menuKey;
+
     public static void tick(MinecraftClient mc) {
+        if (menuKey != null) while (menuKey.wasPressed()) if (mc.player != null && mc.currentScreen == null) BodiesScreen.request();
         if (key == null) return;
         while (key.wasPressed()) {
             if (mc.player == null || !ClientPlayNetworking.canSend(RobotNet.MachineKeyPayload.ID)) continue;

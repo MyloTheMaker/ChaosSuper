@@ -583,5 +583,14 @@
   "message.chaossuper.time.wrong_world": "Time travel only works in the overworld, the Past or the Future",
   "message.chaossuper.time.arrived.past": "The Past: the land before anyone came",
   "message.chaossuper.time.arrived.future": "The Future: long after everyone's gone",
-  "message.chaossuper.time.arrived.present": "Back in the Present"
+  "message.chaossuper.time.arrived.present": "Back in the Present",
+  "key.chaossuper.machine_menu": "Machine menu (jump to any of your bodies)",
+  "screen.chaossuper.bodies": "Machine Menu",
+  "screen.chaossuper.bodies.current": "In body: %s. Pick a body to jump into it.",
+  "screen.chaossuper.bodies.projection": "Projection. Pick a body to jump into it.",
+  "screen.chaossuper.bodies.none": "You don't own any bodies yet. Build a bot at the Robot Workshop.",
+  "message.chaossuper.bodies.waking": "Waking up a far body...",
+  "message.chaossuper.bodies.lost": "That body is gone (destroyed or taken).",
+  "message.chaossuper.time.ripple": "Your sapling took root: it has grown into a tree in the Present!",
+  "message.chaossuper.time.ripple_blocked": "Your sapling can't take root in the Present here (something's in the way)."
 }

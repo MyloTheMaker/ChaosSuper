@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.31]
+
+- Machine menu (K): as a machine or projection, see every body you own, wherever it is (any dimension, even far away and unloaded), with its health. Click one to jump straight into it. Far bodies are woken up for the jump.
+- Body hops now work across dimensions.
+- Past: plant a sapling in the Past and it has grown into a full tree at the same spot in the Present.
+- Future: gutted buildings sometimes hide a time capsule, a barrel sunk into the floor with old loot (now and then ancient-city loot).
+- Each era has its own air: dust and ash blowing through the Future, spores drifting through the Past.
+
 ## [1.9.30]
 
 - The Future has no flowing water left: water that tries to flow there (springs, nearby unaged chunks, buckets) dries up.

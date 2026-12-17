@@ -318,6 +318,8 @@ public final class MachineForm {
             bot.setPilot(null);
         }
         Vec3d from = p.getPos(), to = bot.getPos();
+        ServerWorld tw = (ServerWorld) bot.getWorld();
+        boolean sameWorld = tw == w;
         float yaw = bot.getYaw();
         RobotDesign target = bot.robotDesign().copy();
         if (target.name.isEmpty() && bot.hasCustomName()) target.name = bot.getCustomName().getString();
@@ -332,7 +334,8 @@ public final class MachineForm {
         }
         bot.discard();
         p.stopRiding();
-        p.networkHandler.requestTeleport(to.x, to.y, to.z, yaw, p.getPitch());
+        if (sameWorld) p.networkHandler.requestTeleport(to.x, to.y, to.z, yaw, p.getPitch());
+        else p.teleportTo(new net.minecraft.world.TeleportTarget(tw, to, Vec3d.ZERO, yaw, p.getPitch(), net.minecraft.world.TeleportTarget.NO_OP));
         p.setVelocity(Vec3d.ZERO);
         p.velocityModified = true;
         p.fallDistance = 0;
@@ -340,13 +343,13 @@ public final class MachineForm {
         p.setHealth(Math.max(1f, p.getMaxHealth() * frac));
         // a stream of light from the old body to the new one
         Vec3d d = to.subtract(from);
-        int steps = (int) Math.min(200, d.length() * 2);
+        int steps = sameWorld ? (int) Math.min(200, d.length() * 2) : -1;
         for (int i = 0; i <= steps; i++) {
             Vec3d q = from.add(d.multiply(i / (double) Math.max(1, steps))).add(0, 1, 0);
             w.spawnParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0);
         }
         upload(w, from, target);
-        upload(w, to, target);
+        upload(tw, to, target);
         p.sendMessage(Text.translatable("message.chaossuper.machine.hop", label(target)).formatted(Formatting.AQUA), true);
         ChaosSuper.grant(p, "machine");
     }

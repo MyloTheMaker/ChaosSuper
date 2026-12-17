@@ -15,6 +15,7 @@ public abstract class BlockItemMixin {
     private void chaossuper$logBuild(ItemPlacementContext ctx, CallbackInfoReturnable<ActionResult> cir) {
         if (cir.getReturnValue().isAccepted() && ctx.getPlayer() != null && !ctx.getWorld().isClient) {
             dev.chaossuper.time.FutureWorld.logBuild(ctx.getWorld(), ctx.getBlockPos(), ctx.getWorld().getBlockState(ctx.getBlockPos()));
+            dev.chaossuper.time.TimeTravel.placedInPast(ctx.getPlayer(), ctx.getWorld(), ctx.getBlockPos(), ctx.getWorld().getBlockState(ctx.getBlockPos()));
         }
     }
 }

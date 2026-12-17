@@ -309,6 +309,15 @@ public final class FutureWorld {
                 }
                 for (int i = 0; i < 3; i++) w.setBlockState(m.set(ox + 1 + r.nextInt(sx - 2), base + r.nextInt(3), oz + 1 + r.nextInt(sz - 2)),
                     Blocks.COBWEB.getDefaultState(), FLAGS);
+                // a time capsule: a barrel sunk into the floor, left behind by whoever lived here
+                if (r.nextInt(100) < 35) {
+                    m.set(ox + 1 + r.nextInt(sx - 2), base - 1, oz + 1 + r.nextInt(sz - 2));
+                    w.setBlockState(m, Blocks.BARREL.getDefaultState().with(net.minecraft.block.BarrelBlock.FACING, net.minecraft.util.math.Direction.UP), FLAGS);
+                    if (w.getBlockEntity(m) instanceof net.minecraft.block.entity.BarrelBlockEntity barrel) {
+                        barrel.setLootTable(r.nextInt(4) == 0 ? net.minecraft.loot.LootTables.ANCIENT_CITY_CHEST
+                            : net.minecraft.loot.LootTables.ABANDONED_MINESHAFT_CHEST, r.nextLong());
+                    }
+                }
             }
             case 1 -> { // a tower skeleton
                 int h = 12 + r.nextInt(18);

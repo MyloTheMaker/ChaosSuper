@@ -112,6 +112,7 @@ public final class RobotNet {
         PayloadTypeRegistry.playS2C().register(MachinePayload.ID, MachinePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(MachineKeyPayload.ID, (msg, ctx) -> MachineForm.key(ctx.player(), msg.sneaking(), msg.target()));
         Emp.init();
+        Bodies.init();
         Hijack.init();
         MachineForm.init();
         Pilot.init();
