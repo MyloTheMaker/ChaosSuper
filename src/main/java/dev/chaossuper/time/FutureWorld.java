@@ -140,10 +140,35 @@ public final class FutureWorld {
 
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
+    /**
+     * Future chunks waiting to be aged. Ageing can't happen inside the load itself (editing a chunk while it's still
+     * loading makes the server wait on itself and freeze), so it's done on the next ticks, a few chunks at a time.
+     */
+    private static final it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet PENDING = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet();
+
     private static void onLoad(ServerWorld w, WorldChunk chunk) {
-        if (w.getRegistryKey() != TimeTravel.FUTURE) return;
+        if (w.getRegistryKey() == TimeTravel.FUTURE) PENDING.add(chunk.getPos().toLong());
+    }
+
+    private static void tick(net.minecraft.server.MinecraftServer server) {
+        if (PENDING.isEmpty()) return;
+        ServerWorld w = server.getWorld(TimeTravel.FUTURE);
+        if (w == null) {
+            PENDING.clear();
+            return;
+        }
+        for (int done = 0; done < 3 && !PENDING.isEmpty(); done++) {
+            long key = PENDING.removeFirstLong();
+            int cx = ChunkPos.getPackedX(key), cz = ChunkPos.getPackedZ(key);
+            if (w.getChunkManager().isChunkLoaded(cx, cz)) process(w, w.getChunk(cx, cz));
+        }
+    }
+
+    /** Ages a fully loaded Future chunk (once) and copies in any new builds. */
+    static void process(ServerWorld w, WorldChunk chunk) {
         Aged a = Aged.of(w);
         long key = chunk.getPos().toLong();
+        PENDING.remove(key);
         if (a.aged.add(key)) {
             age(w, chunk);
             a.markDirty();
@@ -157,7 +182,7 @@ public final class FutureWorld {
         ChunkPos c = p.getChunkPos();
         for (int dx = -8; dx <= 8; dx++) {
             for (int dz = -8; dz <= 8; dz++) {
-                if (w.getChunkManager().isChunkLoaded(c.x + dx, c.z + dz)) copyBuilds(w, w.getChunk(c.x + dx, c.z + dz), a);
+                if (w.getChunkManager().isChunkLoaded(c.x + dx, c.z + dz)) process(w, w.getChunk(c.x + dx, c.z + dz));
             }
         }
     }
@@ -285,6 +310,8 @@ public final class FutureWorld {
 
     static void init() {
         ServerChunkEvents.CHUNK_LOAD.register(FutureWorld::onLoad);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(FutureWorld::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> PENDING.clear());
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> logBuild(world, pos, Blocks.AIR.getDefaultState()));
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((p, from, to) -> {
             if (to.getRegistryKey() == TimeTravel.FUTURE) onEnter(to, p);

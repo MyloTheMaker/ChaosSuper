@@ -411,6 +411,10 @@ sleep 62; shot 56c_torn_back 1
 say "chaossuper human Tester"; shot 56d_human_again 2
 say "chaossuper config robots.dataCoreRange 96"; say "chaossuper config robots.projectionMinutes 49"
 say "setblock 0 100 -33 air"; say "kill @e[type=chaossuper:comet_bot]"; say "kill @e[type=item]"; say "gamemode creative Tester"
+# 1.9.28: the Future loads (aged land, ruins) and the Past has no structures
+say "execute in chaossuper:future run tp Tester 0.5 120 0.5 0 30"; sleep 8; shot 58_future 1
+say "execute in chaossuper:past run tp Tester 0.5 120 0.5 0 30"; sleep 6; shot 58b_past 1
+say "execute in minecraft:overworld run tp Tester 0.5 100 -12.5 0 10"; sleep 3
 say "kill @e[type=chaossuper:comet_bot]"; say "clear Tester"
 for it in ring_bag sonic_quill donut eggman_drone_spawn_egg eggman_remote chrome_comet_spawn_egg bot_core bot_remote robot_workshop; do say "give Tester chaossuper:$it"; done
 sleep 1; key e; shot 44_movie_items 1.2; key Escape; sleep 0.5

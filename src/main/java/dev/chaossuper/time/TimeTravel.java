@@ -74,7 +74,9 @@ public final class TimeTravel {
         src.playSound(null, at.x, at.y, at.z, SoundEvents.BLOCK_PORTAL_TRAVEL, SoundCategory.PLAYERS, 0.4f, 1.8f);
         // the same spot, on the ground of that time (loading the chunk there lets the Future age it first)
         int x = MathHelper.floor(at.x), z = MathHelper.floor(at.z);
-        dest.getChunk(x >> 4, z >> 4);
+        var landing = dest.getChunk(x >> 4, z >> 4);
+        // age the landing spot now (it's fully loaded at this point), so you don't land in a tree that's about to go
+        if (to == FUTURE) FutureWorld.process(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
         Vec3d land = new Vec3d(x + 0.5, y, z + 0.5);
         p.teleportTo(new TeleportTarget(dest, land, Vec3d.ZERO, p.getYaw(), p.getPitch(), TeleportTarget.NO_OP));

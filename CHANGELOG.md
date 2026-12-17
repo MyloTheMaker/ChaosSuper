@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.28] - 2026-12-16
+
+### Fixed
+- **The Future froze the server when you jumped there.** Chunks were aged while still loading, which made the server
+  wait on itself. Ageing now happens just after a chunk loads (a few chunks per tick), and the chunk you land in is
+  aged before you arrive.
+- The form wheel's **Time jump** buttons moved to the top-right corner, out from under the hints at the bottom.
+
 ## [1.9.27] - 2026-12-16
 
 ### Changed
