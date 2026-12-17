@@ -42,7 +42,7 @@ public class ChaosSuperJei implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration reg) {
         IDrawable icon = reg.getJeiHelpers().getGuiHelper().createDrawableItemStack(new ItemStack(ModBlocks.TIME_CAPSULE));
-        reg.addRecipeCategories(new Category(icon));
+        reg.addRecipeCategories(new Category(icon, reg.getJeiHelpers().getGuiHelper().createBlankDrawable(150, 40)));
     }
 
     @Override
@@ -67,10 +67,16 @@ public class ChaosSuperJei implements IModPlugin {
     }
 
     static final class Category implements IRecipeCategory<AgingRecipe> {
-        private final IDrawable icon;
+        private final IDrawable icon, background;
 
-        Category(IDrawable icon) {
+        Category(IDrawable icon, IDrawable background) {
             this.icon = icon;
+            this.background = background;
+        }
+
+        @SuppressWarnings({"deprecation", "removal"})
+        public IDrawable getBackground() {
+            return background;
         }
 
         @Override
@@ -83,12 +89,10 @@ public class ChaosSuperJei implements IModPlugin {
             return Text.translatable("jei.chaossuper.aging");
         }
 
-        @Override
         public int getWidth() {
             return 150;
         }
 
-        @Override
         public int getHeight() {
             return 40;
         }
