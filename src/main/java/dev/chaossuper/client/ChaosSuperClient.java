@@ -60,6 +60,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackResultPayload.ID, (p, ctx) -> HackClient.onResult(p));
         ClientTickEvents.START_CLIENT_TICK.register(HackClient::tick);
         HudRenderCallback.EVENT.register(HackClient::hud);
+        HudRenderCallback.EVENT.register(TimeWarpClient::hud);
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.time.TimeTravel.TimeWarpPayload.ID, (p, ctx) -> TimeWarpClient.onStart(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.SignalPayload.ID, (p, ctx) -> MachineClient.onSignal(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.PilotStatePayload.ID, (p, ctx) -> PilotClient.onState(p.botId()));
         dev.chaossuper.robot.RobotWorkshopBlock.selfDesign = MachineClient::selfNbt;

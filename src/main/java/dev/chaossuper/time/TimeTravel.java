@@ -64,8 +64,65 @@ public final class TimeTravel {
         }
         int now = p.getServer().getTicks();
         Integer ready = COOLDOWN.get(p.getUuid());
-        if (ready != null && now < ready) return;
+        if (ready != null && now < ready || WARPS.containsKey(p.getUuid())) return;
         COOLDOWN.put(p.getUuid(), now + 100);
+        // the warp: two seconds of light spiralling round you as you lift off, then you're gone
+        WARPS.put(p.getUuid(), new int[]{era, WARP_TICKS});
+        if (ServerPlayNetworking.canSend(p, TimeWarpPayload.ID)) ServerPlayNetworking.send(p, new TimeWarpPayload(era));
+        ServerWorld w = p.getServerWorld();
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1f, 0.6f);
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_PORTAL_TRIGGER, SoundCategory.PLAYERS, 0.5f, 1.6f);
+    }
+
+    public static final int WARP_TICKS = 40;
+    private static final Map<UUID, int[]> WARPS = new HashMap<>();
+
+    /** S2C: your warp to this era has started (the client plays the screen side of the animation). */
+    public record TimeWarpPayload(int era) implements CustomPayload {
+        public static final Id<TimeWarpPayload> ID = new Id<>(ChaosSuper.id("time_warp"));
+        public static final PacketCodec<RegistryByteBuf, TimeWarpPayload> CODEC = PacketCodec.of((p, b) -> b.writeVarInt(p.era()),
+            b -> new TimeWarpPayload(b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    private static org.joml.Vector3f eraColor(int era) {
+        return era == PAST_ERA ? new org.joml.Vector3f(1f, 0.68f, 0.3f) : era == FUTURE_ERA ? new org.joml.Vector3f(0.45f, 0.85f, 1f)
+            : new org.joml.Vector3f(1f, 0.9f, 0.5f);
+    }
+
+    private static void warpTick(net.minecraft.server.MinecraftServer server) {
+        if (WARPS.isEmpty()) return;
+        for (UUID id : new java.util.ArrayList<>(WARPS.keySet())) {
+            int[] w = WARPS.get(id);
+            ServerPlayerEntity p = server.getPlayerManager().getPlayer(id);
+            if (p == null || !p.isAlive()) {
+                WARPS.remove(id);
+                continue;
+            }
+            int t = WARP_TICKS - (--w[1]);
+            ServerWorld sw = p.getServerWorld();
+            // three arms of light spiralling up around you, faster and tighter as the warp builds
+            var dust = new net.minecraft.particle.DustParticleEffect(eraColor(w[0]), 1.2f);
+            for (int arm = 0; arm < 3; arm++) {
+                double a = t * (0.25 + t * 0.012) + arm * (Math.PI * 2 / 3);
+                double r = 1.6 - t * 0.025;
+                sw.spawnParticles(dust, p.getX() + Math.cos(a) * r, p.getY() + (t % 20) * 0.11, p.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+                sw.spawnParticles(ParticleTypes.END_ROD, p.getX() + Math.cos(a + 0.3) * r, p.getY() + 1 + Math.sin(t * 0.3) * 0.6,
+                    p.getZ() + Math.sin(a + 0.3) * r, 1, 0, 0, 0, 0);
+            }
+            p.setVelocity(p.getVelocity().multiply(0.3, 0, 0.3).add(0, 0.04, 0));
+            p.velocityModified = true;
+            p.fallDistance = 0;
+            if (t % 8 == 0) sw.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1f, 0.6f + t * 0.03f);
+            if (w[1] <= 0) {
+                WARPS.remove(id);
+                arrive(p, w[0]);
+            }
+        }
+    }
+
+    private static void arrive(ServerPlayerEntity p, int era) {
+        RegistryKey<World> to = era == PAST_ERA ? PAST : era == FUTURE_ERA ? FUTURE : World.OVERWORLD;
         ServerWorld dest = p.getServer().getWorld(to);
         if (dest == null) return;
         ServerWorld src = p.getServerWorld();
@@ -143,6 +200,8 @@ public final class TimeTravel {
 
     public static void init() {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::warpTick);
+        PayloadTypeRegistry.playS2C().register(TimeWarpPayload.ID, TimeWarpPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(TimeJumpPayload.ID, TimeJumpPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TimeJumpPayload.ID, (msg, ctx) -> jump(ctx.player(), msg.era()));
         FutureWorld.init();

@@ -73,6 +73,10 @@ public class FormWheelScreen extends Screen {
     }
 
     private void updateHover(double mx, double my) {
+        if (entries.isEmpty()) {
+            hovered = -1;
+            return;
+        }
         double dx = mx - width / 2.0, dy = my - height / 2.0;
         double d = Math.sqrt(dx * dx + dy * dy);
         if (d < 30 || d > radius() + 50) {

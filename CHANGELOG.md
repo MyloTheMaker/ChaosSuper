@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.30]
+
+- The Future has no flowing water left: water that tries to flow there (springs, nearby unaged chunks, buckets) dries up.
+- Time jumps have a proper animation: two seconds of era-coloured light spiralling round you as you lift off, rings and streaks closing in on screen, a white flash, then a fade-in on arrival. Others nearby see the spiral.
+- Carrying a Time Stone opens the form wheel in the overworld, Past and Future even with no Super form or only one, so you can always reach the Time jump buttons.
+
 ## [1.9.29] - 2026-12-16
 
 ### Changed

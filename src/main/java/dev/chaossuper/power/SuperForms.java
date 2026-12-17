@@ -312,6 +312,22 @@ public final class SuperForms {
         }
         if (dev.chaossuper.sonic.FakeEmeralds.trap(p)) return;
         List<Option> opts = options(p);
+        // carrying a Time Stone where time travel works: always open the wheel, for its Time jump buttons
+        boolean timeStone = !dev.chaossuper.item.GemInventory.of(p).time.isEmpty()
+            && dev.chaossuper.time.TimeTravel.isTimeWorld(p.getServerWorld().getRegistryKey());
+        if (timeStone && opts.size() <= 1 && ServerPlayNetworking.canSend(p, Net.FormChoicesPayload.ID)) {
+            int[] forms = new int[opts.size()];
+            float[] powers = new float[opts.size()];
+            boolean[] team = new boolean[opts.size()];
+            for (int i = 0; i < opts.size(); i++) {
+                forms[i] = opts.get(i).form();
+                powers[i] = opts.get(i).power();
+                team[i] = opts.get(i).team();
+            }
+            ServerPlayNetworking.send(p, new Net.FormChoicesPayload(forms, powers, team, Config.forms().mergeEnabled,
+                (float) Config.forms().mergePowerMultiplier));
+            return;
+        }
         if (opts.size() == 1) {
             choose(p, opts.get(0).form(), NONE, opts.get(0).team());
         } else if (opts.size() > 1 && ServerPlayNetworking.canSend(p, Net.FormChoicesPayload.ID)) {
