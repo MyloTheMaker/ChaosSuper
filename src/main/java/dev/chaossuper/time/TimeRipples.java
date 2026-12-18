@@ -339,6 +339,12 @@ public final class TimeRipples {
             if (world instanceof ServerWorld sw && sw.getRegistryKey() == TimeTravel.PAST) brokeInPast(sw, player, pos, state);
         });
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> namedInPast(player, world, entity, player.getStackInHand(hand)));
+        // pouring lava into the ancient world pushes the timeline toward a Past of fire
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (world instanceof ServerWorld sw && player.getStackInHand(hand).isOf(Items.LAVA_BUCKET)
+                && (sw.getRegistryKey() == TimeTravel.PAST || sw.getRegistryKey() == TimeTravel.PRIMORDIAL)) Timeline.lavaPoured(sw.getServer());
+            return ActionResult.PASS;
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, src) -> {
             if (entity instanceof ServerPlayerEntity p) died(p);
             else if (entity.getWorld() instanceof ServerWorld sw && sw.getRegistryKey() == TimeTravel.PAST) {

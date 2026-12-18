@@ -21,7 +21,13 @@ public final class Timeline extends PersistentState {
     public static final int MACHINE_GOAL = 6;
     /** Ice and snow sealed into Time Capsules in the Present (seeding an ice age) before the Frozen Future opens. */
     public static final int FROZEN_GOAL = 64;
-    int points, pastDeaths, bots, ice;
+    /** Super transformations (Chaos energy building up) before the Crystal Future opens. */
+    public static final int CRYSTAL_GOAL = 20;
+    /** Lava poured out in the Primordial Era or the Past before the Volcanic Past opens. */
+    public static final int VOLCANIC_GOAL = 10;
+    /** Villager trades in the Past before the Golden Age Past opens. */
+    public static final int KINGDOM_GOAL = 20;
+    int points, pastDeaths, bots, ice, frozenVisits, transforms, lava, trades;
 
     private static final Type<Timeline> TYPE = new Type<>(Timeline::new, Timeline::read, DataFixTypes.LEVEL);
 
@@ -35,6 +41,10 @@ public final class Timeline extends PersistentState {
         t.pastDeaths = nbt.getInt("PastDeaths");
         t.bots = nbt.getInt("Bots");
         t.ice = nbt.getInt("Ice");
+        t.frozenVisits = nbt.getInt("FrozenVisits");
+        t.transforms = nbt.getInt("Transforms");
+        t.lava = nbt.getInt("Lava");
+        t.trades = nbt.getInt("Trades");
         return t;
     }
 
@@ -44,6 +54,10 @@ public final class Timeline extends PersistentState {
         nbt.putInt("PastDeaths", pastDeaths);
         nbt.putInt("Bots", bots);
         nbt.putInt("Ice", ice);
+        nbt.putInt("FrozenVisits", frozenVisits);
+        nbt.putInt("Transforms", transforms);
+        nbt.putInt("Lava", lava);
+        nbt.putInt("Trades", trades);
         return nbt;
     }
 
@@ -81,6 +95,10 @@ public final class Timeline extends PersistentState {
             case TimeTravel.PRIMORDIAL_ERA -> t.pastDeaths >= PRIMORDIAL_GOAL;
             case TimeTravel.MACHINE_ERA -> t.bots >= MACHINE_GOAL;
             case TimeTravel.FROZEN_ERA -> t.ice >= FROZEN_GOAL;
+            case TimeTravel.FLOODED_ERA -> t.frozenVisits >= 1;
+            case TimeTravel.CRYSTAL_ERA -> t.transforms >= CRYSTAL_GOAL;
+            case TimeTravel.VOLCANIC_ERA -> t.lava >= VOLCANIC_GOAL;
+            case TimeTravel.KINGDOM_ERA -> t.trades >= KINGDOM_GOAL;
             default -> true;
         };
     }
@@ -91,6 +109,10 @@ public final class Timeline extends PersistentState {
             case TimeTravel.PRIMORDIAL_ERA -> Text.translatable("message.chaossuper.era.locked.primordial", t.pastDeaths, PRIMORDIAL_GOAL);
             case TimeTravel.MACHINE_ERA -> Text.translatable("message.chaossuper.era.locked.machine", t.bots, MACHINE_GOAL);
             case TimeTravel.FROZEN_ERA -> Text.translatable("message.chaossuper.era.locked.frozen", t.ice, FROZEN_GOAL);
+            case TimeTravel.FLOODED_ERA -> Text.translatable("message.chaossuper.era.locked.flooded");
+            case TimeTravel.CRYSTAL_ERA -> Text.translatable("message.chaossuper.era.locked.crystal", t.transforms, CRYSTAL_GOAL);
+            case TimeTravel.VOLCANIC_ERA -> Text.translatable("message.chaossuper.era.locked.volcanic", t.lava, VOLCANIC_GOAL);
+            case TimeTravel.KINGDOM_ERA -> Text.translatable("message.chaossuper.era.locked.kingdom", t.trades, KINGDOM_GOAL);
             default -> Text.translatable("message.chaossuper.timeline.locked", t.points, GOAL);
         };
     }
@@ -101,7 +123,11 @@ public final class Timeline extends PersistentState {
         return "Overgrown Future: " + Math.min(t.points, GOAL) + "/" + GOAL + " (trees grown and animals bred in the Past)\n"
             + "Primordial Era: " + Math.min(t.pastDeaths, PRIMORDIAL_GOAL) + "/" + PRIMORDIAL_GOAL + " (creatures fallen in the Past)\n"
             + "Machine Future: " + Math.min(t.bots, MACHINE_GOAL) + "/" + MACHINE_GOAL + " (robot bodies built)\n"
-            + "Frozen Future: " + Math.min(t.ice, FROZEN_GOAL) + "/" + FROZEN_GOAL + " (ice and snow sealed in Present Time Capsules)";
+            + "Frozen Future: " + Math.min(t.ice, FROZEN_GOAL) + "/" + FROZEN_GOAL + " (ice and snow sealed in Present Time Capsules)\n"
+            + "Flooded Future: " + (t.frozenVisits > 0 ? "open" : "locked") + " (someone has to visit the Frozen Future: then the ice melts)\n"
+            + "Crystal Future: " + Math.min(t.transforms, CRYSTAL_GOAL) + "/" + CRYSTAL_GOAL + " (Super transformations)\n"
+            + "Volcanic Past: " + Math.min(t.lava, VOLCANIC_GOAL) + "/" + VOLCANIC_GOAL + " (lava poured in the Primordial Era or the Past)\n"
+            + "Golden Age Past: " + Math.min(t.trades, KINGDOM_GOAL) + "/" + KINGDOM_GOAL + " (villager trades in the Past)";
     }
 
     /** Opens an era outright (admins). */
@@ -112,6 +138,10 @@ public final class Timeline extends PersistentState {
             case TimeTravel.PRIMORDIAL_ERA -> t.pastDeaths = Math.max(t.pastDeaths, PRIMORDIAL_GOAL);
             case TimeTravel.MACHINE_ERA -> t.bots = Math.max(t.bots, MACHINE_GOAL);
             case TimeTravel.FROZEN_ERA -> t.ice = Math.max(t.ice, FROZEN_GOAL);
+            case TimeTravel.FLOODED_ERA -> t.frozenVisits = Math.max(t.frozenVisits, 1);
+            case TimeTravel.CRYSTAL_ERA -> t.transforms = Math.max(t.transforms, CRYSTAL_GOAL);
+            case TimeTravel.VOLCANIC_ERA -> t.lava = Math.max(t.lava, VOLCANIC_GOAL);
+            case TimeTravel.KINGDOM_ERA -> t.trades = Math.max(t.trades, KINGDOM_GOAL);
             default -> { }
         }
         t.markDirty();
@@ -120,6 +150,32 @@ public final class Timeline extends PersistentState {
     private static void opened(MinecraftServer s, int era) {
         s.getPlayerManager().broadcast(Text.translatable("message.chaossuper.era.opened",
             Text.translatable("message.chaossuper.machine.era." + TimeTravel.eraName(era))).formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), false);
+    }
+
+    /** Counts toward an unlock; announces when it opens. */
+    private static void bump(MinecraftServer s, int era, java.util.function.ToIntFunction<Timeline> get, java.util.function.ObjIntConsumer<Timeline> put, int goal) {
+        Timeline t = of(s);
+        int v = get.applyAsInt(t);
+        if (v >= goal) return;
+        put.accept(t, v + 1);
+        t.markDirty();
+        if (v + 1 >= goal) opened(s, era);
+    }
+
+    static void arrived(MinecraftServer s, int era) {
+        if (era == TimeTravel.FROZEN_ERA) bump(s, TimeTravel.FLOODED_ERA, t -> t.frozenVisits, (t, v) -> t.frozenVisits = v, 1);
+    }
+
+    public static void superTransformed(MinecraftServer s) {
+        bump(s, TimeTravel.CRYSTAL_ERA, t -> t.transforms, (t, v) -> t.transforms = v, CRYSTAL_GOAL);
+    }
+
+    static void lavaPoured(MinecraftServer s) {
+        bump(s, TimeTravel.VOLCANIC_ERA, t -> t.lava, (t, v) -> t.lava = v, VOLCANIC_GOAL);
+    }
+
+    public static void traded(MinecraftServer s) {
+        bump(s, TimeTravel.KINGDOM_ERA, t -> t.trades, (t, v) -> t.trades = v, KINGDOM_GOAL);
     }
 
     static void pastDeath(MinecraftServer s) {
@@ -185,6 +241,14 @@ public final class Timeline extends PersistentState {
         need[TimeTravel.MACHINE_ERA] = MACHINE_GOAL;
         have[TimeTravel.FROZEN_ERA] = Math.min(t.ice, FROZEN_GOAL);
         need[TimeTravel.FROZEN_ERA] = FROZEN_GOAL;
+        have[TimeTravel.FLOODED_ERA] = Math.min(t.frozenVisits, 1);
+        need[TimeTravel.FLOODED_ERA] = 1;
+        have[TimeTravel.CRYSTAL_ERA] = Math.min(t.transforms, CRYSTAL_GOAL);
+        need[TimeTravel.CRYSTAL_ERA] = CRYSTAL_GOAL;
+        have[TimeTravel.VOLCANIC_ERA] = Math.min(t.lava, VOLCANIC_GOAL);
+        need[TimeTravel.VOLCANIC_ERA] = VOLCANIC_GOAL;
+        have[TimeTravel.KINGDOM_ERA] = Math.min(t.trades, KINGDOM_GOAL);
+        need[TimeTravel.KINGDOM_ERA] = KINGDOM_GOAL;
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new StatePayload(have, need));
     }
 

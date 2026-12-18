@@ -26,7 +26,7 @@ public final class TimeCapsules {
     static RegistryKey<World> next(ServerWorld w) {
         var k = w.getRegistryKey();
         if (k == TimeTravel.PRIMORDIAL) return TimeTravel.PAST;
-        if (k == TimeTravel.PAST) return World.OVERWORLD;
+        if (k == TimeTravel.PAST || k == TimeTravel.VOLCANIC || k == TimeTravel.KINGDOM) return World.OVERWORLD;
         if (k == World.OVERWORLD) return Timeline.restored(w.getServer()) ? TimeTravel.JUNGLE : TimeTravel.FUTURE;
         return null;
     }

@@ -439,6 +439,7 @@ public final class SuperForms {
             w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_CONDUIT_ACTIVATE, SoundCategory.PLAYERS, 1.2f, form == OMEGA ? 0.6f : 1.0f);
             sync(p);
         }
+        dev.chaossuper.time.Timeline.superTransformed(p.getServer());
         return true;
     }
 

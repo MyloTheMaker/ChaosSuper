@@ -167,7 +167,7 @@ public final class FutureWorld {
     }
 
     private static void onLoad(ServerWorld w, WorldChunk chunk) {
-        if (TimeTravel.isFuture(w.getRegistryKey())) pending(w).add(chunk.getPos().toLong());
+        if (TimeTravel.isFuture(w.getRegistryKey()) || w.getRegistryKey() == TimeTravel.VOLCANIC) pending(w).add(chunk.getPos().toLong());
     }
 
     private static void tick(net.minecraft.server.MinecraftServer server) {
@@ -195,12 +195,21 @@ public final class FutureWorld {
         Aged a = Aged.of(w);
         long key = chunk.getPos().toLong();
         pending(w).remove(key);
+        if (w.getRegistryKey() == TimeTravel.VOLCANIC) { // an alternate Past: nothing to copy, just fire
+            if (a.aged.add(key)) {
+                Volcanic.grow(w, chunk);
+                a.markDirty();
+            }
+            return;
+        }
         if (a.aged.add(key)) {
             boolean lived = copyOverworld(w, chunk);
             var k = w.getRegistryKey();
             if (k == TimeTravel.JUNGLE) Overgrowth.grow(w, chunk, !lived);
             else if (k == TimeTravel.MACHINE) Mechanize.grow(w, chunk, !lived);
             else if (k == TimeTravel.FROZEN) Frost.grow(w, chunk, !lived);
+            else if (k == TimeTravel.FLOODED) Flood.grow(w, chunk);
+            else if (k == TimeTravel.CRYSTAL) Crystal.grow(w, chunk);
             else age(w, chunk, !lived);
             a.markDirty();
         }
@@ -398,7 +407,8 @@ public final class FutureWorld {
                 }
                 var fk = future.getRegistryKey();
                 BlockState s = fk == TimeTravel.JUNGLE ? Overgrowth.weather(e.getValue(), r) : fk == TimeTravel.MACHINE ? Mechanize.weather(e.getValue(), r)
-                    : fk == TimeTravel.FROZEN ? Frost.weather(e.getValue(), r) : weather(e.getValue(), r);
+                    : fk == TimeTravel.FROZEN ? Frost.weather(e.getValue(), r) : fk == TimeTravel.FLOODED ? Flood.weather(e.getValue(), r)
+                    : fk == TimeTravel.CRYSTAL ? Crystal.weather(e.getValue(), r) : weather(e.getValue(), r);
                 if (s == null) continue;
                 m.set(e.getLongKey());
                 future.setBlockState(m, s, FLAGS);

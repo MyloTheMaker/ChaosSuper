@@ -1,0 +1,17 @@
+{
+  "type": "chaossuper:golden_age_past",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:savanna",
+        "minecraft:taiga",
+        "minecraft:meadow"
+      ],
+      "scale": 3
+    }
+  }
+}

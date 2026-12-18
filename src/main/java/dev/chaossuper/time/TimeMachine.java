@@ -160,7 +160,7 @@ public final class TimeMachine {
         for (int cx = b.getMinX() >> 4; cx <= b.getMaxX() >> 4; cx++) {
             for (int cz = b.getMinZ() >> 4; cz <= b.getMaxZ() >> 4; cz++) {
                 var c = dest.getChunk(cx, cz);
-                if (TimeTravel.isFuture(to) && c instanceof WorldChunk wc) FutureWorld.process(dest, wc);
+                if ((TimeTravel.isFuture(to) || to == TimeTravel.VOLCANIC) && c instanceof WorldChunk wc) FutureWorld.process(dest, wc);
             }
         }
         // take a copy of everything, block entities (chests and their contents) included
@@ -194,6 +194,7 @@ public final class TimeMachine {
             src.setBlockState(c.pos(), Blocks.AIR.getDefaultState(), MOVE);
             if (fromPresent) FutureWorld.unlog(src, c.pos());
         }
+        Timeline.arrived(src.getServer(), era);
         // everyone aboard comes along
         for (Entity e : riders) {
             Entity moved = e.teleportTo(new TeleportTarget(dest, e.getPos(), e.getVelocity(), e.getYaw(), e.getPitch(), TeleportTarget.NO_OP));

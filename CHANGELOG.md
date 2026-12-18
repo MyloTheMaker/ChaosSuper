@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.39]
+
+Four more times, eleven in all.
+
+- **Flooded Future:** the ice melted and the sea rose 24 blocks over everything. Only hills and towers break the surface, sunken builds lose their lights, and seagrass and sea pickles grow on the drowned land. It branches off the Frozen Future and opens once someone has visited the Frozen Future.
+- **Crystal Future:** so much Chaos energy was spent that it crystallised over the world. The ground is crusted with amethyst and calcite, leaves have turned to stained glass, crystals sprout everywhere, and glowing crystal spires rise up. It opens after 20 Super transformations.
+- **Volcanic Past** (alternate Past): the world on fire. Ash, blackstone and basalt ground, magma cracks, frozen seas of obsidian, petrified trunks, lava pools and smoking cones. It opens once 10 buckets of lava have been poured in the Primordial Era or the Past.
+- **Golden Age Past** (alternate Past): plains, savanna, taiga and meadow full of villages in their prime (structures are allowed there). It opens after 20 villager trades in the Past. The Past has no villages, so bring villagers along on a lead or in a time machine.
+- **Timeline page:** the Primordial Era now branches into three Pasts that all lead to the Present, the Present branches into five Futures, and the Flooded Future branches off the Frozen one.
+- Time Capsules from the alternate Pasts send to the Present.
+
 ## [1.9.38]
 
 - **Timeline page:** time jumping now has its own page, opened from "Time jump" on the form wheel or "Timeline / time jump..." in the ChaosSuper menu (Movement page).

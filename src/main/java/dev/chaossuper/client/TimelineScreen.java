@@ -16,16 +16,21 @@ import net.minecraft.util.Formatting;
  * branches into the four Futures. Lines show what flows into what; locked times show what opens them.
  */
 public class TimelineScreen extends Screen {
-    private static final int W = 92, H = 20;
+    private static final int W = 84, H = 20;
     private static Timeline.StatePayload state;
     private final Screen parent;
     private boolean requested;
     private final int[] nx = new int[TimeTravel.ERAS], ny = new int[TimeTravel.ERAS];
 
-    private static final String[] NAMES = {"Present", "Past", "Ruined Future", "Overgrown Future", "Primordial Era", "Machine Future", "Frozen Future"};
-    private static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF};
+    private static final String[] NAMES = {"Present", "Past", "Ruined Future", "Overgrown Future", "Primordial Era", "Machine Future", "Frozen Future",
+        "Flooded Future", "Crystal Future", "Volcanic Past", "Golden Age Past"};
+    private static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF, 0x3A78FF, 0xC066FF, 0xFF4020, 0xFFD933};
     private static final String[] UNLOCK = {"", "", "", "Grow trees from Past saplings and breed animals in the Past",
-        "Let creatures fall in the Past (fossils build the record)", "Build robot bodies", "Seal ice and snow into Present Time Capsules"};
+        "Let creatures fall in the Past (fossils build the record)", "Build robot bodies", "Seal ice and snow into Present Time Capsules",
+        "Visit the Frozen Future: then the ice melts", "Transform into Super forms (Chaos energy builds up)",
+        "Pour lava in the Primordial Era or the Past", "Trade with villagers in the Past (bring some along!)"};
+    private static final int[] PASTS = {TimeTravel.VOLCANIC_ERA, TimeTravel.PAST_ERA, TimeTravel.KINGDOM_ERA};
+    private static final int[] FUTURES = {TimeTravel.FUTURE_ERA, TimeTravel.JUNGLE_ERA, TimeTravel.MACHINE_ERA, TimeTravel.FROZEN_ERA, TimeTravel.CRYSTAL_ERA};
 
     public TimelineScreen(Screen parent) {
         super(Text.literal("Timeline"));
@@ -46,15 +51,19 @@ public class TimelineScreen extends Screen {
     }
 
     private void layout() {
-        int cx = width / 2, cy = height / 2 + 6;
-        nx[TimeTravel.PRIMORDIAL_ERA] = cx - 250; ny[TimeTravel.PRIMORDIAL_ERA] = cy;
-        nx[TimeTravel.PAST_ERA] = cx - 140; ny[TimeTravel.PAST_ERA] = cy;
-        nx[TimeTravel.PRESENT_ERA] = cx - 30; ny[TimeTravel.PRESENT_ERA] = cy;
-        int[] futures = {TimeTravel.FUTURE_ERA, TimeTravel.JUNGLE_ERA, TimeTravel.MACHINE_ERA, TimeTravel.FROZEN_ERA};
-        for (int i = 0; i < futures.length; i++) {
-            nx[futures[i]] = cx + 120;
-            ny[futures[i]] = cy - 81 + i * 54;
+        int cx = width / 2, cy = height / 2 + 4;
+        nx[TimeTravel.PRIMORDIAL_ERA] = cx - 262; ny[TimeTravel.PRIMORDIAL_ERA] = cy;
+        for (int i = 0; i < PASTS.length; i++) {
+            nx[PASTS[i]] = cx - 150;
+            ny[PASTS[i]] = cy + (i - 1) * 54;
         }
+        nx[TimeTravel.PRESENT_ERA] = cx - 40; ny[TimeTravel.PRESENT_ERA] = cy;
+        for (int i = 0; i < FUTURES.length; i++) {
+            nx[FUTURES[i]] = cx + 96;
+            ny[FUTURES[i]] = cy + (i - 2) * 46;
+        }
+        // the Flooded Future branches off the Frozen one (the ice melts)
+        nx[TimeTravel.FLOODED_ERA] = cx + 212; ny[TimeTravel.FLOODED_ERA] = ny[TimeTravel.FROZEN_ERA] + 20;
     }
 
     @Override
@@ -101,40 +110,43 @@ public class TimelineScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         layout();
-        // the lines first, under the buttons
-        int pr = TimeTravel.PRIMORDIAL_ERA, pa = TimeTravel.PAST_ERA, now = TimeTravel.PRESENT_ERA;
-        hLine(ctx, nx[pr] + W / 2, nx[pa] - W / 2, ny[pr], dim(COLORS[pr], open(pr)));
-        hLine(ctx, nx[pa] + W / 2, nx[now] - W / 2, ny[pa], dim(COLORS[pa], true));
-        int trunk = nx[now] + W / 2 + 40;
+        int pr = TimeTravel.PRIMORDIAL_ERA, now = TimeTravel.PRESENT_ERA;
+        // Primordial Era branches into the three Pasts
+        int split = nx[pr] + W / 2 + 14;
+        hLine(ctx, nx[pr] + W / 2, split, ny[pr], dim(COLORS[pr], open(pr)));
+        vLine(ctx, split, ny[PASTS[0]], ny[PASTS[2]], 0xFF888888);
+        for (int p : PASTS) hLine(ctx, split, nx[p] - W / 2, ny[p], dim(COLORS[p], open(p)));
+        // ...which all lead to the Present
+        int merge = nx[now] - W / 2 - 14;
+        for (int p : PASTS) hLine(ctx, nx[p] + W / 2, merge, ny[p], dim(COLORS[p], open(p)));
+        vLine(ctx, merge, ny[PASTS[0]], ny[PASTS[2]], 0xFF888888);
+        hLine(ctx, merge, nx[now] - W / 2, ny[now], dim(COLORS[now], true));
+        // the Present branches into the Futures
+        int trunk = nx[now] + W / 2 + 26;
         hLine(ctx, nx[now] + W / 2, trunk, ny[now], dim(COLORS[now], true));
-        int[] futures = {TimeTravel.FUTURE_ERA, TimeTravel.JUNGLE_ERA, TimeTravel.MACHINE_ERA, TimeTravel.FROZEN_ERA};
-        vLine(ctx, trunk, ny[futures[0]], ny[futures[3]], 0xFF888888);
-        for (int f : futures) hLine(ctx, trunk, nx[f] - W / 2, ny[f], dim(COLORS[f], open(f)));
+        vLine(ctx, trunk, ny[FUTURES[0]], ny[FUTURES[FUTURES.length - 1]], 0xFF888888);
+        for (int f : FUTURES) hLine(ctx, trunk, nx[f] - W / 2, ny[f], dim(COLORS[f], open(f)));
+        // and the Frozen Future melts into the Flooded one
+        int fr = TimeTravel.FROZEN_ERA, fl = TimeTravel.FLOODED_ERA, bend = nx[fr] + W / 2 + 12;
+        hLine(ctx, nx[fr] + W / 2, bend, ny[fr], dim(COLORS[fl], open(fl)));
+        vLine(ctx, bend, ny[fr], ny[fl], dim(COLORS[fl], open(fl)));
+        hLine(ctx, bend, nx[fl] - W / 2, ny[fl], dim(COLORS[fl], open(fl)));
         super.render(ctx, mouseX, mouseY, delta);
 
-        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xFFFFFF);
-        label(ctx, "Click a time to jump there. The line shows what flows into what.", width / 2, 22, 0xAAAAAA);
-        // what each link carries
-        label(ctx, "capsules", (nx[pr] + nx[pa]) / 2, ny[pr] - 14, 0xAA8866);
-        label(ctx, "trees, crops, ruins,", (nx[pa] + nx[now]) / 2, ny[pa] + 14, 0xCC9955);
-        label(ctx, "ore, herds, fossils", (nx[pa] + nx[now]) / 2, ny[pa] + 24, 0xCC9955);
-        label(ctx, "builds, trees,", trunk - 2, ny[now] + 14, 0xCCCC88);
-        label(ctx, "graves, capsules", trunk - 2, ny[now] + 24, 0xCCCC88);
-        // what decides (or opens) each branch
+        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);
+        label(ctx, "Click a time to jump there. Lines show what flows into what; hover a locked time to see what opens it.", width / 2, 19, 0xAAAAAA);
+        label(ctx, "capsules", split, ny[PASTS[0]] - 16, 0xAA8866);
+        label(ctx, "Past: trees, crops, ruins,", merge, ny[PASTS[2]] + 16, 0xCC9955);
+        label(ctx, "ore, herds, fossils", merge, ny[PASTS[2]] + 26, 0xCC9955);
+        label(ctx, "builds, trees,", trunk, ny[FUTURES[FUTURES.length - 1]] + 16, 0xCCCC88);
+        label(ctx, "graves, capsules", trunk, ny[FUTURES[FUTURES.length - 1]] + 26, 0xCCCC88);
         for (int era = 0; era < TimeTravel.ERAS; era++) {
-            if (state == null || state.need()[era] == 0) continue;
+            if (state == null || era >= state.need().length || state.need()[era] == 0) continue;
             int have = state.have()[era], need = state.need()[era];
             boolean ok = have >= need;
-            String s = ok ? "unlocked" : have + "/" + need;
-            int x = nx[era], y = ny[era] + H / 2 + 3;
-            if (era == TimeTravel.PRIMORDIAL_ERA) label(ctx, s, x, y, ok ? 0x88FF88 : 0xFFAA55);
-            else ctx.drawTextWithShadow(textRenderer, Text.literal(s), x + W / 2 + 4, ny[era] - 4, ok ? 0x88FF88 : 0xFFAA55);
-            if (!ok) {
-                if (era == TimeTravel.PRIMORDIAL_ERA) label(ctx, "fossils in the Past", x, y + 10, 0x888888);
-                else ctx.drawTextWithShadow(textRenderer, Text.literal(shortWhy(era)), x - W / 2, ny[era] + H / 2 + 2, 0x888888);
-            }
+            String s = ok ? "open" : need == 1 ? "locked" : have + "/" + need;
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(s), nx[era], ny[era] + H / 2 + 2, ok ? 0x88FF88 : 0xFFAA55);
         }
-        ctx.drawTextWithShadow(textRenderer, Text.literal("default"), nx[TimeTravel.FUTURE_ERA] + W / 2 + 4, ny[TimeTravel.FUTURE_ERA] - 4, 0x888888);
     }
 
     private static String shortWhy(int era) {
@@ -142,6 +154,10 @@ public class TimelineScreen extends Screen {
             case TimeTravel.JUNGLE_ERA -> "plant & breed in the Past";
             case TimeTravel.MACHINE_ERA -> "build robot bodies";
             case TimeTravel.FROZEN_ERA -> "seal ice in Present capsules";
+            case TimeTravel.FLOODED_ERA -> "visit the Frozen Future";
+            case TimeTravel.CRYSTAL_ERA -> "go Super";
+            case TimeTravel.VOLCANIC_ERA -> "pour lava in the Past";
+            case TimeTravel.KINGDOM_ERA -> "trade in the Past";
             default -> "";
         };
     }

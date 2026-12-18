@@ -154,10 +154,10 @@ public final class SuperCommands {
                 })
                 .then(CommandManager.literal("unlock").requires(s -> s.hasPermissionLevel(2))
                     .then(CommandManager.argument("era", StringArgumentType.word())
-                        .suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("jungle", "primordial", "machine", "frozen"), b))
+                        .suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic", "kingdom"), b))
                         .executes(c -> {
                             String e = StringArgumentType.getString(c, "era");
-                            int era = java.util.List.of("present", "past", "future", "jungle", "primordial", "machine", "frozen").indexOf(e);
+                            int era = java.util.List.of("present", "past", "future", "jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic", "kingdom").indexOf(e);
                             if (era < 3) {
                                 c.getSource().sendError(Text.literal("Unknown or always-open era: " + e));
                                 return 0;

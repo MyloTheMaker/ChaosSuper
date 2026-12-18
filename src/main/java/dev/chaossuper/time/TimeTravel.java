@@ -43,9 +43,19 @@ public final class TimeTravel {
     public static final RegistryKey<World> MACHINE = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("machine_future"));
     /** A Future locked in an ice age. */
     public static final RegistryKey<World> FROZEN = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("frozen_future"));
-    public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3, PRIMORDIAL_ERA = 4, MACHINE_ERA = 5, FROZEN_ERA = 6;
-    public static final int ERAS = 7;
-    private static final String[] NAMES = {"present", "past", "future", "jungle", "primordial", "machine", "frozen"};
+    /** A Future where the ice melted and the seas rose over everything. */
+    public static final RegistryKey<World> FLOODED = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("flooded_future"));
+    /** A Future where Chaos energy crystallised over the world. */
+    public static final RegistryKey<World> CRYSTAL = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("crystal_future"));
+    /** An alternate Past of fire: volcanoes, ash and lava. */
+    public static final RegistryKey<World> VOLCANIC = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("volcanic_past"));
+    /** An alternate Past where a golden age of villages flourished. */
+    public static final RegistryKey<World> KINGDOM = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("golden_age_past"));
+    public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3, PRIMORDIAL_ERA = 4, MACHINE_ERA = 5, FROZEN_ERA = 6,
+        FLOODED_ERA = 7, CRYSTAL_ERA = 8, VOLCANIC_ERA = 9, KINGDOM_ERA = 10;
+    public static final int ERAS = 11;
+    private static final String[] NAMES = {"present", "past", "future", "jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic",
+        "kingdom"};
 
     public static RegistryKey<World> keyOf(int era) {
         return switch (era) {
@@ -55,6 +65,10 @@ public final class TimeTravel {
             case PRIMORDIAL_ERA -> PRIMORDIAL;
             case MACHINE_ERA -> MACHINE;
             case FROZEN_ERA -> FROZEN;
+            case FLOODED_ERA -> FLOODED;
+            case CRYSTAL_ERA -> CRYSTAL;
+            case VOLCANIC_ERA -> VOLCANIC;
+            case KINGDOM_ERA -> KINGDOM;
             default -> World.OVERWORLD;
         };
     }
@@ -70,12 +84,17 @@ public final class TimeTravel {
 
     /** Any Future (copied from the Present, then changed). */
     public static boolean isFuture(RegistryKey<World> k) {
-        return k == FUTURE || k == JUNGLE || k == MACHINE || k == FROZEN;
+        return k == FUTURE || k == JUNGLE || k == MACHINE || k == FROZEN || k == FLOODED || k == CRYSTAL;
     }
 
     /** Any time before the Present. */
     public static boolean isPastLike(RegistryKey<World> k) {
-        return k == PAST || k == PRIMORDIAL;
+        return k == PAST || k == PRIMORDIAL || k == VOLCANIC || k == KINGDOM;
+    }
+
+    /** Times before anyone built anything (no villages or other structures). The Golden Age is the exception. */
+    public static boolean noStructures(RegistryKey<World> k) {
+        return k == PAST || k == PRIMORDIAL || k == VOLCANIC;
     }
 
     /** Away from the Present. */
@@ -149,6 +168,16 @@ public final class TimeTravel {
             } else if (key == MACHINE) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.SMOKE, false, p.getX(), p.getY() + 3, p.getZ(), 6, 12, 4, 12, 0.01);
                 if (p.getRandom().nextInt(8) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.ELECTRIC_SPARK, false, p.getX(), p.getY() + 1, p.getZ(), 6, 8, 2, 8, 0.1);
+            } else if (key == VOLCANIC) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.ASH, false, p.getX(), p.getY() + 3, p.getZ(), 40, 12, 4, 12, 0.02);
+                if (p.getRandom().nextInt(6) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.LAVA, false, p.getX(), p.getY() + 1, p.getZ(), 3, 8, 1, 8, 0);
+            } else if (key == KINGDOM) {
+                if (p.getRandom().nextInt(3) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.WAX_ON, false, p.getX(), p.getY() + 2, p.getZ(), 3, 8, 3, 8, 0);
+            } else if (key == FLOODED) {
+                if (p.isSubmergedInWater()) p.getServerWorld().spawnParticles(p, ParticleTypes.BUBBLE, false, p.getX(), p.getY() + 1, p.getZ(), 6, 6, 3, 6, 0.02);
+            } else if (key == CRYSTAL) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.END_ROD, false, p.getX(), p.getY() + 2, p.getZ(), 3, 10, 4, 10, 0.005);
+                p.getServerWorld().spawnParticles(p, ParticleTypes.WITCH, false, p.getX(), p.getY() + 1, p.getZ(), 3, 8, 2, 8, 0);
             } else if (key == FROZEN) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.SNOWFLAKE, false, p.getX(), p.getY() + 3, p.getZ(), 16, 10, 4, 10, 0.02);
             } else if (key == PAST) {
@@ -172,6 +201,8 @@ public final class TimeTravel {
         return era == PAST_ERA ? new org.joml.Vector3f(1f, 0.68f, 0.3f) : era == FUTURE_ERA ? new org.joml.Vector3f(0.45f, 0.85f, 1f)
             : era == JUNGLE_ERA ? new org.joml.Vector3f(0.4f, 1f, 0.45f) : era == PRIMORDIAL_ERA ? new org.joml.Vector3f(0.9f, 0.4f, 0.1f)
             : era == MACHINE_ERA ? new org.joml.Vector3f(0.7f, 0.7f, 0.75f) : era == FROZEN_ERA ? new org.joml.Vector3f(0.85f, 0.95f, 1f)
+            : era == FLOODED_ERA ? new org.joml.Vector3f(0.2f, 0.45f, 1f) : era == CRYSTAL_ERA ? new org.joml.Vector3f(0.75f, 0.4f, 1f)
+            : era == VOLCANIC_ERA ? new org.joml.Vector3f(1f, 0.25f, 0.1f) : era == KINGDOM_ERA ? new org.joml.Vector3f(1f, 0.85f, 0.2f)
             : new org.joml.Vector3f(1f, 0.9f, 0.5f);
     }
 
@@ -218,7 +249,7 @@ public final class TimeTravel {
         int x = MathHelper.floor(at.x), z = MathHelper.floor(at.z);
         var landing = dest.getChunk(x >> 4, z >> 4);
         // age the landing spot now (it's fully loaded at this point), so you don't land in a tree that's about to go
-        if (isFuture(to)) FutureWorld.process(dest, landing);
+        if (isFuture(to) || to == VOLCANIC) FutureWorld.process(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
         Vec3d land = new Vec3d(x + 0.5, y, z + 0.5);
         var friends = TimeRipples.companions(p);
@@ -231,6 +262,7 @@ public final class TimeTravel {
         p.sendMessage(Text.translatable("message.chaossuper.time.arrived." + eraName(era))
             .formatted(Formatting.AQUA), true);
         if (isFuture(to)) FutureWorld.onEnter(dest, p);
+        Timeline.arrived(p.getServer(), era);
     }
 
     /** Ticks spent in the Past or Future this trip. */
