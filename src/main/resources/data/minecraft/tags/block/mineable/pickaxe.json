@@ -31,6 +31,7 @@
     "chaossuper:time_capsule",
     "chaossuper:chaos_plating",
     "chaossuper:chaos_plating_door",
-    "chaossuper:time_core"
+    "chaossuper:time_core",
+    "chaossuper:satellite_uplink"
   ]
 }

@@ -19,7 +19,7 @@ public abstract class FlowableFluidMixin {
     @Inject(method = "onScheduledTick(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/fluid/FluidState;)V",
         at = @At("HEAD"), cancellable = true, require = 0)
     private void chaossuper$noWaterInTheFuture(World world, BlockPos pos, FluidState state, CallbackInfo ci) {
-        if (!(world instanceof ServerWorld sw) || sw.getRegistryKey() != dev.chaossuper.time.TimeTravel.FUTURE || !state.isIn(FluidTags.WATER)) return;
+        if (!(world instanceof ServerWorld sw) || sw.getRegistryKey() != dev.chaossuper.time.TimeTravel.FUTURE /* the Overgrown Future keeps its water */ || !state.isIn(FluidTags.WATER)) return;
         var block = world.getBlockState(pos);
         if (block.contains(Properties.WATERLOGGED)) world.setBlockState(pos, block.with(Properties.WATERLOGGED, false), 3);
         else world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);

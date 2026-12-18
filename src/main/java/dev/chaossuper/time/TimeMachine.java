@@ -152,7 +152,7 @@ public final class TimeMachine {
     private static final int MOVE = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS | Block.MOVED;
 
     static void displace(ServerWorld src, Shape shape, int era) {
-        RegistryKey<World> to = era == TimeTravel.PAST_ERA ? TimeTravel.PAST : era == TimeTravel.FUTURE_ERA ? TimeTravel.FUTURE : World.OVERWORLD;
+        RegistryKey<World> to = TimeTravel.keyOf(era);
         ServerWorld dest = src.getServer().getWorld(to);
         if (dest == null || dest == src) return;
         BlockBox b = shape.bounds();
@@ -160,7 +160,7 @@ public final class TimeMachine {
         for (int cx = b.getMinX() >> 4; cx <= b.getMaxX() >> 4; cx++) {
             for (int cz = b.getMinZ() >> 4; cz <= b.getMaxZ() >> 4; cz++) {
                 var c = dest.getChunk(cx, cz);
-                if (to == TimeTravel.FUTURE && c instanceof WorldChunk wc) FutureWorld.process(dest, wc);
+                if (TimeTravel.isFuture(to) && c instanceof WorldChunk wc) FutureWorld.process(dest, wc);
             }
         }
         // take a copy of everything, block entities (chests and their contents) included

@@ -97,6 +97,37 @@ public final class SuperCommands {
                     })))
                 .then(CommandManager.argument("target", EntityArgumentType.player()).requires(s -> s.hasPermissionLevel(2))
                     .executes(c -> personality(c, EntityArgumentType.getPlayer(c, "target")))))
+            .then(CommandManager.literal("stonetheft").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("enable").then(CommandManager.argument("player", net.minecraft.command.argument.GameProfileArgumentType.gameProfile())
+                    .executes(c -> theft(c, true))))
+                .then(CommandManager.literal("disable").then(CommandManager.argument("player", net.minecraft.command.argument.GameProfileArgumentType.gameProfile())
+                    .executes(c -> theft(c, false))))
+                .then(CommandManager.literal("list").executes(c -> {
+                    var ids = dev.chaossuper.power.StoneTheft.list(c.getSource().getServer());
+                    var cache = c.getSource().getServer().getUserCache();
+                    StringBuilder b = new StringBuilder();
+                    for (var id : ids) {
+                        String n = cache == null ? id.toString() : cache.getByUuid(id).map(com.mojang.authlib.GameProfile::getName).orElse(id.toString());
+                        b.append(b.length() == 0 ? "" : ", ").append(n);
+                    }
+                    c.getSource().sendFeedback(() -> Text.literal(ids.isEmpty() ? "Nobody can steal stones." : "Can steal stones: " + b), false);
+                    return ids.size();
+                })))
+            .then(CommandManager.literal("timeline")
+                .executes(c -> {
+                    var s = c.getSource().getServer();
+                    c.getSource().sendFeedback(() -> Text.literal("Timeline: " + dev.chaossuper.time.Timeline.points(s) + "/" + dev.chaossuper.time.Timeline.GOAL
+                        + (dev.chaossuper.time.Timeline.restored(s) ? " (the Overgrown Future is open)" : " (plant saplings and breed animals in the Past)")), false);
+                    return 1;
+                })
+                .then(CommandManager.literal("set").requires(s -> s.hasPermissionLevel(2))
+                    .then(CommandManager.argument("points", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                        .executes(c -> {
+                            int v = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "points");
+                            dev.chaossuper.time.Timeline.set(c.getSource().getServer(), v);
+                            c.getSource().sendFeedback(() -> Text.literal("Timeline set to " + v + "/" + dev.chaossuper.time.Timeline.GOAL), true);
+                            return v;
+                        }))))
             .then(CommandManager.literal("emeralds").requires(s -> s.hasPermissionLevel(2))
                 .executes(c -> emeralds(c, java.util.List.of(c.getSource().getPlayerOrThrow()), "chaos"))
                 .then(CommandManager.argument("targets", EntityArgumentType.players())
@@ -228,6 +259,22 @@ public final class SuperCommands {
         }
         int done = n;
         c.getSource().sendFeedback(() -> Text.literal("ChaosSuper: changed " + done + " player(s)."), true);
+        return n;
+    }
+
+    private static int theft(CommandContext<ServerCommandSource> c, boolean on) throws CommandSyntaxException {
+        var profiles = net.minecraft.command.argument.GameProfileArgumentType.getProfileArgument(c, "player");
+        int n = 0;
+        for (var gp : profiles) {
+            dev.chaossuper.power.StoneTheft.set(c.getSource().getServer(), gp.getId(), on);
+            n++;
+            String name = gp.getName();
+            c.getSource().sendFeedback(() -> Text.literal((on ? "Stone theft enabled for " : "Stone theft disabled for ") + name
+                + (on ? ": they can steal gems from players they hit." : ".")), true);
+            ServerPlayerEntity p = c.getSource().getServer().getPlayerManager().getPlayer(gp.getId());
+            if (p != null) p.sendMessage(Text.translatable(on ? "message.chaossuper.theft.granted" : "message.chaossuper.theft.revoked")
+                .formatted(on ? Formatting.GOLD : Formatting.GRAY), false);
+        }
         return n;
     }
 

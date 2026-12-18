@@ -406,7 +406,7 @@ public final class MachineForm {
                 // someone else's bot: a machine can try to hack it
                 if (isMind(p)) Hijack.start(p, b);
                 else p.sendMessage(Text.translatable("message.chaossuper.machine.not_yours").formatted(Formatting.RED), true);
-            } else if (b.squaredDistanceTo(p) > r * r) {
+            } else if (b.squaredDistanceTo(p) > r * r && !Satellites.covers(p, w, b.getPos())) {
                 p.sendMessage(Text.translatable("message.chaossuper.pilot.range").formatted(Formatting.RED), true);
             } else {
                 hop(p, b);
@@ -542,7 +542,32 @@ public final class MachineForm {
             if (p.age % 20 == 0) applyStats(p, d);
             // slow self-repair (fast with a repair core)
             boolean repairCore = d.has(RobotDesign.CORE, "repair") && !d.broken(RobotDesign.CORE);
-            if (p.getHealth() < p.getMaxHealth() && p.age % (repairCore ? 40 : 160) == 0) p.heal(1f);
+            if (p.getHealth() < p.getMaxHealth()) {
+                int every = repairCore ? 40 : 160;
+                // recharging at your own Data Core is quick; a Satellite Uplink overhead doubles the repair rate
+                ServerWorld cw = anchorWorld(p);
+                BlockPos cp = anchorPos(p);
+                boolean docked = cw == w && cp != null && p.squaredDistanceTo(Vec3d.ofCenter(cp)) < 36;
+                if (docked) every = 10;
+                else if (p.age % 20 == 0 && Satellites.covers(p, w, p.getPos())) every /= 2;
+                if (p.age % every == 0) {
+                    p.heal(1f);
+                    if (docked) w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getBodyY(0.5), p.getZ(), 4, 0.3, 0.5, 0.3, 0.05);
+                }
+            }
+            // optics: machine eyes see in the dark (while the head works)
+            if (!d.broken(RobotDesign.HEAD) && p.age % 100 == 0) {
+                p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, true, false, false));
+            }
+            // a magnetised chassis pulls nearby items in (sneak to switch it off)
+            if (!p.isSneaking() && p.age % 3 == 0) {
+                for (var it : w.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, p.getBoundingBox().expand(6), i -> !i.cannotPickup())) {
+                    Vec3d pull = p.getPos().add(0, 0.5, 0).subtract(it.getPos());
+                    if (pull.lengthSquared() < 0.5) continue;
+                    it.setVelocity(it.getVelocity().multiply(0.6).add(pull.normalize().multiply(0.25)));
+                    it.velocityModified = true;
+                }
+            }
             // shield generator: a barrier every 20 seconds
             boolean jam = jammed(p);
             if (jam && p.age % 6 == 0) w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getBodyY(0.6), p.getZ(), 1, 0.25, 0.3, 0.25, 0.15);
@@ -591,7 +616,8 @@ public final class MachineForm {
             return;
         }
         double range = c.dataCoreRange;
-        boolean out = cw != w || p.squaredDistanceTo(Vec3d.ofCenter(pos)) > range * range;
+        // a Satellite Uplink of yours overhead keeps the tether as strong as standing by the core
+        boolean out = (cw != w || p.squaredDistanceTo(Vec3d.ofCenter(pos)) > range * range) && !Satellites.covers(p, w, p.getPos());
         int away = p.getAttachedOrElse(AWAY, 0);
         // the timer runs while you're out of range, and recovers (twice as fast) while you're back in it
         int next = out ? away + 1 : Math.max(0, away - 2);

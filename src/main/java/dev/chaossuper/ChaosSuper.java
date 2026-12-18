@@ -46,6 +46,7 @@ public class ChaosSuper implements ModInitializer {
         Net.init();
         dev.chaossuper.sonic.Skid.init();
         dev.chaossuper.time.TimeTravel.init();
+        dev.chaossuper.power.StoneTheft.init();
         SuperForms.init();
         dev.chaossuper.power.MasterCharge.init();
         dev.chaossuper.power.EmeraldPower.init();

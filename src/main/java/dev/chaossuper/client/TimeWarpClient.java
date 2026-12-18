@@ -22,7 +22,7 @@ public final class TimeWarpClient {
     }
 
     private static int color(float a) {
-        int rgb = era == TimeTravel.PAST_ERA ? 0xFFAE4C : era == TimeTravel.FUTURE_ERA ? 0x72D8FF : 0xFFE680;
+        int rgb = era == TimeTravel.PAST_ERA ? 0xFFAE4C : era == TimeTravel.FUTURE_ERA ? 0x72D8FF : era == TimeTravel.JUNGLE_ERA ? 0x66FF70 : 0xFFE680;
         return ((int) (MathHelper.clamp(a, 0, 1) * 255) << 24) | rgb;
     }
 

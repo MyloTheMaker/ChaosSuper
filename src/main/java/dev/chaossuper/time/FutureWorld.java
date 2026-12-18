@@ -159,25 +159,34 @@ public final class FutureWorld {
      * Future chunks waiting to be aged. Ageing can't happen inside the load itself (editing a chunk while it's still
      * loading makes the server wait on itself and freeze), so it's done on the next ticks, a few chunks at a time.
      */
-    private static final it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet PENDING = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet();
+    private static final java.util.Map<net.minecraft.registry.RegistryKey<World>, it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet> PENDING =
+        new java.util.HashMap<>();
+
+    private static it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet pending(ServerWorld w) {
+        return PENDING.computeIfAbsent(w.getRegistryKey(), k -> new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet());
+    }
 
     private static void onLoad(ServerWorld w, WorldChunk chunk) {
-        if (w.getRegistryKey() == TimeTravel.FUTURE) PENDING.add(chunk.getPos().toLong());
+        if (TimeTravel.isFuture(w.getRegistryKey())) pending(w).add(chunk.getPos().toLong());
     }
 
     private static void tick(net.minecraft.server.MinecraftServer server) {
         if (PENDING.isEmpty()) return;
-        ServerWorld w = server.getWorld(TimeTravel.FUTURE);
-        if (w == null) {
-            PENDING.clear();
-            return;
-        }
         long start = System.nanoTime();
-        // at least one chunk a tick, more while there's time to spare (15 ms)
-        for (int done = 0; !PENDING.isEmpty() && (done == 0 || System.nanoTime() - start < 15_000_000L); done++) {
-            long key = PENDING.removeFirstLong();
-            int cx = ChunkPos.getPackedX(key), cz = ChunkPos.getPackedZ(key);
-            if (w.getChunkManager().isChunkLoaded(cx, cz)) process(w, w.getChunk(cx, cz));
+        for (var e : PENDING.entrySet()) {
+            var set = e.getValue();
+            if (set.isEmpty()) continue;
+            ServerWorld w = server.getWorld(e.getKey());
+            if (w == null) {
+                set.clear();
+                continue;
+            }
+            // at least one chunk a tick, more while there's time to spare (15 ms in all)
+            for (int done = 0; !set.isEmpty() && (done == 0 || System.nanoTime() - start < 15_000_000L); done++) {
+                long key = set.removeFirstLong();
+                int cx = ChunkPos.getPackedX(key), cz = ChunkPos.getPackedZ(key);
+                if (w.getChunkManager().isChunkLoaded(cx, cz)) process(w, w.getChunk(cx, cz));
+            }
         }
     }
 
@@ -185,10 +194,11 @@ public final class FutureWorld {
     static void process(ServerWorld w, WorldChunk chunk) {
         Aged a = Aged.of(w);
         long key = chunk.getPos().toLong();
-        PENDING.remove(key);
+        pending(w).remove(key);
         if (a.aged.add(key)) {
             boolean lived = copyOverworld(w, chunk);
-            age(w, chunk, !lived);
+            if (w.getRegistryKey() == TimeTravel.JUNGLE) Overgrowth.grow(w, chunk, !lived);
+            else age(w, chunk, !lived);
             a.markDirty();
         }
         copyBuilds(w, chunk, a);
@@ -208,12 +218,13 @@ public final class FutureWorld {
         var sections = oc.getSectionArray();
         BlockPos.Mutable m = new BlockPos.Mutable();
         int bx = cp.getStartX(), bz = cp.getStartZ();
+        boolean jungle = future.getRegistryKey() == TimeTravel.JUNGLE;
         for (int i = 0; i < sections.length && i < fc.getSectionArray().length; i++) {
             var os = sections[i];
             if (os.isEmpty() && fc.getSectionArray()[i].isEmpty()) continue;
             int by = fc.sectionIndexToCoord(i) << 4;
             for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
-                BlockState s = desert(os.getBlockState(x, y, z));
+                BlockState s = jungle ? os.getBlockState(x, y, z) : desert(os.getBlockState(x, y, z));
                 m.set(bx + x, by + y, bz + z);
                 if (fc.getBlockState(m) != s) future.setBlockState(m, s, FLAGS);
             }
@@ -300,7 +311,7 @@ public final class FutureWorld {
         return WALLS[r.nextInt(WALLS.length)];
     }
 
-    private static void ruin(ServerWorld w, WorldChunk chunk, Random r) {
+    static void ruin(ServerWorld w, WorldChunk chunk, Random r) {
         int type = r.nextInt(3);
         int sx = type == 1 ? 3 : 5 + r.nextInt(5), sz = type == 1 ? 3 : 5 + r.nextInt(5);
         int ox = chunk.getPos().getStartX() + r.nextInt(16 - sx + 1), oz = chunk.getPos().getStartZ() + r.nextInt(16 - sz + 1);
@@ -382,7 +393,7 @@ public final class FutureWorld {
                     }
                     continue;
                 }
-                BlockState s = weather(e.getValue(), r);
+                BlockState s = future.getRegistryKey() == TimeTravel.JUNGLE ? Overgrowth.weather(e.getValue(), r) : weather(e.getValue(), r);
                 if (s == null) continue;
                 m.set(e.getLongKey());
                 future.setBlockState(m, s, FLAGS);

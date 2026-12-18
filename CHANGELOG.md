@@ -3,6 +3,26 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.35]
+
+- **Alternate futures:** a new **Overgrown Future** (a jungle world where nature took everything back) alongside the Ruined one.
+  - **Unlocking it:** everyone shares one timeline. Each tree grown from a sapling planted in the Past, and each pair of animals bred there, pushes the timeline toward the good Future. At 10 points it opens for everyone.
+  - **What's there:** your builds and the land copy over, then green over. Ground turns to grass and moss, stone goes mossy, vines hang off walls, leaves sprout on rooftops, glass cracks, and jungle trees grow in the gaps. Ruins are fewer, and the water stays.
+  - **Getting there:** the form wheel lists both Futures. The Time Core cycles through all four times once the Overgrown Future is unlocked, and Time Capsules in the Present send to it once it's restored.
+  - **Commands:** /chaossuper timeline shows progress. /chaossuper timeline set N (admins) changes it.
+- **Stone theft (admins):**
+  - /chaossuper stonetheft enable NAME: only that player can snatch a Chaos Emerald, Time Stone or other gem from players they hit (3-second cooldown).
+  - /chaossuper stonetheft disable NAME and /chaossuper stonetheft list manage it.
+- **Satellite Uplink** (new block; needs open sky). Within 160 blocks of one of your own:
+  - your projection's tether holds as if you were at your Data Core;
+  - you can jump into your bots from any distance;
+  - machine bodies repair twice as fast.
+  - Right-click it for an orbital scan that makes every creature within 96 blocks glow for 15 seconds (30-second recharge).
+- **Robot gameplay:**
+  - **Optics:** night vision while your head part works.
+  - **Magnet:** your chassis pulls in nearby items; sneak to switch it off.
+  - **Docking:** standing within 6 blocks of your own Data Core repairs you quickly.
+
 ## [1.9.34]
 
 - **Time machines!** Build a closed box of any shape and size (up to about 32x32x32 inside) out of **Chaos Plating** and **Chaos Plating Doors**, with a **Time Core** anywhere inside.

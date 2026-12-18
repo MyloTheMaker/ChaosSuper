@@ -32,7 +32,8 @@ public class BodiesScreen extends Screen {
             case "minecraft:the_nether" -> "Nether";
             case "minecraft:the_end" -> "End";
             case "chaossuper:past" -> "Past";
-            case "chaossuper:future" -> "Future";
+            case "chaossuper:future" -> "Ruined Future";
+            case "chaossuper:overgrown_future" -> "Overgrown Future";
             default -> dim.substring(dim.indexOf(':') + 1);
         };
     }

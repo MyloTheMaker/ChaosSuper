@@ -93,6 +93,7 @@ public final class TimeRipples {
             if (tree) {
                 sparkle(past, pos);
                 FutureWorld.logBuild(now, pos, state); // and it's still standing in the Future: an oasis in the dust
+                Timeline.push(past.getServer(), player); // and the timeline turns a little greener
             }
             return;
         }
@@ -161,6 +162,7 @@ public final class TimeRipples {
         ServerWorld now = present(w);
         BlockPos at = surface(now, parent.getBlockPos());
         if (at == null) return;
+        Timeline.push(w.getServer(), null);
         for (int i = 0; i < 2 + w.getRandom().nextInt(3); i++) {
             Entity e = parent.getType().spawn(now, at.add(w.getRandom().nextInt(5) - 2, 0, w.getRandom().nextInt(5) - 2), SpawnReason.BREEDING);
             if (e instanceof MobEntity m) m.setPersistent();
@@ -213,7 +215,7 @@ public final class TimeRipples {
             return;
         }
         if (k == TimeTravel.PAST) grave(present(w), pos, p.getYaw(), true); // a death in the Past is a grave in the Present
-        if (k != TimeTravel.PAST && k != TimeTravel.FUTURE || p.isCreative()) return;
+        if (!TimeTravel.isAway(k) || p.isCreative()) return;
         // 9. die away from home and your Time Stones are flung back into the Present: you're stranded
         List<ItemStack> stones = new ArrayList<>();
         var inv = p.getInventory();

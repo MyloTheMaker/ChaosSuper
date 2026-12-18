@@ -674,6 +674,14 @@ shaped("chaos_plating_door", ["PP", "PP", "PP"], {"P": f"{NS}:chaos_plating"}, f
 shaped("time_core", ["PCP", "STS", "PCP"], {"P": f"{NS}:chaos_plating", "C": "minecraft:clock", "S": f"{NS}:chaos_shard",
     "T": f"#{NS}:time_stones"}, f"{NS}:time_core")
 PICK += ["chaos_plating", "chaos_plating_door", "time_core"]
+model("satellite_uplink", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "top": f"{NS}:block/satellite_uplink_top", "side": f"{NS}:block/satellite_uplink_side", "bottom": f"{NS}:block/satellite_uplink_bottom"}})
+bs("satellite_uplink", {"": {"model": f"{NS}:block/satellite_uplink"}})
+item_block("satellite_uplink")
+loot_self("satellite_uplink")
+shaped("satellite_uplink", ["IEI", "IRI", "PPP"], {"I": "minecraft:iron_ingot", "E": "minecraft:ender_eye", "R": "minecraft:redstone_block",
+    "P": f"{NS}:chaos_plating"}, f"{NS}:satellite_uplink")
+PICK += ["satellite_uplink"]
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})
 
 
@@ -754,6 +762,21 @@ L.update({
     "message.chaossuper.time.arrived.future": "The Future: long after everyone's gone",
     "message.chaossuper.time.arrived.present": "Back in the Present",
     "block.chaossuper.time_capsule": "Time Capsule",
+    "block.chaossuper.satellite_uplink": "Satellite Uplink",
+    "message.chaossuper.satellite.linked": "Satellite Uplink online: your projection's tether, bot remote and repairs reach 160 blocks from here. Right-click for an orbital scan.",
+    "message.chaossuper.satellite.no_sky": "The Uplink can't see the sky: it needs open air above it to reach the satellite",
+    "message.chaossuper.satellite.not_yours": "That Uplink belongs to someone else",
+    "message.chaossuper.satellite.recharging": "Orbital scan recharging (%ss)",
+    "message.chaossuper.satellite.scan": "Orbital scan: %s creatures marked",
+    "message.chaossuper.time.arrived.jungle": "The Overgrown Future: nature took it all back",
+    "message.chaossuper.machine.era.jungle": "the Overgrown Future",
+    "message.chaossuper.timeline.locked": "The Overgrown Future isn't reachable yet: grow trees and breed animals in the Past to restore the timeline (%s/%s)",
+    "message.chaossuper.timeline.shift": "The timeline shifts toward a greener Future (%s/%s)",
+    "message.chaossuper.timeline.restored": "The timeline has been restored! The Overgrown Future can now be reached.",
+    "message.chaossuper.theft.stole": "You snatched %s from %s!",
+    "message.chaossuper.theft.lost": "%s stole your %s!",
+    "message.chaossuper.theft.granted": "You can now steal Chaos Emeralds and Time Stones: hit a player to snatch one.",
+    "message.chaossuper.theft.revoked": "You can no longer steal stones.",
     "block.chaossuper.chaos_plating": "Chaos Plating",
     "block.chaossuper.chaos_plating_door": "Chaos Plating Door",
     "block.chaossuper.time_core": "Time Core",

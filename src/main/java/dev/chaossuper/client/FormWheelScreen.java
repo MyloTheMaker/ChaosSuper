@@ -100,17 +100,18 @@ public class FormWheelScreen extends Screen {
         if (client == null || client.world == null) return;
         var here = client.world.getRegistryKey();
         if (!dev.chaossuper.time.TimeTravel.isTimeWorld(here)) return;
-        String[] names = {"Present", "Past", "Future"};
-        var keys = java.util.List.of(net.minecraft.world.World.OVERWORLD, dev.chaossuper.time.TimeTravel.PAST, dev.chaossuper.time.TimeTravel.FUTURE);
+        String[] names = {"Present", "Past", "Ruined Future", "Overgrown Future"};
+        var keys = java.util.List.of(net.minecraft.world.World.OVERWORLD, dev.chaossuper.time.TimeTravel.PAST, dev.chaossuper.time.TimeTravel.FUTURE,
+            dev.chaossuper.time.TimeTravel.JUNGLE);
         // top-right corner, out of the way of the hints along the bottom
         int y = 6;
-        for (int era = 0; era < 3; era++) {
+        for (int era = 0; era < 4; era++) {
             if (keys.get(era) == here) continue;
             int target = era;
             addDrawableChild(net.minecraft.client.gui.widget.ButtonWidget.builder(Text.literal("Time jump: " + names[era]), b -> {
                 ClientPlayNetworking.send(new dev.chaossuper.time.TimeTravel.TimeJumpPayload(target));
                 close();
-            }).dimensions(width - 128, y, 122, 20).build());
+            }).dimensions(width - 166, y, 160, 20).build());
             y += 24;
         }
     }

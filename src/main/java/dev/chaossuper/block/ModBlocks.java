@@ -111,6 +111,8 @@ public final class ModBlocks {
     public static final Block TIME_CORE = add("time_core", new dev.chaossuper.time.TimeCoreBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
         .mapColor(MapColor.LIGHT_BLUE).strength(5f, 1200f).requiresTool().luminance(s -> 12).sounds(BlockSoundGroup.AMETHYST_BLOCK)), false);
 
+    public static final Block SATELLITE_UPLINK = add("satellite_uplink", new dev.chaossuper.robot.Satellites.UplinkBlock(
+        AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).mapColor(MapColor.LIGHT_GRAY).strength(4f, 600f).requiresTool().luminance(s -> 6)), false);
     public static final Block TIME_CAPSULE = add("time_capsule", new TimeCapsuleBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f, 600f).requiresTool()), false);
     public static final net.minecraft.block.entity.BlockEntityType<TimeCapsuleBlockEntity> TIME_CAPSULE_ENTITY = Registry.register(

@@ -35,7 +35,31 @@ public final class TimeTravel {
 
     public static final RegistryKey<World> PAST = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("past"));
     public static final RegistryKey<World> FUTURE = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("future"));
-    public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2;
+    /** The alternate, Good Future: overgrown and alive. Reached once enough has been planted in the Past. */
+    public static final RegistryKey<World> JUNGLE = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("overgrown_future"));
+    public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3;
+
+    public static RegistryKey<World> keyOf(int era) {
+        return era == PAST_ERA ? PAST : era == FUTURE_ERA ? FUTURE : era == JUNGLE_ERA ? JUNGLE : World.OVERWORLD;
+    }
+
+    public static int eraOf(RegistryKey<World> k) {
+        return k == PAST ? PAST_ERA : k == FUTURE ? FUTURE_ERA : k == JUNGLE ? JUNGLE_ERA : PRESENT_ERA;
+    }
+
+    public static String eraName(int era) {
+        return era == PAST_ERA ? "past" : era == FUTURE_ERA ? "future" : era == JUNGLE_ERA ? "jungle" : "present";
+    }
+
+    /** Either Future. */
+    public static boolean isFuture(RegistryKey<World> k) {
+        return k == FUTURE || k == JUNGLE;
+    }
+
+    /** Away from the Present (the Past or either Future). */
+    public static boolean isAway(RegistryKey<World> k) {
+        return k == PAST || isFuture(k);
+    }
     private static final Map<UUID, Integer> COOLDOWN = new HashMap<>();
 
     /** C2S: jump to an era (0 present, 1 past, 2 future). */
@@ -47,11 +71,16 @@ public final class TimeTravel {
     }
 
     public static boolean isTimeWorld(RegistryKey<World> k) {
-        return k == World.OVERWORLD || k == PAST || k == FUTURE;
+        return k == World.OVERWORLD || isAway(k);
     }
 
     public static void jump(ServerPlayerEntity p, int era) {
-        RegistryKey<World> to = era == PAST_ERA ? PAST : era == FUTURE_ERA ? FUTURE : World.OVERWORLD;
+        RegistryKey<World> to = keyOf(era);
+        if (era == JUNGLE_ERA && !Timeline.restored(p.getServer())) {
+            p.sendMessage(Text.translatable("message.chaossuper.timeline.locked", Timeline.points(p.getServer()), Timeline.GOAL)
+                .formatted(Formatting.GOLD), true);
+            return;
+        }
         RegistryKey<World> from = p.getServerWorld().getRegistryKey();
         if (from == to) return;
         if (!isTimeWorld(from)) {
@@ -90,6 +119,9 @@ public final class TimeTravel {
             if (key == FUTURE) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.WHITE_ASH, false, p.getX(), p.getY() + 2, p.getZ(), 14, 10, 4, 10, 0.02);
                 if (p.getRandom().nextInt(30) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.ASH, false, p.getX(), p.getY() + 1, p.getZ(), 80, 12, 2, 12, 0.05);
+            } else if (key == JUNGLE) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.SPORE_BLOSSOM_AIR, false, p.getX(), p.getY() + 2, p.getZ(), 6, 10, 4, 10, 0);
+                if (p.getRandom().nextInt(6) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.FALLING_SPORE_BLOSSOM, false, p.getX(), p.getY() + 6, p.getZ(), 6, 8, 1, 8, 0);
             } else if (key == PAST) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.SPORE_BLOSSOM_AIR, false, p.getX(), p.getY() + 2, p.getZ(), 4, 10, 4, 10, 0);
             }
@@ -109,6 +141,7 @@ public final class TimeTravel {
 
     private static org.joml.Vector3f eraColor(int era) {
         return era == PAST_ERA ? new org.joml.Vector3f(1f, 0.68f, 0.3f) : era == FUTURE_ERA ? new org.joml.Vector3f(0.45f, 0.85f, 1f)
+            : era == JUNGLE_ERA ? new org.joml.Vector3f(0.4f, 1f, 0.45f)
             : new org.joml.Vector3f(1f, 0.9f, 0.5f);
     }
 
@@ -144,7 +177,7 @@ public final class TimeTravel {
     }
 
     private static void arrive(ServerPlayerEntity p, int era) {
-        RegistryKey<World> to = era == PAST_ERA ? PAST : era == FUTURE_ERA ? FUTURE : World.OVERWORLD;
+        RegistryKey<World> to = keyOf(era);
         ServerWorld dest = p.getServer().getWorld(to);
         if (dest == null) return;
         ServerWorld src = p.getServerWorld();
@@ -155,7 +188,7 @@ public final class TimeTravel {
         int x = MathHelper.floor(at.x), z = MathHelper.floor(at.z);
         var landing = dest.getChunk(x >> 4, z >> 4);
         // age the landing spot now (it's fully loaded at this point), so you don't land in a tree that's about to go
-        if (to == FUTURE) FutureWorld.process(dest, landing);
+        if (isFuture(to)) FutureWorld.process(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
         Vec3d land = new Vec3d(x + 0.5, y, z + 0.5);
         var friends = TimeRipples.companions(p);
@@ -165,9 +198,9 @@ public final class TimeTravel {
         p.fallDistance = 0;
         dest.spawnParticles(ParticleTypes.END_ROD, land.x, land.y + 1, land.z, 60, 0.4, 0.9, 0.4, 0.15);
         dest.playSound(null, land.x, land.y, land.z, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1f, 0.6f);
-        p.sendMessage(Text.translatable("message.chaossuper.time.arrived." + (era == PAST_ERA ? "past" : era == FUTURE_ERA ? "future" : "present"))
+        p.sendMessage(Text.translatable("message.chaossuper.time.arrived." + eraName(era))
             .formatted(Formatting.AQUA), true);
-        if (to == FUTURE) FutureWorld.onEnter(dest, p);
+        if (isFuture(to)) FutureWorld.onEnter(dest, p);
     }
 
     /** Ticks spent in the Past or Future this trip. */
@@ -189,7 +222,7 @@ public final class TimeTravel {
         if (server.getTicks() % 20 != 0) return;
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             RegistryKey<World> k = p.getServerWorld().getRegistryKey();
-            if (k != PAST && k != FUTURE) {
+            if (!isAway(k)) {
                 if (p.hasAttached(SPENT)) p.removeAttached(SPENT);
                 if (p.hasAttached(TimeRipples.STRANDED) && p.isAlive()) p.removeAttached(TimeRipples.STRANDED);
                 continue;

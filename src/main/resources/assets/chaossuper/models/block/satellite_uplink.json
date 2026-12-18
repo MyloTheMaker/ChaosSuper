@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chaossuper:block/satellite_uplink_top",
+    "side": "chaossuper:block/satellite_uplink_side",
+    "bottom": "chaossuper:block/satellite_uplink_bottom"
+  }
+}

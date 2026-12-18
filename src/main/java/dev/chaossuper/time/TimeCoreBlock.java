@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 public class TimeCoreBlock extends Block {
     public static final MapCodec<TimeCoreBlock> CODEC = createCodec(TimeCoreBlock::new);
     /** Destination era: 0 Present, 1 Past, 2 Future (TimeTravel's era numbers). */
-    public static final IntProperty TARGET = IntProperty.of("target", 0, 2);
+    public static final IntProperty TARGET = IntProperty.of("target", 0, 3);
     public static final net.minecraft.state.property.BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
 
     public TimeCoreBlock(Settings settings) {
@@ -38,18 +38,19 @@ public class TimeCoreBlock extends Block {
     }
 
     static int eraOf(World w) {
-        var k = w.getRegistryKey();
-        return k == TimeTravel.PAST ? TimeTravel.PAST_ERA : k == TimeTravel.FUTURE ? TimeTravel.FUTURE_ERA : TimeTravel.PRESENT_ERA;
+        return TimeTravel.eraOf(w.getRegistryKey());
     }
 
     static String eraName(int era) {
-        return era == TimeTravel.PAST_ERA ? "past" : era == TimeTravel.FUTURE_ERA ? "future" : "present";
+        return TimeTravel.eraName(era);
     }
 
     /** Where it's set to go from here (never the time it's already in). */
     static int target(World w, BlockState s) {
         int t = s.get(TARGET), here = eraOf(w);
-        return t == here ? (here + 1) % 3 : t;
+        boolean jungle = w instanceof ServerWorld sw && Timeline.restored(sw.getServer());
+        while (t == here || t == TimeTravel.JUNGLE_ERA && !jungle) t = (t + 1) % 4;
+        return t;
     }
 
     @Override
@@ -64,7 +65,8 @@ public class TimeCoreBlock extends Block {
             return ActionResult.CONSUME;
         }
         int here = eraOf(world), next = target(world, state);
-        do next = (next + 1) % 3; while (next == here);
+        boolean jungle = Timeline.restored(((ServerWorld) world).getServer());
+        do next = (next + 1) % 4; while (next == here || next == TimeTravel.JUNGLE_ERA && !jungle);
         world.setBlockState(pos, state.with(TARGET, next), Block.NOTIFY_ALL);
         player.sendMessage(Text.translatable("message.chaossuper.machine.target",
             Text.translatable("message.chaossuper.machine.era." + eraName(next))).formatted(Formatting.AQUA), true);

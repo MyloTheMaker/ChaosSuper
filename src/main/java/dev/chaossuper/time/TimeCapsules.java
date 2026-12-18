@@ -22,17 +22,21 @@ import net.minecraft.world.chunk.WorldChunk;
 public final class TimeCapsules {
     private TimeCapsules() {}
 
-    static RegistryKey<World> next(RegistryKey<World> k) {
-        return k == TimeTravel.PAST ? World.OVERWORLD : k == World.OVERWORLD ? TimeTravel.FUTURE : null;
+    /** The next time along. From the Present that's the Overgrown Future once the timeline's been restored. */
+    static RegistryKey<World> next(ServerWorld w) {
+        var k = w.getRegistryKey();
+        if (k == TimeTravel.PAST) return World.OVERWORLD;
+        if (k == World.OVERWORLD) return Timeline.restored(w.getServer()) ? TimeTravel.JUNGLE : TimeTravel.FUTURE;
+        return null;
     }
 
     public static void send(ServerWorld w, BlockPos pos, TimeCapsuleBlockEntity src, ServerPlayerEntity p) {
-        RegistryKey<World> to = next(w.getRegistryKey());
+        RegistryKey<World> to = next(w);
         if (to == null || src.isEmpty()) return;
         ServerWorld dest = w.getServer().getWorld(to);
         if (dest == null || pos.getY() < dest.getBottomY() || pos.getY() >= dest.getTopY()) return;
         var chunk = dest.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
-        if (to == TimeTravel.FUTURE && chunk instanceof WorldChunk wc) FutureWorld.process(dest, wc); // age the place first
+        if (TimeTravel.isFuture(to) && chunk instanceof WorldChunk wc) FutureWorld.process(dest, wc); // age the place first
         String era = to == World.OVERWORLD ? "present" : "future";
         if (!dest.getBlockState(pos).isOf(ModBlocks.TIME_CAPSULE)) {
             // something someone built (or a container) stands there: the capsule can't have lasted in its place
