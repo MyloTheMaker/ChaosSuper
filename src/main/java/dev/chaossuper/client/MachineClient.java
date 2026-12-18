@@ -43,16 +43,27 @@ public final class MachineClient {
     public static void receive(RobotNet.MachinePayload p) {
         if (p.design().isEmpty()) {
             BODIES.remove(p.player());
+            BOOSTED.remove(p.player());
             STAND_INS.remove(p.player());
             PROJECTIONS.remove(p.player());
         } else {
             BODIES.put(p.player(), RobotDesign.fromNbt(p.design()));
+            if (p.design().getBoolean("Booster")) BOOSTED.add(p.player());
+            else BOOSTED.remove(p.player());
             if (p.design().getBoolean("Projection")) PROJECTIONS.add(p.player());
             else PROJECTIONS.remove(p.player());
         }
     }
 
+    /** Machines with a Booster Mod: they move (and look) like a Speedy, whatever their personality. */
+    private static final java.util.Set<java.util.UUID> BOOSTED = new java.util.HashSet<>();
+
+    public static boolean boosted(java.util.UUID id) {
+        return BOOSTED.contains(id) && !PROJECTIONS.contains(id);
+    }
+
     public static void clear() {
+        BOOSTED.clear();
         BODIES.clear();
         STAND_INS.clear();
         PROJECTIONS.clear();

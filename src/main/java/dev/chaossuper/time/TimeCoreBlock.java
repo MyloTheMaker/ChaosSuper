@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 public class TimeCoreBlock extends Block {
     public static final MapCodec<TimeCoreBlock> CODEC = createCodec(TimeCoreBlock::new);
     /** Destination era: 0 Present, 1 Past, 2 Future (TimeTravel's era numbers). */
-    public static final IntProperty TARGET = IntProperty.of("target", 0, 3);
+    public static final IntProperty TARGET = IntProperty.of("target", 0, TimeTravel.ERAS - 1);
     public static final net.minecraft.state.property.BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
 
     public TimeCoreBlock(Settings settings) {
@@ -48,8 +48,8 @@ public class TimeCoreBlock extends Block {
     /** Where it's set to go from here (never the time it's already in). */
     static int target(World w, BlockState s) {
         int t = s.get(TARGET), here = eraOf(w);
-        boolean jungle = w instanceof ServerWorld sw && Timeline.restored(sw.getServer());
-        while (t == here || t == TimeTravel.JUNGLE_ERA && !jungle) t = (t + 1) % 4;
+        if (!(w instanceof ServerWorld sw)) return t;
+        for (int i = 0; i < TimeTravel.ERAS && (t == here || !Timeline.unlocked(sw.getServer(), t)); i++) t = (t + 1) % TimeTravel.ERAS;
         return t;
     }
 
@@ -65,8 +65,9 @@ public class TimeCoreBlock extends Block {
             return ActionResult.CONSUME;
         }
         int here = eraOf(world), next = target(world, state);
-        boolean jungle = Timeline.restored(((ServerWorld) world).getServer());
-        do next = (next + 1) % 4; while (next == here || next == TimeTravel.JUNGLE_ERA && !jungle);
+        var server = ((ServerWorld) world).getServer();
+        int tries = 0;
+        do next = (next + 1) % TimeTravel.ERAS; while ((next == here || !Timeline.unlocked(server, next)) && ++tries < TimeTravel.ERAS);
         world.setBlockState(pos, state.with(TARGET, next), Block.NOTIFY_ALL);
         player.sendMessage(Text.translatable("message.chaossuper.machine.target",
             Text.translatable("message.chaossuper.machine.era." + eraName(next))).formatted(Formatting.AQUA), true);

@@ -105,6 +105,7 @@ public final class Bodies {
         String name = bot.robotDesign().name.isEmpty() && bot.hasCustomName() ? bot.getCustomName().getString() : bot.robotDesign().name;
         Body b = new Body(bot.getUuid(), w.getRegistryKey().getValue().toString(), bot.getBlockPos(), name, bot.getHealth() / bot.getMaxHealth());
         Body old = r.byOwner.computeIfAbsent(owner, o -> new LinkedHashMap<>()).put(b.id(), b);
+        if (old == null) dev.chaossuper.time.Timeline.botBuilt(w.getServer());
         if (!b.equals(old)) r.markDirty();
     }
 

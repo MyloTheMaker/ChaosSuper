@@ -494,7 +494,11 @@ public final class SuperMovement {
             runSpeed = 0;
             return;
         }
-        if (per != Personality.SPEEDY && ClientConfig.v.dynamicRunning && ClientConfig.v.everyoneMomentum) baseRun(p, in);
+        // a Booster Mod runs like a Speedy, while the machine stays a Copycat
+        boolean booster = per != Personality.SPEEDY && MachineClient.boosted(p.getUuid());
+        if (booster) {
+            if (ClientConfig.v.dynamicRunning) run(mc, p, in, MathHelper.clamp(ClientState.speedyStrength, 0, 1));
+        } else if (per != Personality.SPEEDY && ClientConfig.v.dynamicRunning && ClientConfig.v.everyoneMomentum) baseRun(p, in);
         switch (per) {
             case SPEEDY -> {
                 if (ClientConfig.v.dynamicRunning) run(mc, p, in, MathHelper.clamp(ClientState.speedyStrength, 0, 1));

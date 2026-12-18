@@ -54,7 +54,7 @@ public final class Mods {
     public static final int SLOTS = 4;
 
     public enum Kind {
-        BOOSTER("booster"),     // boost key: a rocket dash where you're looking (twice before landing); faster running
+        BOOSTER("booster"),     // boost key: a rocket dash where you're looking (twice before landing); you run like a Speedy
         OVERDRIVE("overdrive"), // sneak + boost key: 10 s of speed and strength, then you overheat
         PLATING("plating"),     // extra armour and toughness
         SHOCKWAVE("shockwave"), // land a big fall: no damage, and a shockwave flings everything around you
@@ -111,6 +111,7 @@ public final class Mods {
         l.add(k.id);
         p.setAttached(INSTALLED, l);
         MachineForm.applyStats(p, MachineForm.design(p));
+        MachineForm.sync(p);
         p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.PLAYERS, 1f, 1.4f);
         p.sendMessage(Text.translatable("message.chaossuper.mod.installed", Text.translatable("item.chaossuper." + k.id + "_mod"),
             l.size(), SLOTS).formatted(Formatting.AQUA), false);
@@ -125,7 +126,10 @@ public final class Mods {
         if (!l.remove(out)) return ItemStack.EMPTY;
         if (l.isEmpty()) p.removeAttached(INSTALLED);
         else p.setAttached(INSTALLED, l);
-        if (MachineForm.isMachine(p)) MachineForm.applyStats(p, MachineForm.design(p));
+        if (MachineForm.isMachine(p)) {
+            MachineForm.applyStats(p, MachineForm.design(p));
+            MachineForm.sync(p);
+        }
         Kind k = Kind.of(out);
         return k == null ? ItemStack.EMPTY : new ItemStack(dev.chaossuper.item.ModItems.MODS.get(k));
     }

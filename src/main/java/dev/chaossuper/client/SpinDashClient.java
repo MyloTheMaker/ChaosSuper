@@ -24,7 +24,7 @@ public final class SpinDashClient {
     private static boolean eligible(ClientPlayerEntity p) {
         if (p.hasVehicle() || p.isSpectator() || p.getAbilities().flying || p.isTouchingWater() || p.isFallFlying()) return false;
         ClientState.FormInfo f = ClientState.local();
-        return ClientState.personality == Personality.SPEEDY || f != null && f.active();
+        return ClientState.personality == Personality.SPEEDY || MachineClient.boosted(p.getUuid()) || f != null && f.active();
     }
 
     public static void tick(MinecraftClient mc) {

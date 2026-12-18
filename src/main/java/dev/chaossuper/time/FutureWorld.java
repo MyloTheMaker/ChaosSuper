@@ -197,7 +197,10 @@ public final class FutureWorld {
         pending(w).remove(key);
         if (a.aged.add(key)) {
             boolean lived = copyOverworld(w, chunk);
-            if (w.getRegistryKey() == TimeTravel.JUNGLE) Overgrowth.grow(w, chunk, !lived);
+            var k = w.getRegistryKey();
+            if (k == TimeTravel.JUNGLE) Overgrowth.grow(w, chunk, !lived);
+            else if (k == TimeTravel.MACHINE) Mechanize.grow(w, chunk, !lived);
+            else if (k == TimeTravel.FROZEN) Frost.grow(w, chunk, !lived);
             else age(w, chunk, !lived);
             a.markDirty();
         }
@@ -218,7 +221,7 @@ public final class FutureWorld {
         var sections = oc.getSectionArray();
         BlockPos.Mutable m = new BlockPos.Mutable();
         int bx = cp.getStartX(), bz = cp.getStartZ();
-        boolean jungle = future.getRegistryKey() == TimeTravel.JUNGLE;
+        boolean jungle = future.getRegistryKey() != TimeTravel.FUTURE; // only the Ruined Future turns everything to desert
         for (int i = 0; i < sections.length && i < fc.getSectionArray().length; i++) {
             var os = sections[i];
             if (os.isEmpty() && fc.getSectionArray()[i].isEmpty()) continue;
@@ -393,7 +396,9 @@ public final class FutureWorld {
                     }
                     continue;
                 }
-                BlockState s = future.getRegistryKey() == TimeTravel.JUNGLE ? Overgrowth.weather(e.getValue(), r) : weather(e.getValue(), r);
+                var fk = future.getRegistryKey();
+                BlockState s = fk == TimeTravel.JUNGLE ? Overgrowth.weather(e.getValue(), r) : fk == TimeTravel.MACHINE ? Mechanize.weather(e.getValue(), r)
+                    : fk == TimeTravel.FROZEN ? Frost.weather(e.getValue(), r) : weather(e.getValue(), r);
                 if (s == null) continue;
                 m.set(e.getLongKey());
                 future.setBlockState(m, s, FLAGS);

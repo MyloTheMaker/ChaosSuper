@@ -1,0 +1,12 @@
+{
+  "type": "chaossuper:primordial",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": ["minecraft:bamboo_jungle", "minecraft:mangrove_swamp", "minecraft:old_growth_pine_taiga", "minecraft:jungle", "minecraft:lush_caves"],
+      "scale": 3
+    }
+  }
+}

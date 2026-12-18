@@ -19,6 +19,6 @@ public abstract class ChunkGeneratorMixin {
     private void chaossuper$noStructuresInThePast(DynamicRegistryManager reg, StructurePlacementCalculator calc, StructureAccessor accessor,
                                                   Chunk chunk, StructureTemplateManager templates, CallbackInfo ci) {
         if (((StructureAccessorAccessor) accessor).chaossuper$world() instanceof ServerWorld w
-            && w.getRegistryKey() == dev.chaossuper.time.TimeTravel.PAST) ci.cancel();
+            && dev.chaossuper.time.TimeTravel.isPastLike(w.getRegistryKey())) ci.cancel();
     }
 }

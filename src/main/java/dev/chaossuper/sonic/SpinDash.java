@@ -42,7 +42,8 @@ public final class SpinDash {
     private static final Map<UUID, Dash> DASHES = new HashMap<>();
 
     public static boolean allowed(ServerPlayerEntity p) {
-        return Config.sonic().spinDash && (SuperForms.isActive(p) || Personalities.effective(p) == Personality.SPEEDY);
+        return Config.sonic().spinDash && (SuperForms.isActive(p) || Personalities.effective(p) == Personality.SPEEDY
+            || dev.chaossuper.robot.Mods.has(p, dev.chaossuper.robot.Mods.Kind.BOOSTER));
     }
 
     public static void onPacket(ServerPlayerEntity p, int phase, int charge) {

@@ -193,7 +193,7 @@ public final class SuperPoses {
     // ------------------------------------------------------------------ outside Super
 
     private static boolean isSpeedy(LivingEntity e) {
-        return ClientState.personalityOf(e.getId()) == dev.chaossuper.personality.Personality.SPEEDY;
+        return ClientState.personalityOf(e.getId()) == dev.chaossuper.personality.Personality.SPEEDY || MachineClient.boosted(e.getUuid());
     }
 
     /** A Speedy player in mid-air at speed: Sonic's spin jump. */

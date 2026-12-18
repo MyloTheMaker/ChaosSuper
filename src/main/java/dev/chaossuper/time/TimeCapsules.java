@@ -25,6 +25,7 @@ public final class TimeCapsules {
     /** The next time along. From the Present that's the Overgrown Future once the timeline's been restored. */
     static RegistryKey<World> next(ServerWorld w) {
         var k = w.getRegistryKey();
+        if (k == TimeTravel.PRIMORDIAL) return TimeTravel.PAST;
         if (k == TimeTravel.PAST) return World.OVERWORLD;
         if (k == World.OVERWORLD) return Timeline.restored(w.getServer()) ? TimeTravel.JUNGLE : TimeTravel.FUTURE;
         return null;
@@ -37,7 +38,7 @@ public final class TimeCapsules {
         if (dest == null || pos.getY() < dest.getBottomY() || pos.getY() >= dest.getTopY()) return;
         var chunk = dest.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
         if (TimeTravel.isFuture(to) && chunk instanceof WorldChunk wc) FutureWorld.process(dest, wc); // age the place first
-        String era = to == World.OVERWORLD ? "present" : "future";
+        String era = to == World.OVERWORLD ? "present" : to == TimeTravel.PAST ? "past" : "future";
         if (!dest.getBlockState(pos).isOf(ModBlocks.TIME_CAPSULE)) {
             // something someone built (or a container) stands there: the capsule can't have lasted in its place
             if (dest.getBlockEntity(pos) != null || to == World.OVERWORLD && FutureWorld.playerBuilt(dest, pos)) {
@@ -48,6 +49,7 @@ public final class TimeCapsules {
         }
         if (!(dest.getBlockEntity(pos) instanceof TimeCapsuleBlockEntity target)) return;
         int sent = 0, kept = 0;
+        if (w.getRegistryKey() == World.OVERWORLD) Timeline.iceSent(w.getServer(), src, p);
         for (int slot = 0; slot < src.size(); slot++) {
             ItemStack st = src.getStack(slot);
             if (st.isEmpty()) continue;

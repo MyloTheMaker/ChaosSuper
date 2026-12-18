@@ -149,10 +149,23 @@ public final class SuperCommands {
             .then(CommandManager.literal("timeline")
                 .executes(c -> {
                     var s = c.getSource().getServer();
-                    c.getSource().sendFeedback(() -> Text.literal("Timeline: " + dev.chaossuper.time.Timeline.points(s) + "/" + dev.chaossuper.time.Timeline.GOAL
-                        + (dev.chaossuper.time.Timeline.restored(s) ? " (the Overgrown Future is open)" : " (plant saplings and breed animals in the Past)")), false);
+                    c.getSource().sendFeedback(() -> Text.literal(dev.chaossuper.time.Timeline.summary(s)), false);
                     return 1;
                 })
+                .then(CommandManager.literal("unlock").requires(s -> s.hasPermissionLevel(2))
+                    .then(CommandManager.argument("era", StringArgumentType.word())
+                        .suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("jungle", "primordial", "machine", "frozen"), b))
+                        .executes(c -> {
+                            String e = StringArgumentType.getString(c, "era");
+                            int era = java.util.List.of("present", "past", "future", "jungle", "primordial", "machine", "frozen").indexOf(e);
+                            if (era < 3) {
+                                c.getSource().sendError(Text.literal("Unknown or always-open era: " + e));
+                                return 0;
+                            }
+                            dev.chaossuper.time.Timeline.unlock(c.getSource().getServer(), era);
+                            c.getSource().sendFeedback(() -> Text.literal("Unlocked the " + e + " era."), true);
+                            return 1;
+                        })))
                 .then(CommandManager.literal("set").requires(s -> s.hasPermissionLevel(2))
                     .then(CommandManager.argument("points", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
                         .executes(c -> {

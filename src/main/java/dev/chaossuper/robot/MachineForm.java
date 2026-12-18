@@ -663,7 +663,11 @@ public final class MachineForm {
     // ------------------------------------------------------------------ telling clients who's a machine
 
     private static NbtCompound syncData(PlayerEntity p) {
-        if (isMachine(p)) return p.getAttached(BODY).copy();
+        if (isMachine(p)) {
+            NbtCompound n = p.getAttached(BODY).copy();
+            if (Mods.installed(p).contains(Mods.Kind.BOOSTER.id)) n.putBoolean("Booster", true); // runs like a Speedy
+            return n;
+        }
         if (isProjection(p)) {
             NbtCompound n = p.getAttached(PROJECTION).copy();
             n.putBoolean("Projection", true);
@@ -672,7 +676,7 @@ public final class MachineForm {
         return new NbtCompound();
     }
 
-    private static void sync(ServerPlayerEntity p) {
+    static void sync(ServerPlayerEntity p) {
         RobotNet.MachinePayload msg = new RobotNet.MachinePayload(p.getUuid(), syncData(p));
         for (ServerPlayerEntity o : p.getServer().getPlayerManager().getPlayerList()) {
             if (ServerPlayNetworking.canSend(o, RobotNet.MachinePayload.ID)) ServerPlayNetworking.send(o, msg);

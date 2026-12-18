@@ -307,7 +307,7 @@ public final class TimeRipples {
             p.setAttached(STRANDED, n);
             p.sendMessage(Text.translatable("message.chaossuper.time.stranded").formatted(Formatting.RED), false);
         }
-        boolean past = p.getServerWorld().getRegistryKey() == TimeTravel.PAST;
+        boolean past = TimeTravel.isPastLike(p.getServerWorld().getRegistryKey());
         p.sendMessage(Text.translatable(past ? "message.chaossuper.time.stranded_bar.past" : "message.chaossuper.time.stranded_bar.future")
             .formatted(Formatting.DARK_RED), true);
         return true;
@@ -341,7 +341,10 @@ public final class TimeRipples {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> namedInPast(player, world, entity, player.getStackInHand(hand)));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, src) -> {
             if (entity instanceof ServerPlayerEntity p) died(p);
-            else if (entity.getWorld() instanceof ServerWorld sw && sw.getRegistryKey() == TimeTravel.PAST) fossil(sw, entity);
+            else if (entity.getWorld() instanceof ServerWorld sw && sw.getRegistryKey() == TimeTravel.PAST) {
+                fossil(sw, entity);
+                Timeline.pastDeath(sw.getServer());
+            }
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> {
             if (!alive) respawned(newP);

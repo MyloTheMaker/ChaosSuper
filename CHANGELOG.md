@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.37]
+
+- **Booster Mod:** you now run like a Speedy (momentum running, the Speedy look, spin dash) while your personality stays Copycat.
+- **Three new times to unlock** (seven in all):
+  - **Primordial Era:** the deep past, wild jungle, bamboo, mangrove and old-growth taiga with no structures. Unlocks once 30 creatures have died in the Past. Time Capsules there send to the Past.
+  - **Machine Future:** the robots won. The land is paved in grey plates crossed by dark roads, trees are steel pylons, towers of girders and glass rise up, there are street lamps, and Motobugs patrol. Unlocks once 6 robot bodies have been built.
+  - **Frozen Future:** an ice age. Seas are frozen solid, everything is buried under snow, and trees are bare. Unlocks once 64 ice or snow blocks have been sealed into Time Capsules in the Present.
+  - Each time has its own colour when you jump and its own air (spores and ash, smoke and sparks, snowflakes).
+  - The form wheel lists every time, and the Time Core cycles through the unlocked ones.
+  - /chaossuper timeline shows progress toward each unlock; /chaossuper timeline unlock ERA (admins) opens one.
+
 ## [1.9.36]
 
 - **Machine mods:** six new chips you install into yourself as a machine (use the chip), with up to 4 at once:

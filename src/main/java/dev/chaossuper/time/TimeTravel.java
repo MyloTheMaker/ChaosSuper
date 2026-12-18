@@ -37,28 +37,50 @@ public final class TimeTravel {
     public static final RegistryKey<World> FUTURE = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("future"));
     /** The alternate, Good Future: overgrown and alive. Reached once enough has been planted in the Past. */
     public static final RegistryKey<World> JUNGLE = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("overgrown_future"));
-    public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3;
+    /** The deep past: a wild, primordial world long before the Past. */
+    public static final RegistryKey<World> PRIMORDIAL = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("primordial"));
+    /** A Future the machines took over. */
+    public static final RegistryKey<World> MACHINE = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("machine_future"));
+    /** A Future locked in an ice age. */
+    public static final RegistryKey<World> FROZEN = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("frozen_future"));
+    public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3, PRIMORDIAL_ERA = 4, MACHINE_ERA = 5, FROZEN_ERA = 6;
+    public static final int ERAS = 7;
+    private static final String[] NAMES = {"present", "past", "future", "jungle", "primordial", "machine", "frozen"};
 
     public static RegistryKey<World> keyOf(int era) {
-        return era == PAST_ERA ? PAST : era == FUTURE_ERA ? FUTURE : era == JUNGLE_ERA ? JUNGLE : World.OVERWORLD;
+        return switch (era) {
+            case PAST_ERA -> PAST;
+            case FUTURE_ERA -> FUTURE;
+            case JUNGLE_ERA -> JUNGLE;
+            case PRIMORDIAL_ERA -> PRIMORDIAL;
+            case MACHINE_ERA -> MACHINE;
+            case FROZEN_ERA -> FROZEN;
+            default -> World.OVERWORLD;
+        };
     }
 
     public static int eraOf(RegistryKey<World> k) {
-        return k == PAST ? PAST_ERA : k == FUTURE ? FUTURE_ERA : k == JUNGLE ? JUNGLE_ERA : PRESENT_ERA;
+        for (int e = 1; e < ERAS; e++) if (keyOf(e) == k) return e;
+        return PRESENT_ERA;
     }
 
     public static String eraName(int era) {
-        return era == PAST_ERA ? "past" : era == FUTURE_ERA ? "future" : era == JUNGLE_ERA ? "jungle" : "present";
+        return era >= 0 && era < ERAS ? NAMES[era] : "present";
     }
 
-    /** Either Future. */
+    /** Any Future (copied from the Present, then changed). */
     public static boolean isFuture(RegistryKey<World> k) {
-        return k == FUTURE || k == JUNGLE;
+        return k == FUTURE || k == JUNGLE || k == MACHINE || k == FROZEN;
     }
 
-    /** Away from the Present (the Past or either Future). */
+    /** Any time before the Present. */
+    public static boolean isPastLike(RegistryKey<World> k) {
+        return k == PAST || k == PRIMORDIAL;
+    }
+
+    /** Away from the Present. */
     public static boolean isAway(RegistryKey<World> k) {
-        return k == PAST || isFuture(k);
+        return isPastLike(k) || isFuture(k);
     }
     private static final Map<UUID, Integer> COOLDOWN = new HashMap<>();
 
@@ -76,9 +98,8 @@ public final class TimeTravel {
 
     public static void jump(ServerPlayerEntity p, int era) {
         RegistryKey<World> to = keyOf(era);
-        if (era == JUNGLE_ERA && !Timeline.restored(p.getServer())) {
-            p.sendMessage(Text.translatable("message.chaossuper.timeline.locked", Timeline.points(p.getServer()), Timeline.GOAL)
-                .formatted(Formatting.GOLD), true);
+        if (!Timeline.unlocked(p.getServer(), era)) {
+            p.sendMessage(Timeline.lockedMessage(p.getServer(), era).copy().formatted(Formatting.GOLD), true);
             return;
         }
         RegistryKey<World> from = p.getServerWorld().getRegistryKey();
@@ -122,6 +143,14 @@ public final class TimeTravel {
             } else if (key == JUNGLE) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.SPORE_BLOSSOM_AIR, false, p.getX(), p.getY() + 2, p.getZ(), 6, 10, 4, 10, 0);
                 if (p.getRandom().nextInt(6) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.FALLING_SPORE_BLOSSOM, false, p.getX(), p.getY() + 6, p.getZ(), 6, 8, 1, 8, 0);
+            } else if (key == PRIMORDIAL) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.SPORE_BLOSSOM_AIR, false, p.getX(), p.getY() + 2, p.getZ(), 8, 10, 4, 10, 0);
+                if (p.getRandom().nextInt(10) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.ASH, false, p.getX(), p.getY() + 3, p.getZ(), 30, 12, 3, 12, 0.02);
+            } else if (key == MACHINE) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.SMOKE, false, p.getX(), p.getY() + 3, p.getZ(), 6, 12, 4, 12, 0.01);
+                if (p.getRandom().nextInt(8) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.ELECTRIC_SPARK, false, p.getX(), p.getY() + 1, p.getZ(), 6, 8, 2, 8, 0.1);
+            } else if (key == FROZEN) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.SNOWFLAKE, false, p.getX(), p.getY() + 3, p.getZ(), 16, 10, 4, 10, 0.02);
             } else if (key == PAST) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.SPORE_BLOSSOM_AIR, false, p.getX(), p.getY() + 2, p.getZ(), 4, 10, 4, 10, 0);
             }
@@ -141,7 +170,8 @@ public final class TimeTravel {
 
     private static org.joml.Vector3f eraColor(int era) {
         return era == PAST_ERA ? new org.joml.Vector3f(1f, 0.68f, 0.3f) : era == FUTURE_ERA ? new org.joml.Vector3f(0.45f, 0.85f, 1f)
-            : era == JUNGLE_ERA ? new org.joml.Vector3f(0.4f, 1f, 0.45f)
+            : era == JUNGLE_ERA ? new org.joml.Vector3f(0.4f, 1f, 0.45f) : era == PRIMORDIAL_ERA ? new org.joml.Vector3f(0.9f, 0.4f, 0.1f)
+            : era == MACHINE_ERA ? new org.joml.Vector3f(0.7f, 0.7f, 0.75f) : era == FROZEN_ERA ? new org.joml.Vector3f(0.85f, 0.95f, 1f)
             : new org.joml.Vector3f(1f, 0.9f, 0.5f);
     }
 
@@ -262,6 +292,7 @@ public final class TimeTravel {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::warpTick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(TimeTravel::ambient);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Mechanize::patrol);
         PayloadTypeRegistry.playS2C().register(TimeWarpPayload.ID, TimeWarpPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(TimeJumpPayload.ID, TimeJumpPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TimeJumpPayload.ID, (msg, ctx) -> jump(ctx.player(), msg.era()));

@@ -34,6 +34,9 @@ public class BodiesScreen extends Screen {
             case "chaossuper:past" -> "Past";
             case "chaossuper:future" -> "Ruined Future";
             case "chaossuper:overgrown_future" -> "Overgrown Future";
+            case "chaossuper:primordial" -> "Primordial Era";
+            case "chaossuper:machine_future" -> "Machine Future";
+            case "chaossuper:frozen_future" -> "Frozen Future";
             default -> dim.substring(dim.indexOf(':') + 1);
         };
     }
