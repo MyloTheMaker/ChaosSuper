@@ -299,5 +299,6 @@ public final class TimeTravel {
         FutureWorld.init();
         TimeRipples.init();
         TimeMachine.init();
+        Timeline.initNet();
     }
 }

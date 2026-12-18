@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.38]
+
+- **Timeline page:** time jumping now has its own page, opened from "Time jump" on the form wheel or "Timeline / time jump..." in the ChaosSuper menu (Movement page).
+  - It draws the timeline as a map: Primordial Era, then the Past, then the Present, then the line branches into the four Futures.
+  - The lines are labelled with what flows along them: capsules from the Primordial Era; trees, crops, ruins, ore, herds and fossils from the Past; builds, trees, graves and capsules from the Present.
+  - Locked times are greyed out, with their progress and what opens them (hover for details), and your current time is highlighted.
+  - Click any open time to jump there.
+
 ## [1.9.37]
 
 - **Booster Mod:** you now run like a Speedy (momentum running, the Speedy look, spin dash) while your personality stays Copycat.

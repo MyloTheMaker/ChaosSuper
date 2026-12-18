@@ -93,6 +93,8 @@ public class ChaosMenuScreen extends Screen {
                     .dimensions(col(1), y + 72, 150, 20).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Edit keybinds..."), b -> client.setScreen(new KeybindsScreen(this, client.options)))
                     .dimensions(col(0), y + 72, 150, 20).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Timeline / time jump..."), b -> client.setScreen(new TimelineScreen(this)))
+                    .dimensions(col(1), y + 120, 150, 20).build());
             }
             case 3 -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Control: " + modeName(c.chaosControlMode)), b -> {

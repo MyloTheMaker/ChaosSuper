@@ -155,6 +155,45 @@ public final class Timeline extends PersistentState {
         else if (by != null) by.sendMessage(Text.translatable("message.chaossuper.era.ice", t.ice, FROZEN_GOAL).formatted(Formatting.AQUA), false);
     }
 
+    /** C2S: send me the timeline (for the time-jump page). */
+    public record RequestPayload(boolean unused) implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<RequestPayload> ID = new Id<>(dev.chaossuper.ChaosSuper.id("timeline_request"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, RequestPayload> CODEC =
+            net.minecraft.network.codec.PacketCodec.of((p, b) -> b.writeBoolean(p.unused()), b -> new RequestPayload(b.readBoolean()));
+        @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
+    }
+
+    /** S2C: progress toward each era (index = era number; need 0 = always open). */
+    public record StatePayload(int[] have, int[] need) implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<StatePayload> ID = new Id<>(dev.chaossuper.ChaosSuper.id("timeline_state"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, StatePayload> CODEC =
+            net.minecraft.network.codec.PacketCodec.of((p, b) -> {
+                b.writeIntArray(p.have());
+                b.writeIntArray(p.need());
+            }, b -> new StatePayload(b.readIntArray(), b.readIntArray()));
+        @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
+    }
+
+    static void sendState(net.minecraft.server.network.ServerPlayerEntity p) {
+        Timeline t = of(p.getServer());
+        int[] have = new int[TimeTravel.ERAS], need = new int[TimeTravel.ERAS];
+        have[TimeTravel.JUNGLE_ERA] = Math.min(t.points, GOAL);
+        need[TimeTravel.JUNGLE_ERA] = GOAL;
+        have[TimeTravel.PRIMORDIAL_ERA] = Math.min(t.pastDeaths, PRIMORDIAL_GOAL);
+        need[TimeTravel.PRIMORDIAL_ERA] = PRIMORDIAL_GOAL;
+        have[TimeTravel.MACHINE_ERA] = Math.min(t.bots, MACHINE_GOAL);
+        need[TimeTravel.MACHINE_ERA] = MACHINE_GOAL;
+        have[TimeTravel.FROZEN_ERA] = Math.min(t.ice, FROZEN_GOAL);
+        need[TimeTravel.FROZEN_ERA] = FROZEN_GOAL;
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new StatePayload(have, need));
+    }
+
+    static void initNet() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(RequestPayload.ID, RequestPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(StatePayload.ID, StatePayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(RequestPayload.ID, (msg, ctx) -> sendState(ctx.player()));
+    }
+
     private static void announce(MinecraftServer s) {
         s.getPlayerManager().broadcast(Text.translatable("message.chaossuper.timeline.restored").formatted(Formatting.GREEN, Formatting.BOLD), false);
     }
