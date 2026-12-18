@@ -97,6 +97,39 @@ public final class SuperCommands {
                     })))
                 .then(CommandManager.argument("target", EntityArgumentType.player()).requires(s -> s.hasPermissionLevel(2))
                     .executes(c -> personality(c, EntityArgumentType.getPlayer(c, "target")))))
+            .then(CommandManager.literal("trust")
+                .then(CommandManager.literal("add").then(CommandManager.argument("player", EntityArgumentType.player()).executes(c -> {
+                    ServerPlayerEntity me = c.getSource().getPlayerOrThrow(), other = EntityArgumentType.getPlayer(c, "player");
+                    dev.chaossuper.robot.Mods.trust(me, other, true);
+                    c.getSource().sendFeedback(() -> Text.literal(other.getName().getString() + " can now shut you down and fit or remove your mods."), false);
+                    return 1;
+                })))
+                .then(CommandManager.literal("remove").then(CommandManager.argument("player", EntityArgumentType.player()).executes(c -> {
+                    ServerPlayerEntity me = c.getSource().getPlayerOrThrow(), other = EntityArgumentType.getPlayer(c, "player");
+                    dev.chaossuper.robot.Mods.trust(me, other, false);
+                    c.getSource().sendFeedback(() -> Text.literal(other.getName().getString() + " is no longer trusted."), false);
+                    return 1;
+                }))))
+            .then(CommandManager.literal("mods")
+                .executes(c -> {
+                    var l = dev.chaossuper.robot.Mods.installed(c.getSource().getPlayerOrThrow());
+                    c.getSource().sendFeedback(() -> Text.literal(l.isEmpty() ? "No mods installed." : "Mods (" + l.size() + "/" + dev.chaossuper.robot.Mods.SLOTS + "): "
+                        + String.join(", ", l)), false);
+                    return l.size();
+                })
+                .then(CommandManager.literal("remove").then(CommandManager.argument("mod", StringArgumentType.word())
+                    .suggests((c, b) -> CommandSource.suggestMatching(dev.chaossuper.robot.Mods.installed(c.getSource().getPlayerOrThrow()), b))
+                    .executes(c -> {
+                        ServerPlayerEntity me = c.getSource().getPlayerOrThrow();
+                        ItemStack out = dev.chaossuper.robot.Mods.remove(me, StringArgumentType.getString(c, "mod"));
+                        if (out.isEmpty()) {
+                            c.getSource().sendError(Text.literal("You don't have that mod installed."));
+                            return 0;
+                        }
+                        me.giveItemStack(out);
+                        c.getSource().sendFeedback(() -> Text.literal("Removed the " + out.getName().getString() + "."), false);
+                        return 1;
+                    }))))
             .then(CommandManager.literal("stonetheft").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.literal("enable").then(CommandManager.argument("player", net.minecraft.command.argument.GameProfileArgumentType.gameProfile())
                     .executes(c -> theft(c, true))))

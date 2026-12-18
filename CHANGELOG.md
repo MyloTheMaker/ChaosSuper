@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.36]
+
+- **Machine mods:** six new chips you install into yourself as a machine (use the chip), with up to 4 at once:
+  - **Booster:** the boost key (R) fires a rocket dash where you're looking, twice in the air. You also run faster.
+  - **Overdrive:** sneak + boost key gives 10 s of speed, strength and haste, then you overheat. 1-minute recharge.
+  - **Plating:** +6 armour and +3 toughness.
+  - **Shockwave:** no fall damage. A big landing sends out a shockwave that hurts and flings everything nearby.
+  - **Nanites:** constant self-repair.
+  - **Sonar:** every 5 s, pings creatures within 24 blocks so they glow.
+- **Trusted maintenance:**
+  - /chaossuper trust add NAME (and /chaossuper trust remove NAME) lets a player you trust sneak + right-click you empty-handed to shut you down.
+  - While you're shut down, they can fit a mod (right-click with it) or pull your last one out (right-click empty-handed). Sneak + right-click boots you back up.
+  - /chaossuper mods lists your mods, and /chaossuper mods remove takes one out.
+- **Super themes:** each form's theme is now picked from a searchable list (type to filter, scroll, click), not a cycle button.
+
 ## [1.9.35]
 
 - **Alternate futures:** a new **Overgrown Future** (a jungle world where nature took everything back) alongside the Ruined one.

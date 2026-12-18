@@ -682,6 +682,19 @@ loot_self("satellite_uplink")
 shaped("satellite_uplink", ["IEI", "IRI", "PPP"], {"I": "minecraft:iron_ingot", "E": "minecraft:ender_eye", "R": "minecraft:redstone_block",
     "P": f"{NS}:chaos_plating"}, f"{NS}:satellite_uplink")
 PICK += ["satellite_uplink"]
+item_flat("booster_mod")
+shaped("booster_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:fire_charge"}, f"{NS}:booster_mod")
+item_flat("overdrive_mod")
+shaped("overdrive_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:sugar"}, f"{NS}:overdrive_mod")
+item_flat("plating_mod")
+shaped("plating_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "chaossuper:chaos_plating"}, f"{NS}:plating_mod")
+item_flat("shockwave_mod")
+shaped("shockwave_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:piston"}, f"{NS}:shockwave_mod")
+item_flat("nanites_mod")
+shaped("nanites_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:glistering_melon_slice"}, f"{NS}:nanites_mod")
+item_flat("sonar_mod")
+shaped("sonar_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:amethyst_shard"}, f"{NS}:sonar_mod")
+
 w(f"{MC}/mineable/pickaxe.json", {"replace": False, "values": [f"{NS}:{n}" for n in PICK]})
 
 
@@ -762,6 +775,35 @@ L.update({
     "message.chaossuper.time.arrived.future": "The Future: long after everyone's gone",
     "message.chaossuper.time.arrived.present": "Back in the Present",
     "block.chaossuper.time_capsule": "Time Capsule",
+    "item.chaossuper.booster_mod": "Booster Mod",
+    "item.chaossuper.overdrive_mod": "Overdrive Mod",
+    "item.chaossuper.plating_mod": "Plating Mod",
+    "item.chaossuper.shockwave_mod": "Shockwave Mod",
+    "item.chaossuper.nanites_mod": "Nanite Mod",
+    "item.chaossuper.sonar_mod": "Sonar Mod",
+    "item.chaossuper.booster_mod.desc": "Boost key (R): a rocket dash where you look, twice in the air. Faster running.",
+    "item.chaossuper.overdrive_mod.desc": "Sneak + boost key: 10 s of speed, strength and haste, then you overheat. 1 min recharge.",
+    "item.chaossuper.plating_mod.desc": "+6 armour and +3 toughness.",
+    "item.chaossuper.shockwave_mod.desc": "No fall damage: big landings send out a shockwave instead.",
+    "item.chaossuper.nanites_mod.desc": "Constant self-repair.",
+    "item.chaossuper.sonar_mod.desc": "Pings every creature within 24 blocks every 5 s, making them glow.",
+    "item.chaossuper.mod.how": "Use while you're a machine to install (4 slots), or have a trusted player fit it",
+    "key.chaossuper.machine_boost": "Machine boost (sneak: overdrive)",
+    "message.chaossuper.mod.installed": "Installed: %s (%s/%s slots)",
+    "message.chaossuper.mod.already": "That mod is already installed",
+    "message.chaossuper.mod.full": "All %s mod slots are full (/chaossuper mods remove to free one)",
+    "message.chaossuper.mod.not_machine": "Only machines can install mods",
+    "message.chaossuper.mod.no_booster": "No Booster Mod installed",
+    "message.chaossuper.mod.cooling": "Overdrive recharging (%ss)",
+    "message.chaossuper.mod.overdrive": "OVERDRIVE",
+    "message.chaossuper.mod.overheat": "Overheated! Cooling down...",
+    "message.chaossuper.mod.shut_you": "%s shut you down for maintenance",
+    "message.chaossuper.mod.shut_them": "%s is shut down: right-click with a mod to fit it, empty-handed to pull the last one out, sneak + right-click to boot them up",
+    "message.chaossuper.mod.shutdown_bar": "SYSTEMS OFFLINE (%ss)",
+    "message.chaossuper.mod.booted": "Systems back online",
+    "message.chaossuper.mod.booted_them": "%s is back online",
+    "message.chaossuper.mod.none": "No mods to remove",
+    "message.chaossuper.mod.removed": "Your %s was removed",
     "block.chaossuper.satellite_uplink": "Satellite Uplink",
     "message.chaossuper.satellite.linked": "Satellite Uplink online: your projection's tether, bot remote and repairs reach 160 blocks from here. Right-click for an orbital scan.",
     "message.chaossuper.satellite.no_sky": "The Uplink can't see the sky: it needs open air above it to reach the satellite",

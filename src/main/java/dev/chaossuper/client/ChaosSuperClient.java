@@ -22,7 +22,7 @@ public class ChaosSuperClient implements ClientModInitializer {
     private static KeyBinding superKey, chaosKey, homingKey, menuKey;
 
     public static List<KeyBinding> keys() {
-        return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key, MachineClient.menuKey);
+        return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key, MachineClient.menuKey, MachineClient.boostKey);
     }
 
     private static KeyBinding key(String name, int code) {
@@ -38,6 +38,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         menuKey = key("menu", GLFW.GLFW_KEY_J);
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         MachineClient.menuKey = key("machine_menu", GLFW.GLFW_KEY_K);
+        MachineClient.boostKey = key("machine_boost", GLFW.GLFW_KEY_R);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.Bodies.BodyListPayload.ID, (p, ctx) -> ctx.client().setScreen(new BodiesScreen(p)));
         // robot bodies and remote piloting
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));

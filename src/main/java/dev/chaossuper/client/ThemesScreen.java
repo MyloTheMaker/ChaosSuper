@@ -48,17 +48,7 @@ public class ThemesScreen extends Screen {
         }).dimensions(x + 160, y, 150, 20).build());
         for (int i = 0; i < ThemeClient.FORMS.length; i++) {
             int form = ThemeClient.FORMS[i];
-            addDrawableChild(ButtonWidget.builder(label(form), b -> {
-                List<String> o = options();
-                String key = SuperForms.name(form);
-                int at = Math.max(0, o.indexOf(ClientConfig.v.formThemes.getOrDefault(key, "")));
-                String next = o.get((at + 1) % o.size());
-                if (next.isEmpty()) ClientConfig.v.formThemes.remove(key);
-                else ClientConfig.v.formThemes.put(key, next);
-                ClientConfig.save();
-                ThemeClient.sendPrefs();
-                b.setMessage(label(form));
-            }).dimensions(x + (i % 2) * 160, y + 30 + (i / 2) * 24, 150, 20).build());
+            addDrawableChild(ButtonWidget.builder(label(form).copy().append(" \u25BC"), b -> client.setScreen(new ThemePickerScreen(this, form))).dimensions(x + (i % 2) * 160, y + 30 + (i / 2) * 24, 150, 20).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close()).dimensions(width / 2 - 50, height - 30, 100, 20).build());
     }

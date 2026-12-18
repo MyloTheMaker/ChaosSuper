@@ -97,6 +97,11 @@ public final class ModItems {
         new net.minecraft.item.SpawnEggItem(dev.chaossuper.movie.Movie.DRONE, 0xE8E8EE, 0xD01818, new Item.Settings()));
     public static final Item BOT_CORE = add("bot_core", new dev.chaossuper.robot.BotCoreItem(new Item.Settings().maxCount(1)
         .rarity(net.minecraft.util.Rarity.UNCOMMON)));
+    public static final java.util.Map<dev.chaossuper.robot.Mods.Kind, Item> MODS = new java.util.EnumMap<>(dev.chaossuper.robot.Mods.Kind.class);
+    static {
+        for (var k : dev.chaossuper.robot.Mods.Kind.values()) MODS.put(k, add(k.id + "_mod", new dev.chaossuper.robot.Mods.ModItem(k,
+            new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON))));
+    }
     public static final Item BOT_REMOTE = add("bot_remote", new dev.chaossuper.robot.BotRemoteItem(new Item.Settings().maxCount(1)));
     public static final Item EGGMAN_REMOTE = add("eggman_remote", new dev.chaossuper.robot.EggmanRemoteItem(new Item.Settings()
         .maxCount(16).rarity(net.minecraft.util.Rarity.RARE)));

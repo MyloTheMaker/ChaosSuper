@@ -490,10 +490,11 @@ public final class MachineForm {
         set(p, EntityAttributes.GENERIC_SAFE_FALL_DISTANCE, FALL, fall, EntityAttributeModifier.Operation.ADD_VALUE);
         set(p, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, KNOCKBACK, kb, EntityAttributeModifier.Operation.ADD_VALUE);
         set(p, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH, hp, EntityAttributeModifier.Operation.ADD_VALUE);
+        Mods.applyStats(p, d != null);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }
 
-    private static void set(ServerPlayerEntity p, RegistryEntry<EntityAttribute> attr, Identifier id, double v, EntityAttributeModifier.Operation op) {
+    static void set(ServerPlayerEntity p, RegistryEntry<EntityAttribute> attr, Identifier id, double v, EntityAttributeModifier.Operation op) {
         EntityAttributeInstance inst = p.getAttributeInstance(attr);
         if (inst == null) return;
         EntityAttributeModifier m = inst.getModifier(id);

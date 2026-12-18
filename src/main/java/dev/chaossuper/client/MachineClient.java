@@ -136,9 +136,14 @@ public final class MachineClient {
 
     // ------------------------------------------------------------------ the Machine key
 
-    public static KeyBinding menuKey;
+    public static KeyBinding menuKey, boostKey;
 
     public static void tick(MinecraftClient mc) {
+        if (boostKey != null) while (boostKey.wasPressed()) {
+            if (mc.player != null && mc.currentScreen == null && ClientPlayNetworking.canSend(dev.chaossuper.robot.Mods.BoostPayload.ID)) {
+                ClientPlayNetworking.send(new dev.chaossuper.robot.Mods.BoostPayload(mc.player.isSneaking()));
+            }
+        }
         if (menuKey != null) while (menuKey.wasPressed()) if (mc.player != null && mc.currentScreen == null) BodiesScreen.request();
         if (key == null) return;
         while (key.wasPressed()) {

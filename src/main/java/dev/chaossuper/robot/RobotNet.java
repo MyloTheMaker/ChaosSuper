@@ -113,6 +113,7 @@ public final class RobotNet {
         ServerPlayNetworking.registerGlobalReceiver(MachineKeyPayload.ID, (msg, ctx) -> MachineForm.key(ctx.player(), msg.sneaking(), msg.target()));
         Emp.init();
         Bodies.init();
+        Mods.init();
         Hijack.init();
         MachineForm.init();
         Pilot.init();
