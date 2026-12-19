@@ -93,6 +93,12 @@ public final class TimeMachine {
     static void launch(ServerWorld w, BlockPos core, int target, ServerPlayerEntity by) {
         if (PENDING.stream().anyMatch(p -> p.world() == w && p.core().equals(core))) return;
         Shape shape = scan(w, core);
+        String blocked = shape == null ? null : blocked(w, shape, target);
+        if (blocked != null) {
+            if (by != null) by.sendMessage(Text.translatable(blocked).formatted(Formatting.RED), true);
+            w.playSound(null, core, SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.BLOCKS, 1f, 0.6f);
+            return;
+        }
         if (shape == null) {
             if (by != null) by.sendMessage(Text.translatable("message.chaossuper.machine.unsealed").formatted(Formatting.RED), true);
             w.playSound(null, core, SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.BLOCKS, 1f, 0.6f);
@@ -151,7 +157,25 @@ public final class TimeMachine {
 
     private static final int MOVE = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS | Block.MOVED;
 
+    /** Branches are closed to time machines unless their creator allowed them, and a machine must fit inside one. */
+    static String blocked(ServerWorld src, Shape shape, int era) {
+        var s = src.getServer();
+        int here = Branches.idOf(src.getRegistryKey());
+        if (here >= 0) {
+            var b = Branches.get(s, here);
+            if (b != null && !b.machines()) return "message.chaossuper.machine.branch_locked";
+        }
+        if (era >= TimeTravel.BRANCH_BASE) {
+            var b = Branches.get(s, era - TimeTravel.BRANCH_BASE);
+            if (b == null || !b.machines()) return "message.chaossuper.machine.branch_locked";
+            BlockBox box = shape.bounds();
+            if (!b.contains(box.getMinX(), box.getMinZ()) || !b.contains(box.getMaxX(), box.getMaxZ())) return "message.chaossuper.machine.branch_outside";
+        }
+        return null;
+    }
+
     static void displace(ServerWorld src, Shape shape, int era) {
+        if (blocked(src, shape, era) != null) return;
         RegistryKey<World> to = TimeTravel.keyOf(era);
         ServerWorld dest = src.getServer().getWorld(to);
         if (dest == null || dest == src) return;
@@ -160,7 +184,7 @@ public final class TimeMachine {
         for (int cx = b.getMinX() >> 4; cx <= b.getMaxX() >> 4; cx++) {
             for (int cz = b.getMinZ() >> 4; cz <= b.getMaxZ() >> 4; cz++) {
                 var c = dest.getChunk(cx, cz);
-                if ((TimeTravel.isFuture(to) || to == TimeTravel.VOLCANIC) && c instanceof WorldChunk wc) FutureWorld.process(dest, wc);
+                if (TimeTravel.processed(to) && c instanceof WorldChunk wc) FutureWorld.process(dest, wc);
                 if (TimeTravel.isBranch(to) && c instanceof WorldChunk wc) Branches.prepare(dest, wc);
             }
         }
@@ -203,7 +227,7 @@ public final class TimeMachine {
             if (moved instanceof ServerPlayerEntity p) {
                 p.removeAttached(TimeTravel.SPENT);
                 p.sendMessage(Text.translatable("message.chaossuper.machine.arrived",
-                    Text.translatable("message.chaossuper.machine.era." + TimeCoreBlock.eraName(era))).formatted(Formatting.AQUA), true);
+                    TimeTravel.eraTitle(src.getServer(), era)).formatted(Formatting.AQUA), true);
             }
         }
         BlockPos mid = new BlockPos(b.getCenter());

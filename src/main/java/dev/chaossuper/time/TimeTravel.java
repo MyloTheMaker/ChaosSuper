@@ -51,13 +51,19 @@ public final class TimeTravel {
     public static final RegistryKey<World> VOLCANIC = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("volcanic_past"));
     /** An alternate Past where a golden age of villages flourished. */
     public static final RegistryKey<World> KINGDOM = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("golden_age_past"));
+    /** The Dawn of Time: before even the Primordial Era. Bare rock, magma seas, a black sky and lightning. */
+    public static final RegistryKey<World> DAWN = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("dawn_of_time"));
+    /** An alternate Present, shattered by Chaos energy into floating islands. */
+    public static final RegistryKey<World> SHATTERED = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("shattered_present"));
+    /** An alternate Present where the sun never came back up. */
+    public static final RegistryKey<World> NIGHTFALL = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("nightfall_present"));
     public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3, PRIMORDIAL_ERA = 4, MACHINE_ERA = 5, FROZEN_ERA = 6,
-        FLOODED_ERA = 7, CRYSTAL_ERA = 8, VOLCANIC_ERA = 9, KINGDOM_ERA = 10;
-    public static final int ERAS = 11;
+        FLOODED_ERA = 7, CRYSTAL_ERA = 8, VOLCANIC_ERA = 9, KINGDOM_ERA = 10, DAWN_ERA = 11, SHATTERED_ERA = 12, NIGHTFALL_ERA = 13;
+    public static final int ERAS = 14;
     /** Era numbers from here up are player-made branches (branch N = BRANCH_BASE + N). */
     public static final int BRANCH_BASE = 100;
     private static final String[] NAMES = {"present", "past", "future", "jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic",
-        "kingdom"};
+        "kingdom", "dawn", "shattered", "nightfall"};
 
     public static RegistryKey<World> keyOf(int era) {
         if (era >= BRANCH_BASE) return Branches.key(era - BRANCH_BASE);
@@ -72,6 +78,9 @@ public final class TimeTravel {
             case CRYSTAL_ERA -> CRYSTAL;
             case VOLCANIC_ERA -> VOLCANIC;
             case KINGDOM_ERA -> KINGDOM;
+            case DAWN_ERA -> DAWN;
+            case SHATTERED_ERA -> SHATTERED;
+            case NIGHTFALL_ERA -> NIGHTFALL;
             default -> World.OVERWORLD;
         };
     }
@@ -94,12 +103,22 @@ public final class TimeTravel {
 
     /** Any time before the Present. */
     public static boolean isPastLike(RegistryKey<World> k) {
-        return k == PAST || k == PRIMORDIAL || k == VOLCANIC || k == KINGDOM;
+        return k == PAST || k == PRIMORDIAL || k == VOLCANIC || k == KINGDOM || k == DAWN;
+    }
+
+    /** Times that start as a copy of the Present (the Futures and the alternate Presents). */
+    public static boolean copiesPresent(RegistryKey<World> k) {
+        return isFuture(k) || k == SHATTERED || k == NIGHTFALL;
+    }
+
+    /** Times whose land is reshaped as each chunk is first visited. */
+    public static boolean processed(RegistryKey<World> k) {
+        return copiesPresent(k) || k == VOLCANIC || k == DAWN;
     }
 
     /** Times before anyone built anything (no villages or other structures). The Golden Age is the exception. */
     public static boolean noStructures(RegistryKey<World> k) {
-        return k == PAST || k == PRIMORDIAL || k == VOLCANIC;
+        return k == PAST || k == PRIMORDIAL || k == VOLCANIC || k == DAWN;
     }
 
     /**
@@ -117,6 +136,8 @@ public final class TimeTravel {
 
     private static boolean edge(int a, int b) {
         boolean pastA = a == PAST_ERA || a == VOLCANIC_ERA || a == KINGDOM_ERA;
+        if (a == DAWN_ERA && b == PRIMORDIAL_ERA) return true;
+        if (a == PRESENT_ERA && (b == SHATTERED_ERA || b == NIGHTFALL_ERA)) return true; // sideways, into another Present
         if (a == PRIMORDIAL_ERA && (b == PAST_ERA || b == VOLCANIC_ERA || b == KINGDOM_ERA)) return true;
         if (pastA && b == PRESENT_ERA) return true;
         if (a == PRESENT_ERA && (b == FUTURE_ERA || b == JUNGLE_ERA || b == MACHINE_ERA || b == FROZEN_ERA || b == CRYSTAL_ERA)) return true;
@@ -136,7 +157,7 @@ public final class TimeTravel {
 
     /** Away from the Present. */
     public static boolean isAway(RegistryKey<World> k) {
-        return isPastLike(k) || isFuture(k) || isBranch(k);
+        return isPastLike(k) || isFuture(k) || isBranch(k) || k == SHATTERED || k == NIGHTFALL;
     }
     private static final Map<UUID, Integer> COOLDOWN = new HashMap<>();
 
@@ -210,6 +231,23 @@ public final class TimeTravel {
             } else if (key == MACHINE) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.SMOKE, false, p.getX(), p.getY() + 3, p.getZ(), 6, 12, 4, 12, 0.01);
                 if (p.getRandom().nextInt(8) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.ELECTRIC_SPARK, false, p.getX(), p.getY() + 1, p.getZ(), 6, 8, 2, 8, 0.1);
+            } else if (key == DAWN) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.ASH, false, p.getX(), p.getY() + 3, p.getZ(), 30, 12, 4, 12, 0.02);
+                if (p.getRandom().nextInt(40) == 0) { // the primordial storm
+                    var bolt = net.minecraft.entity.EntityType.LIGHTNING_BOLT.create(p.getServerWorld());
+                    if (bolt != null) {
+                        double a = p.getRandom().nextDouble() * Math.PI * 2, d = 20 + p.getRandom().nextInt(40);
+                        int bx = (int) (p.getX() + Math.cos(a) * d), bz = (int) (p.getZ() + Math.sin(a) * d);
+                        bolt.refreshPositionAfterTeleport(bx + 0.5, p.getServerWorld().getTopY(Heightmap.Type.MOTION_BLOCKING, bx, bz), bz + 0.5);
+                        bolt.setCosmetic(true);
+                        p.getServerWorld().spawnEntity(bolt);
+                    }
+                }
+            } else if (key == SHATTERED) {
+                p.getServerWorld().spawnParticles(p, ParticleTypes.END_ROD, false, p.getX(), p.getY(), p.getZ(), 4, 12, 8, 12, 0.01);
+                p.getServerWorld().spawnParticles(p, ParticleTypes.REVERSE_PORTAL, false, p.getX(), p.getY() - 6, p.getZ(), 6, 12, 4, 12, 0.02);
+            } else if (key == NIGHTFALL) {
+                if (p.getRandom().nextInt(2) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.SCULK_SOUL, false, p.getX(), p.getY() + 1, p.getZ(), 2, 10, 2, 10, 0.01);
             } else if (key == VOLCANIC) {
                 p.getServerWorld().spawnParticles(p, ParticleTypes.ASH, false, p.getX(), p.getY() + 3, p.getZ(), 40, 12, 4, 12, 0.02);
                 if (p.getRandom().nextInt(6) == 0) p.getServerWorld().spawnParticles(p, ParticleTypes.LAVA, false, p.getX(), p.getY() + 1, p.getZ(), 3, 8, 1, 8, 0);
@@ -246,6 +284,8 @@ public final class TimeTravel {
             : era == MACHINE_ERA ? new org.joml.Vector3f(0.7f, 0.7f, 0.75f) : era == FROZEN_ERA ? new org.joml.Vector3f(0.85f, 0.95f, 1f)
             : era == FLOODED_ERA ? new org.joml.Vector3f(0.2f, 0.45f, 1f) : era == CRYSTAL_ERA ? new org.joml.Vector3f(0.75f, 0.4f, 1f)
             : era == VOLCANIC_ERA ? new org.joml.Vector3f(1f, 0.25f, 0.1f) : era == KINGDOM_ERA ? new org.joml.Vector3f(1f, 0.85f, 0.2f)
+            : era == DAWN_ERA ? new org.joml.Vector3f(0.55f, 0.15f, 0.9f) : era == SHATTERED_ERA ? new org.joml.Vector3f(0.95f, 0.95f, 0.6f)
+            : era == NIGHTFALL_ERA ? new org.joml.Vector3f(0.25f, 0.3f, 0.6f)
             : new org.joml.Vector3f(1f, 0.9f, 0.5f);
     }
 
@@ -290,9 +330,16 @@ public final class TimeTravel {
         src.playSound(null, at.x, at.y, at.z, SoundEvents.BLOCK_PORTAL_TRAVEL, SoundCategory.PLAYERS, 0.4f, 1.8f);
         // the same spot, on the ground of that time (loading the chunk there lets the Future age it first)
         int x = MathHelper.floor(at.x), z = MathHelper.floor(at.z);
+        if (isBranch(to)) { // a branch is only as big as its snapshot: outside it, you arrive at its centre
+            var b = Branches.get(p.getServer(), Branches.idOf(to));
+            if (b != null && !b.contains(x, z)) {
+                x = b.at().getX();
+                z = b.at().getZ();
+            }
+        }
         var landing = dest.getChunk(x >> 4, z >> 4);
         // age the landing spot now (it's fully loaded at this point), so you don't land in a tree that's about to go
-        if (isFuture(to) || to == VOLCANIC) FutureWorld.process(dest, landing);
+        if (processed(to)) FutureWorld.process(dest, landing);
         if (isBranch(to)) Branches.prepare(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
         // never land in lava or fire: look a little way around for safe ground
@@ -319,7 +366,7 @@ public final class TimeTravel {
         dest.playSound(null, land.x, land.y, land.z, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1f, 0.6f);
         p.sendMessage(Text.translatable("message.chaossuper.time.arrived." + eraName(era))
             .formatted(Formatting.AQUA), true);
-        if (isFuture(to)) FutureWorld.onEnter(dest, p);
+        if (copiesPresent(to)) FutureWorld.onEnter(dest, p);
         Timeline.arrived(p.getServer(), era);
         // a title card for the new time, with how long you can stay
         int limit = limitTicks(p);

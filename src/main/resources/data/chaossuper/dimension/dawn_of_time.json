@@ -1,0 +1,16 @@
+{
+  "type": "chaossuper:dawn_of_time",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "minecraft:stony_shore",
+        "minecraft:windswept_gravelly_hills",
+        "minecraft:badlands"
+      ],
+      "scale": 3
+    }
+  }
+}

@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.43]
+
+- **Branches are pockets of time:** a branch is now only as big as its snapshot, a private space for a base.
+  - A world border keeps it to 48x48, 112x112 or 176x176 blocks.
+  - Nothing outside the snapshot is copied.
+  - Jumping in from outside that area lands you at its centre.
+- **Branches and time machines:** branches are closed to time machines (in and out) unless the creator allows them with the new "Time machines" option in the setup screen. When allowed, the Time Core can target that branch from its parent, as long as the machine fits inside the branch's area.
+- **Three new built-in times** (fourteen in all):
+  - **Dawn of Time:** before even the Primordial Era, the world only just cooled. Bare stone, basalt and deepslate, magma seas, no life, an endless night and a lightning storm. It unlocks after 3 visits to the Primordial Era and sits one step before it.
+  - **Shattered Present** (alternate Present): Chaos energy broke the world into floating islands over a deep chasm, some chunks fell away entirely, and the water spilled out. It unlocks once someone visits the Crystal Future.
+  - **Nightfall Present** (alternate Present): the Present as it is, but the sun never came back up. It unlocks once 10 nights have passed in the Present.
+  - Alternate Presents are one step sideways from the Present.
+- **Timeline page:** the timeline is re-laid out across the whole screen width, with the Dawn of Time at the start and the alternate Presents above and below the Present.
+
 ## [1.9.42]
 
 - **One step at a time:** you can only jump to a time right next to the one you're in.

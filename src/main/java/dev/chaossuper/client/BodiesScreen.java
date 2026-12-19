@@ -41,6 +41,9 @@ public class BodiesScreen extends Screen {
             case "chaossuper:crystal_future" -> "Crystal Future";
             case "chaossuper:volcanic_past" -> "Volcanic Past";
             case "chaossuper:golden_age_past" -> "Golden Age Past";
+            case "chaossuper:dawn_of_time" -> "Dawn of Time";
+            case "chaossuper:shattered_present" -> "Shattered Present";
+            case "chaossuper:nightfall_present" -> "Nightfall Present";
             default -> dim.substring(dim.indexOf(':') + 1);
         };
     }

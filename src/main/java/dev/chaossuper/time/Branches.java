@@ -44,7 +44,13 @@ public final class Branches extends PersistentState {
      * clear, 2 always storming), daylight (0 cycling, 1 frozen at noon, 2 frozen at midnight), whether mobs spawn,
      * and a twist laid over the copied land (see TWISTS).
      */
-    public record Branch(int id, String name, String parent, BlockPos at, int size, int weather, int daylight, boolean mobs, int twist) {}
+    public record Branch(int id, String name, String parent, BlockPos at, int size, int weather, int daylight, boolean mobs, int twist,
+                         boolean machines) {
+        /** Whether a spot is inside the branch (it's only as big as its snapshot: a space for a base). */
+        public boolean contains(int x, int z) {
+            return Math.abs((x >> 4) - (at.getX() >> 4)) <= size && Math.abs((z >> 4) - (at.getZ() >> 4)) <= size;
+        }
+    }
 
     /** What can happen to a branch's land as it's copied: as it was, or reshaped like one of the other times. */
     public static final String[] TWISTS = {"none", "overgrown", "frozen", "ruined", "machine", "crystal", "flooded", "volcanic"};
@@ -63,7 +69,7 @@ public final class Branches extends PersistentState {
             NbtCompound c = (NbtCompound) e;
             b.list.add(new Branch(c.getInt("Id"), c.getString("Name"), c.getString("Parent"), BlockPos.fromLong(c.getLong("At")),
                 c.contains("Size") ? c.getInt("Size") : 3, c.getInt("Weather"), c.getInt("Daylight"), !c.contains("Mobs") || c.getBoolean("Mobs"),
-                c.getInt("Twist")));
+                c.getInt("Twist"), c.getBoolean("Machines")));
         }
         return b;
     }
@@ -82,6 +88,7 @@ public final class Branches extends PersistentState {
             c.putInt("Daylight", b.daylight());
             c.putBoolean("Mobs", b.mobs());
             c.putInt("Twist", b.twist());
+            c.putBoolean("Machines", b.machines());
             l.add(c);
         }
         nbt.put("Branches", l);
@@ -119,7 +126,7 @@ public final class Branches extends PersistentState {
     /** Opens (or returns) a branch's world, opening its parent first if that's a branch too. */
     static ServerWorld open(MinecraftServer s, Branch b, int depth) {
         ServerWorld w = s.getWorld(key(b.id()));
-        if (w != null) return w;
+        if (w != null) return border(w, b);
         RegistryKey<World> pk = parentKey(b);
         ServerWorld parent = s.getWorld(pk);
         if (parent == null && depth < 16) {
@@ -136,18 +143,27 @@ public final class Branches extends PersistentState {
         if (b.weather() == 1) config.setGameRule(net.minecraft.world.GameRules.DO_WEATHER_CYCLE, false).setSunny(Integer.MAX_VALUE);
         if (b.weather() == 2) config.setGameRule(net.minecraft.world.GameRules.DO_WEATHER_CYCLE, false).setRaining(true).setThundering(true);
         if (b.daylight() > 0) config.setShouldTickTime(false).setTimeOfDay(b.daylight() == 1 ? 6000 : 18000);
-        return Fantasy.get(s).getOrOpenPersistentWorld(key(b.id()).getValue(), config).asWorld();
+        return border(Fantasy.get(s).getOrOpenPersistentWorld(key(b.id()).getValue(), config).asWorld(), b);
+    }
+
+    /** A branch is only as big as its snapshot: a world border around it. */
+    private static ServerWorld border(ServerWorld w, Branch b) {
+        var wb = w.getWorldBorder();
+        double cx = ((b.at().getX() >> 4) << 4) + 8, cz = ((b.at().getZ() >> 4) << 4) + 8, d = (b.size() * 2 + 1) * 16;
+        if (wb.getCenterX() != cx || wb.getCenterZ() != cz) wb.setCenter(cx, cz);
+        if (wb.getSize() != d) wb.setSize(d);
+        return w;
     }
 
     /** Splits the timeline at this block. Returns the new branch's number, or -1 if there's no room for more. */
-    public static int create(ServerWorld from, BlockPos at, String name, int size, int weather, int daylight, boolean mobs, int twist) {
+    public static int create(ServerWorld from, BlockPos at, String name, int size, int weather, int daylight, boolean mobs, int twist, boolean machines) {
         MinecraftServer s = from.getServer();
         Branches all = of(s);
         if (all.list.size() >= MAX) return -1;
         int id = 0;
         for (Branch b : all.list) id = Math.max(id, b.id() + 1);
         Branch b = new Branch(id, name, from.getRegistryKey().getValue().toString(), at.toImmutable(),
-            SIZES[Math.floorMod(size, SIZES.length)], Math.floorMod(weather, 3), Math.floorMod(daylight, 3), mobs, Math.floorMod(twist, TWISTS.length));
+            SIZES[Math.floorMod(size, SIZES.length)], Math.floorMod(weather, 3), Math.floorMod(daylight, 3), mobs, Math.floorMod(twist, TWISTS.length), machines);
         all.list.add(b);
         all.markDirty();
         ServerWorld branch = open(s, b, 0);
@@ -192,6 +208,8 @@ public final class Branches extends PersistentState {
         Copied done = Copied.of(branch);
         if (!done.done.add(bc.getPos().toLong())) return;
         done.markDirty();
+        Branch me = get(branch.getServer(), idOf(branch.getRegistryKey()));
+        if (me != null && !me.contains(bc.getPos().getStartX(), bc.getPos().getStartZ())) return; // outside the branch: never reached
         var pc = parent.getChunkManager().getChunk(bc.getPos().x, bc.getPos().z, ChunkStatus.EMPTY, true);
         if (pc == null || !pc.getStatus().isAtLeast(ChunkStatus.FULL)) {
             twist(branch, bc);

@@ -24,7 +24,8 @@ public final class TimeWarpClient {
     private static int color(float a) {
         int rgb = era >= TimeTravel.BRANCH_BASE ? 0xFF73D9 : era == TimeTravel.PAST_ERA ? 0xFFAE4C : era == TimeTravel.FUTURE_ERA ? 0x72D8FF : era == TimeTravel.JUNGLE_ERA ? 0x66FF70 : era == TimeTravel.PRIMORDIAL_ERA ? 0xFF7A2A
             : era == TimeTravel.MACHINE_ERA ? 0xB8BCC8 : era == TimeTravel.FROZEN_ERA ? 0xE0F4FF : era == TimeTravel.FLOODED_ERA ? 0x3A78FF
-            : era == TimeTravel.CRYSTAL_ERA ? 0xC066FF : era == TimeTravel.VOLCANIC_ERA ? 0xFF4020 : era == TimeTravel.KINGDOM_ERA ? 0xFFD933 : 0xFFE680;
+            : era == TimeTravel.CRYSTAL_ERA ? 0xC066FF : era == TimeTravel.VOLCANIC_ERA ? 0xFF4020 : era == TimeTravel.KINGDOM_ERA ? 0xFFD933 : era == TimeTravel.DAWN_ERA ? 0x8C26E6
+            : era == TimeTravel.SHATTERED_ERA ? 0xF2F299 : era == TimeTravel.NIGHTFALL_ERA ? 0x404D99 : 0xFFE680;
         return ((int) (MathHelper.clamp(a, 0, 1) * 255) << 24) | rgb;
     }
 

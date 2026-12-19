@@ -95,6 +95,13 @@ final class Overgrowth {
         }
     }
 
+    /** Builds copied into an alternate Present as they are (capsules and machines arrive on their own). */
+    static BlockState travels(BlockState s) {
+        if (s.isOf(dev.chaossuper.block.ModBlocks.TIME_CAPSULE) || s.isOf(dev.chaossuper.block.ModBlocks.CHAOS_PLATING)
+            || s.isOf(dev.chaossuper.block.ModBlocks.CHAOS_PLATING_DOOR) || s.isOf(dev.chaossuper.block.ModBlocks.TIME_CORE)) return null;
+        return s;
+    }
+
     /** What the years did to a block in the Good Future (null: it's gone; capsules and machines arrive on their own). */
     static BlockState weather(BlockState s, Random r) {
         if (s.isOf(dev.chaossuper.block.ModBlocks.TIME_CAPSULE) || s.isOf(dev.chaossuper.block.ModBlocks.CHAOS_PLATING)

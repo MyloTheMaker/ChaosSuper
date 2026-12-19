@@ -16,7 +16,7 @@ import net.minecraft.util.Formatting;
  * branches into the four Futures. Lines show what flows into what; locked times show what opens them.
  */
 public class TimelineScreen extends Screen {
-    private static final int W = 84, H = 20;
+    private static final int W = 80, H = 20;
     private static Timeline.StatePayload state;
     private final Screen parent;
     private boolean requested;
@@ -25,12 +25,13 @@ public class TimelineScreen extends Screen {
     private final int[] nx = new int[TimeTravel.ERAS], ny = new int[TimeTravel.ERAS];
 
     private static final String[] NAMES = {"Present", "Past", "Ruined Future", "Overgrown Future", "Primordial Era", "Machine Future", "Frozen Future",
-        "Flooded Future", "Crystal Future", "Volcanic Past", "Golden Age Past"};
-    private static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF, 0x3A78FF, 0xC066FF, 0xFF4020, 0xFFD933};
+        "Flooded Future", "Crystal Future", "Volcanic Past", "Golden Age Past", "Dawn of Time", "Shattered Present", "Nightfall Present"};
+    private static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF, 0x3A78FF, 0xC066FF, 0xFF4020, 0xFFD933, 0x8C26E6, 0xF2F299, 0x404D99};
     private static final String[] UNLOCK = {"", "", "", "Grow trees from Past saplings and breed animals in the Past",
         "Let creatures fall in the Past (fossils build the record)", "Build robot bodies", "Seal ice and snow into Present Time Capsules",
         "Visit the Frozen Future: then the ice melts", "Transform into Super forms (Chaos energy builds up)",
-        "Pour lava in the Primordial Era or the Past", "Trade with villagers in the Past (bring some along!)"};
+        "Pour lava in the Primordial Era or the Past", "Trade with villagers in the Past (bring some along!)",
+        "Visit the Primordial Era three times", "Visit the Crystal Future: then Chaos energy shatters the Present", "Let ten nights pass in the Present"};
     private static final int[] PASTS = {TimeTravel.VOLCANIC_ERA, TimeTravel.PAST_ERA, TimeTravel.KINGDOM_ERA};
     private static final int[] FUTURES = {TimeTravel.FUTURE_ERA, TimeTravel.JUNGLE_ERA, TimeTravel.MACHINE_ERA, TimeTravel.FROZEN_ERA, TimeTravel.CRYSTAL_ERA};
 
@@ -58,21 +59,23 @@ public class TimelineScreen extends Screen {
         return era;
     }
 
-    /** Which column a fixed time sits in (0 Primordial, 1 pasts, 2 Present, 3 futures, 4 Flooded). */
+    /** Which column a fixed time sits in (0 Dawn, 1 Primordial, 2 pasts, 3 presents, 4 futures, 5 Flooded). */
     private static int column(int era) {
-        if (era == TimeTravel.PRIMORDIAL_ERA) return 0;
-        if (era == TimeTravel.PRESENT_ERA) return 2;
-        if (era == TimeTravel.FLOODED_ERA) return 4;
-        for (int p : PASTS) if (p == era) return 1;
-        return 3;
+        if (era == TimeTravel.DAWN_ERA) return 0;
+        if (era == TimeTravel.PRIMORDIAL_ERA) return 1;
+        if (era == TimeTravel.PRESENT_ERA || era == TimeTravel.SHATTERED_ERA || era == TimeTravel.NIGHTFALL_ERA) return 3;
+        if (era == TimeTravel.FLOODED_ERA) return 5;
+        for (int p : PASTS) if (p == era) return 2;
+        return 4;
     }
 
     private int columnBottom(int col) {
         return switch (col) {
-            case 0 -> ny[TimeTravel.PRIMORDIAL_ERA] + H / 2;
-            case 1 -> ny[PASTS[PASTS.length - 1]] + H / 2 + 10;
-            case 2 -> ny[TimeTravel.PRESENT_ERA] + H / 2 + 30;
-            case 4 -> ny[TimeTravel.FLOODED_ERA] + H / 2;
+            case 0 -> ny[TimeTravel.DAWN_ERA] + H / 2 + 10;
+            case 1 -> ny[TimeTravel.PRIMORDIAL_ERA] + H / 2 + 10;
+            case 2 -> ny[PASTS[PASTS.length - 1]] + H / 2 + 10;
+            case 3 -> ny[TimeTravel.NIGHTFALL_ERA] + H / 2 + 10;
+            case 5 -> ny[TimeTravel.FLOODED_ERA] + H / 2 + 10;
             default -> ny[FUTURES[FUTURES.length - 1]] + H / 2 + 30;
         };
     }
@@ -85,20 +88,29 @@ public class TimelineScreen extends Screen {
         return client == null || client.world == null ? -1 : TimeTravel.eraOf(client.world.getRegistryKey());
     }
 
+    /** Six columns spread over the screen: Dawn, Primordial, the Pasts, the Presents, the Futures, the Flooded Future. */
+    private int colX(int col) {
+        int margin = 6, step = Math.max(W + 10, (width - 2 * margin - W) / 5);
+        return margin + W / 2 + col * step + Math.max(0, (width - 2 * margin - W - 5 * step) / 2);
+    }
+
     private void layout() {
-        int cx = width / 2, cy = height / 2 + 4;
-        nx[TimeTravel.PRIMORDIAL_ERA] = cx - 262; ny[TimeTravel.PRIMORDIAL_ERA] = cy;
+        int cy = height / 2 + 4;
+        nx[TimeTravel.DAWN_ERA] = colX(0); ny[TimeTravel.DAWN_ERA] = cy;
+        nx[TimeTravel.PRIMORDIAL_ERA] = colX(1); ny[TimeTravel.PRIMORDIAL_ERA] = cy;
         for (int i = 0; i < PASTS.length; i++) {
-            nx[PASTS[i]] = cx - 150;
+            nx[PASTS[i]] = colX(2);
             ny[PASTS[i]] = cy + (i - 1) * 54;
         }
-        nx[TimeTravel.PRESENT_ERA] = cx - 40; ny[TimeTravel.PRESENT_ERA] = cy;
+        nx[TimeTravel.PRESENT_ERA] = colX(3); ny[TimeTravel.PRESENT_ERA] = cy;
+        nx[TimeTravel.SHATTERED_ERA] = colX(3); ny[TimeTravel.SHATTERED_ERA] = cy - 62;
+        nx[TimeTravel.NIGHTFALL_ERA] = colX(3); ny[TimeTravel.NIGHTFALL_ERA] = cy + 62;
         for (int i = 0; i < FUTURES.length; i++) {
-            nx[FUTURES[i]] = cx + 96;
+            nx[FUTURES[i]] = colX(4);
             ny[FUTURES[i]] = cy + (i - 2) * 46;
         }
         // the Flooded Future branches off the Frozen one (the ice melts)
-        nx[TimeTravel.FLOODED_ERA] = cx + 212; ny[TimeTravel.FLOODED_ERA] = ny[TimeTravel.FROZEN_ERA] + 20;
+        nx[TimeTravel.FLOODED_ERA] = colX(5); ny[TimeTravel.FLOODED_ERA] = ny[TimeTravel.FROZEN_ERA] + 20;
     }
 
     @Override
@@ -180,7 +192,12 @@ public class TimelineScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         layout();
-        int pr = TimeTravel.PRIMORDIAL_ERA, now = TimeTravel.PRESENT_ERA;
+        int pr = TimeTravel.PRIMORDIAL_ERA, now = TimeTravel.PRESENT_ERA, dawn = TimeTravel.DAWN_ERA;
+        hLine(ctx, nx[dawn] + W / 2, nx[pr] - W / 2, ny[dawn], dim(COLORS[dawn], open(dawn)));
+        // the alternate Presents sit beside the Present, a step sideways
+        for (int alt : new int[]{TimeTravel.SHATTERED_ERA, TimeTravel.NIGHTFALL_ERA}) {
+            vLine(ctx, nx[now], ny[alt] + (ny[alt] < ny[now] ? H / 2 : -H / 2), ny[now] + (ny[alt] < ny[now] ? -H / 2 : H / 2), dim(COLORS[alt], open(alt)));
+        }
         // Primordial Era branches into the three Pasts
         int split = nx[pr] + W / 2 + 14;
         hLine(ctx, nx[pr] + W / 2, split, ny[pr], dim(COLORS[pr], open(pr)));
@@ -222,8 +239,8 @@ public class TimelineScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);
         label(ctx, "Jump one step at a time along the lines. Hover a time to see what opens it.", width / 2, 19, 0xAAAAAA);
         label(ctx, "capsules", split, ny[PASTS[0]] - 16, 0xAA8866);
-        label(ctx, "Past: trees, crops, ruins,", merge, ny[PASTS[0]] - 26, 0xCC9955);
-        label(ctx, "ore, herds, fossils", merge, ny[PASTS[0]] - 16, 0xCC9955);
+        label(ctx, "Past: trees, crops, ruins,", merge, ny[PASTS[0]] - 40, 0xCC9955);
+        label(ctx, "ore, herds, fossils", merge, ny[PASTS[0]] - 30, 0xCC9955);
         label(ctx, "builds, trees,", trunk, ny[FUTURES[FUTURES.length - 1]] + 16, 0xCCCC88);
         label(ctx, "graves, capsules", trunk, ny[FUTURES[FUTURES.length - 1]] + 26, 0xCCCC88);
         for (int era = 0; era < TimeTravel.ERAS; era++) {

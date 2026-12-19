@@ -90,7 +90,7 @@ public class BranchBlock extends BlockWithEntity {
         if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, SetupPayload.ID)) {
             net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new SetupPayload(pos, name));
         } else {
-            split(p, pos, name, 1, 0, 0, true, 0);
+            split(p, pos, name, 1, 0, 0, true, 0, false);
         }
         return ActionResult.CONSUME;
     }
@@ -112,7 +112,7 @@ public class BranchBlock extends BlockWithEntity {
     }
 
     /** C2S: split the timeline at this block, set up like this. */
-    public record CreatePayload(BlockPos pos, String name, int size, int weather, int daylight, boolean mobs, int twist)
+    public record CreatePayload(BlockPos pos, String name, int size, int weather, int daylight, boolean mobs, int twist, boolean machines)
         implements net.minecraft.network.packet.CustomPayload {
         public static final Id<CreatePayload> ID = new Id<>(dev.chaossuper.ChaosSuper.id("branch_create"));
         public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, CreatePayload> CODEC =
@@ -124,11 +124,13 @@ public class BranchBlock extends BlockWithEntity {
                 b.writeVarInt(p.daylight());
                 b.writeBoolean(p.mobs());
                 b.writeVarInt(p.twist());
-            }, b -> new CreatePayload(b.readBlockPos(), b.readString(64), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt()));
+                b.writeBoolean(p.machines());
+            }, b -> new CreatePayload(b.readBlockPos(), b.readString(64), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt(),
+                b.readBoolean()));
         @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
     }
 
-    static void split(ServerPlayerEntity p, BlockPos pos, String name, int size, int weather, int daylight, boolean mobs, int twist) {
+    static void split(ServerPlayerEntity p, BlockPos pos, String name, int size, int weather, int daylight, boolean mobs, int twist, boolean machines) {
         ServerWorld w = p.getServerWorld();
         if (!w.isChunkLoaded(pos) || p.squaredDistanceTo(pos.toCenterPos()) > 64 || !(w.getBlockEntity(pos) instanceof Entity e) || e.branch >= 0) return;
         if (!TimeTravel.isTimeWorld(w.getRegistryKey())) return;
@@ -138,7 +140,7 @@ public class BranchBlock extends BlockWithEntity {
         }
         String clean = name.trim().isEmpty() ? defaultName(w, e) : name.trim();
         if (clean.length() > 48) clean = clean.substring(0, 48);
-        int id = Branches.create(w, pos, clean, size, weather, daylight, mobs, twist);
+        int id = Branches.create(w, pos, clean, size, weather, daylight, mobs, twist, machines);
         if (id < 0) {
             p.sendMessage(Text.translatable("message.chaossuper.branch.full", Branches.MAX).formatted(Formatting.RED), true);
             return;
@@ -156,7 +158,7 @@ public class BranchBlock extends BlockWithEntity {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(SetupPayload.ID, SetupPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(CreatePayload.ID, CreatePayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(CreatePayload.ID, (m, ctx) ->
-            split(ctx.player(), m.pos(), m.name(), m.size(), m.weather(), m.daylight(), m.mobs(), m.twist()));
+            split(ctx.player(), m.pos(), m.name(), m.size(), m.weather(), m.daylight(), m.mobs(), m.twist(), m.machines()));
     }
 
     public static class Entity extends BlockEntity {

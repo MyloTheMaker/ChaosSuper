@@ -11,7 +11,7 @@ import net.minecraft.util.math.BlockPos;
 
 /** Setting up a new branch of time before it splits off: its name, how much is copied, and how it differs. */
 public class BranchSetupScreen extends Screen {
-    private static final String[] SIZES = {"Small (3x3 chunks)", "Medium (7x7 chunks)", "Large (11x11 chunks)"};
+    private static final String[] SIZES = {"Small (48x48 blocks)", "Medium (112x112 blocks)", "Large (176x176 blocks)"};
     private static final String[] WEATHER = {"As normal", "Always clear", "Always storming"};
     private static final String[] DAYLIGHT = {"Day and night", "Always day", "Always night"};
     private static final String[] TWISTS = {"As it is", "Overgrown", "Frozen", "Ruined (desert)", "Machine", "Crystal", "Flooded", "Volcanic"};
@@ -20,7 +20,7 @@ public class BranchSetupScreen extends Screen {
     private final String suggested;
     private TextFieldWidget name;
     private int size = 1, weather, daylight, twist;
-    private boolean mobs = true;
+    private boolean mobs = true, machines;
 
     public BranchSetupScreen(BlockPos pos, String suggested) {
         super(Text.literal("Split the timeline"));
@@ -30,7 +30,7 @@ public class BranchSetupScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = width / 2 - 100, y = height / 2 - 76;
+        int x = width / 2 - 100, y = height / 2 - 84;
         String typed = name == null ? suggested : name.getText();
         name = new TextFieldWidget(textRenderer, x, y, 200, 18, Text.literal("Name"));
         name.setMaxLength(48);
@@ -44,11 +44,15 @@ public class BranchSetupScreen extends Screen {
             b.setMessage(Text.literal("Mobs: " + (mobs ? "Spawn" : "Don't spawn")));
         }).dimensions(x, y + 98, 200, 20).build());
         cycle(x, y + 122, "Twist", TWISTS, () -> twist, v -> twist = v);
+        addDrawableChild(ButtonWidget.builder(Text.literal("Time machines: " + (machines ? "Allowed" : "Blocked")), b -> {
+            machines = !machines;
+            b.setMessage(Text.literal("Time machines: " + (machines ? "Allowed" : "Blocked")));
+        }).dimensions(x, y + 146, 200, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Split"), b -> {
-            ClientPlayNetworking.send(new BranchBlock.CreatePayload(pos, name.getText(), size, weather, daylight, mobs, twist));
+            ClientPlayNetworking.send(new BranchBlock.CreatePayload(pos, name.getText(), size, weather, daylight, mobs, twist, machines));
             close();
-        }).dimensions(x, y + 152, 98, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), b -> close()).dimensions(x + 102, y + 152, 98, 20).build());
+        }).dimensions(x, y + 176, 98, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), b -> close()).dimensions(x + 102, y + 176, 98, 20).build());
     }
 
     private void cycle(int x, int y, String label, String[] options, java.util.function.IntSupplier get, java.util.function.IntConsumer set) {
@@ -61,9 +65,9 @@ public class BranchSetupScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 100, 0xFF73D9);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("The snapshot is copied exactly now; the rest copies as you explore."),
-            width / 2, height / 2 - 89, 0xAAAAAA);
+        ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 108, 0xFF73D9);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("A branch is a private pocket of time, as big as its snapshot."),
+            width / 2, height / 2 - 97, 0xAAAAAA);
     }
 
     @Override
