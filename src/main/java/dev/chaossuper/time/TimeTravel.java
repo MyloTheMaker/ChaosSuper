@@ -154,8 +154,8 @@ public final class TimeTravel {
 
     public static void jump(ServerPlayerEntity p, int era) {
         RegistryKey<World> to = keyOf(era);
-        int from = eraOf(p.getServerWorld().getRegistryKey());
-        if (!adjacent(from, era, e -> branchParent(p.getServer(), e))) {
+        int fromEra = eraOf(p.getServerWorld().getRegistryKey());
+        if (!adjacent(fromEra, era, e -> branchParent(p.getServer(), e))) {
             p.sendMessage(Text.translatable("message.chaossuper.time.one_step", eraTitle(p.getServer(), era)).formatted(Formatting.GOLD), true);
             return;
         }
