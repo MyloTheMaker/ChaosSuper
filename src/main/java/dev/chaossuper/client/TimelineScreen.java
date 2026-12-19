@@ -44,6 +44,39 @@ public class TimelineScreen extends Screen {
         if (MinecraftClient.getInstance().currentScreen instanceof TimelineScreen s) s.clearAndInit();
     }
 
+    private final java.util.Map<Integer, Integer> bx = new java.util.HashMap<>(), by = new java.util.HashMap<>();
+
+    /** A branch's parent era (client side, from the last timeline state). */
+    private static int parentOf(int era) {
+        if (state == null) return -1;
+        for (int i = 0; i < state.branchIds().length; i++) if (TimeTravel.BRANCH_BASE + state.branchIds()[i] == era) return state.branchParents()[i];
+        return -1;
+    }
+
+    private static int rootOf(int era) {
+        for (int i = 0; i < 64 && era >= TimeTravel.BRANCH_BASE; i++) era = parentOf(era);
+        return era;
+    }
+
+    /** Which column a fixed time sits in (0 Primordial, 1 pasts, 2 Present, 3 futures, 4 Flooded). */
+    private static int column(int era) {
+        if (era == TimeTravel.PRIMORDIAL_ERA) return 0;
+        if (era == TimeTravel.PRESENT_ERA) return 2;
+        if (era == TimeTravel.FLOODED_ERA) return 4;
+        for (int p : PASTS) if (p == era) return 1;
+        return 3;
+    }
+
+    private int columnBottom(int col) {
+        return switch (col) {
+            case 0 -> ny[TimeTravel.PRIMORDIAL_ERA] + H / 2;
+            case 1 -> ny[PASTS[PASTS.length - 1]] + H / 2 + 10;
+            case 2 -> ny[TimeTravel.PRESENT_ERA] + H / 2 + 30;
+            case 4 -> ny[TimeTravel.FLOODED_ERA] + H / 2;
+            default -> ny[FUTURES[FUTURES.length - 1]] + H / 2 + 30;
+        };
+    }
+
     private static boolean open(int era) {
         return state == null || state.need()[era] == 0 || state.have()[era] >= state.need()[era];
     }
@@ -71,6 +104,8 @@ public class TimelineScreen extends Screen {
     @Override
     protected void init() {
         branchButtons.clear();
+        bx.clear();
+        by.clear();
         layout();
         int here = here();
         for (int era = 0; era < TimeTravel.ERAS; era++) {
@@ -81,28 +116,37 @@ public class TimelineScreen extends Screen {
                 ClientPlayNetworking.send(new TimeTravel.TimeJumpPayload(e));
                 client.setScreen(null);
             }).dimensions(nx[era] - W / 2, ny[era] - H / 2, W, H).build();
-            b.active = ok && era != here;
+            boolean near = here >= 0 && TimeTravel.adjacent(here, era, TimelineScreen::parentOf);
+            b.active = ok && near;
             if (!ok) b.setTooltip(Tooltip.of(Text.literal("Locked: " + UNLOCK[era])));
             else if (era == here) b.setTooltip(Tooltip.of(Text.literal("You are here")));
+            else if (!near) b.setTooltip(Tooltip.of(Text.literal("Too far: you can only jump one step along the timeline")));
             addDrawableChild(b);
         }
-        // player-made branches: a row along the bottom, each tied back to the time it split from
+        // player-made branches sit in the timeline where they belong: in the same column as the time they split
+        // from, stacked under it, each tied back to its parent
         if (state != null) {
-            int n = state.branchIds().length, bw = 110, gap = 4, perRow = Math.max(1, (width - 20) / (bw + gap));
-            for (int i = 0; i < n; i++) {
+            java.util.Map<Integer, Integer> stacked = new java.util.HashMap<>();
+            for (int i = 0; i < state.branchIds().length; i++) {
                 int era = TimeTravel.BRANCH_BASE + state.branchIds()[i];
-                int row = i / perRow, col = i % perRow, rowCount = Math.min(perRow, n - row * perRow);
-                int x = width / 2 - (rowCount * (bw + gap) - gap) / 2 + col * (bw + gap), y = height - 58 - row * 24;
+                int root = rootOf(era);
+                if (root < 0 || root >= TimeTravel.ERAS) continue;
+                int col = column(root), k = stacked.merge(col, 1, Integer::sum) - 1;
+                int top = columnBottom(col) + 12, perCol = Math.max(1, (height - 34 - top) / (H + 4));
+                int x = nx[root] + (k / perCol) * (W + 6), y = top + (k % perCol) * (H + 4);
+                bx.put(era, x);
+                by.put(era, y + H / 2);
                 String name = state.branchNames().get(i);
-                ButtonWidget b = ButtonWidget.builder(Text.literal(textRenderer.trimToWidth(name, bw - 8)).formatted(era == here ? Formatting.YELLOW
+                boolean near = here >= 0 && TimeTravel.adjacent(here, era, TimelineScreen::parentOf);
+                ButtonWidget b = ButtonWidget.builder(Text.literal(textRenderer.trimToWidth(name, W - 8)).formatted(era == here ? Formatting.YELLOW
                     : Formatting.LIGHT_PURPLE), btn -> {
                     ClientPlayNetworking.send(new TimeTravel.TimeJumpPayload(era));
                     client.setScreen(null);
-                }).dimensions(x, y, bw, H).build();
-                b.active = era != here;
-                b.setTooltip(Tooltip.of(Text.literal(name)));
+                }).dimensions(x - W / 2, y, W, H).build();
+                b.active = near;
+                b.setTooltip(Tooltip.of(Text.literal(name + (era == here ? "\nYou are here" : near ? "" : "\nToo far: jump one step at a time"))));
                 addDrawableChild(b);
-                branchButtons.add(new int[]{x + bw / 2, y, state.branchParents()[i], era});
+                branchButtons.add(new int[]{x, y + H / 2, state.branchParents()[i], era});
             }
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close()).dimensions(width / 2 - 50, height - 26, 100, 20).build());
@@ -115,6 +159,10 @@ public class TimelineScreen extends Screen {
     private static int dim(int rgb, boolean lit) {
         if (lit) return 0xFF000000 | rgb;
         return 0xFF555555;
+    }
+
+    private void dashH(DrawContext ctx, int x1, int x2, int y) {
+        for (int x = Math.min(x1, x2); x < Math.max(x1, x2); x += 4) ctx.fill(x, y - 1, x + 2, y + 1, 0xFFFF73D9);
     }
 
     private void hLine(DrawContext ctx, int x1, int x2, int y, int c) {
@@ -153,30 +201,29 @@ public class TimelineScreen extends Screen {
         hLine(ctx, nx[fr] + W / 2, bend, ny[fr], dim(COLORS[fl], open(fl)));
         vLine(ctx, bend, ny[fr], ny[fl], dim(COLORS[fl], open(fl)));
         hLine(ctx, bend, nx[fl] - W / 2, ny[fl], dim(COLORS[fl], open(fl)));
-        // dotted lines from each branch up to the time it split from
+        // dotted lines from each branch back to the time it split from, running down the left of the column
         for (int[] b : branchButtons) {
-            int pe = b[2];
-            int px, py;
+            int pe = b[2], px, py;
             if (pe >= TimeTravel.BRANCH_BASE) {
-                int[] pb = branchButtons.stream().filter(o -> o[3] == pe).findFirst().orElse(null);
-                if (pb == null) continue;
-                px = pb[0];
-                py = pb[1];
+                if (!bx.containsKey(pe)) continue;
+                px = bx.get(pe);
+                py = by.get(pe);
             } else if (pe >= 0 && pe < TimeTravel.ERAS) {
                 px = nx[pe];
-                py = ny[pe] + H / 2;
+                py = ny[pe];
             } else continue;
-            for (int y = Math.min(py, b[1] - 6); y < Math.max(py, b[1] - 6); y += 4) ctx.fill(px - 1, y, px + 1, y + 2, 0xFFFF73D9);
-            for (int x = Math.min(px, b[0]); x < Math.max(px, b[0]); x += 4) ctx.fill(x, b[1] - 6, x + 2, b[1] - 4, 0xFFFF73D9);
-            ctx.fill(b[0] - 1, b[1] - 6, b[0] + 1, b[1], 0xFFFF73D9);
+            int lane = Math.min(px, b[0]) - W / 2 - 5;
+            dashH(ctx, lane, px - W / 2, py);
+            for (int y = Math.min(py, b[1]); y < Math.max(py, b[1]); y += 4) ctx.fill(lane - 1, y, lane + 1, y + 2, 0xFFFF73D9);
+            dashH(ctx, lane, b[0] - W / 2, b[1]);
         }
         super.render(ctx, mouseX, mouseY, delta);
 
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);
-        label(ctx, "Click a time to jump there. Lines show what flows into what; hover a locked time to see what opens it.", width / 2, 19, 0xAAAAAA);
+        label(ctx, "Jump one step at a time along the lines. Hover a time to see what opens it.", width / 2, 19, 0xAAAAAA);
         label(ctx, "capsules", split, ny[PASTS[0]] - 16, 0xAA8866);
-        label(ctx, "Past: trees, crops, ruins,", merge, ny[PASTS[2]] + 16, 0xCC9955);
-        label(ctx, "ore, herds, fossils", merge, ny[PASTS[2]] + 26, 0xCC9955);
+        label(ctx, "Past: trees, crops, ruins,", merge, ny[PASTS[0]] - 26, 0xCC9955);
+        label(ctx, "ore, herds, fossils", merge, ny[PASTS[0]] - 16, 0xCC9955);
         label(ctx, "builds, trees,", trunk, ny[FUTURES[FUTURES.length - 1]] + 16, 0xCCCC88);
         label(ctx, "graves, capsules", trunk, ny[FUTURES[FUTURES.length - 1]] + 26, 0xCCCC88);
         for (int era = 0; era < TimeTravel.ERAS; era++) {

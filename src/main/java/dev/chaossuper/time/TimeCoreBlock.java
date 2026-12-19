@@ -46,10 +46,15 @@ public class TimeCoreBlock extends Block {
     }
 
     /** Where it's set to go from here (never the time it's already in). */
+    /** A machine can only go one step along the timeline, and only to an unlocked time. */
+    private static boolean ok(ServerWorld w, int here, int t) {
+        return t != here && Timeline.unlocked(w.getServer(), t) && TimeTravel.adjacent(here, t, e -> TimeTravel.branchParent(w.getServer(), e));
+    }
+
     static int target(World w, BlockState s) {
         int t = s.get(TARGET), here = eraOf(w);
         if (!(w instanceof ServerWorld sw)) return t;
-        for (int i = 0; i < TimeTravel.ERAS && (t == here || !Timeline.unlocked(sw.getServer(), t)); i++) t = (t + 1) % TimeTravel.ERAS;
+        for (int i = 0; i < TimeTravel.ERAS && !ok(sw, here, t); i++) t = (t + 1) % TimeTravel.ERAS;
         return t;
     }
 
@@ -67,7 +72,7 @@ public class TimeCoreBlock extends Block {
         int here = eraOf(world), next = target(world, state);
         var server = ((ServerWorld) world).getServer();
         int tries = 0;
-        do next = (next + 1) % TimeTravel.ERAS; while ((next == here || !Timeline.unlocked(server, next)) && ++tries < TimeTravel.ERAS);
+        do next = (next + 1) % TimeTravel.ERAS; while (!ok((ServerWorld) world, here, next) && ++tries < TimeTravel.ERAS);
         world.setBlockState(pos, state.with(TARGET, next), Block.NOTIFY_ALL);
         player.sendMessage(Text.translatable("message.chaossuper.machine.target",
             Text.translatable("message.chaossuper.machine.era." + eraName(next))).formatted(Formatting.AQUA), true);

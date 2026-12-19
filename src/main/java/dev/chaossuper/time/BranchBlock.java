@@ -85,21 +85,78 @@ public class BranchBlock extends BlockWithEntity {
             p.sendMessage(Text.translatable("message.chaossuper.branch.need_stone").formatted(Formatting.YELLOW), true);
             return ActionResult.CONSUME;
         }
-        String name = e.name.isEmpty() ? "Branch " + (Branches.all(w.getServer()).size() + 1) + " (from "
+        String name = defaultName(w, e);
+        // set the branch up first: a screen with its name, size, weather, daylight, mobs and twist
+        if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, SetupPayload.ID)) {
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new SetupPayload(pos, name));
+        } else {
+            split(p, pos, name, 1, 0, 0, true, 0);
+        }
+        return ActionResult.CONSUME;
+    }
+
+    private static String defaultName(ServerWorld w, Entity e) {
+        return e.name.isEmpty() ? "Branch " + (Branches.all(w.getServer()).size() + 1) + " (from "
             + TimeTravel.eraTitle(w.getServer(), TimeTravel.eraOf(w.getRegistryKey())).getString().replaceFirst("^The ", "the ") + ")" : e.name;
-        int id = Branches.create(w, pos, name);
+    }
+
+    /** S2C: open the branch setup screen for the block here. */
+    public record SetupPayload(BlockPos pos, String name) implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<SetupPayload> ID = new Id<>(dev.chaossuper.ChaosSuper.id("branch_setup"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, SetupPayload> CODEC =
+            net.minecraft.network.codec.PacketCodec.of((p, b) -> {
+                b.writeBlockPos(p.pos());
+                b.writeString(p.name());
+            }, b -> new SetupPayload(b.readBlockPos(), b.readString()));
+        @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
+    }
+
+    /** C2S: split the timeline at this block, set up like this. */
+    public record CreatePayload(BlockPos pos, String name, int size, int weather, int daylight, boolean mobs, int twist)
+        implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<CreatePayload> ID = new Id<>(dev.chaossuper.ChaosSuper.id("branch_create"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, CreatePayload> CODEC =
+            net.minecraft.network.codec.PacketCodec.of((p, b) -> {
+                b.writeBlockPos(p.pos());
+                b.writeString(p.name(), 64);
+                b.writeVarInt(p.size());
+                b.writeVarInt(p.weather());
+                b.writeVarInt(p.daylight());
+                b.writeBoolean(p.mobs());
+                b.writeVarInt(p.twist());
+            }, b -> new CreatePayload(b.readBlockPos(), b.readString(64), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt()));
+        @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
+    }
+
+    static void split(ServerPlayerEntity p, BlockPos pos, String name, int size, int weather, int daylight, boolean mobs, int twist) {
+        ServerWorld w = p.getServerWorld();
+        if (!w.isChunkLoaded(pos) || p.squaredDistanceTo(pos.toCenterPos()) > 64 || !(w.getBlockEntity(pos) instanceof Entity e) || e.branch >= 0) return;
+        if (!TimeTravel.isTimeWorld(w.getRegistryKey())) return;
+        if (GemInventory.of(p).time.isEmpty() && !p.isCreative()) {
+            p.sendMessage(Text.translatable("message.chaossuper.branch.need_stone").formatted(Formatting.YELLOW), true);
+            return;
+        }
+        String clean = name.trim().isEmpty() ? defaultName(w, e) : name.trim();
+        if (clean.length() > 48) clean = clean.substring(0, 48);
+        int id = Branches.create(w, pos, clean, size, weather, daylight, mobs, twist);
         if (id < 0) {
             p.sendMessage(Text.translatable("message.chaossuper.branch.full", Branches.MAX).formatted(Formatting.RED), true);
-            return ActionResult.CONSUME;
+            return;
         }
         e.branch = id;
         e.markDirty();
         w.spawnParticles(ParticleTypes.REVERSE_PORTAL, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 80, 0.4, 0.8, 0.4, 0.2);
         w.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 40, 0.2, 1.5, 0.2, 0.05);
         w.playSound(null, pos, SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.BLOCKS, 0.6f, 1.6f);
-        w.getServer().getPlayerManager().broadcast(Text.translatable("message.chaossuper.branch.created", p.getDisplayName(), name)
+        w.getServer().getPlayerManager().broadcast(Text.translatable("message.chaossuper.branch.created", p.getDisplayName(), clean)
             .formatted(Formatting.LIGHT_PURPLE), false);
-        return ActionResult.CONSUME;
+    }
+
+    public static void initNet() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(SetupPayload.ID, SetupPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(CreatePayload.ID, CreatePayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(CreatePayload.ID, (m, ctx) ->
+            split(ctx.player(), m.pos(), m.name(), m.size(), m.weather(), m.daylight(), m.mobs(), m.twist()));
     }
 
     public static class Entity extends BlockEntity {

@@ -39,10 +39,16 @@ import xyz.nucleoid.fantasy.RuntimeWorldConfig;
  */
 public final class Branches extends PersistentState {
     public static final int MAX = 32;
-    /** Chunks around the block copied right away when a branch is made (a 7x7 chunk area). */
-    private static final int SNAPSHOT = 3;
+    /**
+     * A branch and how it was set up: snapshot size (chunk radius copied at the split), weather (0 as normal, 1 always
+     * clear, 2 always storming), daylight (0 cycling, 1 frozen at noon, 2 frozen at midnight), whether mobs spawn,
+     * and a twist laid over the copied land (see TWISTS).
+     */
+    public record Branch(int id, String name, String parent, BlockPos at, int size, int weather, int daylight, boolean mobs, int twist) {}
 
-    public record Branch(int id, String name, String parent, BlockPos at) {}
+    /** What can happen to a branch's land as it's copied: as it was, or reshaped like one of the other times. */
+    public static final String[] TWISTS = {"none", "overgrown", "frozen", "ruined", "machine", "crystal", "flooded", "volcanic"};
+    public static final int[] SIZES = {1, 3, 5};
 
     final List<Branch> list = new ArrayList<>();
     private static final Type<Branches> TYPE = new Type<>(Branches::new, Branches::read, DataFixTypes.LEVEL);
@@ -55,7 +61,9 @@ public final class Branches extends PersistentState {
         Branches b = new Branches();
         for (NbtElement e : nbt.getList("Branches", NbtElement.COMPOUND_TYPE)) {
             NbtCompound c = (NbtCompound) e;
-            b.list.add(new Branch(c.getInt("Id"), c.getString("Name"), c.getString("Parent"), BlockPos.fromLong(c.getLong("At"))));
+            b.list.add(new Branch(c.getInt("Id"), c.getString("Name"), c.getString("Parent"), BlockPos.fromLong(c.getLong("At")),
+                c.contains("Size") ? c.getInt("Size") : 3, c.getInt("Weather"), c.getInt("Daylight"), !c.contains("Mobs") || c.getBoolean("Mobs"),
+                c.getInt("Twist")));
         }
         return b;
     }
@@ -69,6 +77,11 @@ public final class Branches extends PersistentState {
             c.putString("Name", b.name());
             c.putString("Parent", b.parent());
             c.putLong("At", b.at().asLong());
+            c.putInt("Size", b.size());
+            c.putInt("Weather", b.weather());
+            c.putInt("Daylight", b.daylight());
+            c.putBoolean("Mobs", b.mobs());
+            c.putInt("Twist", b.twist());
             l.add(c);
         }
         nbt.put("Branches", l);
@@ -118,25 +131,30 @@ public final class Branches extends PersistentState {
         RuntimeWorldConfig config = new RuntimeWorldConfig()
             .setDimensionType(parent.getDimensionEntry())
             .setGenerator(parent.getChunkManager().getChunkGenerator())
-            .setSeed(parent.getSeed());
+            .setSeed(parent.getSeed())
+            .setGameRule(net.minecraft.world.GameRules.DO_MOB_SPAWNING, b.mobs());
+        if (b.weather() == 1) config.setGameRule(net.minecraft.world.GameRules.DO_WEATHER_CYCLE, false).setSunny(Integer.MAX_VALUE);
+        if (b.weather() == 2) config.setGameRule(net.minecraft.world.GameRules.DO_WEATHER_CYCLE, false).setRaining(true).setThundering(true);
+        if (b.daylight() > 0) config.setShouldTickTime(false).setTimeOfDay(b.daylight() == 1 ? 6000 : 18000);
         return Fantasy.get(s).getOrOpenPersistentWorld(key(b.id()).getValue(), config).asWorld();
     }
 
     /** Splits the timeline at this block. Returns the new branch's number, or -1 if there's no room for more. */
-    public static int create(ServerWorld from, BlockPos at, String name) {
+    public static int create(ServerWorld from, BlockPos at, String name, int size, int weather, int daylight, boolean mobs, int twist) {
         MinecraftServer s = from.getServer();
         Branches all = of(s);
         if (all.list.size() >= MAX) return -1;
         int id = 0;
         for (Branch b : all.list) id = Math.max(id, b.id() + 1);
-        Branch b = new Branch(id, name, from.getRegistryKey().getValue().toString(), at.toImmutable());
+        Branch b = new Branch(id, name, from.getRegistryKey().getValue().toString(), at.toImmutable(),
+            SIZES[Math.floorMod(size, SIZES.length)], Math.floorMod(weather, 3), Math.floorMod(daylight, 3), mobs, Math.floorMod(twist, TWISTS.length));
         all.list.add(b);
         all.markDirty();
         ServerWorld branch = open(s, b, 0);
         if (branch == null) return id;
         // the moment of the split: the land around the block, exactly as it is now
         ChunkPos c = new ChunkPos(at);
-        for (int dx = -SNAPSHOT; dx <= SNAPSHOT; dx++) for (int dz = -SNAPSHOT; dz <= SNAPSHOT; dz++) {
+        for (int dx = -b.size(); dx <= b.size(); dx++) for (int dz = -b.size(); dz <= b.size(); dz++) {
             WorldChunk bc = branch.getChunk(c.x + dx, c.z + dz);
             copy(from, branch, bc);
         }
@@ -175,7 +193,10 @@ public final class Branches extends PersistentState {
         if (!done.done.add(bc.getPos().toLong())) return;
         done.markDirty();
         var pc = parent.getChunkManager().getChunk(bc.getPos().x, bc.getPos().z, ChunkStatus.EMPTY, true);
-        if (pc == null || !pc.getStatus().isAtLeast(ChunkStatus.FULL)) return;
+        if (pc == null || !pc.getStatus().isAtLeast(ChunkStatus.FULL)) {
+            twist(branch, bc);
+            return;
+        }
         var sections = pc.getSectionArray();
         BlockPos.Mutable m = new BlockPos.Mutable();
         int bx = bc.getPos().getStartX(), bz = bc.getPos().getStartZ();
@@ -187,6 +208,23 @@ public final class Branches extends PersistentState {
                 m.set(bx + x, by + y, bz + z);
                 if (bc.getBlockState(m) != s) branch.setBlockState(m, s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
             }
+        }
+        twist(branch, bc);
+    }
+
+    /** Lays the branch's chosen twist over freshly copied land. */
+    private static void twist(ServerWorld branch, WorldChunk c) {
+        Branch b = get(branch.getServer(), idOf(branch.getRegistryKey()));
+        if (b == null) return;
+        switch (b.twist()) {
+            case 1 -> Overgrowth.grow(branch, c, false);
+            case 2 -> Frost.grow(branch, c, false);
+            case 3 -> FutureWorld.age(branch, c, false);
+            case 4 -> Mechanize.grow(branch, c, false);
+            case 5 -> Crystal.grow(branch, c);
+            case 6 -> Flood.grow(branch, c);
+            case 7 -> Volcanic.grow(branch, c);
+            default -> { }
         }
     }
 
@@ -226,5 +264,6 @@ public final class Branches extends PersistentState {
             if (idOf(w.getRegistryKey()) >= 0) PENDING.computeIfAbsent(w.getRegistryKey(), k -> new LongLinkedOpenHashSet()).add(c.getPos().toLong());
         });
         ServerTickEvents.END_SERVER_TICK.register(Branches::tick);
+        BranchBlock.initNet();
     }
 }

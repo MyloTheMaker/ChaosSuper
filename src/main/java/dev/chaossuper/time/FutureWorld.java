@@ -277,7 +277,7 @@ public final class FutureWorld {
 
     // ------------------------------------------------------------------ ageing the land
 
-    private static void age(ServerWorld w, WorldChunk chunk, boolean ruins) {
+    static void age(ServerWorld w, WorldChunk chunk, boolean ruins) {
         Random r = Random.create(chunk.getPos().toLong() * 31 + w.getSeed());
         int bx = chunk.getPos().getStartX(), bz = chunk.getPos().getStartZ();
         BlockPos.Mutable m = new BlockPos.Mutable();

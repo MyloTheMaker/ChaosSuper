@@ -102,6 +102,33 @@ public final class TimeTravel {
         return k == PAST || k == PRIMORDIAL || k == VOLCANIC;
     }
 
+    /**
+     * Whether two times are next to each other on the timeline (you can only jump one step at a time). The pasts sit
+     * between the Primordial Era and the Present, the futures after the Present, the Flooded Future after the Frozen
+     * one, and a branch next to the time it split from. branchParent maps a branch era to its parent's era.
+     */
+    public static boolean adjacent(int a, int b, java.util.function.IntUnaryOperator branchParent) {
+        if (a == b) return false;
+        if (a >= BRANCH_BASE && branchParent.applyAsInt(a) == b) return true;
+        if (b >= BRANCH_BASE && branchParent.applyAsInt(b) == a) return true;
+        if (a >= BRANCH_BASE || b >= BRANCH_BASE) return false;
+        return edge(a, b) || edge(b, a);
+    }
+
+    private static boolean edge(int a, int b) {
+        boolean pastA = a == PAST_ERA || a == VOLCANIC_ERA || a == KINGDOM_ERA;
+        if (a == PRIMORDIAL_ERA && (b == PAST_ERA || b == VOLCANIC_ERA || b == KINGDOM_ERA)) return true;
+        if (pastA && b == PRESENT_ERA) return true;
+        if (a == PRESENT_ERA && (b == FUTURE_ERA || b == JUNGLE_ERA || b == MACHINE_ERA || b == FROZEN_ERA || b == CRYSTAL_ERA)) return true;
+        return a == FROZEN_ERA && b == FLOODED_ERA;
+    }
+
+    /** The era a branch split from (server side). */
+    public static int branchParent(net.minecraft.server.MinecraftServer s, int era) {
+        var b = Branches.get(s, era - BRANCH_BASE);
+        return b == null ? -1 : eraOf(RegistryKey.of(RegistryKeys.WORLD, net.minecraft.util.Identifier.of(b.parent())));
+    }
+
     /** A player-made branch of time. */
     public static boolean isBranch(RegistryKey<World> k) {
         return Branches.idOf(k) >= 0;
@@ -127,6 +154,11 @@ public final class TimeTravel {
 
     public static void jump(ServerPlayerEntity p, int era) {
         RegistryKey<World> to = keyOf(era);
+        int from = eraOf(p.getServerWorld().getRegistryKey());
+        if (!adjacent(from, era, e -> branchParent(p.getServer(), e))) {
+            p.sendMessage(Text.translatable("message.chaossuper.time.one_step", eraTitle(p.getServer(), era)).formatted(Formatting.GOLD), true);
+            return;
+        }
         if (!Timeline.unlocked(p.getServer(), era)) {
             p.sendMessage(Timeline.lockedMessage(p.getServer(), era).copy().formatted(Formatting.GOLD), true);
             return;

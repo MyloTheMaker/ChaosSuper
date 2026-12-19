@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.42]
+
+- **One step at a time:** you can only jump to a time right next to the one you're in.
+  - Primordial Era ↔ the three Pasts ↔ the Present ↔ the five Futures, and the Frozen Future ↔ the Flooded Future.
+  - A branch ↔ the time it split from (and its own sub-branches).
+  - This applies to Time Stone jumps, the Time Core and branch blocks. The Timeline page greys out times that are too far, and the Time Core only cycles through neighbouring times.
+- **Branches on the timeline:** branches now sit where they belong on the Timeline page, in the same column as the time they split from (an alternate Past under the Pasts, an alternate Present under the Present, and so on). Each has a dotted line back to its parent, and sub-branches tie back to their branch.
+- **Branch setup:** right-clicking a Time Branch now opens a setup screen before the split:
+  - **Name**
+  - **Snapshot size:** 3x3, 7x7 or 11x11 chunks copied exactly.
+  - **Weather:** as normal, always clear, or always storming.
+  - **Daylight:** day and night, always day, or always night.
+  - **Mobs:** spawn or don't spawn.
+  - **Twist:** the copied land as it is, or reshaped as Overgrown, Frozen, Ruined desert, Machine, Crystal, Flooded or Volcanic.
+
 ## [1.9.41]
 
 - **Time branches:** the new **Time Branch** block splits the timeline wherever you place it, in any time (or in another branch).
