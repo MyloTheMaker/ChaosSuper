@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.45]
+
+- Fixed a crash when Holomap tables were placed in a shape that isn't a full rectangle (an L or T, say). Only full rectangles join into one map; any other layout shows each table as its own map.
+
 ## [1.9.44]
 
 - **Bigger branches:** branches can be anything from 3x3 up to 25x25 chunks (48 to 400 blocks across). The snapshot is copied over a few seconds, nearest first, instead of freezing the server.

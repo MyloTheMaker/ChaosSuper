@@ -115,6 +115,12 @@ public final class HoloMap extends PersistentState {
         int sx = 1, sz = 1;
         while (sx < MAX_TABLES && w.getBlockState(min.east(sx)).isOf(ModBlocks.HOLOMAP)) sx++;
         while (sz < MAX_TABLES && w.getBlockState(min.south(sz)).isOf(ModBlocks.HOLOMAP)) sz++;
+        // only a full rectangle joins up; any other shape (an L, a T...) and each table is its own map
+        boolean inside = pos.getX() >= min.getX() && pos.getX() < min.getX() + sx && pos.getZ() >= min.getZ() && pos.getZ() < min.getZ() + sz;
+        for (int x = 0; x < sx && inside; x++) for (int z = 0; z < sz && inside; z++) {
+            if (!w.getBlockState(min.add(x, 0, z)).isOf(ModBlocks.HOLOMAP)) inside = false;
+        }
+        if (!inside) return new int[]{pos.getX(), pos.getY(), pos.getZ(), 1, 1};
         return new int[]{min.getX(), min.getY(), min.getZ(), sx, sz};
     }
 
