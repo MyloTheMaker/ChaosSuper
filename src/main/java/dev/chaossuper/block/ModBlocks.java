@@ -118,6 +118,11 @@ public final class ModBlocks {
     public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.holo.HoloMapBlockEntity> HOLOMAP_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("holomap"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.holo.HoloMapBlockEntity::new, HOLOMAP).build(null));
+    public static final Block TIME_BRANCH = add("time_branch", new dev.chaossuper.time.BranchBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+        .mapColor(MapColor.MAGENTA).strength(5f, 1200f).requiresTool().luminance(s -> 13).sounds(BlockSoundGroup.AMETHYST_BLOCK)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.time.BranchBlock.Entity> TIME_BRANCH_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("time_branch"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.time.BranchBlock.Entity::new, TIME_BRANCH).build(null));
     public static final Block TIME_CAPSULE = add("time_capsule", new TimeCapsuleBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f, 600f).requiresTool()), false);
     public static final net.minecraft.block.entity.BlockEntityType<TimeCapsuleBlockEntity> TIME_CAPSULE_ENTITY = Registry.register(

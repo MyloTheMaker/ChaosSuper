@@ -89,6 +89,7 @@ public final class Timeline extends PersistentState {
 
     /** Whether this era can be reached yet. */
     public static boolean unlocked(MinecraftServer s, int era) {
+        if (era >= TimeTravel.BRANCH_BASE) return Branches.get(s, era - TimeTravel.BRANCH_BASE) != null;
         Timeline t = of(s);
         return switch (era) {
             case TimeTravel.JUNGLE_ERA -> t.points >= GOAL;
@@ -220,13 +221,24 @@ public final class Timeline extends PersistentState {
     }
 
     /** S2C: progress toward each era (index = era number; need 0 = always open). */
-    public record StatePayload(int[] have, int[] need) implements net.minecraft.network.packet.CustomPayload {
+    public record StatePayload(int[] have, int[] need, int[] branchIds, int[] branchParents, java.util.List<String> branchNames)
+        implements net.minecraft.network.packet.CustomPayload {
         public static final Id<StatePayload> ID = new Id<>(dev.chaossuper.ChaosSuper.id("timeline_state"));
         public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, StatePayload> CODEC =
             net.minecraft.network.codec.PacketCodec.of((p, b) -> {
                 b.writeIntArray(p.have());
                 b.writeIntArray(p.need());
-            }, b -> new StatePayload(b.readIntArray(), b.readIntArray()));
+                b.writeIntArray(p.branchIds());
+                b.writeIntArray(p.branchParents());
+                b.writeVarInt(p.branchNames().size());
+                for (String n : p.branchNames()) b.writeString(n);
+            }, b -> {
+                int[] have = b.readIntArray(), need = b.readIntArray(), ids = b.readIntArray(), parents = b.readIntArray();
+                int n = b.readVarInt();
+                java.util.List<String> names = new java.util.ArrayList<>();
+                for (int i = 0; i < n; i++) names.add(b.readString());
+                return new StatePayload(have, need, ids, parents, names);
+            });
         @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
     }
 
@@ -249,7 +261,16 @@ public final class Timeline extends PersistentState {
         need[TimeTravel.VOLCANIC_ERA] = VOLCANIC_GOAL;
         have[TimeTravel.KINGDOM_ERA] = Math.min(t.trades, KINGDOM_GOAL);
         need[TimeTravel.KINGDOM_ERA] = KINGDOM_GOAL;
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new StatePayload(have, need));
+        var branches = Branches.all(p.getServer());
+        int[] ids = new int[branches.size()], parents = new int[branches.size()];
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < branches.size(); i++) {
+            var b = branches.get(i);
+            ids[i] = b.id();
+            parents[i] = TimeTravel.eraOf(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.WORLD, net.minecraft.util.Identifier.of(b.parent())));
+            names.add(b.name());
+        }
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new StatePayload(have, need, ids, parents, names));
     }
 
     static void initNet() {

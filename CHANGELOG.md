@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.41]
+
+- **Time branches:** the new **Time Branch** block splits the timeline wherever you place it, in any time (or in another branch).
+  - **Splitting:** right-click it with a Time Stone on you. A new world forks off: the land around the block (7x7 chunks) is copied exactly as it is at that moment, and the rest of the branch copies its parent the first time each place is visited.
+  - **Containers** come over empty, so nothing gets duplicated.
+  - **Travel:** right-click the block again to travel into the branch. The copy of the block inside the branch takes you back.
+  - **Naming:** name the block in an anvil to name the branch.
+  - **Timeline page:** branches appear in a row along the bottom, with dotted lines back to the time they split from. Click to jump there.
+  - **Limits:** up to 32 branches. The normal time limits and stranding rules apply.
+- **Holomap:** now an exact scaled-down 3D copy of the world, with every column of every chunk (1 block = 1/256 of a block, vertically too). The tops are coloured like a map and the walls are shaded.
+  - The copy updates whenever a chunk loads or unloads, so new builds show up.
+  - A single table shows full detail; bigger table clusters draw a little coarser.
+  - The model is built once on the GPU, so it stays smooth.
+  - Old (pixel-per-chunk) holomap data is replaced; chunks reappear as they're loaded again.
+
 ## [1.9.40]
 
 - **Body switching:** jumping into a body from the Machine menu now plays a switch camera. The view climbs out of your body into the sky in three quick zooms, hangs high above looking down, then swoops down into the new body. The HUD hides while it plays.

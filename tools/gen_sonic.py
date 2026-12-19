@@ -690,6 +690,14 @@ loot_self("holomap")
 shaped("holomap", ["GGG", "PMP", "PRP"], {"G": "minecraft:glass_pane", "P": f"{NS}:chaos_plating", "M": "minecraft:map",
     "R": "minecraft:redstone_block"}, f"{NS}:holomap", 2)
 PICK += ["holomap"]
+model("time_branch", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "top": f"{NS}:block/time_branch_top", "side": f"{NS}:block/time_branch_side", "bottom": f"{NS}:block/chaos_plating"}})
+bs("time_branch", {"": {"model": f"{NS}:block/time_branch"}})
+item_block("time_branch")
+loot_self("time_branch")
+shaped("time_branch", ["ECE", "PTP", "PPP"], {"E": "minecraft:ender_eye", "C": "minecraft:clock", "P": f"{NS}:chaos_plating",
+    "T": f"{NS}:time_core"}, f"{NS}:time_branch")
+PICK += ["time_branch"]
 item_flat("booster_mod")
 shaped("booster_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:fire_charge"}, f"{NS}:booster_mod")
 item_flat("overdrive_mod")
@@ -850,6 +858,11 @@ L.update({
     "message.chaossuper.era.status.timed": "You're in %s: %s left before you're pulled back (%s Time Stone(s)).",
     "key.chaossuper.timeline": "Timeline (time jump page)",
     "block.chaossuper.holomap": "Holomap Table",
+    "block.chaossuper.time_branch": "Time Branch",
+    "message.chaossuper.branch.need_stone": "Splitting the timeline needs a Time Stone on you",
+    "message.chaossuper.branch.full": "The timeline can't take more than %s branches",
+    "message.chaossuper.branch.created": "%s split the timeline: %s now exists!",
+    "message.chaossuper.time.arrived.branch": "A branch of time",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",
     "message.chaossuper.time.arrived.volcanic": "The Volcanic Past: a world on fire",

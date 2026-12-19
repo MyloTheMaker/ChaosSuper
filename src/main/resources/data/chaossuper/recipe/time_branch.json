@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ECE",
+    "PTP",
+    "PPP"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "P": {
+      "item": "chaossuper:chaos_plating"
+    },
+    "T": {
+      "item": "chaossuper:time_core"
+    }
+  },
+  "result": {
+    "id": "chaossuper:time_branch",
+    "count": 1
+  }
+}

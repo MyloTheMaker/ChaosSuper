@@ -20,6 +20,8 @@ public class TimelineScreen extends Screen {
     private static Timeline.StatePayload state;
     private final Screen parent;
     private boolean requested;
+    /** Branch buttons: centre x, top y, parent era (for drawing their lines). */
+    private final java.util.List<int[]> branchButtons = new java.util.ArrayList<>();
     private final int[] nx = new int[TimeTravel.ERAS], ny = new int[TimeTravel.ERAS];
 
     private static final String[] NAMES = {"Present", "Past", "Ruined Future", "Overgrown Future", "Primordial Era", "Machine Future", "Frozen Future",
@@ -68,6 +70,7 @@ public class TimelineScreen extends Screen {
 
     @Override
     protected void init() {
+        branchButtons.clear();
         layout();
         int here = here();
         for (int era = 0; era < TimeTravel.ERAS; era++) {
@@ -82,6 +85,25 @@ public class TimelineScreen extends Screen {
             if (!ok) b.setTooltip(Tooltip.of(Text.literal("Locked: " + UNLOCK[era])));
             else if (era == here) b.setTooltip(Tooltip.of(Text.literal("You are here")));
             addDrawableChild(b);
+        }
+        // player-made branches: a row along the bottom, each tied back to the time it split from
+        if (state != null) {
+            int n = state.branchIds().length, bw = 110, gap = 4, perRow = Math.max(1, (width - 20) / (bw + gap));
+            for (int i = 0; i < n; i++) {
+                int era = TimeTravel.BRANCH_BASE + state.branchIds()[i];
+                int row = i / perRow, col = i % perRow, rowCount = Math.min(perRow, n - row * perRow);
+                int x = width / 2 - (rowCount * (bw + gap) - gap) / 2 + col * (bw + gap), y = height - 58 - row * 24;
+                String name = state.branchNames().get(i);
+                ButtonWidget b = ButtonWidget.builder(Text.literal(textRenderer.trimToWidth(name, bw - 8)).formatted(era == here ? Formatting.YELLOW
+                    : Formatting.LIGHT_PURPLE), btn -> {
+                    ClientPlayNetworking.send(new TimeTravel.TimeJumpPayload(era));
+                    client.setScreen(null);
+                }).dimensions(x, y, bw, H).build();
+                b.active = era != here;
+                b.setTooltip(Tooltip.of(Text.literal(name)));
+                addDrawableChild(b);
+                branchButtons.add(new int[]{x + bw / 2, y, state.branchParents()[i], era});
+            }
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close()).dimensions(width / 2 - 50, height - 26, 100, 20).build());
         if (!requested && ClientPlayNetworking.canSend(Timeline.RequestPayload.ID)) {
@@ -131,6 +153,23 @@ public class TimelineScreen extends Screen {
         hLine(ctx, nx[fr] + W / 2, bend, ny[fr], dim(COLORS[fl], open(fl)));
         vLine(ctx, bend, ny[fr], ny[fl], dim(COLORS[fl], open(fl)));
         hLine(ctx, bend, nx[fl] - W / 2, ny[fl], dim(COLORS[fl], open(fl)));
+        // dotted lines from each branch up to the time it split from
+        for (int[] b : branchButtons) {
+            int pe = b[2];
+            int px, py;
+            if (pe >= TimeTravel.BRANCH_BASE) {
+                int[] pb = branchButtons.stream().filter(o -> o[3] == pe).findFirst().orElse(null);
+                if (pb == null) continue;
+                px = pb[0];
+                py = pb[1];
+            } else if (pe >= 0 && pe < TimeTravel.ERAS) {
+                px = nx[pe];
+                py = ny[pe] + H / 2;
+            } else continue;
+            for (int y = Math.min(py, b[1] - 6); y < Math.max(py, b[1] - 6); y += 4) ctx.fill(px - 1, y, px + 1, y + 2, 0xFFFF73D9);
+            for (int x = Math.min(px, b[0]); x < Math.max(px, b[0]); x += 4) ctx.fill(x, b[1] - 6, x + 2, b[1] - 4, 0xFFFF73D9);
+            ctx.fill(b[0] - 1, b[1] - 6, b[0] + 1, b[1], 0xFFFF73D9);
+        }
         super.render(ctx, mouseX, mouseY, delta);
 
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);

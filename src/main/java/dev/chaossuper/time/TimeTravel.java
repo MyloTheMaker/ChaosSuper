@@ -54,10 +54,13 @@ public final class TimeTravel {
     public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3, PRIMORDIAL_ERA = 4, MACHINE_ERA = 5, FROZEN_ERA = 6,
         FLOODED_ERA = 7, CRYSTAL_ERA = 8, VOLCANIC_ERA = 9, KINGDOM_ERA = 10;
     public static final int ERAS = 11;
+    /** Era numbers from here up are player-made branches (branch N = BRANCH_BASE + N). */
+    public static final int BRANCH_BASE = 100;
     private static final String[] NAMES = {"present", "past", "future", "jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic",
         "kingdom"};
 
     public static RegistryKey<World> keyOf(int era) {
+        if (era >= BRANCH_BASE) return Branches.key(era - BRANCH_BASE);
         return switch (era) {
             case PAST_ERA -> PAST;
             case FUTURE_ERA -> FUTURE;
@@ -74,12 +77,14 @@ public final class TimeTravel {
     }
 
     public static int eraOf(RegistryKey<World> k) {
+        int b = Branches.idOf(k);
+        if (b >= 0) return BRANCH_BASE + b;
         for (int e = 1; e < ERAS; e++) if (keyOf(e) == k) return e;
         return PRESENT_ERA;
     }
 
     public static String eraName(int era) {
-        return era >= 0 && era < ERAS ? NAMES[era] : "present";
+        return era >= BRANCH_BASE ? "branch" : era >= 0 && era < ERAS ? NAMES[era] : "present";
     }
 
     /** Any Future (copied from the Present, then changed). */
@@ -97,9 +102,14 @@ public final class TimeTravel {
         return k == PAST || k == PRIMORDIAL || k == VOLCANIC;
     }
 
+    /** A player-made branch of time. */
+    public static boolean isBranch(RegistryKey<World> k) {
+        return Branches.idOf(k) >= 0;
+    }
+
     /** Away from the Present. */
     public static boolean isAway(RegistryKey<World> k) {
-        return isPastLike(k) || isFuture(k);
+        return isPastLike(k) || isFuture(k) || isBranch(k);
     }
     private static final Map<UUID, Integer> COOLDOWN = new HashMap<>();
 
@@ -198,6 +208,7 @@ public final class TimeTravel {
     }
 
     private static org.joml.Vector3f eraColor(int era) {
+        if (era >= BRANCH_BASE) return new org.joml.Vector3f(1f, 0.45f, 0.85f);
         return era == PAST_ERA ? new org.joml.Vector3f(1f, 0.68f, 0.3f) : era == FUTURE_ERA ? new org.joml.Vector3f(0.45f, 0.85f, 1f)
             : era == JUNGLE_ERA ? new org.joml.Vector3f(0.4f, 1f, 0.45f) : era == PRIMORDIAL_ERA ? new org.joml.Vector3f(0.9f, 0.4f, 0.1f)
             : era == MACHINE_ERA ? new org.joml.Vector3f(0.7f, 0.7f, 0.75f) : era == FROZEN_ERA ? new org.joml.Vector3f(0.85f, 0.95f, 1f)
@@ -250,6 +261,7 @@ public final class TimeTravel {
         var landing = dest.getChunk(x >> 4, z >> 4);
         // age the landing spot now (it's fully loaded at this point), so you don't land in a tree that's about to go
         if (isFuture(to) || to == VOLCANIC) FutureWorld.process(dest, landing);
+        if (isBranch(to)) Branches.prepare(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
         // never land in lava or fire: look a little way around for safe ground
         if (!safe(dest, x, y, z)) {
@@ -284,8 +296,17 @@ public final class TimeTravel {
             : Text.translatable("title.chaossuper.era.stay", String.format("%d:%02d", limit / 1200, limit / 20 % 60));
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(8, 50, 20));
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(sub.copy().formatted(Formatting.GRAY)));
-        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.translatable("title.chaossuper.era." + eraName(era))
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(eraTitle(p.getServer(), era).copy()
             .styled(st -> st.withColor(eraColorRgb(era)))));
+    }
+
+    /** "The Past", or a branch's own name. */
+    public static Text eraTitle(net.minecraft.server.MinecraftServer s, int era) {
+        if (era >= BRANCH_BASE) {
+            var b = Branches.get(s, era - BRANCH_BASE);
+            return Text.literal(b == null ? "A Branch of Time" : b.name());
+        }
+        return Text.translatable("title.chaossuper.era." + eraName(era));
     }
 
     private static boolean safe(ServerWorld w, int x, int y, int z) {
@@ -304,7 +325,7 @@ public final class TimeTravel {
     public static Text status(ServerPlayerEntity p) {
         int era = eraOf(p.getServerWorld().getRegistryKey());
         int stones = GemInventory.of(p).time.size();
-        Text where = Text.translatable("title.chaossuper.era." + eraName(era));
+        Text where = eraTitle(p.getServer(), era);
         if (era == PRESENT_ERA) return Text.translatable("message.chaossuper.era.status.home", where, stones);
         if (p.hasAttached(TimeRipples.STRANDED)) return Text.translatable("message.chaossuper.era.status.stranded", where);
         int limit = limitTicks(p);
@@ -382,6 +403,7 @@ public final class TimeTravel {
         PayloadTypeRegistry.playC2S().register(TimeJumpPayload.ID, TimeJumpPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TimeJumpPayload.ID, (msg, ctx) -> jump(ctx.player(), msg.era()));
         FutureWorld.init();
+        Branches.init();
         TimeRipples.init();
         TimeMachine.init();
         Timeline.initNet();

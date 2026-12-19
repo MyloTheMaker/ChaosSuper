@@ -11,6 +11,10 @@ repositories {
         filter { includeGroup 'maven.modrinth' }
     }
     exclusiveContent {
+        forRepository { maven { name = 'Nucleoid (Fantasy)'; url = 'https://maven.nucleoid.xyz' } }
+        filter { includeGroup 'xyz.nucleoid' }
+    }
+    exclusiveContent {
         forRepository { maven { name = 'BlameJared (JEI)'; url = 'https://maven.blamejared.com' } }
         filter { includeGroup 'mezz.jei' }
     }
@@ -20,6 +24,8 @@ dependencies {
     mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
     modImplementation 'net.fabricmc:fabric-loader:0.16.14'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.6+1.21.1'
+    // runtime worlds for player-made time branches (bundled inside the mod jar)
+    modImplementation include('xyz.nucleoid:fantasy:0.6.4+1.21')
     // optional compat, never bundled
     modCompileOnly 'maven.modrinth:soulbound-turnbattle:2.1.13'
     modCompileOnly('mezz.jei:jei-1.21.1-fabric:[19.5,19.9)') { transitive = false }

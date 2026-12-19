@@ -161,6 +161,7 @@ public final class TimeMachine {
             for (int cz = b.getMinZ() >> 4; cz <= b.getMaxZ() >> 4; cz++) {
                 var c = dest.getChunk(cx, cz);
                 if ((TimeTravel.isFuture(to) || to == TimeTravel.VOLCANIC) && c instanceof WorldChunk wc) FutureWorld.process(dest, wc);
+                if (TimeTravel.isBranch(to) && c instanceof WorldChunk wc) Branches.prepare(dest, wc);
             }
         }
         // take a copy of everything, block entities (chests and their contents) included
