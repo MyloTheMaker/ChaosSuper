@@ -146,6 +146,39 @@ public final class SuperCommands {
                     c.getSource().sendFeedback(() -> Text.literal(ids.isEmpty() ? "Nobody can steal stones." : "Can steal stones: " + b), false);
                     return ids.size();
                 })))
+            .then(CommandManager.literal("branch")
+                .then(CommandManager.literal("list").executes(c -> {
+                    var l = dev.chaossuper.time.Branches.all(c.getSource().getServer());
+                    StringBuilder b = new StringBuilder(l.isEmpty() ? "No branches yet." : "Branches:");
+                    for (var br : l) {
+                        int chunks = br.size() * 2 + 1;
+                        b.append("\n #").append(br.id()).append(" ").append(br.name()).append(" (").append(chunks).append("x").append(chunks).append(" chunks")
+                            .append(br.extra().isEmpty() ? "" : ", +" + br.extra().size() + " merged").append(")");
+                    }
+                    c.getSource().sendFeedback(() -> Text.literal(b.toString()), false);
+                    return l.size();
+                }))
+                .then(CommandManager.literal("merge")
+                    .then(CommandManager.argument("into", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                        .then(CommandManager.argument("from", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0)).executes(c -> {
+                            var s = c.getSource().getServer();
+                            int into = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "into"),
+                                from = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "from");
+                            var a = dev.chaossuper.time.Branches.get(s, into);
+                            var b = dev.chaossuper.time.Branches.get(s, from);
+                            String me = c.getSource().getPlayer() == null ? "" : c.getSource().getPlayer().getUuidAsString();
+                            if (a != null && b != null && !c.getSource().hasPermissionLevel(2) && (!a.owner().equals(me) || !b.owner().equals(me))) {
+                                c.getSource().sendError(Text.literal("You can only merge branches you made yourself."));
+                                return 0;
+                            }
+                            String problem = dev.chaossuper.time.Branches.merge(s, into, from);
+                            if (problem != null) {
+                                c.getSource().sendError(Text.translatable(problem));
+                                return 0;
+                            }
+                            c.getSource().sendFeedback(() -> Text.literal("Merging " + b.name() + " into " + a.name() + "... (it takes a few seconds)"), true);
+                            return 1;
+                        })))))
             .then(CommandManager.literal("era").executes(c -> {
                 Text status = dev.chaossuper.time.TimeTravel.status(c.getSource().getPlayerOrThrow());
                 c.getSource().sendFeedback(() -> status, false);

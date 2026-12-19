@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.44]
+
+- **Bigger branches:** branches can be anything from 3x3 up to 25x25 chunks (48 to 400 blocks across). The snapshot is copied over a few seconds, nearest first, instead of freezing the server.
+- **Branch templates:** a Template button on the setup screen fills in everything at once:
+  - **Base templates:** Cozy base, Build plot, Sky island, Void studio, Spooky hideout, Winter lodge, Jungle camp.
+  - **Themed:** Volcano lair, Mushroom retreat, Cherry garden, Nether outpost, Robot workshop, Crystal sanctum, Drowned ruins.
+  - **New twists:** Floating islands, Nether-touched, Mushroom fields (with giant mushrooms), Cherry grove (with cherry trees), Flat build plot (levelled lawn at the branch point's height) and Void with a platform.
+- **Coming back out:** leaving a branch for the time you entered it from puts you exactly where you were when you went in, even if you had to arrive at the branch's centre because you were outside its area (caves included).
+- **Merging branches:** /chaossuper branch merge INTO FROM combines two branches into one space.
+  - The merged branch's land moves over at the same coordinates, with containers and their contents. Where the two overlap, the branch you merge into wins.
+  - The border grows to hold both areas, and anyone (and anything) inside comes along.
+  - Branches that split from the old one now split from the merged one, and the old branch is removed.
+  - Only the branches' creator (or an admin) can merge them. /chaossuper branch list shows every branch's number.
+
 ## [1.9.43]
 
 - **Branches are pockets of time:** a branch is now only as big as its snapshot, a private space for a base.

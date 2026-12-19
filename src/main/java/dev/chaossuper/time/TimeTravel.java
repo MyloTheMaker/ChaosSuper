@@ -22,6 +22,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 
@@ -330,6 +331,21 @@ public final class TimeTravel {
         src.playSound(null, at.x, at.y, at.z, SoundEvents.BLOCK_PORTAL_TRAVEL, SoundCategory.PLAYERS, 0.4f, 1.8f);
         // the same spot, on the ground of that time (loading the chunk there lets the Future age it first)
         int x = MathHelper.floor(at.x), z = MathHelper.floor(at.z);
+        // leaving a branch for the time you came in from: back exactly where you left
+        net.minecraft.util.math.BlockPos exact = null;
+        NbtCompound back = p.getAttached(RETURN);
+        if (isBranch(src.getRegistryKey()) && back != null && back.getString("Dim").equals(to.getValue().toString())) {
+            exact = net.minecraft.util.math.BlockPos.fromLong(back.getLong("Pos"));
+            x = exact.getX();
+            z = exact.getZ();
+        }
+        if (isBranch(to)) {
+            // remember where you came in from (unless you're stepping between branches of the same place)
+            NbtCompound n = new NbtCompound();
+            n.putString("Dim", src.getRegistryKey().getValue().toString());
+            n.putLong("Pos", p.getBlockPos().asLong());
+            if (!isBranch(src.getRegistryKey()) || back == null) p.setAttached(RETURN, n);
+        }
         if (isBranch(to)) { // a branch is only as big as its snapshot: outside it, you arrive at its centre
             var b = Branches.get(p.getServer(), Branches.idOf(to));
             if (b != null && !b.contains(x, z)) {
@@ -356,6 +372,8 @@ public final class TimeTravel {
                 }
             }
         }
+        if (exact != null && x == exact.getX() && z == exact.getZ() && dest.getBlockState(exact).getCollisionShape(dest, exact).isEmpty()
+            && dest.getBlockState(exact.up()).getCollisionShape(dest, exact.up()).isEmpty()) y = exact.getY(); // the very spot, caves included
         Vec3d land = new Vec3d(x + 0.5, y, z + 0.5);
         var friends = TimeRipples.companions(p);
         p.teleportTo(new TeleportTarget(dest, land, Vec3d.ZERO, p.getYaw(), p.getPitch(), TeleportTarget.NO_OP));
@@ -412,6 +430,10 @@ public final class TimeTravel {
         int left = Math.max(0, (limit - p.getAttachedOrElse(SPENT, 0)) / 20);
         return Text.translatable("message.chaossuper.era.status.timed", where, String.format("%d:%02d", left / 60, left % 60), stones);
     }
+
+    /** Where you were before stepping into a branch (dimension + spot), so you come back out in the same place. */
+    public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<NbtCompound> RETURN = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
+        .<NbtCompound>builder().persistent(NbtCompound.CODEC).buildAndRegister(ChaosSuper.id("branch_return"));
 
     /** Ticks spent in the Past or Future this trip. */
     public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Integer> SPENT = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry

@@ -90,7 +90,7 @@ public class BranchBlock extends BlockWithEntity {
         if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, SetupPayload.ID)) {
             net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new SetupPayload(pos, name));
         } else {
-            split(p, pos, name, 1, 0, 0, true, 0, false);
+            split(p, pos, name, 3, 0, 0, true, 0, false);
         }
         return ActionResult.CONSUME;
     }
@@ -140,7 +140,7 @@ public class BranchBlock extends BlockWithEntity {
         }
         String clean = name.trim().isEmpty() ? defaultName(w, e) : name.trim();
         if (clean.length() > 48) clean = clean.substring(0, 48);
-        int id = Branches.create(w, pos, clean, size, weather, daylight, mobs, twist, machines);
+        int id = Branches.create(w, pos, clean, size, weather, daylight, mobs, twist, machines, p.getUuidAsString());
         if (id < 0) {
             p.sendMessage(Text.translatable("message.chaossuper.branch.full", Branches.MAX).formatted(Formatting.RED), true);
             return;
