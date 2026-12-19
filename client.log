@@ -1,0 +1,368 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.12/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.9.2
+
+> Task :compileJava UP-TO-DATE
+> Task :bundledParts UP-TO-DATE
+> Task :bundledSounds UP-TO-DATE
+> Task :chaosTextures UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+
+> Task :runCiClient
+[07:29:34] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.1 with Fabric Loader 0.16.14
+[07:29:34] [main/INFO] (FabricLoader) Loading 56 mods:
+	- chaossuper 1.9.45
+	- fabric-api 0.116.6+1.21.1
+	- fabric-api-base 0.4.42+6573ed8c19
+	- fabric-api-lookup-api-v1 1.6.71+b559734419
+	- fabric-biome-api-v1 13.0.31+d527f9fd19
+	- fabric-block-api-v1 1.1.0+0bc3503219
+	- fabric-block-view-api-v2 1.0.11+ebb2264e19
+	- fabric-blockrenderlayer-v1 1.1.52+0af3f5a719
+	- fabric-client-tags-api-v1 1.1.15+6573ed8c19
+	- fabric-command-api-v1 1.2.49+f71b366f19
+	- fabric-command-api-v2 2.2.28+6ced4dd919
+	- fabric-commands-v0 0.2.66+df3654b319
+	- fabric-content-registries-v0 8.0.19+b559734419
+	- fabric-convention-tags-v1 2.1.5+7f945d5b19
+	- fabric-convention-tags-v2 2.11.1+a406e79519
+	- fabric-crash-report-info-v1 0.2.29+0af3f5a719
+	- fabric-data-attachment-api-v1 1.4.5+6116a37819
+	- fabric-data-generation-api-v1 20.2.33+37516cd619
+	- fabric-dimensions-v1 4.0.1+65213ef819
+	- fabric-entity-events-v1 1.8.0+2b27e0a419
+	- fabric-events-interaction-v0 0.7.13+ba9dae0619
+	- fabric-game-rule-api-v1 1.0.53+6ced4dd919
+	- fabric-gametest-api-v1 2.0.5+6fc22b9919
+	- fabric-item-api-v1 11.2.0+3b3cb2e819
+	- fabric-item-group-api-v1 4.1.7+def88e3a19
+	- fabric-key-binding-api-v1 1.0.47+0af3f5a719
+	- fabric-keybindings-v0 0.2.45+df3654b319
+	- fabric-lifecycle-events-v1 2.6.0+0865547519
+	- fabric-loot-api-v2 3.0.15+3f89f5a519
+	- fabric-loot-api-v3 1.0.3+3f89f5a519
+	- fabric-message-api-v1 6.0.14+8aaf3aca19
+	- fabric-model-loading-api-v1 2.1.0+b4d813fc19
+	- fabric-networking-api-v1 4.3.0+c7469b2119
+	- fabric-object-builder-api-v1 15.2.1+40875a9319
+	- fabric-particles-v1 4.0.2+6573ed8c19
+	- fabric-recipe-api-v1 5.0.14+248df81c19
+	- fabric-registry-sync-v0 5.3.1+e3eddc2119
+	- fabric-renderer-api-v1 3.4.1+b4d813fc19
+	- fabric-renderer-indigo 1.7.1+c705a49c19
+	- fabric-renderer-registries-v1 3.2.69+df3654b319
+	- fabric-rendering-data-attachment-v1 0.3.49+73761d2e19
+	- fabric-rendering-fluids-v1 3.1.6+1daea21519
+	- fabric-rendering-v0 1.1.72+df3654b319
+	- fabric-rendering-v1 5.1.0+ab4c25a019
+	- fabric-resource-conditions-api-v1 4.3.0+8dc279b119
+	- fabric-resource-loader-v0 1.3.1+5b5275af19
+	- fabric-screen-api-v1 2.0.25+8b68f1c719
+	- fabric-screen-handler-api-v1 1.3.90+b559734419
+	- fabric-sound-api-v1 1.0.23+6573ed8c19
+	- fabric-transfer-api-v1 5.4.3+c24bd99419
+	- fabric-transitive-access-wideners-v1 6.2.0+45b9699719
+	- fabricloader 0.16.14
+	- fantasy 0.6.4+1.21
+	- java 21
+	- minecraft 1.21.1
+	- mixinextras 0.4.1
+[07:29:34] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[07:29:34] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[07:29:34] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
+[07:29:34] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[07:29:36] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[07:29:37] [Datafixer Bootstrap/INFO] (Minecraft) 226 Datafixer optimizations took 413 milliseconds
+[07:29:44] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[07:29:44] [Render thread/INFO] (Minecraft) Setting user: Tester
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for snowboard
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for motobug
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for portal_ring
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for eggman_drone
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for chrome_comet
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for comet_bot
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for emp_grenade
+[07:29:45] [Render thread/ERROR] (Minecraft) No data fixer registered for dummy_ring_bomb
+[07:29:45] [Render thread/INFO] (ChaosSuper) [ChaosSuper] The servers are the seven Chaos. Ready.
+[07:29:45] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[07:29:45] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[W][07:29:48.217354] pw.conf      | [          conf.c: 1204 pw_conf_load_conf_for_context()] setting config.name to client-rt.conf is deprecated, using client.conf
+[W][07:29:48.217486] pw.conf      | [          conf.c: 1182 try_load_conf()] can't load config client.conf: No such file or directory
+[E][07:29:48.217503] pw.conf      | [          conf.c: 1215 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+[07:29:48] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric, chaossuper, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-renderer-registries-v1, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v0, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[07:29:49] [Worker-Main-3/INFO] (Minecraft) Found unifont_all_no_pua-15.1.05.hex, loading
+[07:29:49] [Worker-Main-3/INFO] (Minecraft) Found unifont_jp_patch-15.1.05.hex, loading
+[07:29:49] [Worker-Main-2/WARN] (Minecraft) Texture chaossuper:item/phantom_ruby with size 26x32 limits mip level from 4 to 1
+[07:29:49] [Worker-Main-2/WARN] (Minecraft) minecraft:textures/atlas/blocks.png: dropping miplevel from 4 to 1, because of minimum power of two: 2
+[07:29:51] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:item.goat_horn.play
+[07:29:51] [Render thread/WARN] (Minecraft) Missing sound for event: minecraft:entity.goat.screaming.horn_break
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[07:29:51] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot/net.minecraft.client.sound.SoundEngine.openDeviceOrFallback(SoundEngine.java:302) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundEngine.init(SoundEngine.java:154) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundSystem.start(SoundSystem.java:116) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundSystem.reloadSounds(SoundSystem.java:106) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundManager.apply(SoundManager.java:128) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.sound.SoundManager.apply(SoundManager.java:42) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.resource.SinglePreparationResourceReloader.method_18790(SinglePreparationResourceReloader.java:13) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	at knot/net.minecraft.resource.SimpleResourceReload.method_18365(SimpleResourceReload.java:69) ~[minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.executeTask(ThreadExecutor.java:162) [minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.util.thread.ReentrantThreadExecutor.executeTask(ReentrantThreadExecutor.java:23) [minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.runTask(ThreadExecutor.java:136) [minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.util.thread.ThreadExecutor.runTasks(ThreadExecutor.java:121) [minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1240) [minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.MinecraftClient.run(MinecraftClient.java:882) [minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:256) [minecraft-merged-2fe914113b-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:480) [fabric-loader-0.16.14.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74) [fabric-loader-0.16.14.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.16.14.jar:?]
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) [dev-launch-injector-0.2.1+build.8.jar:?]
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 1024x512x1 minecraft:textures/atlas/blocks.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[07:29:51] [Render thread/INFO] (Minecraft) Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[07:29:52] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[07:29:52] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[07:29:52] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[07:29:52] [Render thread/INFO] (Minecraft) Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[07:29:52] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[07:29:52] [Render thread/WARN] (Minecraft) Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[07:29:52] [Render thread/INFO] (Minecraft) Connecting to localhost, 25565
+[07:29:55] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Made Tester a server operator]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule doDaylightCycle is now set to: false]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 6000]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the weather to clear]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule doMobSpawning is now set to: false]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed 28 entities]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 357 block(s)]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 119 block(s)]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at -4, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at -3, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at -2, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at -1, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 0, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 1, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 2, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 3, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 4, 100, 3]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 0, 100, 7]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at -2, 100, 7]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 2, 100, 7]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 4, 100, 6]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at -4, 100, 7]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 5, 100, 7]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Dark Green Chaos Emerald]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Cyan Chaos Emerald]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Dark Red Chaos Emerald]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Purple Chaos Emerald]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Red Sol Emerald]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Removed 2 item(s) from player Tester]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Chaos is Power]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Red Chaos Emerald]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Dark Blue Chaos Emerald]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Yellow Chaos Emerald]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Dark White Chaos Emerald]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Cyan Chaos Emerald]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Shattered]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Fractured Dark Chaos Emerald]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Blue Sol Emerald]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Phantom Ruby]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [ChaosSuper]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Ring]]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 7 gems (chaos) to 1 player(s).]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 7 gems (dark) to 1 player(s).]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [The Seven Chaos]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 99 [Ring] to Tester]
+[07:30:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to 0.500000, 100.000000, -1.500000]
+[07:30:21] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[07:30:35] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to 0.500000, 100.300000, 1.200000]
+[07:30:37] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to 0.500000, 100.000000, -1.500000]
+[07:30:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to 0.500000, 103.000000, -1.500000]
+[07:30:44] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:30:46] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [Super!]
+[07:30:46] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[07:30:48] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:30:53] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:30:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to -19.500000, 104.000000, 30.500000]
+[07:30:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 6, 95, -6]
+[07:30:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -19.050000, 104.000000, 30.500000]
+[07:30:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -18.600000, 104.000000, 30.500000]
+[07:30:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -18.150000, 104.000000, 30.500000]
+[07:30:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -17.700000, 104.000000, 30.500000]
+[07:30:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -17.250000, 104.000000, 30.500000]
+[07:30:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -16.800000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -16.350000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -15.900000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -15.450000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -15.000000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -14.550000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -14.100000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -13.650000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -13.200000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -12.750000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -12.300000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -11.850000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -11.400000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -10.950000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -10.500000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -10.050000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -9.600000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -9.150000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -8.700000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -8.250000, 104.000000, 30.500000]
+[07:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -7.800000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -7.350000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -6.900000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -6.450000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -6.000000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -5.550000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -5.100000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -4.650000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -4.200000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -3.750000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -3.300000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -2.850000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -2.400000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -1.950000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -1.500000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -1.050000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -0.600000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to -0.150000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 0.300000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 0.750000, 104.000000, 30.500000]
+[07:30:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 1.200000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 1.650000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 2.100000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 2.550000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 3.000000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 3.450000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 3.900000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 4.350000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 4.800000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 5.250000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 5.700000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 6.150000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 6.600000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 7.050000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 7.500000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 7.950000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 8.400000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 8.850000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 9.300000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 9.750000, 104.000000, 30.500000]
+[07:31:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 10.200000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 10.650000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 11.100000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 11.550000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 12.000000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 12.450000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 12.900000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 13.350000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 13.800000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 14.250000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 14.700000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 15.150000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 15.600000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 16.050000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 16.500000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 16.950000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 17.400000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 17.850000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 18.300000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 18.750000, 104.000000, 30.500000]
+[07:31:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 19.200000, 104.000000, 30.500000]
+[07:31:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 19.650000, 104.000000, 30.500000]
+[07:31:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Tester: Teleported Tester to 20.100000, 104.000000, 30.500000]
+[07:31:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 6, 95, -6]
+[07:31:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to 0.500000, 103.000000, -1.500000]
+[07:31:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:08] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [Guardian's Might]
+[07:31:08] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[07:31:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:15] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [Burning Bright]
+[07:31:15] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[07:31:17] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:22] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [Darkness Within]
+[07:31:22] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[07:31:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:27] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [OMEGA]
+[07:31:31] [Render thread/INFO] (Minecraft) Loaded 33 advancements
+[07:31:34] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:37] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:43] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [TRUE Power]
+[07:31:43] [Render thread/INFO] (Minecraft) Loaded 34 advancements
+[07:31:47] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: ChaosSuper: changed 1 player(s).]
+[07:31:50] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to 0.500000, 100.000000, -1.500000]
+[07:31:52] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Tester to 0.500000, 100.500000, 4.600000]
+[07:31:54] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Personality set to clever for 1 player(s).]
+[07:31:55] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Tester with [Personality Quiz]]
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 7 gems (true) to 1 player(s).]
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has claimed the True Green Chaos Emerald!
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has claimed the True Red Chaos Emerald!
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has claimed the True Blue Chaos Emerald!
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has claimed the True Yellow Chaos Emerald!
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has claimed the True Cyan Chaos Emerald!
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has claimed the True Purple Chaos Emerald!
+[07:32:00] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has claimed the True White Chaos Emerald!
+[07:32:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Removed 94 item(s) from player Tester]
+[07:32:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 7 gems (chaos) to 1 player(s).]
+[07:32:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 7 gems (dark) to 1 player(s).]
+[07:32:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 7 gems (sol) to 1 player(s).]
+[07:32:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 99 [Ring] to Tester]
+[07:32:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Removed 120 item(s) from player Tester]
+[07:32:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Removed every effect from Tester]
+[07:32:56] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Gotta Board Fast]
+[07:32:56] [Render thread/INFO] (Minecraft) Loaded 34 advancements
+[07:33:03] [Render thread/INFO] (Minecraft) [System] [CHAT] It's a FAKE! One of your Chaos Emeralds was a decoy!
+[07:33:03] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [It's a Fake!]
+[07:33:03] [Render thread/INFO] (Minecraft) Loaded 35 advancements
+[07:33:07] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has completed the challenge [NEO]
+[07:33:07] [Render thread/INFO] (Minecraft) Loaded 37 advancements
+[07:33:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Treasure Hunter]
+[07:33:20] [Render thread/INFO] (Minecraft) Loaded 37 advancements
+[07:33:25] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Rev It Up]
+[07:33:25] [Render thread/INFO] (Minecraft) Loaded 37 advancements
+[07:35:05] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Crystal Clear]
+[07:35:05] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Hammer Time]
+[07:35:05] [Render thread/INFO] (Minecraft) Loaded 37 advancements
+[07:35:26] [Render thread/INFO] (Minecraft) [System] [CHAT] Tester has made the advancement [Tossing Rings]
+[07:35:26] [Render thread/INFO] (Minecraft) Loaded 37 advancements
+[07:35:56] [Render thread/WARN] (Minecraft) Client disconnected with reason: Server closed

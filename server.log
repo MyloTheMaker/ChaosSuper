@@ -1,0 +1,880 @@
+Unpacking 1.21.1/server-1.21.1.jar (versions:1.21.1) to versions/1.21.1/server-1.21.1.jar
+Unpacking com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar (libraries:com.github.oshi:oshi-core:6.4.10) to libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar
+Unpacking com/google/code/gson/gson/2.10.1/gson-2.10.1.jar (libraries:com.google.code.gson:gson:2.10.1) to libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar
+Unpacking com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar (libraries:com.google.guava:failureaccess:1.0.1) to libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+Unpacking com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar (libraries:com.google.guava:guava:32.1.2-jre) to libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar
+Unpacking com/mojang/authlib/6.0.54/authlib-6.0.54.jar (libraries:com.mojang:authlib:6.0.54) to libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar
+Unpacking com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar (libraries:com.mojang:brigadier:1.3.10) to libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar
+Unpacking com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar (libraries:com.mojang:datafixerupper:8.0.16) to libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar
+Unpacking com/mojang/logging/1.2.7/logging-1.2.7.jar (libraries:com.mojang:logging:1.2.7) to libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar
+Unpacking commons-io/commons-io/2.15.1/commons-io-2.15.1.jar (libraries:commons-io:commons-io:2.15.1) to libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar
+Unpacking io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar (libraries:io.netty:netty-buffer:4.1.97.Final) to libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar
+Unpacking io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar (libraries:io.netty:netty-codec:4.1.97.Final) to libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar
+Unpacking io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar (libraries:io.netty:netty-common:4.1.97.Final) to libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar
+Unpacking io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar (libraries:io.netty:netty-handler:4.1.97.Final) to libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar
+Unpacking io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar (libraries:io.netty:netty-resolver:4.1.97.Final) to libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar
+Unpacking io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar (libraries:io.netty:netty-transport:4.1.97.Final) to libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar
+Unpacking io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar (libraries:io.netty:netty-transport-classes-epoll:4.1.97.Final) to libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.97.Final:linux-x86_64) to libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.97.Final:linux-aarch_64) to libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar
+Unpacking io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar (libraries:io.netty:netty-transport-native-unix-common:4.1.97.Final) to libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar
+Unpacking it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar (libraries:it.unimi.dsi:fastutil:8.5.12) to libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar
+Unpacking net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar (libraries:net.java.dev.jna:jna:5.14.0) to libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar
+Unpacking net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar (libraries:net.java.dev.jna:jna-platform:5.14.0) to libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar
+Unpacking net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar (libraries:net.sf.jopt-simple:jopt-simple:5.0.4) to libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
+Unpacking org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar (libraries:org.apache.commons:commons-lang3:3.14.0) to libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar
+Unpacking org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar (libraries:org.apache.logging.log4j:log4j-api:2.22.1) to libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar
+Unpacking org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar (libraries:org.apache.logging.log4j:log4j-core:2.22.1) to libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar
+Unpacking org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar (libraries:org.apache.logging.log4j:log4j-slf4j2-impl:2.22.1) to libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar
+Unpacking org/joml/joml/1.10.5/joml-1.10.5.jar (libraries:org.joml:joml:1.10.5) to libraries/org/joml/joml/1.10.5/joml-1.10.5.jar
+Unpacking org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar (libraries:org.lz4:lz4-java:1.8.0) to libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar
+Unpacking org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar (libraries:org.slf4j:slf4j-api:2.0.9) to libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar
+Starting net.fabricmc.loader.impl.game.minecraft.BundlerClassPathCapture
+[07:29:07] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.14
+[07:29:07] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[07:29:07] [main/INFO]: Loading 43 mods:
+	- chaossuper 1.9.45
+	   \-- fantasy 0.6.4+1.21
+	- fabric-api 0.116.6+1.21.1
+	   |-- fabric-api-base 0.4.42+6573ed8c19
+	   |-- fabric-api-lookup-api-v1 1.6.71+b559734419
+	   |-- fabric-biome-api-v1 13.0.31+d527f9fd19
+	   |-- fabric-block-api-v1 1.1.0+0bc3503219
+	   |-- fabric-block-view-api-v2 1.0.11+ebb2264e19
+	   |-- fabric-blockrenderlayer-v1 1.1.52+0af3f5a719
+	   |-- fabric-client-tags-api-v1 1.1.15+6573ed8c19
+	   |-- fabric-command-api-v1 1.2.49+f71b366f19
+	   |-- fabric-command-api-v2 2.2.28+6ced4dd919
+	   |-- fabric-commands-v0 0.2.66+df3654b319
+	   |-- fabric-content-registries-v0 8.0.19+b559734419
+	   |-- fabric-convention-tags-v1 2.1.5+7f945d5b19
+	   |-- fabric-convention-tags-v2 2.11.1+a406e79519
+	   |-- fabric-crash-report-info-v1 0.2.29+0af3f5a719
+	   |-- fabric-data-attachment-api-v1 1.4.5+6116a37819
+	   |-- fabric-data-generation-api-v1 20.2.33+37516cd619
+	   |-- fabric-dimensions-v1 4.0.1+65213ef819
+	   |-- fabric-entity-events-v1 1.8.0+2b27e0a419
+	   |-- fabric-events-interaction-v0 0.7.13+ba9dae0619
+	   |-- fabric-game-rule-api-v1 1.0.53+6ced4dd919
+	   |-- fabric-item-api-v1 11.2.0+3b3cb2e819
+	   |-- fabric-item-group-api-v1 4.1.7+def88e3a19
+	   |-- fabric-key-binding-api-v1 1.0.47+0af3f5a719
+	   |-- fabric-keybindings-v0 0.2.45+df3654b319
+	   |-- fabric-lifecycle-events-v1 2.6.0+0865547519
+	   |-- fabric-loot-api-v2 3.0.15+3f89f5a519
+	   |-- fabric-loot-api-v3 1.0.3+3f89f5a519
+	   |-- fabric-message-api-v1 6.0.14+8aaf3aca19
+	   |-- fabric-model-loading-api-v1 2.1.0+b4d813fc19
+	   |-- fabric-networking-api-v1 4.3.0+c7469b2119
+	   |-- fabric-object-builder-api-v1 15.2.1+40875a9319
+	   |-- fabric-particles-v1 4.0.2+6573ed8c19
+	   |-- fabric-recipe-api-v1 5.0.14+248df81c19
+	   |-- fabric-registry-sync-v0 5.3.1+e3eddc2119
+	   |-- fabric-renderer-api-v1 3.4.1+b4d813fc19
+	   |-- fabric-renderer-indigo 1.7.1+c705a49c19
+	   |-- fabric-renderer-registries-v1 3.2.69+df3654b319
+	   |-- fabric-rendering-data-attachment-v1 0.3.49+73761d2e19
+	   |-- fabric-rendering-fluids-v1 3.1.6+1daea21519
+	   |-- fabric-rendering-v0 1.1.72+df3654b319
+	   |-- fabric-rendering-v1 5.1.0+ab4c25a019
+	   |-- fabric-resource-conditions-api-v1 4.3.0+8dc279b119
+	   |-- fabric-resource-loader-v0 1.3.1+5b5275af19
+	   |-- fabric-screen-api-v1 2.0.25+8b68f1c719
+	   |-- fabric-screen-handler-api-v1 1.3.90+b559734419
+	   |-- fabric-sound-api-v1 1.0.23+6573ed8c19
+	   |-- fabric-transfer-api-v1 5.4.3+c24bd99419
+	   \-- fabric-transitive-access-wideners-v1 6.2.0+45b9699719
+	- fabricloader 0.16.14
+	   \-- mixinextras 0.4.1
+	- java 21
+	- minecraft 1.21.1
+[07:29:07] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/work/ChaosSuper/ChaosSuper/srv/libraries/net/fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[07:29:07] [main/INFO]: Compatibility level set to JAVA_21
+[07:29:08] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[07:29:15] [main/ERROR]: No data fixer registered for snowboard
+[07:29:15] [main/ERROR]: No data fixer registered for motobug
+[07:29:15] [main/ERROR]: No data fixer registered for portal_ring
+[07:29:15] [main/ERROR]: No data fixer registered for eggman_drone
+[07:29:15] [main/ERROR]: No data fixer registered for chrome_comet
+[07:29:15] [main/ERROR]: No data fixer registered for comet_bot
+[07:29:15] [main/ERROR]: No data fixer registered for emp_grenade
+[07:29:15] [main/ERROR]: No data fixer registered for dummy_ring_bomb
+[07:29:15] [main/INFO]: [ChaosSuper] The servers are the seven Chaos. Ready.
+[07:29:15] [main/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[07:29:16] [main/INFO]: No existing world data, creating new world
+[07:29:16] [main/ERROR]: No key layers in MapLike[{}]
+[07:29:17] [main/INFO]: Loaded 1414 recipes
+[07:29:18] [main/INFO]: Loaded 1436 advancements
+[07:29:18] [main/INFO]: Applied 16 biome modifications to 11 of 64 new biomes in 7.407 ms
+[07:29:18] [Server thread/INFO]: Starting minecraft server version 1.21.1
+[07:29:18] [Server thread/INFO]: Loading properties
+[07:29:18] [Server thread/INFO]: Default game type: SURVIVAL
+[07:29:18] [Server thread/INFO]: Generating keypair
+[07:29:18] [Server thread/INFO]: Starting Minecraft server on *:25565
+[07:29:18] [Server thread/INFO]: Using epoll channel type
+[07:29:18] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[07:29:18] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[07:29:18] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[07:29:18] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[07:29:18] [Server thread/INFO]: Preparing level "world"
+[07:29:22] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[07:29:22] [Worker-Main-3/INFO]: Preparing spawn area: 2%
+[07:29:22] [Server thread/INFO]: Time elapsed: 289 ms
+[07:29:22] [Server thread/INFO]: Done (3.730s)! For help, type "help"
+[07:29:22] [Server thread/INFO]: [ChaosSuper] 10 custom robot part(s) loaded
+[07:29:54] [Server thread/INFO]: Tester[/127.0.0.1:49894] logged in with entity id 1 at (-1.5, -60.0, 4.5)
+[07:29:54] [Server thread/INFO]: Tester joined the game
+[07:30:21] [Server thread/INFO]: Made Tester a server operator
+[07:30:21] [Server thread/INFO]: Gamerule doDaylightCycle is now set to: false
+[07:30:21] [Server thread/INFO]: Set the time to 6000
+[07:30:21] [Server thread/INFO]: Set the weather to clear
+[07:30:21] [Server thread/INFO]: Gamerule doMobSpawning is now set to: false
+[07:30:21] [Server thread/INFO]: Killed 28 entities
+[07:30:21] [Server thread/INFO]: Successfully filled 357 block(s)
+[07:30:21] [Server thread/INFO]: No blocks were filled
+[07:30:21] [Server thread/INFO]: Successfully filled 119 block(s)
+[07:30:21] [Server thread/INFO]: Changed the block at -4, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at -3, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at -2, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at -1, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at 0, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at 1, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at 2, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at 3, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at 4, 100, 3
+[07:30:21] [Server thread/INFO]: Changed the block at 0, 100, 7
+[07:30:21] [Server thread/INFO]: Changed the block at -2, 100, 7
+[07:30:21] [Server thread/INFO]: Changed the block at 2, 100, 7
+[07:30:21] [Server thread/INFO]: Changed the block at 4, 100, 6
+[07:30:21] [Server thread/INFO]: Changed the block at -4, 100, 7
+[07:30:21] [Server thread/INFO]: Changed the block at 5, 100, 7
+[07:30:21] [Server thread/INFO]: Summoned new Dark Green Chaos Emerald
+[07:30:21] [Server thread/INFO]: Summoned new Cyan Chaos Emerald
+[07:30:21] [Server thread/INFO]: Summoned new Dark Red Chaos Emerald
+[07:30:21] [Server thread/INFO]: Summoned new Purple Chaos Emerald
+[07:30:21] [Server thread/INFO]: Summoned new Red Sol Emerald
+[07:30:21] [Server thread/INFO]: Removed 2 item(s) from player Tester
+[07:30:21] [Server thread/INFO]: Tester has made the advancement [Chaos is Power]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Red Chaos Emerald]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Dark Blue Chaos Emerald]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Yellow Chaos Emerald]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Dark White Chaos Emerald]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Cyan Chaos Emerald]
+[07:30:21] [Server thread/INFO]: Tester has made the advancement [Shattered]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Fractured Dark Chaos Emerald]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Blue Sol Emerald]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Phantom Ruby]
+[07:30:21] [Server thread/INFO]: Tester has made the advancement [ChaosSuper]
+[07:30:21] [Server thread/INFO]: Replaced a slot on Tester with [Ring]
+[07:30:21] [Server thread/INFO]: Gave 7 gems (chaos) to 1 player(s).
+[07:30:21] [Server thread/INFO]: Gave 7 gems (dark) to 1 player(s).
+[07:30:21] [Server thread/INFO]: Tester has completed the challenge [The Seven Chaos]
+[07:30:21] [Server thread/INFO]: Gave 99 [Ring] to Tester
+[07:30:21] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -1.500000
+[07:30:35] [Server thread/INFO]: Teleported Tester to 0.500000, 100.300000, 1.200000
+[07:30:37] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -1.500000
+[07:30:42] [Server thread/INFO]: Teleported Tester to 0.500000, 103.000000, -1.500000
+[07:30:44] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:30:46] [Server thread/INFO]: Tester has completed the challenge [Super!]
+[07:30:48] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:30:53] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:30:56] [Server thread/INFO]: Teleported Tester to -19.500000, 104.000000, 30.500000
+[07:30:56] [Server thread/WARN]: Tester moved too quickly! -20.0,2.7763750000000442,32.0
+[07:30:56] [Server thread/WARN]: Tester moved too quickly! -20.0,2.7763750000000442,32.0
+[07:30:57] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:30:57] [Server thread/INFO]: [Tester: Teleported Tester to -19.050000, 104.000000, 30.500000]
+[07:30:57] [Server thread/INFO]: [Tester: Teleported Tester to -18.600000, 104.000000, 30.500000]
+[07:30:57] [Server thread/INFO]: [Tester: Teleported Tester to -18.150000, 104.000000, 30.500000]
+[07:30:57] [Server thread/INFO]: [Tester: Teleported Tester to -17.700000, 104.000000, 30.500000]
+[07:30:57] [Server thread/INFO]: [Tester: Teleported Tester to -17.250000, 104.000000, 30.500000]
+[07:30:57] [Server thread/INFO]: [Tester: Teleported Tester to -16.800000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -16.350000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -15.900000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -15.450000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -15.000000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -14.550000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -14.100000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -13.650000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -13.200000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -12.750000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -12.300000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -11.850000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -11.400000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -10.950000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -10.500000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -10.050000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -9.600000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -9.150000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -8.700000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -8.250000, 104.000000, 30.500000]
+[07:30:58] [Server thread/INFO]: [Tester: Teleported Tester to -7.800000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -7.350000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -6.900000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -6.450000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -6.000000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -5.550000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -5.100000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -4.650000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -4.200000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -3.750000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -3.300000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -2.850000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -2.400000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -1.950000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -1.500000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -1.050000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -0.600000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to -0.150000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to 0.300000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to 0.750000, 104.000000, 30.500000]
+[07:30:59] [Server thread/INFO]: [Tester: Teleported Tester to 1.200000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 1.650000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 2.100000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 2.550000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 3.000000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 3.450000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 3.900000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 4.350000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 4.800000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: Could not set the block
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 5.250000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 5.700000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 6.150000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 6.600000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 7.050000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 7.500000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 7.950000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 8.400000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 8.850000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 9.300000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 9.750000, 104.000000, 30.500000]
+[07:31:00] [Server thread/INFO]: [Tester: Teleported Tester to 10.200000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 10.650000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 11.100000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 11.550000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 12.000000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 12.450000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 12.900000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 13.350000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 13.800000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 14.250000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 14.700000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 15.150000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 15.600000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 16.050000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 16.500000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 16.950000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 17.400000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 17.850000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 18.300000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 18.750000, 104.000000, 30.500000]
+[07:31:01] [Server thread/INFO]: [Tester: Teleported Tester to 19.200000, 104.000000, 30.500000]
+[07:31:02] [Server thread/INFO]: [Tester: Teleported Tester to 19.650000, 104.000000, 30.500000]
+[07:31:02] [Server thread/INFO]: [Tester: Teleported Tester to 20.100000, 104.000000, 30.500000]
+[07:31:02] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:31:02] [Server thread/INFO]: Teleported Tester to 0.500000, 103.000000, -1.500000
+[07:31:02] [Server thread/WARN]: Tester moved too quickly! -19.59999999999997,-1.0,-32.0
+[07:31:02] [Server thread/WARN]: Tester moved too quickly! -19.59999999999997,-1.0,-32.0
+[07:31:03] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:06] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:08] [Server thread/INFO]: Tester has completed the challenge [Guardian's Might]
+[07:31:10] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:13] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:15] [Server thread/INFO]: Tester has completed the challenge [Burning Bright]
+[07:31:17] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:20] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:22] [Server thread/INFO]: Tester has completed the challenge [Darkness Within]
+[07:31:24] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:27] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:31] [Server thread/INFO]: Tester has completed the challenge [OMEGA]
+[07:31:34] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:37] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:43] [Server thread/INFO]: Tester has completed the challenge [TRUE Power]
+[07:31:47] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:31:50] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -1.500000
+[07:31:52] [Server thread/INFO]: Teleported Tester to 0.500000, 100.500000, 4.600000
+[07:31:54] [Server thread/INFO]: Personality set to clever for 1 player(s).
+[07:31:55] [Server thread/INFO]: Replaced a slot on Tester with [Personality Quiz]
+[07:32:00] [Server thread/INFO]: Gave 7 gems (true) to 1 player(s).
+[07:32:00] [Server thread/INFO]: Tester has claimed the True Green Chaos Emerald!
+[07:32:00] [Server thread/INFO]: Tester has claimed the True Red Chaos Emerald!
+[07:32:00] [Server thread/INFO]: Tester has claimed the True Blue Chaos Emerald!
+[07:32:00] [Server thread/INFO]: Tester has claimed the True Yellow Chaos Emerald!
+[07:32:00] [Server thread/INFO]: Tester has claimed the True Cyan Chaos Emerald!
+[07:32:00] [Server thread/INFO]: Tester has claimed the True Purple Chaos Emerald!
+[07:32:00] [Server thread/INFO]: Tester has claimed the True White Chaos Emerald!
+[07:32:02] [Server thread/INFO]: Removed 94 item(s) from player Tester
+[07:32:02] [Server thread/INFO]: Gave 7 gems (chaos) to 1 player(s).
+[07:32:02] [Server thread/INFO]: Gave 7 gems (dark) to 1 player(s).
+[07:32:02] [Server thread/INFO]: Gave 7 gems (sol) to 1 player(s).
+[07:32:02] [Server thread/INFO]: Gave 99 [Ring] to Tester
+[07:32:06] [Server thread/INFO]: Removed 120 item(s) from player Tester
+[07:32:06] [Server thread/INFO]: Removed every effect from Tester
+[07:32:06] [Server thread/INFO]: Gamerule sendCommandFeedback is now set to: false
+[07:32:06] [Server thread/INFO]: Successfully filled 102 block(s)
+[07:32:06] [Server thread/INFO]: No blocks were filled
+[07:32:06] [Server thread/INFO]: Marked 6 chunks in minecraft:overworld from [1, -1] to [3, 0] to be force loaded
+[07:32:06] [Server thread/INFO]: Successfully filled 225 block(s)
+[07:32:06] [Server thread/INFO]: No blocks were filled
+[07:32:06] [Server thread/INFO]: Successfully filled 8 block(s)
+[07:32:06] [Server thread/INFO]: Successfully filled 8 block(s)
+[07:32:06] [Server thread/INFO]: Successfully filled 10 block(s)
+[07:32:06] [Server thread/INFO]: Changed the block at 40, 100, 2
+[07:32:06] [Server thread/INFO]: Changed the block at 39, 100, 1
+[07:32:06] [Server thread/INFO]: Changed the block at 41, 100, 1
+[07:32:06] [Server thread/INFO]: Changed the block at 0, 100, -6
+[07:32:06] [Server thread/INFO]: Changed the block at 40, 100, 0
+[07:32:06] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:32:12] [Server thread/INFO]: Teleported Tester to 2.800000, 100.500000, -9.500000
+[07:32:15] [Server thread/INFO]: Teleported Tester to 6.500000, 101.000000, -5.500000
+[07:32:17] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -8.500000
+[07:32:18] [Server thread/INFO]: Changed the block at 6, 95, -12
+[07:32:18] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -8.150000]
+[07:32:18] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -7.800000]
+[07:32:18] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -7.450000]
+[07:32:18] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -7.100000]
+[07:32:18] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -6.750000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -6.400000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -6.050000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 0.500000, 100.000000, -5.700000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.500000, 100.550000, 1.950000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.500000, 100.550000, 2.200000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.500000, 100.550000, 2.550000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.600000, 100.316368, 2.700000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.085841, 3.150000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 3.600000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 4.163297]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 4.654594]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 5.050000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 5.400000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 5.950000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 6.400000]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 6.804600]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 7.184412]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 7.550689]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 7.909576]
+[07:32:19] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 8.264429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 8.614429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 8.964429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 100.000000, 9.314429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 99.921600, 9.664429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 99.766368, 10.014429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 99.535841, 10.364429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 99.231524, 10.714429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 98.854893, 11.064429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 98.407395, 11.414429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 97.890447, 11.764429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 97.305438, 12.114429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 96.653730, 12.464429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 95.936655, 12.814429]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 95.155522, 13.181929]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 94.311611, 13.564239]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 93.406179, 13.959083]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 92.440455, 14.364535]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 91.415646, 14.778963]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 90.332933, 15.200989]
+[07:32:20] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 89.193474, 15.629445]
+[07:32:21] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 87.998404, 16.063342]
+[07:32:21] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 86.748836, 16.501844]
+[07:32:21] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 85.453805, 16.944243]
+[07:32:21] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 84.120905, 17.389941]
+[07:32:21] [Server thread/INFO]: [Tester: Teleported Tester to 40.700000, 82.756459, 17.838429]
+[07:32:21] [Server thread/INFO]: Changed the block at 6, 95, -12
+[07:32:22] [Server thread/INFO]: Changed the block at -5, 100, -10
+[07:32:22] [Server thread/INFO]: Changed the block at -4, 100, -10
+[07:32:22] [Server thread/INFO]: Changed the block at -3, 100, -10
+[07:32:22] [Server thread/INFO]: Changed the block at -2, 100, -10
+[07:32:22] [Server thread/INFO]: Changed the block at 3, 100, -10
+[07:32:22] [Server thread/INFO]: Changed the block at 4, 100, -10
+[07:32:22] [Server thread/INFO]: Changed the block at 6, 101, -12
+[07:32:22] [Server thread/INFO]: Changed the block at 6, 101, -11
+[07:32:22] [Server thread/INFO]: Changed the block at 6, 101, -10
+[07:32:22] [Server thread/INFO]: Changed the block at 6, 101, -9
+[07:32:22] [Server thread/INFO]: Teleported Tester to 0.500000, 101.500000, -13.500000
+[07:32:22] [Server thread/WARN]: Tester moved too quickly! -40.2,52.971732770471945,-33.874363163041195
+[07:32:22] [Server thread/WARN]: Tester moved too quickly! -40.2,52.971732770471945,-33.874363163041195
+[07:32:22] [Server thread/WARN]: Tester moved too quickly! -40.2,52.971732770471945,-33.874363163041195
+[07:32:26] [Server thread/INFO]: Gave 30 [Ring] to Tester
+[07:32:26] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:32:27] [Server thread/INFO]: Applied 4.0 damage to Tester
+[07:32:28] [Server thread/INFO]: Removed 10 item(s) from player Tester
+[07:32:28] [Server thread/INFO]: Personality set to speedy for 1 player(s).
+[07:32:28] [Server thread/INFO]: Applied effect Speed to Tester
+[07:32:28] [Server thread/INFO]: Successfully filled 510 block(s)
+[07:32:28] [Server thread/INFO]: No blocks were filled
+[07:32:28] [Server thread/INFO]: Teleported Tester to -10.500000, 100.000000, -13.500000
+[07:32:28] [Server thread/WARN]: Tester moved too quickly! -9.13370150328337,2.843984450608275,3.9492450834097284
+[07:32:34] [Server thread/INFO]: Tester has the following entity data: [-68.17670736616301d, 100.0d, -15.449019409873287d]
+[07:32:36] [Server thread/INFO]: Tester has the following entity data: [-71.34411073531206d, 100.0d, -15.449019409873287d]
+[07:32:37] [Server thread/INFO]: Personality cleared for 1 player(s).
+[07:32:37] [Server thread/INFO]: Teleported Tester to -10.500000, 100.000000, -13.500000
+[07:32:37] [Server thread/WARN]: Tester moved too quickly! 60.84411073531206,0.0,1.9490194098732871
+[07:32:37] [Server thread/WARN]: Tester moved too quickly! 60.84411073531206,0.0,1.9490194098732871
+[07:32:37] [Server thread/WARN]: Tester moved too quickly! 60.84411073531206,0.0,1.9490194098732871
+[07:32:40] [Server thread/INFO]: Tester has the following entity data: [-33.712530086105325d, 100.0d, -13.5d]
+[07:32:41] [Server thread/INFO]: Tester has the following entity data: [-40.318610422966884d, 100.0d, -13.5d]
+[07:32:41] [Server thread/INFO]: Personality set to speedy for 1 player(s).
+[07:32:41] [Server thread/INFO]: Replaced a slot on Tester with [Ring]
+[07:32:41] [Server thread/INFO]: Teleported Tester to -10.500000, 100.000000, -13.500000
+[07:32:41] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:32:41] [Server thread/WARN]: Tester moved too quickly! 29.818610422966884,0.0,0.0
+[07:32:41] [Server thread/WARN]: Tester moved too quickly! 29.818610422966884,0.0,0.0
+[07:32:41] [Server thread/WARN]: Tester moved too quickly! 29.818610422966884,0.0,0.0
+[07:32:49] [Server thread/INFO]: Tester has the following entity data: [-93.2081382085332d, 100.0d, -13.5d]
+[07:32:51] [Server thread/INFO]: Tester has the following entity data: [-102.87290067012007d, 100.0d, -13.5d]
+[07:32:51] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:32:54] [Server thread/INFO]: Removed 91 item(s) from player Tester
+[07:32:54] [Server thread/INFO]: Removed every effect from Tester
+[07:32:54] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:32:54] [Server thread/WARN]: Tester moved too quickly! 103.37290067012007,0.0,1.0
+[07:32:54] [Server thread/WARN]: Tester moved too quickly! 103.37290067012007,0.0,1.0
+[07:32:54] [Server thread/WARN]: Tester moved too quickly! 103.37290067012007,0.0,1.0
+[07:32:55] [Server thread/INFO]: Successfully filled 1207 block(s)
+[07:32:55] [Server thread/INFO]: No blocks were filled
+[07:32:55] [Server thread/INFO]: Applied effect Resistance to Tester
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Successfully filled 7 block(s)
+[07:32:55] [Server thread/INFO]: Teleported Tester to 0.500000, 113.000000, 22.500000
+[07:32:56] [Server thread/INFO]: Tester has made the advancement [Gotta Board Fast]
+[07:32:56] [Server thread/INFO]: Replaced a slot on Tester with [Snowboard]
+[07:33:01] [Server thread/INFO]: Replaced a slot on Tester with [Air]
+[07:33:01] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:33:01] [Server thread/WARN]: Tester moved too quickly! 0.0,0.07840000152587834,-107.14409217515013
+[07:33:02] [Server thread/INFO]: No items were found on player Tester
+[07:33:02] [Server thread/INFO]: Personality cleared for 1 player(s).
+[07:33:02] [Server thread/INFO]: Gave 1 [Red Chaos Emerald] to Tester
+[07:33:02] [Server thread/INFO]: Gave 1 [Blue Chaos Emerald] to Tester
+[07:33:02] [Server thread/INFO]: Gave 1 [Yellow Chaos Emerald] to Tester
+[07:33:02] [Server thread/INFO]: Gave 1 [Cyan Chaos Emerald] to Tester
+[07:33:02] [Server thread/INFO]: Gave 1 [Purple Chaos Emerald] to Tester
+[07:33:02] [Server thread/INFO]: Gave 1 [White Chaos Emerald] to Tester
+[07:33:02] [Server thread/INFO]: Gave 1 [Green Chaos Emerald] to Tester
+[07:33:02] [Server thread/INFO]: Gave 99 [Ring] to Tester
+[07:33:02] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:33:02] [Server thread/WARN]: Tester moved too quickly! -40.0,-0.7299202425360818,-17.19999998807907
+[07:33:02] [Server thread/WARN]: Tester moved too quickly! -40.0,-0.7299202425360818,-17.19999998807907
+[07:33:03] [Server thread/INFO]: Tester has made the advancement [It's a Fake!]
+[07:33:04] [Server thread/INFO]: Removed 85 item(s) from player Tester
+[07:33:04] [Server thread/INFO]: Gave 99 [Ring] to Tester
+[07:33:04] [Server thread/INFO]: Set Tester's game mode to Creative Mode
+[07:33:04] [Server thread/INFO]: Teleported Tester to 0.500000, 101.000000, -12.500000
+[07:33:05] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:33:07] [Server thread/INFO]: Tester has completed the challenge [NEO]
+[07:33:10] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:33:13] [Server thread/INFO]: Set Tester's game mode to Survival Mode
+[07:33:13] [Server thread/INFO]: Summoned new Motobug
+[07:33:15] [Server thread/INFO]: Killed Motobug
+[07:33:16] [Server thread/INFO]: Gave 1 [Emerald Radar] to Tester
+[07:33:16] [Server thread/INFO]: Replaced a slot on Tester with [Emerald Radar]
+[07:33:16] [Server thread/INFO]: Summoned new Green Chaos Emerald
+[07:33:17] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:33:20] [Server thread/INFO]: Teleported Tester to 4.500000, 100.000000, 25.500000
+[07:33:20] [Server thread/WARN]: Tester moved too quickly! 4.0,0.0,38.0
+[07:33:20] [Server thread/WARN]: Tester moved too quickly! 4.0,0.0,38.0
+[07:33:20] [Server thread/WARN]: Tester moved too quickly! 4.0,0.0,38.0
+[07:33:20] [Server thread/WARN]: Tester moved too quickly! 4.0,0.0,38.0
+[07:33:20] [Server thread/WARN]: Tester moved too quickly! 4.0,0.0,38.0
+[07:33:20] [Server thread/INFO]: Tester has made the advancement [Treasure Hunter]
+[07:33:22] [Server thread/INFO]: Personality set to speedy for 1 player(s).
+[07:33:22] [Server thread/INFO]: Teleported Tester to -10.500000, 100.000000, -13.500000
+[07:33:22] [Server thread/WARN]: Tester moved too quickly! -15.0,0.0,-39.0
+[07:33:22] [Server thread/WARN]: Tester moved too quickly! -15.0,0.0,-39.0
+[07:33:23] [Server thread/WARN]: Tester moved too quickly! -15.0,0.0,-39.0
+[07:33:25] [Server thread/INFO]: Tester has made the advancement [Rev It Up]
+[07:33:28] [Server thread/INFO]: Personality cleared for 1 player(s).
+[07:33:28] [Server thread/INFO]: Marked 60 chunks in minecraft:overworld from [0, 2] to [11, 6] to be force loaded
+[07:33:36] [Server thread/INFO]: No entity was found
+[07:33:36] [Server thread/INFO]: Generated structure "chaossuper:emerald_shrine" at 20, 100, 50
+[07:33:36] [Server thread/INFO]: Generated structure "chaossuper:green_hill_outpost" at 50, 100, 50
+[07:33:36] [Server thread/INFO]: Generated structure "chaossuper:snowy_lodge" at 85, 100, 50
+[07:33:36] [Server thread/INFO]: Generated structure "chaossuper:emerald_altar" at 125, 100, 50
+[07:33:36] [Server thread/INFO]: Generated structure "chaossuper:emerald_tower" at 160, 100, 50
+[07:33:36] [Server thread/INFO]: Generated structure "chaossuper:master_emerald_altar" at 125, 100, 85
+[07:33:40] [Server thread/INFO]: Marked 48 chunks in minecraft:overworld from [0, 7] to [11, 10] to be force loaded
+[07:33:47] [Server thread/INFO]: Loaded template "chaossuper:sky_sanctuary_cyan" at 30, 200, 120
+[07:33:47] [Server thread/INFO]: Loaded template "chaossuper:eggman_base" at 100, -61, 120
+[07:33:47] [Server thread/INFO]: Loaded template "chaossuper:giant_ring" at 140, -61, 120
+[07:33:50] [Server thread/INFO]: Could not find a structure of type "chaossuper:emerald_shrine" nearby
+[07:33:50] [Server thread/INFO]: Could not find a structure of type "chaossuper:green_hill_outpost" nearby
+[07:33:50] [Server thread/INFO]: Could not find a structure of type "chaossuper:snowy_lodge" nearby
+[07:33:50] [Server thread/INFO]: No entity was found
+[07:33:50] [Server thread/INFO]: Set Tester's game mode to Spectator Mode
+[07:33:51] [Server thread/INFO]: Teleported Tester to 25.500000, -50.000000, 43.500000
+[07:33:51] [Server thread/WARN]: Tester moved too quickly! 169.2309023846545,10.0,57.0
+[07:33:51] [Server thread/WARN]: Tester moved too quickly! 169.2309023846545,10.0,57.0
+[07:33:51] [Server thread/WARN]: Tester moved too quickly! 169.2309023846545,10.0,57.0
+[07:33:51] [Server thread/WARN]: Tester moved too quickly! 169.2309023846545,10.0,57.0
+[07:33:51] [Server thread/WARN]: Tester moved too quickly! 169.2309023846545,10.0,57.0
+[07:33:58] [Server thread/INFO]: Teleported Tester to 57.500000, -50.000000, 42.500000
+[07:33:58] [Server thread/WARN]: Tester moved too quickly! 32.0,0.0,-1.0
+[07:33:58] [Server thread/WARN]: Tester moved too quickly! 32.0,0.0,-1.0
+[07:33:58] [Server thread/WARN]: Tester moved too quickly! 32.0,0.0,-1.0
+[07:34:03] [Server thread/INFO]: Teleported Tester to 88.500000, -53.000000, 44.500000
+[07:34:03] [Server thread/WARN]: Tester moved too quickly! 31.0,-3.0,2.0
+[07:34:03] [Server thread/WARN]: Tester moved too quickly! 31.0,-3.0,2.0
+[07:34:03] [Server thread/WARN]: Tester moved too quickly! 31.0,-3.0,2.0
+[07:34:08] [Server thread/INFO]: Teleported Tester to 132.500000, -48.000000, 45.500000
+[07:34:08] [Server thread/WARN]: Tester moved too quickly! 44.0,5.0,1.0
+[07:34:08] [Server thread/WARN]: Tester moved too quickly! 44.0,5.0,1.0
+[07:34:14] [Server thread/INFO]: Teleported Tester to 164.500000, -48.000000, 41.500000
+[07:34:14] [Server thread/WARN]: Tester moved too quickly! 32.0,0.0,-4.0
+[07:34:14] [Server thread/WARN]: Tester moved too quickly! 32.0,0.0,-4.0
+[07:34:14] [Server thread/WARN]: Tester moved too quickly! 32.0,0.0,-4.0
+[07:34:19] [Server thread/INFO]: Teleported Tester to 135.500000, -42.000000, 74.500000
+[07:34:19] [Server thread/WARN]: Tester moved too quickly! -29.0,6.0,33.0
+[07:34:19] [Server thread/WARN]: Tester moved too quickly! -29.0,6.0,33.0
+[07:34:19] [Server thread/WARN]: Tester moved too quickly! -29.0,6.0,33.0
+[07:34:24] [Server thread/INFO]: No entity was found
+[07:34:24] [Server thread/INFO]: Teleported Tester to 52.500000, 240.000000, 82.500000
+[07:34:24] [Server thread/WARN]: Tester moved too quickly! -83.0,282.0,8.0
+[07:34:24] [Server thread/WARN]: Tester moved too quickly! -83.0,282.0,8.0
+[07:34:24] [Server thread/WARN]: Tester moved too quickly! -83.0,282.0,8.0
+[07:34:32] [Server thread/INFO]: Teleported Tester to 52.500000, 219.000000, 131.500000
+[07:34:32] [Server thread/WARN]: Tester moved too quickly! 0.0,-21.0,49.0
+[07:34:32] [Server thread/WARN]: Tester moved too quickly! 0.0,-21.0,49.0
+[07:34:32] [Server thread/WARN]: Tester moved too quickly! 0.0,-21.0,49.0
+[07:34:36] [Server thread/INFO]: Teleported Tester to 108.500000, -50.000000, 146.500000
+[07:34:36] [Server thread/WARN]: Tester moved too quickly! 56.0,-269.0,15.0
+[07:34:36] [Server thread/WARN]: Tester moved too quickly! 56.0,-269.0,15.0
+[07:34:36] [Server thread/WARN]: Tester moved too quickly! 56.0,-269.0,15.0
+[07:34:36] [Server thread/WARN]: Tester moved too quickly! 56.0,-269.0,15.0
+[07:34:42] [Server thread/INFO]: Teleported Tester to 148.500000, -54.000000, 140.500000
+[07:34:42] [Server thread/WARN]: Tester moved too quickly! 40.0,-4.0,-6.0
+[07:34:42] [Server thread/WARN]: Tester moved too quickly! 40.0,-4.0,-6.0
+[07:34:42] [Server thread/WARN]: Tester moved too quickly! 40.0,-4.0,-6.0
+[07:34:46] [Server thread/INFO]: No entity was found
+[07:34:46] [Server thread/INFO]: Set Tester's game mode to Creative Mode
+[07:34:46] [Server thread/INFO]: No entity was found
+[07:34:46] [Server thread/INFO]: Successfully filled 1891 block(s)
+[07:34:46] [Server thread/INFO]: Successfully filled 1891 block(s)
+[07:34:46] [Server thread/INFO]: Successfully filled 279 block(s)
+[07:34:46] [Server thread/INFO]: Teleported Tester to 2.500000, 99.400000, 60.500000
+[07:34:48] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:34:48] [Server thread/INFO]: [Tester: Teleported Tester to 3.500000, 99.400000, 60.500000]
+[07:34:48] [Server thread/INFO]: [Tester: Teleported Tester to 4.500000, 99.400000, 60.500000]
+[07:34:48] [Server thread/INFO]: [Tester: Teleported Tester to 5.500000, 99.400000, 60.500000]
+[07:34:48] [Server thread/INFO]: [Tester: Teleported Tester to 6.500000, 99.400000, 60.500000]
+[07:34:48] [Server thread/INFO]: [Tester: Teleported Tester to 7.500000, 99.400000, 60.500000]
+[07:34:48] [Server thread/INFO]: [Tester: Teleported Tester to 8.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 9.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 10.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 11.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 12.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 13.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 14.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 15.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 16.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 17.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 18.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 19.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 20.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 21.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 22.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 23.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 24.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 25.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 26.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 27.500000, 99.400000, 60.500000]
+[07:34:49] [Server thread/INFO]: [Tester: Teleported Tester to 28.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 29.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 30.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 31.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 32.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 33.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 34.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 35.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 36.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 37.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 38.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 39.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 40.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 41.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 42.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 43.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 44.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: [Tester: Teleported Tester to 45.500000, 99.400000, 60.500000]
+[07:34:50] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:34:51] [Server thread/INFO]: Teleported Tester to 2.500000, 100.600000, 60.500000
+[07:34:51] [Server thread/WARN]: Tester moved too quickly! -43.0,1.1999999999999886,0.0
+[07:34:51] [Server thread/WARN]: Tester moved too quickly! -43.0,1.1999999999999886,0.0
+[07:34:52] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 4.900000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 7.300000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 9.700000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 12.100000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 14.500000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 16.900000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 19.300000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 21.700000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 24.100000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 26.500000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 28.900000, 100.600000, 60.500000]
+[07:34:52] [Server thread/INFO]: [Tester: Teleported Tester to 31.300000, 100.600000, 60.500000]
+[07:34:53] [Server thread/INFO]: [Tester: Teleported Tester to 33.700000, 100.600000, 60.500000]
+[07:34:53] [Server thread/INFO]: [Tester: Teleported Tester to 36.100000, 100.600000, 60.500000]
+[07:34:53] [Server thread/INFO]: [Tester: Teleported Tester to 38.500000, 100.600000, 60.500000]
+[07:34:53] [Server thread/INFO]: [Tester: Teleported Tester to 40.900000, 100.600000, 60.500000]
+[07:34:53] [Server thread/INFO]: [Tester: Teleported Tester to 43.300000, 100.600000, 60.500000]
+[07:34:53] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:34:53] [Server thread/INFO]: Teleported Tester to 2.500000, 100.600000, 60.500000
+[07:34:53] [Server thread/WARN]: Tester moved too quickly! -40.79999999999999,0.0,0.0
+[07:34:53] [Server thread/WARN]: Tester moved too quickly! -40.79999999999999,0.0,0.0
+[07:34:54] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:34:54] [Server thread/INFO]: [Tester: Teleported Tester to 4.100000, 100.600000, 60.500000]
+[07:34:54] [Server thread/INFO]: [Tester: Teleported Tester to 5.700000, 100.600000, 60.500000]
+[07:34:54] [Server thread/INFO]: [Tester: Teleported Tester to 7.300000, 100.600000, 60.500000]
+[07:34:54] [Server thread/INFO]: [Tester: Teleported Tester to 8.900000, 100.600000, 60.500000]
+[07:34:54] [Server thread/INFO]: [Tester: Teleported Tester to 10.500000, 100.600000, 60.500000]
+[07:34:54] [Server thread/INFO]: [Tester: Teleported Tester to 12.100000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 13.700000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 15.300000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 16.900000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 18.500000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 20.100000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 21.700000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 23.300000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 24.900000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 26.500000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 28.100000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 29.700000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 31.300000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 32.900000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 34.500000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 36.100000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 37.700000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 39.300000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: [Tester: Teleported Tester to 40.900000, 100.600000, 60.500000]
+[07:34:55] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:34:56] [Server thread/INFO]: Set Tester's game mode to Survival Mode
+[07:34:56] [Server thread/INFO]: Applied effect Resistance to Tester
+[07:34:56] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:34:56] [Server thread/WARN]: Tester moved too quickly! -40.40000000000002,-0.5999999999999943,-73.0
+[07:34:57] [Server thread/INFO]: Teleported Tester to 0.500000, 128.000000, -12.500000
+[07:34:57] [Server thread/WARN]: Tester moved too quickly! 0.0,28.0,0.0
+[07:34:57] [Server thread/WARN]: Tester moved too quickly! 0.0,28.0,0.0
+[07:35:02] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:35:03] [Server thread/INFO]: Changed the block at 6, 95, -6
+[07:35:03] [Server thread/INFO]: Changed the block at 7, 95, -6
+[07:35:03] [Server thread/INFO]: Changed the block at 8, 95, -6
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:03] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:04] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:05] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:05] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:05] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:05] [Server thread/INFO]: [@: Displaying particle chaossuper:shockwave]
+[07:35:05] [Server thread/INFO]: [@: Displaying particle chaossuper:wind]
+[07:35:05] [Server thread/INFO]: [@: Displaying particle chaossuper:spray]
+[07:35:05] [Server thread/INFO]: Successfully filled 3 block(s)
+[07:35:05] [Server thread/INFO]: No entity was found
+[07:35:05] [Server thread/INFO]: Removed 4 item(s) from player Tester
+[07:35:05] [Server thread/INFO]: Applied effect Resistance to Tester
+[07:35:05] [Server thread/INFO]: Replaced a slot on Tester with [Chaos Shard Helmet]
+[07:35:05] [Server thread/INFO]: Replaced a slot on Tester with [Chaos Shard Chestplate]
+[07:35:05] [Server thread/INFO]: Replaced a slot on Tester with [Chaos Shard Leggings]
+[07:35:05] [Server thread/INFO]: Tester has made the advancement [Crystal Clear]
+[07:35:05] [Server thread/INFO]: Replaced a slot on Tester with [Chaos Shard Boots]
+[07:35:05] [Server thread/INFO]: Tester has made the advancement [Hammer Time]
+[07:35:05] [Server thread/INFO]: Replaced a slot on Tester with [Piko Piko Hammer]
+[07:35:05] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -12.500000
+[07:35:10] [Server thread/INFO]: Gave 1 [Shovel Claws] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Air Shoes] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Inhibitor Ring] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Dummy Ring Bomb] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Emerald Pouch] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Zone Compass] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [ChaosSuper Field Guide] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Chaos Shard Sword] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Chaos Shard Pickaxe] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Chaos Shard Axe] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Chaos Shard Shovel] to Tester
+[07:35:10] [Server thread/INFO]: Gave 1 [Chaos Shard Hoe] to Tester
+[07:35:13] [Server thread/INFO]: Removed 17 item(s) from player Tester
+[07:35:13] [Server thread/INFO]: ChaosSuper: changed 1 player(s).
+[07:35:13] [Server thread/INFO]: Changed the block at 0, 100, -9
+[07:35:13] [Server thread/INFO]: Teleported Tester to 0.500000, 101.200000, -8.500000
+[07:35:19] [Server thread/INFO]: Changed the block at 0, 100, -9
+[07:35:19] [Server thread/INFO]: A player is required to run this command here
+[07:35:19] [Server thread/INFO]: Set Tester's game mode to Creative Mode
+[07:35:19] [Server thread/INFO]: No items were found on player Tester
+[07:35:19] [Server thread/INFO]: No entity was found
+[07:35:19] [Server thread/INFO]: Successfully filled 312 block(s)
+[07:35:19] [Server thread/INFO]: No blocks were filled
+[07:35:19] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -18.500000
+[07:35:19] [Server thread/WARN]: Tester moved too quickly! 0.0,-2.2236249999999558,-10.0
+[07:35:20] [Server thread/INFO]: Replaced a slot on Tester with [Ring Bag]
+[07:35:20] [Server thread/INFO]: Gave 10 [Ring] to Tester
+[07:35:22] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -38.500000
+[07:35:22] [Server thread/WARN]: Tester moved too quickly! 0.0,0.0,-20.0
+[07:35:22] [Server thread/WARN]: Tester moved too quickly! 0.0,0.0,-20.0
+[07:35:26] [Server thread/INFO]: Tester has made the advancement [Tossing Rings]
+[07:35:30] [Server thread/INFO]: Teleported Tester to 30000.500000, 100.000000, 30000.500000
+[07:35:30] [Server thread/WARN]: Tester moved too quickly! 29996.3089539406,23.43523910201617,30070.587150170315
+[07:35:32] [Server thread/INFO]: Teleported Tester to 0.500000, 100.000000, -38.500000
+[07:35:32] [Server thread/WARN]: Tester moved too quickly! -30000.0,81.51613386430516,-29998.037036415444
+[07:35:56] [Server thread/ERROR]: Encountered an unexpected exception
+net.minecraft.class_148: Saving entity NBT
+	at knot/net.minecraft.server.MinecraftServer.method_3813(MinecraftServer.java:1025) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_3176.method_3813(class_3176.java:299) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_3748(MinecraftServer.java:912) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_29741(MinecraftServer.java:697) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_29739(MinecraftServer.java:281) ~[server-intermediary.jar:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: java.lang.IllegalStateException: Cannot encode empty ItemStack
+	at knot/net.minecraft.class_1799.method_57358(class_1799.java:401) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_3857.method_5652(class_3857.java:48) ~[server-intermediary.jar:?]
+	at knot/dev.chaossuper.movie.PortalRingEntity.method_5652(PortalRingEntity.java:212) ~[chaossuper-1.9.45.jar:?]
+	at knot/net.minecraft.class_1297.method_5647(class_1297.java:1922) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_1297.method_5786(class_1297.java:1858) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_1297.method_5662(class_1297.java:1866) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5565.method_31734(class_5565.java:109) ~[server-intermediary.jar:?]
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708) ~[?:?]
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:762) ~[?:?]
+	at knot/net.minecraft.class_5565.method_31760(class_5565.java:107) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5579.method_31812(class_5579.java:299) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5579.method_31837(class_5579.java:316) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5579.method_31849(class_5579.java:343) ~[server-intermediary.jar:?]
+	at knot/it.unimi.dsi.fastutil.longs.LongCollection.removeIf(LongCollection.java:274) ~[fastutil-8.5.12.jar:?]
+	at knot/net.minecraft.class_5579.method_31851(class_5579.java:338) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5579.method_31809(class_5579.java:358) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_3218.method_18765(class_3218.java:417) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_3813(MinecraftServer.java:1021) ~[server-intermediary.jar:?]
+	... 5 more
+[07:35:56] [Server thread/ERROR]: This crash report has been saved to: /home/runner/work/ChaosSuper/ChaosSuper/srv/crash-reports/crash-2026-12-19_07.35.56-server.txt
+[07:35:56] [Server thread/INFO]: Stopping server
+[07:35:56] [Server thread/INFO]: Saving players
+[07:35:56] [Server thread/INFO]: Saving worlds
+[07:35:56] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[07:35:57] [Server thread/ERROR]: Exception stopping the server
+net.minecraft.class_148: Saving entity NBT
+	at knot/net.minecraft.class_1297.method_5647(class_1297.java:1940) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_1297.method_5786(class_1297.java:1858) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_1297.method_5662(class_1297.java:1866) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5565.method_31734(class_5565.java:109) ~[server-intermediary.jar:?]
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708) ~[?:?]
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:762) ~[?:?]
+	at knot/net.minecraft.class_5565.method_31760(class_5565.java:107) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5579.method_31812(class_5579.java:299) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5579.method_31837(class_5579.java:316) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_5579.method_31842(class_5579.java:394) ~[server-intermediary.jar:?]
+	at knot/it.unimi.dsi.fastutil.longs.LongCollection.removeIf(LongCollection.java:274) ~[fastutil-8.5.12.jar:?]
+	at knot/net.minecraft.class_5579.method_31836(class_5579.java:392) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_3218.method_14176(class_3218.java:823) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_3723(MinecraftServer.java:556) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_3782(MinecraftServer.java:620) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_3176.method_3782(class_3176.java:561) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_29741(MinecraftServer.java:735) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.server.MinecraftServer.method_29739(MinecraftServer.java:281) ~[server-intermediary.jar:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: java.lang.IllegalStateException: Cannot encode empty ItemStack
+	at knot/net.minecraft.class_1799.method_57358(class_1799.java:401) ~[server-intermediary.jar:?]
+	at knot/net.minecraft.class_3857.method_5652(class_3857.java:48) ~[server-intermediary.jar:?]
+	at knot/dev.chaossuper.movie.PortalRingEntity.method_5652(PortalRingEntity.java:212) ~[chaossuper-1.9.45.jar:?]
+	at knot/net.minecraft.class_1297.method_5647(class_1297.java:1922) ~[server-intermediary.jar:?]
+	... 18 more
+[07:36:56] [Server Watchdog/ERROR]: A single server tick took 60.00 seconds (should be max 0.05)
+[07:36:56] [Server Watchdog/ERROR]: Considering it to be crashed, server will forcibly shutdown.
