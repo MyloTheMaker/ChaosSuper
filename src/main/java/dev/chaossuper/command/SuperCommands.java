@@ -147,7 +147,8 @@ public final class SuperCommands {
                     return ids.size();
                 })))
             .then(CommandManager.literal("era").executes(c -> {
-                c.getSource().sendFeedback(() -> dev.chaossuper.time.TimeTravel.status(c.getSource().getPlayerOrThrow()), false);
+                Text status = dev.chaossuper.time.TimeTravel.status(c.getSource().getPlayerOrThrow());
+                c.getSource().sendFeedback(() -> status, false);
                 return 1;
             }))
             .then(CommandManager.literal("timeline")
