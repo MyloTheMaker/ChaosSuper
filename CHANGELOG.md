@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.40]
+
+- **Body switching:** jumping into a body from the Machine menu now plays a switch camera. The view climbs out of your body into the sky in three quick zooms, hangs high above looking down, then swoops down into the new body. The HUD hides while it plays.
+- **Holomap Table** (new block, 2 per craft): a hologram above the table of every chunk anyone has discovered, one chunk per pixel. Each chunk is a little glowing column, as tall as its land and in its colours, with a blinking marker where you are.
+  - One table covers 16x16 chunks (256x256 blocks) centred on itself.
+  - Tables placed side by side in a rectangle (up to 8x8) join into one bigger map automatically.
+  - It updates live and works in every dimension and time.
+- **Time travel quality of life:**
+  - A title card when you arrive in a time, in its colour, with how long you can stay.
+  - Warnings with a bell at 60, 30 and 10 seconds before you're pulled back.
+  - You never land in lava or fire: a time jump looks for safe ground nearby.
+  - New Timeline key (Y) opens the time-jump page from anywhere.
+  - /chaossuper era shows where (when) you are, your time left and your Time Stones.
+
 ## [1.9.39]
 
 Four more times, eleven in all.

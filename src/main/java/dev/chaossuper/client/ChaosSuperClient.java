@@ -22,7 +22,7 @@ public class ChaosSuperClient implements ClientModInitializer {
     private static KeyBinding superKey, chaosKey, homingKey, menuKey;
 
     public static List<KeyBinding> keys() {
-        return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key, MachineClient.menuKey, MachineClient.boostKey);
+        return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key, MachineClient.menuKey, MachineClient.boostKey, MachineClient.timelineKey);
     }
 
     private static KeyBinding key(String name, int code) {
@@ -39,6 +39,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         MachineClient.menuKey = key("machine_menu", GLFW.GLFW_KEY_K);
         MachineClient.boostKey = key("machine_boost", GLFW.GLFW_KEY_R);
+        MachineClient.timelineKey = key("timeline", GLFW.GLFW_KEY_Y);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.Bodies.BodyListPayload.ID, (p, ctx) -> ctx.client().setScreen(new BodiesScreen(p)));
         // robot bodies and remote piloting
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));
@@ -64,6 +65,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(HackClient::tick);
         HudRenderCallback.EVENT.register(HackClient::hud);
         HudRenderCallback.EVENT.register(TimeWarpClient::hud);
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.Bodies.SwitchPayload.ID, (p, ctx) -> SwitchCam.start(p.ticks()));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.time.Timeline.StatePayload.ID, (p, ctx) -> TimelineScreen.receive(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.time.TimeTravel.TimeWarpPayload.ID, (p, ctx) -> TimeWarpClient.onStart(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.SignalPayload.ID, (p, ctx) -> MachineClient.onSignal(p));
@@ -108,6 +110,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Net.CooldownPayload.ID, (p, ctx) -> ClientState.onCooldown(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.ConfigDataPayload.ID, (p, ctx) -> ServerConfigScreen.receive(p.keys(), p.values()));
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
+            HoloMapRenderer.clear();
             ClientState.clear();
             WarpViewClient.clear();
             FormSkinsClient.clear();
@@ -176,6 +179,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.PEDESTAL_ENTITY, PedestalRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.WARP_RING_ENTITY, WarpRingRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.HOLOMAP_ENTITY, HoloMapRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.holo.HoloMap.DataPayload.ID, (p, ctx) -> HoloMapRenderer.receive(p));
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.SNOWBOARD, SnowboardRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(MotobugModel.LAYER, MotobugModel::getTexturedModelData);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.sonic.Sonic.MOTOBUG, MotobugRenderer::new);

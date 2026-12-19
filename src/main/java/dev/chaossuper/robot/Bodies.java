@@ -232,10 +232,38 @@ public final class Bodies {
             p.sendMessage(Text.translatable("message.chaossuper.bodies.lost").formatted(Formatting.RED), true);
             return;
         }
-        MachineForm.hop(p, bot);
+        if (!ServerPlayNetworking.canSend(p, SwitchPayload.ID)) {
+            MachineForm.hop(p, bot);
+            return;
+        }
+        // the switch: the view pulls up into the sky, then swoops down into the new body
+        ServerPlayNetworking.send(p, new SwitchPayload(SWITCH_TICKS));
+        SWITCHING.add(new Switch(p.getUuid(), bot, p.getServer().getTicks() + SWITCH_TICKS));
     }
 
+    /** How long the climb into the sky takes before the hop (the swoop down takes as long again, client-side). */
+    public static final int SWITCH_TICKS = 24;
+
+    /** S2C: play the switch camera (climb for this many ticks, then come down). */
+    public record SwitchPayload(int ticks) implements CustomPayload {
+        public static final Id<SwitchPayload> ID = new Id<>(ChaosSuper.id("body_switch"));
+        public static final PacketCodec<RegistryByteBuf, SwitchPayload> CODEC = PacketCodec.of((p, b) -> b.writeVarInt(p.ticks()),
+            b -> new SwitchPayload(b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    private record Switch(UUID player, CometBotEntity bot, int at) {}
+
+    private static final List<Switch> SWITCHING = new ArrayList<>();
+
     private static void tick(MinecraftServer s) {
+        for (Iterator<Switch> it = SWITCHING.iterator(); it.hasNext(); ) {
+            Switch sw = it.next();
+            if (s.getTicks() < sw.at()) continue;
+            it.remove();
+            ServerPlayerEntity p = s.getPlayerManager().getPlayer(sw.player());
+            if (p != null && sw.bot().isAlive() && sw.bot().isOwner(p) && MachineForm.isMind(p)) MachineForm.hop(p, sw.bot());
+        }
         if (WAITING.isEmpty()) return;
         for (Iterator<Waiting> it = WAITING.iterator(); it.hasNext(); ) {
             Waiting wt = it.next();
@@ -259,6 +287,7 @@ public final class Bodies {
     public static void init() {
         PayloadTypeRegistry.playC2S().register(BodyRequestPayload.ID, BodyRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BodyListPayload.ID, BodyListPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SwitchPayload.ID, SwitchPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(BodyRequestPayload.ID, (msg, ctx) -> handle(ctx.player(), msg.target()));
         ServerTickEvents.END_SERVER_TICK.register(Bodies::tick);
     }

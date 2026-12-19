@@ -146,6 +146,10 @@ public final class SuperCommands {
                     c.getSource().sendFeedback(() -> Text.literal(ids.isEmpty() ? "Nobody can steal stones." : "Can steal stones: " + b), false);
                     return ids.size();
                 })))
+            .then(CommandManager.literal("era").executes(c -> {
+                c.getSource().sendFeedback(() -> dev.chaossuper.time.TimeTravel.status(c.getSource().getPlayerOrThrow()), false);
+                return 1;
+            }))
             .then(CommandManager.literal("timeline")
                 .executes(c -> {
                     var s = c.getSource().getServer();

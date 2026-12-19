@@ -251,6 +251,20 @@ public final class TimeTravel {
         // age the landing spot now (it's fully loaded at this point), so you don't land in a tree that's about to go
         if (isFuture(to) || to == VOLCANIC) FutureWorld.process(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
+        // never land in lava or fire: look a little way around for safe ground
+        if (!safe(dest, x, y, z)) {
+            search:
+            for (int r = 1; r <= 12; r++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
+                int yy = dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz);
+                if (safe(dest, x + dx, yy, z + dz)) {
+                    x += dx;
+                    z += dz;
+                    y = yy;
+                    break search;
+                }
+            }
+        }
         Vec3d land = new Vec3d(x + 0.5, y, z + 0.5);
         var friends = TimeRipples.companions(p);
         p.teleportTo(new TeleportTarget(dest, land, Vec3d.ZERO, p.getYaw(), p.getPitch(), TeleportTarget.NO_OP));
@@ -263,6 +277,40 @@ public final class TimeTravel {
             .formatted(Formatting.AQUA), true);
         if (isFuture(to)) FutureWorld.onEnter(dest, p);
         Timeline.arrived(p.getServer(), era);
+        // a title card for the new time, with how long you can stay
+        int limit = limitTicks(p);
+        Text sub = era == PRESENT_ERA ? Text.translatable("title.chaossuper.era.home")
+            : limit < 0 ? Text.translatable("title.chaossuper.era.unlimited")
+            : Text.translatable("title.chaossuper.era.stay", String.format("%d:%02d", limit / 1200, limit / 20 % 60));
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(8, 50, 20));
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(sub.copy().formatted(Formatting.GRAY)));
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.translatable("title.chaossuper.era." + eraName(era))
+            .styled(st -> st.withColor(eraColorRgb(era)))));
+    }
+
+    private static boolean safe(ServerWorld w, int x, int y, int z) {
+        net.minecraft.util.math.BlockPos below = new net.minecraft.util.math.BlockPos(x, y - 1, z);
+        var s = w.getBlockState(below);
+        return !s.isOf(net.minecraft.block.Blocks.LAVA) && !s.isOf(net.minecraft.block.Blocks.MAGMA_BLOCK) && !s.isIn(net.minecraft.registry.tag.BlockTags.FIRE)
+            && w.getBlockState(below.up()).getFluidState().isEmpty() || s.isOf(net.minecraft.block.Blocks.WATER) && w.getFluidState(below.up()).isEmpty();
+    }
+
+    static int eraColorRgb(int era) {
+        var v = eraColor(era);
+        return (int) (v.x() * 255) << 16 | (int) (v.y() * 255) << 8 | (int) (v.z() * 255);
+    }
+
+    /** For /chaossuper era: where (when) you are and how long you can stay. */
+    public static Text status(ServerPlayerEntity p) {
+        int era = eraOf(p.getServerWorld().getRegistryKey());
+        int stones = GemInventory.of(p).time.size();
+        Text where = Text.translatable("title.chaossuper.era." + eraName(era));
+        if (era == PRESENT_ERA) return Text.translatable("message.chaossuper.era.status.home", where, stones);
+        if (p.hasAttached(TimeRipples.STRANDED)) return Text.translatable("message.chaossuper.era.status.stranded", where);
+        int limit = limitTicks(p);
+        if (limit < 0) return Text.translatable("message.chaossuper.era.status.unlimited", where, stones);
+        int left = Math.max(0, (limit - p.getAttachedOrElse(SPENT, 0)) / 20);
+        return Text.translatable("message.chaossuper.era.status.timed", where, String.format("%d:%02d", left / 60, left % 60), stones);
     }
 
     /** Ticks spent in the Past or Future this trip. */
@@ -298,6 +346,11 @@ public final class TimeTravel {
             int left = Math.max(0, (limit - spent) / 20);
             p.sendMessage(Text.translatable("message.chaossuper.time.left", String.format("%d:%02d", left / 60, left % 60))
                 .formatted(left <= 30 ? Formatting.RED : Formatting.GOLD), true);
+            // warnings before you're pulled home
+            if (left == 60 || left == 30 || left == 10) {
+                p.sendMessage(Text.translatable("message.chaossuper.time.warning", left).formatted(Formatting.RED), false);
+                p.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.PLAYERS, 1f, left == 10 ? 0.6f : 1f);
+            }
             if (spent >= limit) {
                 COOLDOWN.remove(p.getUuid());
                 p.sendMessage(Text.translatable("message.chaossuper.time.pulled_back").formatted(Formatting.RED), false);

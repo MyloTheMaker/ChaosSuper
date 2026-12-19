@@ -682,6 +682,14 @@ loot_self("satellite_uplink")
 shaped("satellite_uplink", ["IEI", "IRI", "PPP"], {"I": "minecraft:iron_ingot", "E": "minecraft:ender_eye", "R": "minecraft:redstone_block",
     "P": f"{NS}:chaos_plating"}, f"{NS}:satellite_uplink")
 PICK += ["satellite_uplink"]
+model("holomap", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "top": f"{NS}:block/holomap_top", "side": f"{NS}:block/holomap_side", "bottom": f"{NS}:block/chaos_plating"}})
+bs("holomap", {"": {"model": f"{NS}:block/holomap"}})
+item_block("holomap")
+loot_self("holomap")
+shaped("holomap", ["GGG", "PMP", "PRP"], {"G": "minecraft:glass_pane", "P": f"{NS}:chaos_plating", "M": "minecraft:map",
+    "R": "minecraft:redstone_block"}, f"{NS}:holomap", 2)
+PICK += ["holomap"]
 item_flat("booster_mod")
 shaped("booster_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:fire_charge"}, f"{NS}:booster_mod")
 item_flat("overdrive_mod")
@@ -821,6 +829,27 @@ L.update({
     "message.chaossuper.era.locked.machine": "The Machine Future isn't certain yet: build more robot bodies (%s/%s)",
     "message.chaossuper.era.locked.frozen": "The Frozen Future isn't coming yet: seal ice and snow into Time Capsules in the Present (%s/%s)",
     "message.chaossuper.era.opened": "A new time can now be reached: %s!",
+    "title.chaossuper.era.present": "The Present",
+    "title.chaossuper.era.past": "The Past",
+    "title.chaossuper.era.future": "The Ruined Future",
+    "title.chaossuper.era.jungle": "The Overgrown Future",
+    "title.chaossuper.era.primordial": "The Primordial Era",
+    "title.chaossuper.era.machine": "The Machine Future",
+    "title.chaossuper.era.frozen": "The Frozen Future",
+    "title.chaossuper.era.flooded": "The Flooded Future",
+    "title.chaossuper.era.crystal": "The Crystal Future",
+    "title.chaossuper.era.volcanic": "The Volcanic Past",
+    "title.chaossuper.era.kingdom": "The Golden Age Past",
+    "title.chaossuper.era.home": "Home again",
+    "title.chaossuper.era.unlimited": "Seven Time Stones: stay as long as you like",
+    "title.chaossuper.era.stay": "You can stay %s",
+    "message.chaossuper.time.warning": "%s seconds until you're pulled back to the Present!",
+    "message.chaossuper.era.status.home": "You're in %s, with %s Time Stone(s).",
+    "message.chaossuper.era.status.stranded": "You're stranded in %s! Find a Time Stone or a time machine.",
+    "message.chaossuper.era.status.unlimited": "You're in %s with %s Time Stone(s): no time limit.",
+    "message.chaossuper.era.status.timed": "You're in %s: %s left before you're pulled back (%s Time Stone(s)).",
+    "key.chaossuper.timeline": "Timeline (time jump page)",
+    "block.chaossuper.holomap": "Holomap Table",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",
     "message.chaossuper.time.arrived.volcanic": "The Volcanic Past: a world on fire",

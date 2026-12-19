@@ -147,9 +147,10 @@ public final class MachineClient {
 
     // ------------------------------------------------------------------ the Machine key
 
-    public static KeyBinding menuKey, boostKey;
+    public static KeyBinding menuKey, boostKey, timelineKey;
 
     public static void tick(MinecraftClient mc) {
+        if (timelineKey != null) while (timelineKey.wasPressed()) if (mc.player != null && mc.currentScreen == null) mc.setScreen(new TimelineScreen(null));
         if (boostKey != null) while (boostKey.wasPressed()) {
             if (mc.player != null && mc.currentScreen == null && ClientPlayNetworking.canSend(dev.chaossuper.robot.Mods.BoostPayload.ID)) {
                 ClientPlayNetworking.send(new dev.chaossuper.robot.Mods.BoostPayload(mc.player.isSneaking()));

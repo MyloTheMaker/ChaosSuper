@@ -113,6 +113,11 @@ public final class ModBlocks {
 
     public static final Block SATELLITE_UPLINK = add("satellite_uplink", new dev.chaossuper.robot.Satellites.UplinkBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).mapColor(MapColor.LIGHT_GRAY).strength(4f, 600f).requiresTool().luminance(s -> 6)), false);
+    public static final Block HOLOMAP = add("holomap", new dev.chaossuper.holo.HoloMapBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+        .mapColor(MapColor.CYAN).strength(4f, 600f).requiresTool().luminance(s -> 10)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.holo.HoloMapBlockEntity> HOLOMAP_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("holomap"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.holo.HoloMapBlockEntity::new, HOLOMAP).build(null));
     public static final Block TIME_CAPSULE = add("time_capsule", new TimeCapsuleBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f, 600f).requiresTool()), false);
     public static final net.minecraft.block.entity.BlockEntityType<TimeCapsuleBlockEntity> TIME_CAPSULE_ENTITY = Registry.register(
