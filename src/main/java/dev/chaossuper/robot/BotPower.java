@@ -95,7 +95,13 @@ public final class BotPower {
         if (bot.age % 20 == 0) apply(bot, burning ? e.speed() : 0);
     }
 
-    /** Fuel from what the bot is carrying first, then from its owner (within 32 blocks). */
+    /** Whether a bot's engine is running right now (an engine lets it fly). */
+    static boolean burning(CometBotEntity bot) {
+        int[] f = BOT_FUEL.get(bot);
+        return f != null && f[0] > 0 && engine(bot.robotDesign().engine) != null;
+    }
+
+    /** Fuel from what the bot has dug up first, then from its own inventory (never yours). */
     private static int refuelBot(CometBotEntity bot, Engine e) {
         if (bot.age % 40 != 0) return 0;
         BotMining.Job j = BotMining.JOBS_VIEW(bot);
@@ -109,8 +115,15 @@ public final class BotPower {
                 }
             }
         }
-        PlayerEntity owner = bot.ownerPlayer();
-        if (owner != null && owner.squaredDistanceTo(bot) < 32 * 32) return burnFrom(owner, e);
+        for (int i = 0; i < bot.supplies.size(); i++) {
+            ItemStack s = bot.supplies.getStack(i);
+            int b = burnOf(e, s.getItem());
+            if (b > 0) {
+                s.decrement(1);
+                bot.supplies.markDirty();
+                return b;
+            }
+        }
         return 0;
     }
 

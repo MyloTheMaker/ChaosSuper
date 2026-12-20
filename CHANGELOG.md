@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.50]
+
+- **Engines let bots fly:** while its engine is burning fuel, a bot can fly like one with a jetpack (following you up, crossing gaps, flying to work spots).
+- **Bot inventories:** every bot has its own 27-slot inventory. Right-click one of your bots with an empty hand to open it (its status still shows too).
+  - Bots now use their own supplies instead of yours: engine fuel, bridge blocks and torches all come from the bot's inventory. Fuel they dig up while mining is burned first.
+  - Packing a bot back into its core hands you its inventory; a destroyed bot drops it.
+
 ## [1.9.49]
 
 - **Power sources for machines:** every bot and robot player runs on a battery (normal speed) unless you fit an engine. An engine burns fuel for extra speed (walking and flying):

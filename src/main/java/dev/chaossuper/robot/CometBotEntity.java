@@ -481,8 +481,11 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     }
 
     public boolean canFly() {
-        return robotDesign().has(RobotDesign.BACK, "jetpack") && !robotDesign().broken(RobotDesign.BACK);
+        return robotDesign().has(RobotDesign.BACK, "jetpack") && !robotDesign().broken(RobotDesign.BACK) || BotPower.burning(this);
     }
+
+    /** The bot's own inventory (27 slots): its fuel, bridge blocks, torches and so on. Open it with an empty hand. */
+    public final net.minecraft.inventory.SimpleInventory supplies = new net.minecraft.inventory.SimpleInventory(27);
 
     private boolean hologram;
 
@@ -782,6 +785,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
                 BotCoreItem.storeHealth(core, getHealth() / getMaxHealth());
                 if (hasCustomName()) core.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, getCustomName());
                 if (!player.giveItemStack(core)) dropStack(core);
+                for (ItemStack s : supplies.clearToList()) if (!player.giveItemStack(s)) dropStack(s);
                 getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.NEUTRAL, 1f, 1.5f);
                 discard();
             }
@@ -791,6 +795,9 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
             if (!getWorld().isClient) {
                 player.sendMessage(Text.translatable("message.chaossuper.bot.status", getDisplayName(), Math.round(getHealth()), Math.round(getMaxHealth()),
                     Text.translatable("order.chaossuper." + ORDERS[order()]), squad()).formatted(Formatting.AQUA), true);
+                // and its inventory opens: fuel, building blocks, torches...
+                player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, inv, pl) ->
+                    net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x3(id, inv, supplies), getDisplayName()));
             }
             return ActionResult.success(getWorld().isClient);
         }
@@ -808,6 +815,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
             BotCoreItem.storeHealth(core, 0.25f);
             if (hasCustomName()) core.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, getCustomName());
             dropStack(core);
+            for (ItemStack s : supplies.clearToList()) dropStack(s);
             PlayerEntity o = ownerPlayer();
             if (o instanceof ServerPlayerEntity sp) sp.sendMessage(Text.translatable("message.chaossuper.bot.destroyed", getDisplayName()).formatted(Formatting.RED), false);
         }
@@ -837,6 +845,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         nbt.putInt("Order", order() == ATTACK ? previousOrder : order());
         BotMining.save(this, nbt);
         BotPower.saveBot(this, nbt);
+        nbt.put("Supplies", supplies.toNbtList(getRegistryManager()));
         owner().ifPresent(u -> nbt.putUuid("Owner", u));
         if (post != null) nbt.put("Post", NbtHelper.fromBlockPos(post));
         nbt.putInt("Squad", squad());
@@ -851,6 +860,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         dataTracker.set(ORDER, MathHelper.clamp(nbt.getInt("Order"), 0, 2));
         BotMining.load(this, nbt);
         BotPower.loadBot(this, nbt);
+        supplies.readNbtList(nbt.getList("Supplies", net.minecraft.nbt.NbtElement.COMPOUND_TYPE), getRegistryManager());
         previousOrder = order();
         if (nbt.containsUuid("Owner")) setOwner(nbt.getUuid("Owner"));
         post = NbtHelper.toBlockPos(nbt, "Post").orElse(null);

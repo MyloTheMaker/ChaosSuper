@@ -314,7 +314,7 @@ public final class BotMining {
         switch (work.type) {
             case BRIDGE -> {
                 if (w.getBlockState(j.target).isReplaceable()) {
-                    BlockState place = takeBlock(owner);
+                    BlockState place = takeBlock(bot);
                     if (place == null) {
                         if (owner != null) owner.sendMessage(Text.translatable("message.chaossuper.bots.no_blocks").formatted(Formatting.RED), true);
                         synchronized (work) { work.spots.clear(); }
@@ -327,11 +327,11 @@ public final class BotMining {
             }
             case TUNNEL, CLEAR -> breakInto(bot, w, j.target, j, true);
             case LIGHT -> {
-                if (w.getBlockState(j.target).isAir() && w.getLightLevel(LightType.BLOCK, j.target) < 8 && takeItem(owner, Items.TORCH)) {
+                if (w.getBlockState(j.target).isAir() && w.getLightLevel(LightType.BLOCK, j.target) < 8 && takeItem(bot, Items.TORCH)) {
                     w.setBlockState(j.target, Blocks.TORCH.getDefaultState());
                     w.playSound(null, j.target, SoundEvents.BLOCK_WOOD_PLACE, SoundCategory.BLOCKS, 1f, 1.2f);
                     bot.swingHand(net.minecraft.util.Hand.MAIN_HAND);
-                } else if (owner != null && !has(owner, Items.TORCH)) {
+                } else if (owner != null && !has(bot, Items.TORCH)) {
                     owner.sendMessage(Text.translatable("message.chaossuper.bots.no_torches").formatted(Formatting.RED), true);
                     synchronized (work) { work.spots.clear(); }
                 }
@@ -378,32 +378,30 @@ public final class BotMining {
         return best;
     }
 
-    /** A plain building block from the owner's inventory (taken), for bridges. */
-    private static BlockState takeBlock(PlayerEntity owner) {
-        if (owner == null) return null;
-        var inv = owner.getInventory();
+    /** A plain building block from the bot's own inventory (taken), for bridges. */
+    private static BlockState takeBlock(CometBotEntity bot) {
+        var inv = bot.supplies;
         for (int i = 0; i < inv.size(); i++) {
             ItemStack s = inv.getStack(i);
             if (!(s.getItem() instanceof BlockItem bi)) continue;
             BlockState st = bi.getBlock().getDefaultState();
-            if (st.hasBlockEntity() || !st.isFullCube(owner.getWorld(), BlockPos.ORIGIN)
-                || bi.getBlock() instanceof net.minecraft.block.FallingBlock) continue;
-            if (!owner.isCreative()) s.decrement(1);
+            if (st.hasBlockEntity() || !st.isFullCube(bot.getWorld(), BlockPos.ORIGIN) || bi.getBlock() instanceof net.minecraft.block.FallingBlock) continue;
+            s.decrement(1);
+            inv.markDirty();
             return st;
         }
         return null;
     }
 
-    private static boolean has(PlayerEntity owner, Item item) {
-        return owner != null && (owner.isCreative() || owner.getInventory().count(item) > 0);
+    private static boolean has(CometBotEntity bot, Item item) {
+        return bot.supplies.count(item) > 0;
     }
 
-    private static boolean takeItem(PlayerEntity owner, Item item) {
-        if (owner == null) return false;
-        if (owner.isCreative()) return true;
-        var inv = owner.getInventory();
+    private static boolean takeItem(CometBotEntity bot, Item item) {
+        var inv = bot.supplies;
         for (int i = 0; i < inv.size(); i++) if (inv.getStack(i).isOf(item)) {
             inv.getStack(i).decrement(1);
+            inv.markDirty();
             return true;
         }
         return false;
