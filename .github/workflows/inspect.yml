@@ -1,0 +1,11 @@
+name: inspect turnbattle
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          URL=$(curl -s "https://api.modrinth.com/v2/project/soulbound-turnbattle/version" | python3 -c "import json,sys; v=[x for x in json.load(sys.stdin) if x['version_number'].startswith('2.1.13')] ; print(v[0]['files'][0]['url'])")
+          curl -sL "$URL" -o tb.jar
+          mkdir x && cd x && unzip -q ../tb.jar
+          for c in $(find . -path '*pixelcite/turnbattle*' -name '*.class' | grep -iE 'Battle(Manager|Data|State|Session)|Combat|Damage|Actor|Fighter' | grep -v '\$' | head -20); do echo "== $c"; javap -p "$c" | grep -iE 'hp|damage|hurt|down|defeat|ko|faint|lose|apply|deal|turn' | head -40; done
