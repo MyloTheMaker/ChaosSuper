@@ -32,6 +32,14 @@ public final class RobotHud {
         scanAt = System.currentTimeMillis();
     }
 
+    private static dev.chaossuper.robot.BotPower.GaugePayload gauge;
+    private static long gaugeAt;
+
+    public static void gauge(dev.chaossuper.robot.BotPower.GaugePayload p) {
+        gauge = p;
+        gaugeAt = System.currentTimeMillis();
+    }
+
     public static void hud(DrawContext ctx, RenderTickCounter counter) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.options.hudHidden || mc.player == null) return;
@@ -61,6 +69,19 @@ public final class RobotHud {
                     ctx.fill(px, py, px + 2, py + 2, k > 4 ? 0xFFFFFFFF : 0xFF5FE0FF);
                 }
             }
+        }
+        // the engine gauge, bottom left above the hotbar
+        if (gauge != null && now - gaugeAt < 1500 && !"battery".equals(gauge.engine())) {
+            int x = 6, y = ctx.getScaledWindowHeight() - 44;
+            ctx.fill(x - 3, y - 3, x + 112, y + 24, 0x90000814);
+            String title = net.minecraft.text.Text.translatable("engine.chaossuper." + gauge.engine()).getString();
+            ctx.drawText(tr, title, x, y, 0xFFFFC060, false);
+            int secs = gauge.fuel() / 20;
+            float frac = Math.min(1f, gauge.fuel() / 1600f);
+            ctx.fill(x, y + 11, x + 106, y + 15, 0xFF333333);
+            ctx.fill(x, y + 11, x + (int) (106 * frac), y + 15, gauge.fuel() > 0 ? 0xFFFF9030 : 0xFF552222);
+            ctx.drawText(tr, gauge.fuel() > 0 ? secs + "s burning, " + gauge.spare() + " spare" : "Out of fuel (" + gauge.spare() + " spare)", x, y + 16,
+                gauge.fuel() > 0 ? 0xFFDDDDDD : 0xFFFF6060, false);
         }
         if (scan != null && now - scanAt < 600) {
             int n = scan.items().size();

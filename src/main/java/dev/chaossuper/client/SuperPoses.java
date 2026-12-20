@@ -33,6 +33,11 @@ public final class SuperPoses {
         return new Vec3d(e.getX() - e.prevX, e.getY() - e.prevY, e.getZ() - e.prevZ);
     }
 
+    /** A machine flying on its engine: posed like Super flight. */
+    static boolean engineFlying(LivingEntity e) {
+        return e instanceof PlayerEntity p && MachineClient.engined(p.getUuid()) && flying(e) && (p != MinecraftClient.getInstance().player || p.getAbilities().flying);
+    }
+
     public static boolean flying(LivingEntity e) {
         if (e instanceof PlayerEntity p && p == MinecraftClient.getInstance().player) return p.getAbilities().flying;
         return !e.isOnGround() && !e.isTouchingWater() && !e.hasVehicle() && !PoseTracker.onWater(e);
@@ -79,7 +84,7 @@ public final class SuperPoses {
             skydive(m, e, age);
         } else if (ClientState.skidding(e) && e.isOnGround() && !e.hasVehicle()) {
             skid(m, age);
-        } else if (f != null && f.active()) {
+        } else if (f != null && f.active() || engineFlying(e)) {
             movement(m, e, limbAngle, limbDistance, age);
         } else if (e.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity board) {
             snowboard(m, board, age);
@@ -594,18 +599,19 @@ public final class SuperPoses {
             matrices.translate(0, -height, 0);
             return;
         }
-        if (f == null || !f.transforming() && !f.active()) {
+        boolean engine = engineFlying(e);
+        if ((f == null || !f.transforming() && !f.active()) && !engine) {
             speedyBody(e, matrices, tickDelta);
             return;
         }
-        if (f.transforming()) {
+        if (f != null && f.transforming()) {
             float t = f.progress(tickDelta);
             // spin up while charging, settle after the burst
             float spin = t < 0.75f ? t * t * 900f : 0f;
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spin));
             return;
         }
-        if (!f.active() || !ClientConfig.v.flightLean) return;
+        if ((f == null || !f.active()) && !engine || !ClientConfig.v.flightLean) return;
         Vec3d v = motion(e);
         double horiz = Math.sqrt(v.x * v.x + v.z * v.z);
         if (flying(e)) {

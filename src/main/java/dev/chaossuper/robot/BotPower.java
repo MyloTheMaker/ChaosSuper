@@ -87,7 +87,7 @@ public final class BotPower {
         if (e != null && !bot.robotDesign().broken(RobotDesign.CORE)) {
             if (fuel[0] <= 0) fuel[0] = refuelBot(bot, e);
             if (fuel[0] > 0) {
-                fuel[0]--;
+                if (bot.getVelocity().horizontalLengthSquared() > 1e-4 || !bot.isOnGround() || bot.order() == CometBotEntity.MINE) fuel[0]--; // idles standing still
                 burning = true;
                 if (bot.age % 6 == 0 && bot.getVelocity().horizontalLengthSquared() > 1e-3) exhaust(w, bot, e);
             }
@@ -150,7 +150,9 @@ public final class BotPower {
                 }
             }
             if (fuel > 0) {
-                fuel--;
+                // an engine idles when you stand still: fuel only burns while you move or fly
+                boolean moving = p.getVelocity().horizontalLengthSquared() > 1e-4 || p.getAbilities().flying || Math.abs(p.getVelocity().y) > 0.1;
+                if (moving) fuel--;
                 burning = true;
                 if (p.age % 6 == 0 && p.getVelocity().horizontalLengthSquared() > 1e-3) exhaust(p.getServerWorld(), p, e);
                 if (e.id().equals("blaze") && p.age % 100 == 0) p.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 140, 0, true, false, false));
@@ -159,6 +161,67 @@ public final class BotPower {
         if (fuel > 0) p.setAttached(PLAYER_FUEL, fuel);
         else if (p.hasAttached(PLAYER_FUEL)) p.removeAttached(PLAYER_FUEL);
         if (p.age % 20 == 0) apply(p, burning ? e.speed() : 0);
+        engineFlight(p, burning);
+        // the fuel gauge on screen
+        if (p.age % 10 == 0 && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, GaugePayload.ID)) {
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new GaugePayload(e == null ? "battery" : e.id(), fuel,
+                e == null ? 0 : countFuel(p.getInventory(), e)));
+        }
+    }
+
+    private static final java.util.Set<java.util.UUID> ENGINE_FLIGHT = new java.util.HashSet<>();
+
+    /** A robot player with a burning engine can fly: slowly, but Super-style. Super's own flight takes over while Super. */
+    static void engineFlight(ServerPlayerEntity p, boolean burning) {
+        if (p.isCreative() || p.isSpectator() || dev.chaossuper.power.SuperForms.isActive(p)) {
+            ENGINE_FLIGHT.remove(p.getUuid());
+            return;
+        }
+        var a = p.getAbilities();
+        if (burning) {
+            boolean changed = false;
+            if (!a.allowFlying) {
+                a.allowFlying = true;
+                changed = true;
+            }
+            if (Math.abs(a.getFlySpeed() - 0.03f) > 1e-4) {
+                a.setFlySpeed(0.03f);
+                changed = true;
+            }
+            ENGINE_FLIGHT.add(p.getUuid());
+            if (changed) p.sendAbilitiesUpdate();
+        } else if (ENGINE_FLIGHT.remove(p.getUuid())) {
+            if (MachineForm.isProjection(p)) return; // a projection floats anyway
+            a.allowFlying = false;
+            a.setFlySpeed(0.05f);
+            if (a.flying) {
+                a.flying = false;
+                if (!p.isOnGround()) p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 100, 0, false, false, true));
+            }
+            p.sendAbilitiesUpdate();
+        }
+    }
+
+    private static int countFuel(net.minecraft.inventory.Inventory inv, Engine e) {
+        int n = 0;
+        for (int i = 0; i < inv.size(); i++) if (burnOf(e, inv.getStack(i).getItem()) > 0) n += inv.getStack(i).getCount();
+        return n;
+    }
+
+    /** S2C: a robot player's engine, fuel left in it (ticks) and fuel items in reserve. */
+    public record GaugePayload(String engine, int fuel, int spare) implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<GaugePayload> ID = new Id<>(ChaosSuper.id("engine_gauge"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, GaugePayload> CODEC =
+            net.minecraft.network.codec.PacketCodec.of((g, b) -> {
+                b.writeString(g.engine());
+                b.writeVarInt(g.fuel());
+                b.writeVarInt(g.spare());
+            }, b -> new GaugePayload(b.readString(), b.readVarInt(), b.readVarInt()));
+        @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
+    }
+
+    public static void initNet() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(GaugePayload.ID, GaugePayload.CODEC);
     }
 
     /** Takes one fuel item from an inventory; returns how long it burns. */

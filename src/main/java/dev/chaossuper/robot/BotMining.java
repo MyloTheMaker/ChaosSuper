@@ -557,6 +557,24 @@ public final class BotMining {
                 n++;
             }
             if (n > 0) reply = Text.translatable("message.chaossuper.bots.called_back", n);
+        } else if (any(msg, "store", "stash", "put it in the chest", "put it away", "deposit", "unload")) {
+            // what they've gathered goes into the nearest container within 16 blocks of you
+            net.minecraft.inventory.Inventory chest = nearestContainer(w, p.getBlockPos());
+            int moved = 0;
+            if (chest != null) {
+                for (CometBotEntity b : bots) {
+                    Job j = JOBS.get(b);
+                    if (j == null) continue;
+                    for (ItemStack s : j.carried) {
+                        int before = s.getCount();
+                        insert(chest, s);
+                        moved += before - s.getCount();
+                    }
+                    j.carried.removeIf(ItemStack::isEmpty);
+                }
+                chest.markDirty();
+            }
+            reply = chest == null ? Text.translatable("message.chaossuper.bots.no_chest") : Text.translatable("message.chaossuper.bots.stored", moved);
         } else if (any(msg, "status", "report", "how are you", "check in")) {
             StringBuilder sb = new StringBuilder();
             for (CometBotEntity b : bots) {
@@ -638,6 +656,39 @@ public final class BotMining {
         if (reply == null) return;
         Text out = reply.copy().formatted(Formatting.AQUA);
         p.getServer().execute(() -> p.sendMessage(out, false));
+    }
+
+    private static net.minecraft.inventory.Inventory nearestContainer(ServerWorld w, BlockPos near) {
+        net.minecraft.inventory.Inventory best = null;
+        double bd = Double.MAX_VALUE;
+        for (int cx = (near.getX() - 16) >> 4; cx <= (near.getX() + 16) >> 4; cx++) for (int cz = (near.getZ() - 16) >> 4; cz <= (near.getZ() + 16) >> 4; cz++) {
+            var c = w.getChunkManager().getWorldChunk(cx, cz);
+            if (c == null) continue;
+            for (var be : c.getBlockEntities().values()) {
+                if (!(be instanceof net.minecraft.block.entity.LootableContainerBlockEntity inv)) continue;
+                double d = be.getPos().getSquaredDistance(near);
+                if (d < 16 * 16 && d < bd) {
+                    bd = d;
+                    best = be instanceof net.minecraft.block.entity.ChestBlockEntity && be.getCachedState().getBlock() instanceof net.minecraft.block.ChestBlock cb
+                        ? net.minecraft.block.ChestBlock.getInventory(cb, be.getCachedState(), w, be.getPos(), true) : inv;
+                    if (best == null) best = inv;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static void insert(net.minecraft.inventory.Inventory inv, ItemStack s) {
+        for (int i = 0; i < inv.size() && !s.isEmpty(); i++) {
+            ItemStack in = inv.getStack(i);
+            if (in.isEmpty()) {
+                inv.setStack(i, s.copyAndEmpty());
+            } else if (ItemStack.areItemsAndComponentsEqual(in, s) && in.getCount() < in.getMaxCount()) {
+                int move = Math.min(s.getCount(), in.getMaxCount() - in.getCount());
+                in.increment(move);
+                s.decrement(move);
+            }
+        }
     }
 
     /** What the player is looking at (a living thing within 32 blocks). */

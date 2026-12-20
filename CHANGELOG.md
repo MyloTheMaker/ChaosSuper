@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.51]
+
+- **Engine flight for robot players:** while your engine burns fuel, you can fly (double-tap jump) with Super-style flight: the same smooth steering, Super flight poses and lean, just slower (sprint to speed up). When the fuel runs out you glide down with slow falling. While Super, Super's own flight takes over.
+- **Quality of life:**
+  - **Fuel gauge:** robot players with an engine get a gauge above the hotbar showing the engine, seconds of burn left and spare fuel.
+  - **Engines idle:** standing still burns no fuel, for bots and players alike.
+  - **Self-repair:** bots patch themselves up with iron ingots from their own inventory when under half health.
+  - **Damage alerts:** you're warned (with a sound) when one of your bots drops below 25% health, and told when a bot's engine runs dry.
+  - **New chat command "store it" / "stash" / "deposit":** your bots put everything they've gathered into the nearest chest or container within 16 blocks of you.
+
 ## [1.9.50]
 
 - **Engines let bots fly:** while its engine is burning fuel, a bot can fly like one with a jetpack (following you up, crossing gaps, flying to work spots).

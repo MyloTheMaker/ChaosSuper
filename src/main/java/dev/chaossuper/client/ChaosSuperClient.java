@@ -68,6 +68,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(RobotHud::hud);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.sonic.EmeraldRadar.RadarPayload.ID, (p, ctx) -> RobotHud.radar(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.sonic.GemScan.ScanPayload.ID, (p, ctx) -> RobotHud.scan(p));
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.BotPower.GaugePayload.ID, (p, ctx) -> RobotHud.gauge(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.Bodies.SwitchPayload.ID, (p, ctx) -> SwitchCam.start(p.ticks()));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.time.Timeline.StatePayload.ID, (p, ctx) -> TimelineScreen.receive(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.time.TimeTravel.TimeWarpPayload.ID, (p, ctx) -> TimeWarpClient.onStart(p));

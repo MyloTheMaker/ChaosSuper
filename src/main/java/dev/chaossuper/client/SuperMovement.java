@@ -78,6 +78,21 @@ public final class SuperMovement {
         Input in = p.input;
         boolean jumpPressed = in.jumping && !jumpWasDown;
         jumpWasDown = in.jumping;
+        if ((f == null || !f.active()) && p.getAbilities().flying && MachineClient.engined(p.getUuid()) && ClientConfig.v.dynamicFlight) {
+            // an engine-powered machine: Super-style flight, just slower
+            boosting = mc.options.sprintKey.isPressed() && in.movementForward > 0;
+            double max = boosting ? 0.75 : 0.45;
+            Vec3d look = p.getRotationVec(1f), left = left(p);
+            Vec3d target = look.multiply(in.movementForward * max).add(left.multiply(in.movementSideways * max * 0.7));
+            if (in.jumping) target = target.add(0, max * 0.5, 0);
+            if (in.sneaking) target = target.add(0, -max * 0.5, 0);
+            boolean steering = in.movementForward != 0 || in.movementSideways != 0 || in.jumping || in.sneaking;
+            flyVel = flyVel.add(target.subtract(flyVel).multiply(steering ? 0.09 : 0.06));
+            if (p.horizontalCollision) flyVel = new Vec3d(flyVel.x * 0.4, flyVel.y, flyVel.z * 0.4);
+            if (flyVel.lengthSquared() < 1e-5) flyVel = Vec3d.ZERO;
+            p.setVelocity(flyVel);
+            return;
+        }
         if (f == null || !f.active()) {
             boosting = false;
             personality(mc, p, in, jumpPressed);

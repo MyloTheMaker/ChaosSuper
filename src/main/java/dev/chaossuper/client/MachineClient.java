@@ -58,6 +58,12 @@ public final class MachineClient {
     /** Machines with a Booster Mod: they move (and look) like a Speedy, whatever their personality. */
     private static final java.util.Set<java.util.UUID> BOOSTED = new java.util.HashSet<>();
 
+    /** A machine with an engine fitted (it can fly Super-style while the engine burns). */
+    public static boolean engined(java.util.UUID id) {
+        var d = BODIES.get(id);
+        return d != null && !PROJECTIONS.contains(id) && !"battery".equals(d.engine);
+    }
+
     public static boolean boosted(java.util.UUID id) {
         return BOOSTED.contains(id) && !PROJECTIONS.contains(id);
     }
