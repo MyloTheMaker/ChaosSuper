@@ -31,6 +31,12 @@ public final class TimeCapsules {
         return null;
     }
 
+    /** Where sealing a capsule here sends things (a name), or null if nowhere. */
+    public static net.minecraft.text.Text destination(ServerWorld w) {
+        RegistryKey<World> to = next(w);
+        return to == null ? null : TimeTravel.eraTitle(w.getServer(), TimeTravel.eraOf(to));
+    }
+
     public static void send(ServerWorld w, BlockPos pos, TimeCapsuleBlockEntity src, ServerPlayerEntity p) {
         RegistryKey<World> to = next(w);
         if (to == null || src.isEmpty()) return;

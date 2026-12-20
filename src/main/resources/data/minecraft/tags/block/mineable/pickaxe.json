@@ -34,6 +34,8 @@
     "chaossuper:time_core",
     "chaossuper:satellite_uplink",
     "chaossuper:holomap",
-    "chaossuper:time_branch"
+    "chaossuper:time_branch",
+    "chaossuper:base_alarm",
+    "chaossuper:emerald_vault"
   ]
 }

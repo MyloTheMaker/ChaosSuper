@@ -254,6 +254,11 @@ public final class Mods {
 
     // ------------------------------------------------------------------ trusted hands
 
+    /** Whether a player trusts another (/chaossuper trust add). */
+    public static boolean trusted(ServerPlayerEntity owner, PlayerEntity other) {
+        return trusts(owner, other);
+    }
+
     static boolean trusts(ServerPlayerEntity machine, PlayerEntity other) {
         return machine.getAttachedOrElse(TRUSTED, List.of()).contains(other.getUuidAsString());
     }

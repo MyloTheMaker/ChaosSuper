@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "chaossuper:block/base_alarm"
+    },
+    "powered=true": {
+      "model": "chaossuper:block/base_alarm"
+    }
+  }
+}

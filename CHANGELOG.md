@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.52]
+
+- **For mad-scientist villains:**
+  - **Badnik Kit:** right-click the ground to build a Motobug loyal to you. It attacks other players and monsters near you, never you or your other badniks, and it doesn't despawn.
+  - **Animal Capsule:** right-click an animal to trap it inside, then right-click the ground to let it out (it keeps its name, health and so on).
+  - **Base Alarm** (block): when anyone but you (or players you trust) comes within 16 blocks, you get an intruder alert with a bell, and the alarm puts out a redstone signal for your traps.
+  - **Emerald Vault** (block): a blast-proof strongbox only you and players you trust can open. Anyone else breaks it 20x slower.
+- **Time travel quality of life:**
+  - The name of the time you're in shows at the top of the screen whenever you're away from the Present, branches included.
+  - Opening a Time Capsule tells you where (when) closing it will send the contents.
+  - The Timeline page shows how many Time Stones you carry and what that means (minutes per trip, or no limit).
+
 ## [1.9.51]
 
 - **Engine flight for robot players:** while your engine burns fuel, you can fly (double-tap jump) with Super-style flight: the same smooth steering, Super flight poses and lean, just slower (sprint to speed up). When the fuel runs out you glide down with slow falling. While Super, Super's own flight takes over.

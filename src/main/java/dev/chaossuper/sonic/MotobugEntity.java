@@ -58,8 +58,51 @@ public class MotobugEntity extends HostileEntity {
         goalSelector.add(5, new WanderAroundFarGoal(this, 0.8));
         goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
         goalSelector.add(7, new LookAroundGoal(this));
-        targetSelector.add(1, new RevengeGoal(this));
-        targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        targetSelector.add(1, new RevengeGoal(this) {
+            @Override
+            public boolean canStart() {
+                return super.canStart() && !loyalTo(mob.getAttacker());
+            }
+        });
+        targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, p -> !loyalTo(p)));
+        // a loyal badnik also takes on monsters that come near its master
+        targetSelector.add(3, new ActiveTargetGoal<>(this, net.minecraft.entity.mob.HostileEntity.class, 10, true, false,
+            e -> master != null && !(e instanceof MotobugEntity)));
+    }
+
+    /** Built by a player (a Badnik Kit): loyal to them, and to their other badniks. */
+    private java.util.UUID master;
+
+    public void setMaster(java.util.UUID id) {
+        master = id;
+        setPersistent();
+    }
+
+    public java.util.UUID master() {
+        return master;
+    }
+
+    boolean loyalTo(net.minecraft.entity.Entity e) {
+        if (master == null || e == null) return false;
+        if (e.getUuid().equals(master)) return true;
+        return e instanceof MotobugEntity m && master.equals(m.master);
+    }
+
+    @Override
+    public boolean canTarget(net.minecraft.entity.LivingEntity target) {
+        return !loyalTo(target) && super.canTarget(target);
+    }
+
+    @Override
+    public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        if (master != null) nbt.putUuid("Master", master);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (nbt.containsUuid("Master")) master = nbt.getUuid("Master");
     }
 
     /** Badniks don't mind the sun. */

@@ -38,7 +38,12 @@ public class TimeCapsuleBlock extends BlockWithEntity {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient) return ActionResult.SUCCESS;
-        if (world.getBlockEntity(pos) instanceof TimeCapsuleBlockEntity be) player.openHandledScreen(be);
+        if (world.getBlockEntity(pos) instanceof TimeCapsuleBlockEntity be) {
+            player.openHandledScreen(be);
+            var next = world instanceof net.minecraft.server.world.ServerWorld sw ? dev.chaossuper.time.TimeCapsules.destination(sw) : null;
+            player.sendMessage(next == null ? net.minecraft.text.Text.translatable("message.chaossuper.capsule.nowhere").formatted(net.minecraft.util.Formatting.GRAY)
+                : net.minecraft.text.Text.translatable("message.chaossuper.capsule.sends_to", next).formatted(net.minecraft.util.Formatting.AQUA), true);
+        }
         return ActionResult.CONSUME;
     }
 

@@ -17,16 +17,16 @@ import net.minecraft.util.Formatting;
  */
 public class TimelineScreen extends Screen {
     private static final int W = 80, H = 20;
-    private static Timeline.StatePayload state;
+    static Timeline.StatePayload state;
     private final Screen parent;
     private boolean requested;
     /** Branch buttons: centre x, top y, parent era (for drawing their lines). */
     private final java.util.List<int[]> branchButtons = new java.util.ArrayList<>();
     private final int[] nx = new int[TimeTravel.ERAS], ny = new int[TimeTravel.ERAS];
 
-    private static final String[] NAMES = {"Present", "Past", "Ruined Future", "Overgrown Future", "Primordial Era", "Machine Future", "Frozen Future",
+    static final String[] NAMES = {"Present", "Past", "Ruined Future", "Overgrown Future", "Primordial Era", "Machine Future", "Frozen Future",
         "Flooded Future", "Crystal Future", "Volcanic Past", "Golden Age Past", "Dawn of Time", "Shattered Present", "Nightfall Present"};
-    private static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF, 0x3A78FF, 0xC066FF, 0xFF4020, 0xFFD933, 0x8C26E6, 0xF2F299, 0x404D99};
+    static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF, 0x3A78FF, 0xC066FF, 0xFF4020, 0xFFD933, 0x8C26E6, 0xF2F299, 0x404D99};
     private static final String[] UNLOCK = {"", "", "", "Grow trees from Past saplings and breed animals in the Past",
         "Let creatures fall in the Past (fossils build the record)", "Build robot bodies", "Seal ice and snow into Present Time Capsules",
         "Visit the Frozen Future: then the ice melts", "Transform into Super forms (Chaos energy builds up)",
@@ -238,6 +238,15 @@ public class TimelineScreen extends Screen {
 
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);
         label(ctx, "Jump one step at a time along the lines. Hover a time to see what opens it.", width / 2, 19, 0xAAAAAA);
+        if (client != null && client.player != null) {
+            int stones = 0;
+            for (int i = 0; i < client.player.getInventory().size(); i++) {
+                var st = client.player.getInventory().getStack(i);
+                if (st.getItem() instanceof dev.chaossuper.item.GemItem g && g.kind == dev.chaossuper.item.GemItem.Kind.TIME) stones += st.getCount();
+            }
+            label(ctx, "Time Stones carried: " + stones + (stones >= 7 ? " (no time limit)" : stones == 0 ? " (you can't jump)" : " (" + stones * 3 + " min per trip)"),
+                width / 2, 29, stones == 0 ? 0xFF6666 : 0x88DDFF);
+        }
         label(ctx, "capsules", split, ny[PASTS[0]] - 16, 0xAA8866);
         label(ctx, "Past: trees, crops, ruins,", merge, ny[PASTS[0]] - 40, 0xCC9955);
         label(ctx, "ore, herds, fossils", merge, ny[PASTS[0]] - 30, 0xCC9955);

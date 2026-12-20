@@ -29,7 +29,31 @@ public final class TimeWarpClient {
         return ((int) (MathHelper.clamp(a, 0, 1) * 255) << 24) | rgb;
     }
 
+    /** Away from the Present: the time you're in, small at the top of the screen. */
+    private static void eraLabel(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null || mc.options.hudHidden || mc.currentScreen != null) return;
+        var k = mc.world.getRegistryKey();
+        if (!TimeTravel.isAway(k)) return;
+        int era = TimeTravel.eraOf(k);
+        String name;
+        int color;
+        if (era >= TimeTravel.BRANCH_BASE) {
+            name = "A Branch of Time";
+            var st = TimelineScreen.state;
+            if (st != null) for (int i = 0; i < st.branchIds().length; i++) {
+                if (TimeTravel.BRANCH_BASE + st.branchIds()[i] == era) name = st.branchNames().get(i);
+            }
+            color = 0xFF73D9;
+        } else {
+            name = TimelineScreen.NAMES[era];
+            color = TimelineScreen.COLORS[era];
+        }
+        ctx.drawCenteredTextWithShadow(mc.textRenderer, net.minecraft.text.Text.literal(name), ctx.getScaledWindowWidth() / 2, 3, 0xFF000000 | color);
+    }
+
     public static void hud(DrawContext ctx, RenderTickCounter counter) {
+        eraLabel(ctx);
         if (start < 0) return;
         float t = (System.currentTimeMillis() - start) / 50f; // ticks, smooth through the teleport's world switch
         int total = TimeTravel.WARP_TICKS + OUT;

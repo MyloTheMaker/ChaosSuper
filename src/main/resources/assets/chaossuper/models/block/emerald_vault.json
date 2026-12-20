@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chaossuper:block/emerald_vault_top",
+    "side": "chaossuper:block/emerald_vault_side",
+    "bottom": "chaossuper:block/emerald_vault_top"
+  }
+}

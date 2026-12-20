@@ -698,6 +698,21 @@ loot_self("time_branch")
 shaped("time_branch", ["ECE", "PTP", "PPP"], {"E": "minecraft:ender_eye", "C": "minecraft:clock", "P": f"{NS}:chaos_plating",
     "T": f"{NS}:time_core"}, f"{NS}:time_branch")
 PICK += ["time_branch"]
+for _b in ("base_alarm", "emerald_vault"):
+    model(_b, {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": f"{NS}:block/{_b}_top", "side": f"{NS}:block/{_b}_side",
+        "bottom": f"{NS}:block/{_b}_top"}})
+    bs(_b, {"": {"model": f"{NS}:block/{_b}"}})
+    item_block(_b)
+    loot_self(_b)
+bs("base_alarm", {"powered=false": {"model": f"{NS}:block/base_alarm"}, "powered=true": {"model": f"{NS}:block/base_alarm"}})
+shaped("base_alarm", ["IRI", "RNR", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "N": "minecraft:note_block"}, f"{NS}:base_alarm")
+shaped("emerald_vault", ["OIO", "ICI", "OIO"], {"O": "minecraft:obsidian", "I": "minecraft:iron_block", "C": "minecraft:chest"}, f"{NS}:emerald_vault")
+item_flat("badnik_kit")
+shaped("badnik_kit", ["IRI", "ICI", "IWI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "C": "minecraft:comparator",
+    "W": "minecraft:iron_bars"}, f"{NS}:badnik_kit", 2)
+item_flat("animal_capsule")
+shaped("animal_capsule", [" I ", "GSG", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:glass", "S": "minecraft:slime_ball"}, f"{NS}:animal_capsule", 2)
+PICK += ["base_alarm", "emerald_vault"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -944,6 +959,19 @@ L.update({
     "message.chaossuper.bots.dry": "%s's engine is out of fuel",
     "message.chaossuper.bots.no_chest": "There's no chest or container within 16 blocks of you",
     "message.chaossuper.bots.stored": "Your bots stored %s items in the nearest container",
+    "block.chaossuper.base_alarm": "Base Alarm",
+    "block.chaossuper.emerald_vault": "Emerald Vault",
+    "item.chaossuper.badnik_kit": "Badnik Kit",
+    "item.chaossuper.badnik_kit.desc": "Right-click the ground to build a Motobug loyal to you: it attacks intruders, never you",
+    "item.chaossuper.animal_capsule": "Animal Capsule",
+    "item.chaossuper.animal_capsule.desc": "Right-click an animal to capture it; right-click the ground to let it out",
+    "item.chaossuper.animal_capsule.full": "Animal Capsule (%s)",
+    "item.chaossuper.animal_capsule.holding": "Holding: %s",
+    "entity.chaossuper.loyal_badnik": "%s's Badnik",
+    "message.chaossuper.alarm": "INTRUDER ALERT: %s at your base alarm (%s, %s, %s)",
+    "message.chaossuper.vault.locked": "The vault is locked",
+    "message.chaossuper.capsule.sends_to": "Close the lid to send the contents to %s",
+    "message.chaossuper.capsule.nowhere": "There's no later time to send things to from here",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

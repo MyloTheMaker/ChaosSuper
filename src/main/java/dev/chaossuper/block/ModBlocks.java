@@ -123,6 +123,16 @@ public final class ModBlocks {
     public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.time.BranchBlock.Entity> TIME_BRANCH_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("time_branch"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.time.BranchBlock.Entity::new, TIME_BRANCH).build(null));
+    public static final Block BASE_ALARM = add("base_alarm", new dev.chaossuper.villain.BaseAlarmBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+        .mapColor(MapColor.RED).strength(3f, 600f).requiresTool()), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.villain.BaseAlarmBlock.Entity> BASE_ALARM_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("base_alarm"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.villain.BaseAlarmBlock.Entity::new, BASE_ALARM).build(null));
+    public static final Block EMERALD_VAULT = add("emerald_vault", new dev.chaossuper.villain.VaultBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+        .mapColor(MapColor.GRAY).strength(10f, 3600000f).requiresTool()), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.villain.VaultBlock.Entity> VAULT_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("emerald_vault"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.villain.VaultBlock.Entity::new, EMERALD_VAULT).build(null));
     public static final Block TIME_CAPSULE = add("time_capsule", new TimeCapsuleBlock(
         AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f, 600f).requiresTool()), false);
     public static final net.minecraft.block.entity.BlockEntityType<TimeCapsuleBlockEntity> TIME_CAPSULE_ENTITY = Registry.register(
