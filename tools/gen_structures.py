@@ -513,7 +513,107 @@ def giant_ring():
     t.save("giant_ring")
 
 
+# ------------------------------------------------------------------ Mirror Shrine (13 x 9 x 13): a temple in negative
+def mirror_shrine():
+    t = Template(13, 9, 13)
+    t.fill(0, 1, 0, 12, 8, 12, "air")
+    for x in range(13):
+        for z in range(13):
+            d = math.hypot(x - 6, z - 6)
+            if d <= 6.4:
+                t.set(x, 0, z, "black_concrete" if (x + z) % 2 else "white_concrete")
+            if 5.4 <= d <= 6.4:
+                t.set(x, 0, z, "polished_blackstone")
+    # pillars: white quartz below, black above (and the reverse across the circle)
+    for i in range(8):
+        a = i * math.pi / 4
+        x, z = round(6 + 5 * math.cos(a)), round(6 + 5 * math.sin(a))
+        for y in range(1, 6):
+            top = y >= 3
+            t.set(x, y, z, ("quartz_pillar" if not top else "polished_blackstone") if i % 2 else ("polished_blackstone" if not top else "quartz_pillar"),
+                  {"axis": "y"} if (i % 2 and not top) or (i % 2 == 0 and top) else None)
+        t.set(x, 6, z, "end_rod", {"facing": "up"})
+    # the mirror pool: tinted glass over a light, with the chest on an amethyst dais in the middle
+    for x in range(4, 9):
+        for z in range(4, 9):
+            if math.hypot(x - 6, z - 6) <= 2.3:
+                t.set(x, 0, z, "tinted_glass")
+    t.set(6, 0, 6, "amethyst_block")
+    t.set(5, 0, 6, "sea_lantern")
+    t.set(7, 0, 6, "sea_lantern")
+    place(t, 6, 1, 6, chest("mirror_shrine", "north"))
+    for (x, z) in ((6, 3), (6, 9), (3, 6), (9, 6)):
+        t.set(x, 1, z, "amethyst_cluster", {"facing": "up", "waterlogged": "false"})
+    t.save("mirror_shrine")
+
+
+# ------------------------------------------------------------------ Badnik Scrapyard (15 x 6 x 15): a wrecked robot dump
+def badnik_scrapyard():
+    r = random.Random(21)
+    t = Template(15, 6, 15)
+    t.fill(0, 1, 0, 14, 5, 14, "air")
+    for x in range(15):
+        for z in range(15):
+            t.set(x, 0, z, r.choice(["coarse_dirt", "gravel", "coarse_dirt", "packed_mud"]))
+    # chain-link fence (iron bars) around the yard with a gap for a gate
+    for i in range(15):
+        for (x, z) in ((i, 0), (i, 14), (0, i), (14, i)):
+            if not (z == 14 and 6 <= x <= 8):
+                t.set(x, 1, z, "iron_bars", {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"})
+    # scrap heaps
+    for (cx, cz, h) in ((4, 4, 3), (10, 5, 2), (4, 10, 2), (11, 10, 3)):
+        for y in range(1, h + 1):
+            rad = h - y + 1
+            for x in range(cx - rad, cx + rad + 1):
+                for z in range(cz - rad, cz + rad + 1):
+                    if r.random() < 0.7:
+                        t.set(x, y, z, r.choice(["iron_block", "anvil", "chain", "lightning_rod", "copper_block", "exposed_copper",
+                                                 "weathered_copper", "iron_trapdoor", "cauldron", "hopper"]))
+    t.set(7, 1, 7, "smithing_table")
+    place(t, 8, 1, 7, chest("badnik_scrapyard", "west"))
+    spawner = Compound({"id": String("minecraft:mob_spawner"), "Delay": Int(40),
+                        "SpawnData": Compound({"entity": Compound({"id": String(f"{NS}:motobug")})}),
+                        "SpawnCount": Int(1), "MaxNearbyEntities": Int(3), "RequiredPlayerRange": Int(12),
+                        "MinSpawnDelay": Int(300), "MaxSpawnDelay": Int(800)})
+    t.set(7, 0, 11, "spawner", None, spawner)
+    t.save("badnik_scrapyard")
+
+
+# ------------------------------------------------------------------ Clockwork Ruin (9 x 14 x 9): a broken clock tower
+def clockwork_ruin():
+    r = random.Random(5)
+    t = Template(9, 14, 9)
+    t.fill(0, 1, 0, 8, 13, 8, "air")
+    t.fill(0, 0, 0, 8, 0, 8, "stone_bricks")
+    for y in range(1, 13):
+        for x in range(1, 8):
+            for z in range(1, 8):
+                if not (x in (1, 7) or z in (1, 7)):
+                    continue
+                if y > 8 and r.random() < (y - 8) * 0.22:
+                    continue  # the top has crumbled away
+                if z == 7 and x == 4 and y <= 2:
+                    continue  # doorway
+                t.set(x, y, z, r.choice(["stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks"]))
+    # the clock face on the front, and gears (copper) inside
+    for (x, y) in ((3, 7), (4, 8), (5, 7), (4, 6), (4, 7)):
+        t.set(x, y, 7, "gold_block" if (x, y) == (4, 7) else "copper_grate")
+    for y in range(1, 9, 2):
+        t.set(2, y, 2, "waxed_copper_bulb", {"lit": "true", "powered": "false"})
+    t.set(6, 5, 6, "oxidized_cut_copper")
+    t.set(5, 5, 6, "oxidized_cut_copper")
+    t.fill(2, 4, 2, 6, 4, 6, "spruce_planks")
+    t.set(4, 4, 4, "air")
+    t.set(4, 4, 4, "ladder", {"facing": "north", "waterlogged": "false"})
+    place(t, 4, 1, 3, chest("clockwork_ruin", "south"))
+    place(t, 4, 5, 5, chest("clockwork_ruin", "north"))
+    t.save("clockwork_ruin")
+
+
 if __name__ == "__main__":
+    mirror_shrine()
+    badnik_scrapyard()
+    clockwork_ruin()
     emerald_shrine()
     green_hill_outpost()
     snowy_lodge()

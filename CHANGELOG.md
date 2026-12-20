@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.53]
+
+- **Inverted Emeralds:** a new set of seven, the Chaos Emeralds in negative colours, plus a Fractured Inverted Emerald.
+  - Craft one by surrounding a Chaos Emerald with amethyst shards and popped chorus fruit, or find them in Mirror Shrines.
+  - They count as Chaos Emeralds for regular Super, and there's a new row for them in the Emerald Pouch.
+- **Mirror Super** (all seven Inverted Emeralds): power x3. That's stronger than Dark or Master Super, but far below TRUE.
+  - Projectiles bounce straight back off you, and anyone who hits you takes 40% of the damage back.
+  - It has a cold blue/white aura with a reflected afterimage and a glass-shatter transformation.
+  - It's in the form wheel, the HUD, themes and form skins, plus `/chaossuper form mirror`, a "Through the Looking Glass" advancement, and config options `mirrorEnabled`, `mirrorPower` and `mirrorReflect`.
+- **New structures:**
+  - **Mirror Shrine:** a black-and-white temple in deserts, badlands, snowfields and dark forests. It can hold an Inverted Emerald.
+  - **Badnik Scrapyard:** a fenced robot dump with scrap heaps and a Motobug spawner. Its loot includes Badnik Kits and Animal Capsules.
+  - **Clockwork Ruin:** a crumbling clock tower in forests and plains, with two chests that can hold a Time Stone.
+
 ## [1.9.52]
 
 - **For mad-scientist villains:**

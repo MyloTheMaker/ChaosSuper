@@ -55,7 +55,7 @@ public class PouchScreen extends HandledScreen<PouchScreenHandler> {
     private void checklist(DrawContext ctx, int px, int py) {
         List<ItemStack> in = new ArrayList<>();
         for (int i = 0; i < handler.pouchInv.size(); i++) if (!handler.pouchInv.getStack(i).isEmpty()) in.add(handler.pouchInv.getStack(i));
-        int h = 8 + 6 * 22 + 12;
+        int h = 8 + 7 * 22 + 12;
         ctx.fill(px, py, px + PANEL_W, py + h, 0xE0101018);
         ctx.drawBorder(px, py, PANEL_W, h, 0xFF4A4A60);
         int ty = py + 5;
@@ -63,6 +63,7 @@ public class PouchScreen extends HandledScreen<PouchScreenHandler> {
         ty += 12;
         ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.chaos"), c -> ModItems.SETS.get(GemSet.CHAOS).get(c), GemItem.Kind.CHAOS, GemSet.CHAOS);
         ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.dark"), c -> ModItems.SETS.get(GemSet.DARK).get(c), GemItem.Kind.CHAOS, GemSet.DARK);
+        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.inverted"), c -> ModItems.SETS.get(GemSet.INVERTED).get(c), GemItem.Kind.CHAOS, GemSet.INVERTED);
         ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.sol"), c -> ModItems.SOL.get(c), GemItem.Kind.SOL, null);
         ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.time"), c -> ModItems.TIME_STONES.get(c), GemItem.Kind.TIME, null);
         // the one-offs: Fractured Emeralds, the Master Emerald, the Phantom Ruby

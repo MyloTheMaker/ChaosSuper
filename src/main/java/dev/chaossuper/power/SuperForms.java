@@ -69,8 +69,8 @@ import org.joml.Vector3f;
 public final class SuperForms {
     private SuperForms() {}
 
-    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8;
-    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true"};
+    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8, MIRROR = 9;
+    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true", "mirror"};
 
     /** The forms TRUE Super is made of: it needs all of them available, and has all of their powers. */
     public static final int[] TRUE_PARTS = {SUPER, BURNING, OMEGA, DARK};
@@ -193,6 +193,9 @@ public final class SuperForms {
         if (f.masterEmeraldGrantsSuper && g.master) m.put(MASTER, (float) f.masterPower);
         if (f.darkEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.DARK, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) {
             m.put(DARK, (float) f.darkPower);
+        }
+        if (f.mirrorEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.INVERTED, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) {
+            m.put(MIRROR, (float) f.mirrorPower);
         }
         if (f.burningEnabled && g.sol.size() >= 7) m.put(BURNING, (float) f.burningPower);
         float tb = trueBoost(g);
@@ -403,6 +406,7 @@ public final class SuperForms {
             case OMEGA -> (float) f.omegaPower;
             case DARK -> (float) f.darkPower;
             case NEO -> (float) f.neoPower;
+            case MIRROR -> (float) f.mirrorPower;
             case TRUE_SUPER -> (float) f.truePower;
             default -> 1f;
         };
@@ -456,6 +460,7 @@ public final class SuperForms {
             case OMEGA -> Formatting.DARK_PURPLE;
             case DARK -> Formatting.DARK_PURPLE;
             case NEO -> Formatting.AQUA;
+            case MIRROR -> Formatting.LIGHT_PURPLE;
             case TRUE_SUPER -> Formatting.WHITE;
             default -> Formatting.GOLD;
         };
@@ -481,6 +486,11 @@ public final class SuperForms {
         if (s.has(DARK)) {
             w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.PLAYERS, 0.6f, 1.6f);
             w.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.7, 0.4, 0.2);
+        }
+        if (s.has(MIRROR)) {
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 1.2f, 0.6f);
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.5f, 0.7f);
+            w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 120, 0.4, 0.8, 0.4, 0.3);
         }
         if (s.has(NEO)) w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.2f, 2f);
         if (s.has(TRUE_SUPER)) {
@@ -815,6 +825,8 @@ public final class SuperForms {
             case OMEGA -> (age / 4) % 2 == 0 ? new Vector3f(1f, 1f, 1f) : new Vector3f(0.55f, 0.1f, 0.9f);
             case DARK -> (age / 3) % 3 == 0 ? new Vector3f(0.05f, 0.0f, 0.1f) : new Vector3f(0.42f, 0.1f, 0.7f);
             case NEO -> new Vector3f(0.45f, 1f, 0.92f);
+            // Mirror Super: Super gold turned negative (a cold blue), flickering to its reflection
+            case MIRROR -> (age / 6) % 2 == 0 ? new Vector3f(0.1f, 0.25f, 0.95f) : new Vector3f(0.9f, 0.95f, 1f);
             // TRUE Super cycles through the four forms it's made of
             case TRUE_SUPER -> auraColor(TRUE_PARTS[(age / 5) % TRUE_PARTS.length], age);
             default -> new Vector3f(1f, 0.85f, 0.2f);
@@ -844,6 +856,13 @@ public final class SuperForms {
                 }
                 w.spawnParticles(new DustParticleEffect(new Vector3f(0.6f, 0.2f, 1f), 0.8f), x, y, z, 4, 0.1, 0.1, 0.1, 0);
             }
+        }
+        if (s.has(MIRROR) && p.age % 6 == 0) {
+            // a reflected afterimage: the same dust, mirrored to the other side of you
+            double yaw = Math.toRadians(p.getYaw());
+            double ox = -Math.sin(yaw) * -0.9, oz = Math.cos(yaw) * -0.9;
+            w.spawnParticles(new DustParticleEffect(new Vector3f(0.1f, 0.25f, 0.95f), 1.4f), p.getX() + ox, p.getY() + 1, p.getZ() + oz, 6, 0.2, 0.6, 0.2, 0);
+            w.spawnParticles(ParticleTypes.WAX_OFF, p.getX(), p.getY() + 1, p.getZ(), 2, 0.5, 0.7, 0.5, 0);
         }
         if (s.has(NEO) && p.age % 4 == 0) {
             w.spawnParticles(ParticleTypes.GLOW, p.getX(), p.getY() + 1, p.getZ(), 1, 0.4, 0.6, 0.4, 0);
@@ -934,6 +953,22 @@ public final class SuperForms {
         return Math.max(0.5f, amount - took);
     }
 
+    /** Mirror Super: projectiles bounce off you back the way they came; a hit reflects part of its damage to the attacker. */
+    private static boolean mirror(ServerPlayerEntity p, DamageSource source, float amount) {
+        if (source.getSource() instanceof net.minecraft.entity.projectile.ProjectileEntity proj && !proj.isRemoved()) {
+            proj.setVelocity(proj.getVelocity().multiply(-1.0));
+            proj.setOwner(p);
+            proj.velocityModified = true;
+            p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.PLAYERS, 1.2f, 1.6f);
+            return true;
+        }
+        if (source.getAttacker() instanceof LivingEntity a && a != p && Config.forms().mirrorReflect > 0) {
+            a.damage(p.getDamageSources().thorns(p), amount * (float) Config.forms().mirrorReflect);
+            p.getServerWorld().spawnParticles(ParticleTypes.WAX_OFF, a.getX(), a.getBodyY(0.6), a.getZ(), 10, 0.3, 0.4, 0.3, 0.2);
+        }
+        return false;
+    }
+
     private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
         if (!(entity instanceof ServerPlayerEntity p)) return true;
         if (source.isIn(DamageTypeTags.IS_FIRE) && dev.chaossuper.personality.Personalities.is(p, dev.chaossuper.personality.Personality.FIERY)) return false;
@@ -941,6 +976,7 @@ public final class SuperForms {
         if (s == null || bypasses(source)) return true;
         if (s.transforming) return !Config.forms().invulnerableWhileTransforming;
         if (s.form == NONE) return true;
+        if (s.has(MIRROR) && mirror(p, source, amount)) return false;
         if ((Config.power().fireImmune || s.has(BURNING)) && source.isIn(DamageTypeTags.IS_FIRE)) return false;
         if (source.isIn(DamageTypeTags.IS_FALL)) return false;
         return takenFactor(s.power) > 1e-4;

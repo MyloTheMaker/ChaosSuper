@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "chaossuper:item/inverted_white_chaos_emerald"
+  }
+}

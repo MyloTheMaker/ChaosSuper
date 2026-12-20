@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ACA",
+    "CEC",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "minecraft:popped_chorus_fruit"
+    },
+    "E": {
+      "item": "chaossuper:yellow_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:inverted_yellow_chaos_emerald",
+    "count": 1
+  }
+}

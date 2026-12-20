@@ -68,6 +68,7 @@ public final class SuperCommands {
             .then(formCmd("omega", SuperForms.OMEGA))
             .then(formCmd("dark", SuperForms.DARK))
             .then(formCmd("neo", SuperForms.NEO))
+            .then(formCmd("mirror", SuperForms.MIRROR))
             .then(formCmd("true", SuperForms.TRUE_SUPER))
             .then(formCmd("revert", SuperForms.NONE))
             .then(CommandManager.literal("team").then(CommandManager.literal("join").executes(c -> {

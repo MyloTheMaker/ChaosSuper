@@ -206,6 +206,11 @@ public final class Config {
         /** All seven Dark Chaos Emeralds give Dark Super (its own aura). */
         public boolean darkEnabled = true;
         public double darkPower = 1.3;
+        /** All seven Inverted Emeralds give Mirror Super: stronger than Dark or Master, far below TRUE. Projectiles bounce
+         * off you, and attackers take this fraction of the damage they deal you. */
+        public boolean mirrorEnabled = true;
+        public double mirrorPower = 3.0;
+        public double mirrorReflect = 0.4;
         /** Neo: a Copycat who has biocopied someone in a Super form can go Super with no emeralds at all, burning rings
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;

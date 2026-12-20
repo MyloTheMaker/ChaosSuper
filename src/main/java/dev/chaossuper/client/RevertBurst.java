@@ -52,6 +52,9 @@ public final class RevertBurst {
             case SuperForms.DARK -> {
                 for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.SETS.get(GemSet.DARK).get(c)));
             }
+            case SuperForms.MIRROR -> {
+                for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.SETS.get(GemSet.INVERTED).get(c)));
+            }
             case SuperForms.BURNING -> {
                 for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.SOL.get(c)));
             }

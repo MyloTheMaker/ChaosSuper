@@ -397,6 +397,12 @@ for c in COLORS:
     # Dark Chaos Emerald: a Chaos Emerald sealed in crying obsidian and ink
     shaped(f"dark_{c}_chaos_emerald", ["IOI", "OEO", "IOI"], {"I": "minecraft:ink_sac", "O": "minecraft:crying_obsidian",
                                                               "E": f"{NS}:{c}_chaos_emerald"}, f"{NS}:dark_{c}_chaos_emerald")
+for c in COLORS:
+    # Inverted Emerald: a Chaos Emerald turned inside out with amethyst and chorus
+    shaped(f"inverted_{c}_chaos_emerald", ["ACA", "CEC", "ACA"], {"A": "minecraft:amethyst_shard", "C": "minecraft:popped_chorus_fruit",
+                                                                  "E": f"{NS}:{c}_chaos_emerald"}, f"{NS}:inverted_{c}_chaos_emerald")
+    w(f"{D}/tags/item/{c}_chaos_emeralds.json", {"replace": False, "values": [f"{NS}:{c}_chaos_emerald", f"{NS}:dark_{c}_chaos_emerald",
+                                                                          f"{NS}:true_{c}_chaos_emerald", f"{NS}:inverted_{c}_chaos_emerald"]})
 # a set's seven emeralds fuse into its Fractured Emerald
 for set_id in G.SETS:
     shapeless(f"{set_id}_fractured_emerald",
@@ -490,6 +496,8 @@ adv("copycat", f"{NS}:personality", f"{NS}:personality_quiz", "Biodata Acquired"
     {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
 adv("dark", f"{NS}:first_emerald", f"{NS}:dark_purple_chaos_emerald", "Darkness Within", "Go Dark Super with the seven Dark Chaos Emeralds.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+adv("mirror", f"{NS}:first_emerald", f"{NS}:inverted_white_chaos_emerald", "Through the Looking Glass",
+    "Go Mirror Super with the seven Inverted Emeralds.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("team", f"{NS}:first_emerald", f"{NS}:white_chaos_emerald", "Team Blast", "Go Team Super with your friends.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("neo_unlocked", f"{NS}:copycat", f"{NS}:cyan_chaos_emerald", "Imitation of Power", "As a Copycat, biocopy someone in a Super form.",
@@ -566,6 +574,10 @@ for c in COLORS:
     L[f"item.chaossuper.true_{c}_chaos_emerald"] = f"True {c.capitalize()} Chaos Emerald"
 L["item.chaossuper.chaos_fractured_emerald"] = "Fractured Chaos Emerald"
 L["item.chaossuper.dark_fractured_emerald"] = "Fractured Dark Chaos Emerald"
+for c in COLORS:
+    L[f"item.chaossuper.inverted_{c}_chaos_emerald"] = f"Inverted {c.capitalize()} Emerald"
+L["item.chaossuper.inverted_fractured_emerald"] = "Fractured Inverted Emerald"
+L["set.chaossuper.inverted"] = "Inverted Emeralds"
 L["set.chaossuper.chaos"] = "Chaos Emeralds"
 L["set.chaossuper.dark"] = "Dark Chaos Emeralds"
 L.update({

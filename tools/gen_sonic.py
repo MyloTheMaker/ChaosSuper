@@ -117,9 +117,9 @@ adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Get a sno
 adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find any of ChaosSuper's zones.",
     {s: {"trigger": "minecraft:location", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                       "predicate": {"location": {"structures": f"{NS}:{s}"}}}]}}
-     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring")})
+     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin")})
 w(f"{D}/advancement/structure.json", {**json.load(open(f"{D}/advancement/structure.json")),
-                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring"))]})
+                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin"))]})
 
 # ------------------------------------------------------------------ structures (the .nbt templates come from tools/gen_structures.py)
 WG = f"{D}/worldgen"
@@ -151,6 +151,12 @@ MORE = {
                     52, 22, 66600666, "beard_thin", [("eggman_base", 1)], {}),
     "giant_ring": (["minecraft:plains", "minecraft:meadow", "minecraft:flower_forest", "minecraft:cherry_grove", "minecraft:sunflower_plains",
                     "#minecraft:is_savanna"], 44, 18, 77177177, "beard_thin", [("giant_ring", 1)], {}),
+    "mirror_shrine": (["minecraft:desert", "#minecraft:is_badlands", "minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:dark_forest",
+                       "minecraft:windswept_savanna"], 72, 30, 19191919, "beard_thin", [("mirror_shrine", 1)], {}),
+    "badnik_scrapyard": (["minecraft:plains", "#minecraft:is_savanna", "minecraft:desert", "#minecraft:is_badlands", "minecraft:swamp"],
+                         40, 16, 31337313, "beard_thin", [("badnik_scrapyard", 1)], {}),
+    "clockwork_ruin": (["#minecraft:is_forest", "#minecraft:is_taiga", "minecraft:meadow", "minecraft:plains", "minecraft:old_growth_birch_forest"],
+                       50, 20, 12121212, "beard_thin", [("clockwork_ruin", 1)], {}),
 }
 for name, (biomes, spacing, sep, salt, terrain) in STRUCTS.items():
     MORE[name] = (biomes, spacing, sep, salt, terrain, [(name, 1)], {})
@@ -179,6 +185,9 @@ L.update({
     "zone.chaossuper.sky_sanctuary": "Sky Sanctuary",
     "zone.chaossuper.eggman_base": "Eggman Badnik Base",
     "zone.chaossuper.giant_ring": "Giant Ring",
+    "zone.chaossuper.mirror_shrine": "Mirror Shrine",
+    "zone.chaossuper.badnik_scrapyard": "Badnik Scrapyard",
+    "zone.chaossuper.clockwork_ruin": "Clockwork Ruin",
 })
 
 # chest loot
@@ -197,6 +206,21 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
         entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
         entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1),
         entry(f"{NS}:emerald_radar", 2)]}]})
+w(f"{D}/loot_table/chests/mirror_shrine.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": 1, "entries": [entry(f"{NS}:inverted_{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 10}]},
+    {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+        entry("minecraft:amethyst_shard", 8, 2, 8), entry("minecraft:popped_chorus_fruit", 5, 1, 4), entry(f"{NS}:chaos_shard", 6, 1, 4),
+        entry(f"{NS}:ring", 8, 5, 25), entry("minecraft:echo_shard", 1), entry("minecraft:tinted_glass", 3, 1, 4)]}]})
+w(f"{D}/loot_table/chests/badnik_scrapyard.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 8}, "entries": [
+        entry("minecraft:iron_ingot", 10, 2, 8), entry("minecraft:redstone", 8, 2, 10), entry("minecraft:copper_ingot", 8, 2, 8),
+        entry("minecraft:comparator", 3), entry(f"{NS}:badnik_kit", 2), entry(f"{NS}:animal_capsule", 2), entry(f"{NS}:ring", 5, 3, 12),
+        entry("minecraft:iron_bars", 4, 2, 6)]}]})
+w(f"{D}/loot_table/chests/clockwork_ruin.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": 1, "entries": [entry(f"{NS}:{c}_time_stone", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 12}]},
+    {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+        entry("minecraft:clock", 4), entry("minecraft:gold_ingot", 6, 1, 4), entry("minecraft:copper_ingot", 8, 2, 8),
+        entry(f"{NS}:ring", 8, 5, 20), entry(f"{NS}:chaos_shard", 4, 1, 3), entry("minecraft:compass", 2)]}]})
 w(f"{D}/loot_table/chests/green_hill_outpost.json", {"type": "minecraft:chest", "pools": [
     {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
         entry(f"{NS}:ring", 12, 5, 30), entry(f"{NS}:speed_monitor", 3), entry(f"{NS}:shield_monitor", 3), entry(f"{NS}:invincibility_monitor", 1),
@@ -329,6 +353,7 @@ L.update({
     "gui.chaossuper.pouch.inside": "Inside: %s / %s",
     "gui.chaossuper.pouch.chaos": "Chaos",
     "gui.chaossuper.pouch.dark": "Dark Chaos",
+    "gui.chaossuper.pouch.inverted": "Inverted",
     "gui.chaossuper.pouch.sol": "Sol",
     "gui.chaossuper.pouch.time": "Time Stones",
     "gui.chaossuper.pouch.other": "Fractured, Master, Ruby",
@@ -616,7 +641,7 @@ L.update({
 })
 
 # put one in each zone's chest, so finding one zone leads you to the next
-for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring"):
+for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin"):
     path = f"{D}/loot_table/chests/{z}.json"
     t = json.load(open(path))
     t["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:zone_compass", "weight": 1},

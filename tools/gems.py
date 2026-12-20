@@ -20,7 +20,25 @@ HUES = {"green": 125, "red": 358, "blue": 228, "yellow": 52, "cyan": 184, "purpl
 SETS = {
     "chaos": ("Chaos", "mania.png", "green"),
     "dark": ("Dark", "mania.png", "green"),
+    "inverted": ("Inverted", "mania.png", "green"),
 }
+
+
+def invert(img):
+    """Inverted Emeralds: every colour in negative (outlines stay black so the gem still reads)."""
+    out = img.copy()
+    p = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = p[x, y]
+            if a == 0 or max(r, g, b) < 24:
+                continue
+            p[x, y] = (255 - r, 255 - g, 255 - b, a)
+    return out
+
+
+def finish(set_id, img):
+    return darken(img) if set_id == "dark" else invert(img) if set_id == "inverted" else img
 
 
 def darken(img):
@@ -84,7 +102,7 @@ def recolor(img, target, native=None):
 def set_sprite(set_id, color):
     name, file, native = SETS[set_id]
     img = recolor(source(file), color, native)
-    return darken(img) if set_id == "dark" else img
+    return finish(set_id, img)
 
 
 def fractured(set_id):
@@ -114,7 +132,7 @@ def fractured(set_id):
             if crack and not _neutral(*src[x, y][:3]):
                 px = (max(0, px[0] // 3), max(0, px[1] // 3), max(0, px[2] // 3), 255)
             p[x, y] = px
-    return darken(out) if set_id == "dark" else out
+    return finish(set_id, out)
 
 
 def outline_recolor(img, rgb):

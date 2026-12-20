@@ -30,13 +30,24 @@
           }
         ]
       }
+    },
+    "inverted": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:inverted_fractured_emerald"
+          }
+        ]
+      }
     }
   },
   "parent": "chaossuper:all_seven",
   "requirements": [
     [
       "chaos",
-      "dark"
+      "dark",
+      "inverted"
     ]
   ]
 }

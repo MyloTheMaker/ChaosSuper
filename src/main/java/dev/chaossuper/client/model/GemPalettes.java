@@ -26,6 +26,14 @@ public final class GemPalettes {
         UV.put("dark_purple_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.4062f, 0.0312f, 0.6562f, 0.2188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("dark_white_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.4688f, 0.1562f, 0.7188f, 0.2188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
         UV.put("dark_fractured_emerald", new float[] {0.4062f, 0.2812f, 0.7812f, 0.2812f, 0.2812f, 0.2812f, 0.5312f, 0.5312f, 0.6562f, 0.7812f});
+        UV.put("inverted_green_chaos_emerald", new float[] {0.4688f, 0.0938f, 0.2812f, 0.2812f, 0.6562f, 0.2188f, 0.4062f, 0.0312f, 0.4688f, 0.2188f});
+        UV.put("inverted_red_chaos_emerald", new float[] {0.4688f, 0.0938f, 0.2812f, 0.2812f, 0.6562f, 0.2188f, 0.4062f, 0.0312f, 0.4688f, 0.2188f});
+        UV.put("inverted_blue_chaos_emerald", new float[] {0.4688f, 0.0938f, 0.2812f, 0.2812f, 0.6562f, 0.2188f, 0.4062f, 0.0312f, 0.4688f, 0.2188f});
+        UV.put("inverted_yellow_chaos_emerald", new float[] {0.4688f, 0.0938f, 0.2812f, 0.2812f, 0.6562f, 0.2188f, 0.4688f, 0.2188f, 0.4062f, 0.0312f});
+        UV.put("inverted_cyan_chaos_emerald", new float[] {0.4688f, 0.0938f, 0.2812f, 0.2812f, 0.6562f, 0.2188f, 0.4062f, 0.0312f, 0.4688f, 0.2188f});
+        UV.put("inverted_purple_chaos_emerald", new float[] {0.4688f, 0.0938f, 0.2812f, 0.2812f, 0.6562f, 0.2188f, 0.4062f, 0.0312f, 0.4688f, 0.2188f});
+        UV.put("inverted_white_chaos_emerald", new float[] {0.4688f, 0.0938f, 0.5312f, 0.7812f, 0.5938f, 0.1562f, 0.4688f, 0.2188f, 0.7812f, 0.2188f});
+        UV.put("inverted_fractured_emerald", new float[] {0.2188f, 0.2812f, 0.7188f, 0.8438f, 0.5312f, 0.5938f, 0.4688f, 0.7188f, 0.4688f, 0.2188f});
         UV.put("green_sol_emerald", new float[] {0.4062f, 0.1562f, 0.0938f, 0.0938f, 0.6562f, 0.1562f, 0.3438f, 0.0938f, 0.2812f, 0.2188f});
         UV.put("green_time_stone", new float[] {0.2812f, 0.0938f, 0.2812f, 0.0312f, 0.9688f, 0.3438f, 0.7188f, 0.0938f, 0.7188f, 0.0312f});
         UV.put("true_green_chaos_emerald", new float[] {0.4062f, 0.2812f, 0.3438f, 0.0312f, 0.3438f, 0.7188f, 0.5312f, 0.7812f, 0.4688f, 0.0938f});
