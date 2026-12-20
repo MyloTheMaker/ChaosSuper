@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.48]
+
+- **Lots more bot commands in chat** (robot players; bots within 48 blocks; numbers optional):
+  - **"build a bridge 30":** a bridge where you're facing, from the plain blocks in your inventory.
+  - **"dig a tunnel 20":** a 2-high tunnel where you're facing. Look down or up and it becomes a staircase.
+  - **"light up the area":** torches (yours) on dark spots around you.
+  - **"harvest the farm":** ripe crops picked and replanted.
+  - **"fetch the items":** dropped items gathered up.
+  - **"clear the area 4":** blocks around you dug out.
+  - **Orders:** "follow me", "stay", "guard", and "attack" (whatever you're looking at).
+  - **Info:** "status" reports each bot's health, task and load; "scout" counts nearby hostiles and ores.
+  - **Fun:** "dance".
+  - Anything dug or gathered comes back to you. When a job's done, the bots tell you and go back to following you. "Stop"/"cancel"/"come back" calls them off anytime.
+- Machine players no longer get the Emerald Radar as action-bar text, only the on-screen panel.
+
 ## [1.9.47]
 
 - **Emerald Radar readout:** the radar now shows a proper panel in the top-right corner (what it's picking up, plus a signal bar from green to red) instead of the action-bar text.

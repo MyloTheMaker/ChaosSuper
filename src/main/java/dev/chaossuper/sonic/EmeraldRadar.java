@@ -95,7 +95,7 @@ public final class EmeraldRadar {
                         bearing = (float) net.minecraft.util.math.MathHelper.wrapDegrees(ang - p.getYaw());
                     }
                     ServerPlayNetworking.send(p, new RadarPayload((float) strength, s != null && s.emerald(), bearing));
-                } else {
+                } else if (!machine) { // machines only ever get the on-screen panel
                     p.sendMessage(bar(strength, s != null && s.emerald()), true);
                 }
             }

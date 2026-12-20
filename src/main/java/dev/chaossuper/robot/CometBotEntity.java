@@ -673,7 +673,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     }
 
     /** Fly straight at a spot (jetpack). Returns false if it can't. */
-    private boolean flyTo(Vec3d to, ServerWorld w) {
+    boolean flyTo(Vec3d to, ServerWorld w) {
         if (!canFly()) return false;
         if (!dataTracker.get(FLYING)) {
             dataTracker.set(FLYING, true);
