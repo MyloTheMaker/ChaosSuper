@@ -278,9 +278,9 @@ public final class BotMining {
             }
         }
         if (n == 0) return;
-        String k = kind;
-        p.getServer().execute(() -> p.sendMessage(stop ? Text.translatable("message.chaossuper.bots.called_back", n).formatted(Formatting.AQUA)
-            : Text.translatable("message.chaossuper.bots.mining", n, k).formatted(Formatting.AQUA), false));
+        Text reply = stop ? Text.translatable("message.chaossuper.bots.called_back", n).formatted(Formatting.AQUA)
+            : Text.translatable("message.chaossuper.bots.mining", n, kind).formatted(Formatting.AQUA);
+        p.getServer().execute(() -> p.sendMessage(reply, false));
     }
 
     public static void init() {
