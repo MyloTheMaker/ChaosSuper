@@ -59,6 +59,8 @@ public final class ModBlocks {
     public static final Block YELLOW_SPRING = add("yellow_spring", new SpringBlock(1.35, metal()), true);
     public static final Block RED_SPRING = add("red_spring", new SpringBlock(2.1, metal()), true);
     public static final Block DASH_PANEL = add("dash_panel", new DashPanelBlock(metal().luminance(s -> 5)), true);
+    public static final Block DASH_RING = add("dash_ring", new LaunchRingBlock(false, metal().noCollision().luminance(s -> 9)), true);
+    public static final Block RAINBOW_RING = add("rainbow_ring", new LaunchRingBlock(true, metal().noCollision().luminance(s -> 12)), true);
     public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);
     public static final Block GOAL_SIGN = add("goal_sign", new GoalSignBlock(metal().nonOpaque()), true);

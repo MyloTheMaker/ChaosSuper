@@ -117,9 +117,9 @@ adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Get a sno
 adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find any of ChaosSuper's zones.",
     {s: {"trigger": "minecraft:location", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                       "predicate": {"location": {"structures": f"{NS}:{s}"}}}]}}
-     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin")})
+     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins")})
 w(f"{D}/advancement/structure.json", {**json.load(open(f"{D}/advancement/structure.json")),
-                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin"))]})
+                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins"))]})
 
 # ------------------------------------------------------------------ structures (the .nbt templates come from tools/gen_structures.py)
 WG = f"{D}/worldgen"
@@ -157,6 +157,12 @@ MORE = {
                          40, 16, 31337313, "beard_thin", [("badnik_scrapyard", 1)], {}),
     "clockwork_ruin": (["#minecraft:is_forest", "#minecraft:is_taiga", "minecraft:meadow", "minecraft:plains", "minecraft:old_growth_birch_forest"],
                        50, 20, 12121212, "beard_thin", [("clockwork_ruin", 1)], {}),
+    "speed_track": (["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "#minecraft:is_savanna", "minecraft:desert"],
+                    46, 18, 45454545, "beard_thin", [("speed_track", 1)], {}),
+    "loop_arch": (["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:flower_forest", "minecraft:cherry_grove"],
+                  42, 16, 63636363, "beard_thin", [("loop_arch", 1)], {}),
+    "coastal_ruins": (["minecraft:beach", "minecraft:snowy_beach", "minecraft:stony_shore"], 36, 14, 27272727, "beard_thin",
+                      [("coastal_ruins", 1)], {}),
 }
 for name, (biomes, spacing, sep, salt, terrain) in STRUCTS.items():
     MORE[name] = (biomes, spacing, sep, salt, terrain, [(name, 1)], {})
@@ -188,6 +194,9 @@ L.update({
     "zone.chaossuper.mirror_shrine": "Mirror Shrine",
     "zone.chaossuper.badnik_scrapyard": "Badnik Scrapyard",
     "zone.chaossuper.clockwork_ruin": "Clockwork Ruin",
+    "zone.chaossuper.speed_track": "Speed Track",
+    "zone.chaossuper.loop_arch": "Loop Arch",
+    "zone.chaossuper.coastal_ruins": "Coastal Ruins",
 })
 
 # chest loot
@@ -206,6 +215,13 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
         entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
         entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1),
         entry(f"{NS}:emerald_radar", 2)]}]})
+for _n, _extra in (("loop_arch", []), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
+                   ("coastal_ruins", [entry("minecraft:prismarine_shard", 6, 2, 6), entry("minecraft:nautilus_shell", 1),
+                                      entry(f"{NS}:bubble_shield_monitor", 2), entry("minecraft:heart_of_the_sea", 1)])):
+    w(f"{D}/loot_table/chests/{_n}.json", {"type": "minecraft:chest", "pools": [
+        {"rolls": 1, "entries": [entry(f"{NS}:{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 18}]},
+        {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+            entry(f"{NS}:ring", 10, 5, 30), entry(f"{NS}:chaos_shard", 5, 1, 3), entry("minecraft:gold_ingot", 5, 1, 4)] + _extra}]})
 w(f"{D}/loot_table/chests/mirror_shrine.json", {"type": "minecraft:chest", "pools": [
     {"rolls": 1, "entries": [entry(f"{NS}:inverted_{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 10}]},
     {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
@@ -641,7 +657,7 @@ L.update({
 })
 
 # put one in each zone's chest, so finding one zone leads you to the next
-for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin"):
+for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins"):
     path = f"{D}/loot_table/chests/{z}.json"
     t = json.load(open(path))
     t["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:zone_compass", "weight": 1},
@@ -738,6 +754,23 @@ shaped("badnik_kit", ["IRI", "ICI", "IWI"], {"I": "minecraft:iron_ingot", "R": "
 item_flat("animal_capsule")
 shaped("animal_capsule", [" I ", "GSG", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:glass", "S": "minecraft:slime_ball"}, f"{NS}:animal_capsule", 2)
 PICK += ["base_alarm", "emerald_vault"]
+# Dash Ring / Rainbow Ring: an upright square hoop (4 bars) facing north, rotated by the blockstate
+def _hoop(tex):
+    f = {k: {"texture": "#r"} for k in ("north", "south", "east", "west", "up", "down")}
+    return {"parent": "minecraft:block/block", "textures": {"r": tex, "particle": tex}, "elements": [
+        {"from": [0, 0, 7], "to": [16, 2, 9], "faces": f}, {"from": [0, 14, 7], "to": [16, 16, 9], "faces": f},
+        {"from": [0, 2, 7], "to": [2, 14, 9], "faces": f}, {"from": [14, 2, 7], "to": [16, 14, 9], "faces": f}]}
+for _b in ("dash_ring", "rainbow_ring"):
+    model(_b, _hoop(f"{NS}:block/{_b}"))
+    bs(_b, {f"facing={f}": ({"model": f"{NS}:block/{_b}", "y": y} if y else {"model": f"{NS}:block/{_b}"})
+            for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))})
+    item_block(_b)
+    loot_self(_b)
+shaped("dash_ring", ["BIB", "I I", "BIB"], {"B": "minecraft:blue_dye", "I": "minecraft:iron_ingot"}, f"{NS}:dash_ring", 2)
+shaped("rainbow_ring", ["RYG", "B C", "PWO"], {"R": "minecraft:red_dye", "Y": "minecraft:yellow_dye", "G": "minecraft:lime_dye",
+    "B": "minecraft:blue_dye", "C": "minecraft:cyan_dye", "P": "minecraft:purple_dye", "W": "minecraft:gold_ingot", "O": "minecraft:orange_dye"},
+    f"{NS}:rainbow_ring", 2)
+PICK += ["dash_ring", "rainbow_ring"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -997,6 +1030,9 @@ L.update({
     "message.chaossuper.vault.locked": "The vault is locked",
     "message.chaossuper.capsule.sends_to": "Close the lid to send the contents to %s",
     "message.chaossuper.capsule.nowhere": "There's no later time to send things to from here",
+    "block.chaossuper.dash_ring": "Dash Ring",
+    "block.chaossuper.rainbow_ring": "Rainbow Ring",
+    "key.chaossuper.sonic_camera": "Toggle Sonic camera",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

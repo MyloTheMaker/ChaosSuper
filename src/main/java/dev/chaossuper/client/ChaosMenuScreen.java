@@ -124,6 +124,8 @@ public class ChaosMenuScreen extends Screen {
                     () -> c.waterFx, b -> c.waterFx = b);
                 toggle(1, y + 48, "Camera shake", "Shake the view on hard landings and sonic booms.", () -> c.cameraShake, b -> c.cameraShake = b);
                 toggle(0, y + 72, "Effect sounds", "Wind, splashes, booms and impact sounds.", () -> c.effectSounds, b -> c.effectSounds = b);
+                toggle(1, y + 72, "Sonic camera", "A low chase camera that swings after you and pulls back with speed (key N).",
+                    () -> c.sonicCamera, b -> { if (b != c.sonicCamera) SonicCam.toggle(); });
             }
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Personality Quiz..."), b -> client.setScreen(new QuizScreen()))

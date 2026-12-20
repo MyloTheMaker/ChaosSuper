@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.54]
+
+- **Sonic camera** (toggle with **N**, or in the Chaos Menu effects page): a 3D-Sonic-style chase camera. It sits low behind you, swings after your turns with a little lag, pulls further back the faster you run, looks slightly ahead of where you're going, and dips and rises with jumps and falls. It doesn't clip through walls. Off by default.
+- **Dash Ring:** an upright hoop that fires you straight ahead at high speed.
+- **Rainbow Ring:** launches you up and forward and gives you 5 rings, with a cooldown per player.
+- **New structures:**
+  - **Speed Track:** a raised checkered run with a star post, dash panels, ring lines, a spring, a Rainbow Ring and a goal sign with a chest.
+  - **Loop Arch:** a giant checkered loop with rings inside, dash panels into it and a Dash Ring.
+  - **Coastal Ruins:** sandstone pillars on beaches, with a circle of rings, a spring, a Rainbow Ring and a chest.
+  - All three can drop zone compasses, and the track and ruins can hold a Chaos Emerald.
+
 ## [1.9.53]
 
 - **Inverted Emeralds:** a new set of seven, the Chaos Emeralds in negative colours, plus a Fractured Inverted Emerald.

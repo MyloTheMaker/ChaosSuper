@@ -19,7 +19,7 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class ChaosSuperClient implements ClientModInitializer {
-    private static KeyBinding superKey, chaosKey, homingKey, menuKey;
+    private static KeyBinding superKey, chaosKey, homingKey, menuKey, sonicCamKey;
 
     public static List<KeyBinding> keys() {
         return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key, MachineClient.menuKey, MachineClient.boostKey, MachineClient.timelineKey);
@@ -36,6 +36,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         chaosKey = key("chaos_control", GLFW.GLFW_KEY_Z);
         homingKey = key("homing", GLFW.GLFW_KEY_B);
         menuKey = key("menu", GLFW.GLFW_KEY_J);
+        sonicCamKey = key("sonic_camera", GLFW.GLFW_KEY_N);
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         MachineClient.menuKey = key("machine_menu", GLFW.GLFW_KEY_K);
         MachineClient.boostKey = key("machine_boost", GLFW.GLFW_KEY_R);
@@ -139,6 +140,7 @@ public class ChaosSuperClient implements ClientModInitializer {
             WarpViewClient.tick(mc);
             boolean connected = mc.player != null && ClientPlayNetworking.canSend(Net.TogglePayload.ID);
             while (menuKey.wasPressed()) mc.setScreen(new ChaosMenuScreen(mc.currentScreen));
+            while (sonicCamKey.wasPressed()) SonicCam.toggle();
             while (superKey.wasPressed()) if (connected) ClientPlayNetworking.send(new Net.TogglePayload());
             while (chaosKey.wasPressed()) {
                 if (!connected) continue;

@@ -218,6 +218,54 @@
           }
         ]
       }
+    },
+    "speed_track": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:speed_track"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "loop_arch": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:loop_arch"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "coastal_ruins": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:coastal_ruins"
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "parent": "chaossuper:root",
@@ -235,7 +283,10 @@
       "giant_ring",
       "mirror_shrine",
       "badnik_scrapyard",
-      "clockwork_ruin"
+      "clockwork_ruin",
+      "speed_track",
+      "loop_arch",
+      "coastal_ruins"
     ]
   ]
 }

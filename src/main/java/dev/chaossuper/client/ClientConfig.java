@@ -42,6 +42,8 @@ public final class ClientConfig {
         public boolean impacts = true;
         public boolean waterFx = true;
         public boolean cameraShake = true;
+        /** The 3D-Sonic chase camera (toggle key N). */
+        public boolean sonicCamera = false;
         public boolean effectSounds = true;
         // hud
         public boolean hud = true;

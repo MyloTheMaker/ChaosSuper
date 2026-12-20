@@ -610,7 +610,87 @@ def clockwork_ruin():
     t.save("clockwork_ruin")
 
 
+# ------------------------------------------------------------------ Speed Track (40 x 8 x 7): a raised checkered run
+def speed_track():
+    t = Template(40, 8, 7)
+    t.fill(0, 1, 0, 39, 7, 6, "air")
+    for x in range(40):
+        # supports every 6 blocks, the deck at y=3
+        for z in range(1, 6):
+            t.set(x, 3, z, f"{NS}:checkered_tiles" if (x // 2 + z) % 2 else f"{NS}:light_checkered_soil")
+        for z in (0, 6):
+            t.set(x, 4, z, "white_concrete" if (x // 2) % 2 else "blue_concrete")
+        if x % 6 == 0:
+            for (z) in (1, 5):
+                t.fill(x, 0, z, x, 2, z, "quartz_pillar", {"axis": "y"})
+    t.fill(0, 0, 2, 0, 2, 4, "quartz_block")  # a ramp up at the start
+    for i, x in enumerate(range(0, 3)):
+        t.fill(x, 0, 2, x, i, 4, "quartz_block")
+    t.set(2, 4, 3, f"{NS}:star_post", {"active": "false"})
+    for x in (6, 7, 18, 19, 30):
+        t.set(x, 4, 3, f"{NS}:dash_panel", {"facing": "east"})
+    for x in range(9, 17):
+        t.set(x, 5, 3, f"{NS}:ring_pickup")
+    t.set(24, 4, 3, f"{NS}:yellow_spring")
+    for x in range(25, 29):
+        t.set(x, 6 if x in (26, 27) else 5, 3, f"{NS}:ring_pickup")
+    t.set(34, 4, 3, f"{NS}:rainbow_ring", {"facing": "east"})
+    t.set(37, 4, 3, f"{NS}:goal_sign")
+    place(t, 38, 4, 1, chest("speed_track", "west"))
+    t.save("speed_track")
+
+
+# ------------------------------------------------------------------ Loop Arch (21 x 21 x 5): a giant checkered loop
+def loop_arch():
+    t = Template(21, 21, 5)
+    t.fill(0, 1, 0, 20, 20, 4, "air")
+    for x in range(21):
+        for z in range(5):
+            t.set(x, 0, z, "grass_block", {"snowy": "false"})
+    cx, cy = 10, 10
+    for x in range(21):
+        for y in range(1, 21):
+            d = math.hypot(x - cx, y - cy)
+            if 8.6 <= d <= 10.3:
+                for z in (1, 2, 3):
+                    t.set(x, y, z, f"{NS}:checkered_tiles" if (x + y) % 3 else f"{NS}:light_checkered_soil")
+            elif 7.6 <= d < 8.6 and y > 2:
+                t.set(x, y, 2, f"{NS}:ring_pickup") if (x + y) % 2 == 0 else None
+    for x in (2, 3, 17, 18):
+        t.set(x, 1, 2, f"{NS}:dash_panel", {"facing": "east" if x < 10 else "west"})
+    t.set(10, 2, 2, f"{NS}:dash_ring", {"facing": "east"})
+    t.save("loop_arch")
+
+
+# ------------------------------------------------------------------ Coastal Ruins (13 x 9 x 13): seaside pillars
+def coastal_ruins():
+    r = random.Random(13)
+    t = Template(13, 9, 13)
+    t.fill(0, 1, 0, 12, 8, 12, "air")
+    for x in range(13):
+        for z in range(13):
+            t.set(x, 0, z, r.choice(["smooth_sandstone", "sandstone", "cut_sandstone", "sand"]))
+    for (x, z) in ((1, 1), (1, 11), (11, 1), (11, 11), (6, 1), (1, 6), (11, 6), (6, 11)):
+        h = r.randint(3, 7)
+        for y in range(1, h + 1):
+            t.set(x, y, z, "chiseled_sandstone" if y == h else "cut_sandstone")
+    # broken arch over the middle
+    t.fill(1, 7, 1, 11, 7, 1, "smooth_sandstone")
+    t.fill(5, 1, 5, 7, 1, 7, "prismarine_bricks")
+    t.set(6, 1, 6, "sea_lantern")
+    place(t, 6, 2, 6, chest("coastal_ruins", "south"))
+    for a in range(12):
+        ang = a * math.pi / 6
+        t.set(round(6 + 4 * math.cos(ang)), 2, round(6 + 4 * math.sin(ang)), f"{NS}:ring_pickup")
+    t.set(3, 1, 9, f"{NS}:red_spring")
+    t.set(9, 1, 3, f"{NS}:rainbow_ring", {"facing": "north"})
+    t.save("coastal_ruins")
+
+
 if __name__ == "__main__":
+    speed_track()
+    loop_arch()
+    coastal_ruins()
     mirror_shrine()
     badnik_scrapyard()
     clockwork_ruin()

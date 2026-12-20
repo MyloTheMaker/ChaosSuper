@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chaossuper:block/rainbow_ring"
+    },
+    "facing=east": {
+      "model": "chaossuper:block/rainbow_ring",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chaossuper:block/rainbow_ring",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chaossuper:block/rainbow_ring",
+      "y": 270
+    }
+  }
+}

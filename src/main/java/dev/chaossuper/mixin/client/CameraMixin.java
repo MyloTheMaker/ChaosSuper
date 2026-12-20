@@ -30,6 +30,15 @@ public abstract class CameraMixin {
     @Shadow public abstract float getYaw();
     @Shadow public abstract float getPitch();
 
+    /** The optional 3D-Sonic chase camera. */
+    @Inject(method = "update", at = @At("TAIL"), require = 0)
+    private void chaossuper$sonicCam(net.minecraft.world.BlockView area, Entity focused, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
+        if (!dev.chaossuper.client.SonicCam.active(focused)) return;
+        double[] c = dev.chaossuper.client.SonicCam.place(focused, tickDelta);
+        setRotation((float) c[0], (float) c[1]);
+        setPos(c[2], c[3], c[4]);
+    }
+
     /** Switching bodies through the Machine menu: the view climbs into the sky and drops into the new body. */
     @Inject(method = "update", at = @At("TAIL"), require = 0)
     private void chaossuper$switchCam(CallbackInfo ci) {
