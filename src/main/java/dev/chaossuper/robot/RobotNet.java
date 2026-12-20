@@ -114,6 +114,7 @@ public final class RobotNet {
         Emp.init();
         Bodies.init();
         Mods.init();
+        BotMining.init();
         Hijack.init();
         MachineForm.init();
         Pilot.init();

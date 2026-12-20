@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.47]
+
+- **Emerald Radar readout:** the radar now shows a proper panel in the top-right corner (what it's picking up, plus a signal bar from green to red) instead of the action-bar text.
+- **Built-in radar for machines:** robot players have an Emerald Radar built into their head (while it works), and theirs adds an arrow pointing toward the signal.
+- **Gem scanner (machines):** look at a player within 48 blocks who's in line of sight, and a readout next to your crosshair lists every gem they carry, with icons and counts. That includes Chaos Emeralds, Time Stones and everything in their pouches.
+- **Bots that mine for you:** as a robot player, just say it in chat: "bots, mine iron", "go dig diamonds", "chop some wood", "mine chaos ore".
+  - **What they do:** your bots within 48 blocks find the nearest matching block within 16 blocks, walk to it (or tunnel through when stuck), mine it, and bring the haul back to you every 24 items or when they run out of targets. They stay within 40 blocks of where you gave the order.
+  - **Understood words:** chaos ore, diamond, emerald, iron, gold, copper, coal, redstone, lapis, quartz, ancient debris, amethyst, logs/wood/trees, stone, sand, gravel, clay and dirt, or just "ore".
+  - **Calling them back:** "stop mining" or "come back" hands over what they're carrying.
+
 ## [1.9.46]
 
 - **Rings are your health while Super.**

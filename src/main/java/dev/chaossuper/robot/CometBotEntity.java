@@ -51,8 +51,8 @@ import org.joml.Vector3f;
  * core heals it). Give it orders with a Bot Remote: follow, stay, guard a spot, attack something, or go somewhere.
  */
 public class CometBotEntity extends PathAwareEntity implements RobotBody {
-    public static final int FOLLOW = 0, STAY = 1, GUARD = 2, ATTACK = 3, GOTO = 4;
-    public static final String[] ORDERS = {"follow", "stay", "guard", "attack", "goto"};
+    public static final int FOLLOW = 0, STAY = 1, GUARD = 2, ATTACK = 3, GOTO = 4, MINE = 5;
+    public static final String[] ORDERS = {"follow", "stay", "guard", "attack", "goto", "mine"};
 
     private static final TrackedData<NbtCompound> DESIGN = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
     private static final TrackedData<Integer> ORDER = DataTracker.registerData(CometBotEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -377,6 +377,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
                     setOrder(previousOrder);
                 }
             }
+            case MINE -> BotMining.tick(this, w, owner);
             case GOTO -> {
                 Vec3d mySpot = post == null ? null : Vec3d.ofBottomCenter(post).add(formationOffset(0));
                 if (mySpot != null && squaredDistanceTo(mySpot) <= 3) {
@@ -833,6 +834,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         super.writeCustomDataToNbt(nbt);
         nbt.put("Design", robotDesign().toNbt());
         nbt.putInt("Order", order() == ATTACK ? previousOrder : order());
+        BotMining.save(this, nbt);
         owner().ifPresent(u -> nbt.putUuid("Owner", u));
         if (post != null) nbt.put("Post", NbtHelper.fromBlockPos(post));
         nbt.putInt("Squad", squad());
@@ -845,6 +847,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         super.readCustomDataFromNbt(nbt);
         setDesign(RobotDesign.fromNbt(nbt.getCompound("Design")));
         dataTracker.set(ORDER, MathHelper.clamp(nbt.getInt("Order"), 0, 2));
+        BotMining.load(this, nbt);
         previousOrder = order();
         if (nbt.containsUuid("Owner")) setOwner(nbt.getUuid("Owner"));
         post = NbtHelper.toBlockPos(nbt, "Post").orElse(null);

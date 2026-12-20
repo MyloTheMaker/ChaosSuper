@@ -1,5 +1,7 @@
 package dev.chaossuper.sonic;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
 import dev.chaossuper.block.EmeraldPedestalBlockEntity;
 import dev.chaossuper.block.ModBlocks;
 import dev.chaossuper.config.Config;
@@ -37,10 +39,29 @@ import net.minecraft.world.chunk.WorldChunk;
 public final class EmeraldRadar {
     private EmeraldRadar() {}
 
-    private record Signal(double distance, boolean emerald) {}
+    private record Signal(double distance, boolean emerald, Vec3d where) {}
+
+    /** The nearest thing found so far in a scan. */
+    private static final class Best {
+        double d = Double.MAX_VALUE;
+        Vec3d at;
+
+        void offer(Vec3d pos, Vec3d from) {
+            double dd = pos.distanceTo(from);
+            if (dd < d) {
+                d = dd;
+                at = pos;
+            }
+        }
+    }
 
     private static final Map<UUID, Signal> SIGNALS = new HashMap<>();
     private static final Map<UUID, Long> LAST_BEEP = new HashMap<>();
+
+    /** Machines have a radar built into their head (and theirs points the way). */
+    private static boolean builtIn(ServerPlayerEntity p) {
+        return dev.chaossuper.robot.MachineForm.isMachine(p) && !dev.chaossuper.robot.MachineForm.design(p).broken(dev.chaossuper.robot.RobotDesign.HEAD);
+    }
 
     private static boolean holding(ServerPlayerEntity p) {
         return p.getStackInHand(Hand.MAIN_HAND).isOf(ModItems.EMERALD_RADAR) || p.getStackInHand(Hand.OFF_HAND).isOf(ModItems.EMERALD_RADAR);
@@ -53,15 +74,31 @@ public final class EmeraldRadar {
     public static void tick(MinecraftServer server) {
         long now = server.getTicks();
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            if (!holding(p)) {
-                SIGNALS.remove(p.getUuid());
+            boolean machine = builtIn(p);
+            if (machine && now % 5 == 0) GemScan.scan(p);
+            if (!holding(p) && !machine) {
+                if (SIGNALS.remove(p.getUuid()) != null && ServerPlayNetworking.canSend(p, RadarPayload.ID)) {
+                    ServerPlayNetworking.send(p, new RadarPayload(-1, false, Float.NaN));
+                }
                 continue;
             }
             if (now % 10 == (p.getId() & 7) || !SIGNALS.containsKey(p.getUuid())) SIGNALS.put(p.getUuid(), scan(p));
             Signal s = SIGNALS.get(p.getUuid());
             int range = Math.max(8, Config.sonic().radarRange);
             double strength = s == null ? 0 : Math.max(0, 1 - s.distance() / (s.emerald() ? range : range / 2.0));
-            if (now % 5 == 0) p.sendMessage(bar(strength, s != null && s.emerald()), true);
+            if (now % 5 == 0) {
+                if (ServerPlayNetworking.canSend(p, RadarPayload.ID)) {
+                    // on-screen readout; a machine's own radar also gives the heading (relative to where you're looking)
+                    float bearing = Float.NaN;
+                    if (machine && s != null && s.where() != null) {
+                        double ang = Math.toDegrees(Math.atan2(s.where().z - p.getZ(), s.where().x - p.getX())) - 90;
+                        bearing = (float) net.minecraft.util.math.MathHelper.wrapDegrees(ang - p.getYaw());
+                    }
+                    ServerPlayNetworking.send(p, new RadarPayload((float) strength, s != null && s.emerald(), bearing));
+                } else {
+                    p.sendMessage(bar(strength, s != null && s.emerald()), true);
+                }
+            }
             if (strength <= 0) continue;
             long every = Math.round(40 - 36 * strength); // 2 s far away, 4 ticks when you're on top of it
             Long last = LAST_BEEP.get(p.getUuid());
@@ -72,6 +109,23 @@ public final class EmeraldRadar {
                 if (strength > 0.9) dev.chaossuper.ChaosSuper.grant(p, "emerald_radar");
             }
         }
+    }
+
+    /** S2C: the radar readout (strength 0..1, or -1 to hide; bearing in degrees from where you face, NaN if unknown). */
+    public record RadarPayload(float strength, boolean emerald, float bearing) implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<RadarPayload> ID = new Id<>(dev.chaossuper.ChaosSuper.id("radar"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, RadarPayload> CODEC =
+            net.minecraft.network.codec.PacketCodec.of((r, b) -> {
+                b.writeFloat(r.strength());
+                b.writeBoolean(r.emerald());
+                b.writeFloat(r.bearing());
+            }, b -> new RadarPayload(b.readFloat(), b.readBoolean(), b.readFloat()));
+        @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
+    }
+
+    public static void initNet() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(RadarPayload.ID, RadarPayload.CODEC);
+        GemScan.initNet();
     }
 
     private static Text bar(double strength, boolean emerald) {
@@ -89,10 +143,10 @@ public final class EmeraldRadar {
         ServerWorld w = p.getServerWorld();
         Vec3d at = p.getPos();
         int range = Math.max(8, Config.sonic().radarRange);
-        double best = Double.MAX_VALUE;
+        Best best = new Best();
         // emeralds lying around
         for (ItemEntity ie : w.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(range), ie -> isEmerald(ie.getStack()))) {
-            best = Math.min(best, ie.getPos().distanceTo(at));
+            best.offer(ie.getPos(), at);
         }
         // in other players' pockets
         for (ServerPlayerEntity o : w.getPlayers()) {
@@ -100,7 +154,7 @@ public final class EmeraldRadar {
             for (int i = 0; i < o.getInventory().size(); i++) {
                 ItemStack st = o.getInventory().getStack(i);
                 if (isEmerald(st) || st.isOf(ModItems.EMERALD_POUCH) && dev.chaossuper.gear.EmeraldPouchItem.contents(st).stream().anyMatch(EmeraldRadar::isEmerald)) {
-                    best = Math.min(best, o.getPos().distanceTo(at));
+                    best.offer(o.getPos(), at);
                     break;
                 }
             }
@@ -114,16 +168,16 @@ public final class EmeraldRadar {
                 if (c == null) continue;
                 for (BlockEntity be : c.getBlockEntities().values()) {
                     if (be instanceof EmeraldPedestalBlockEntity ped && isEmerald(ped.getStack())) {
-                        best = Math.min(best, Vec3d.ofCenter(be.getPos()).distanceTo(at));
+                        best.offer(Vec3d.ofCenter(be.getPos()), at);
                     }
                 }
             }
         }
-        if (best <= range) return new Signal(best, true);
+        if (best.d <= range) return new Signal(best.d, true, best.at);
         // nothing? listen for Chaos ore, closer in
         int half = range / 2;
         int orr = (half >> 4) + 1;
-        double ore = Double.MAX_VALUE;
+        Best ore = new Best();
         BlockPos.Mutable m = new BlockPos.Mutable();
         for (int cx = pcx - orr; cx <= pcx + orr; cx++) {
             for (int cz = pcz - orr; cz <= pcz + orr; cz++) {
@@ -138,12 +192,12 @@ public final class EmeraldRadar {
                     for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
                         if (!isOre(sec.getBlockState(x, y, z))) continue;
                         m.set((cx << 4) + x, baseY + y, (cz << 4) + z);
-                        ore = Math.min(ore, Vec3d.ofCenter(m).distanceTo(at));
+                        ore.offer(Vec3d.ofCenter(m), at);
                     }
                 }
             }
         }
-        return ore <= half ? new Signal(ore, false) : null;
+        return ore.d <= half ? new Signal(ore.d, false, ore.at) : null;
     }
 
     private static boolean isOre(BlockState s) {

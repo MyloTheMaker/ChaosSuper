@@ -21,6 +21,7 @@ public final class Sonic {
             .build("motobug"));
 
     public static void init() {
+        EmeraldRadar.initNet();
         ZoneFinder.init();
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(MOTOBUG, MotobugEntity.createAttributes());
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addSpawn(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.includeByKey(
