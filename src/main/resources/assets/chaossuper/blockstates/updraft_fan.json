@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "chaossuper:block/updraft_fan"
+    },
+    "powered=true": {
+      "model": "chaossuper:block/updraft_fan"
+    }
+  }
+}

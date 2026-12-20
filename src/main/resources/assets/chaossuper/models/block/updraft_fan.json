@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chaossuper:block/updraft_fan_top",
+    "side": "chaossuper:block/updraft_fan_side",
+    "bottom": "chaossuper:block/updraft_fan_side"
+  }
+}

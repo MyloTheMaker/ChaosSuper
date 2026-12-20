@@ -54,6 +54,7 @@ public class StarPostBlock extends Block {
         sw.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 20, 0.2, 0.2, 0.2, 0.1);
         sw.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.BLOCKS, 1f, 1.5f);
         sp.sendMessage(Text.translatable("message.chaossuper.star_post").formatted(Formatting.AQUA), true);
+        dev.chaossuper.level.Acts.start(sp);
         return ActionResult.SUCCESS;
     }
 }

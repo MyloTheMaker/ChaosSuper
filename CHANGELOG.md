@@ -3,6 +3,19 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.55]
+
+- **Level-building blocks:**
+  - **Grind Rail:** stand on it to grind along it, keeping your speed and slowly building more, with sparks. Sneak to step off. Lay rails in a line to make a track.
+  - **Spikes:** hurt and knock back anything that steps on them. Super forms and shields protect you as usual.
+  - **Updraft Fan:** blows anything above it upward, up to 10 blocks or until something solid is in the way. A redstone signal turns it off; sneak to drop through.
+- **Acts (timed runs):** using a Star Post starts the clock if you aren't already in an act. A timer and ring count show on the action bar. Use a Goal Sign to finish and get your time, the rings you gained and a rank from S to D.
+- **New structures:**
+  - **Rail Course:** spring up onto two long grind rails (one high, one low, swapping halfway) with ring lines and a Dash Ring, ending at a goal platform.
+  - **Fan Tower:** three stages of updraft fans carry you up through the floors to a goal and a chest at the top.
+  - **Spike Labyrinth:** a randomly carved maze with spikes and rings, a star post at the entrance and a goal sign at the exit.
+  - All three chests can drop the new blocks, a Chaos Emerald or a zone compass.
+
 ## [1.9.54]
 
 - **Sonic camera** (toggle with **N**, or in the Chaos Menu effects page): a 3D-Sonic-style chase camera. It sits low behind you, swings after your turns with a little lag, pulls further back the faster you run, looks slightly ahead of where you're going, and dips and rises with jumps and falls. It doesn't clip through walls. Off by default.

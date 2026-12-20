@@ -117,9 +117,9 @@ adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Get a sno
 adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find any of ChaosSuper's zones.",
     {s: {"trigger": "minecraft:location", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                       "predicate": {"location": {"structures": f"{NS}:{s}"}}}]}}
-     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins")})
+     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth")})
 w(f"{D}/advancement/structure.json", {**json.load(open(f"{D}/advancement/structure.json")),
-                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins"))]})
+                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth"))]})
 
 # ------------------------------------------------------------------ structures (the .nbt templates come from tools/gen_structures.py)
 WG = f"{D}/worldgen"
@@ -161,6 +161,12 @@ MORE = {
                     46, 18, 45454545, "beard_thin", [("speed_track", 1)], {}),
     "loop_arch": (["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:flower_forest", "minecraft:cherry_grove"],
                   42, 16, 63636363, "beard_thin", [("loop_arch", 1)], {}),
+    "rail_course": (["minecraft:plains", "minecraft:sunflower_plains", "#minecraft:is_savanna", "#minecraft:is_badlands", "minecraft:desert"],
+                    52, 20, 81818181, "beard_thin", [("rail_course", 1)], {}),
+    "fan_tower": (["minecraft:plains", "minecraft:meadow", "#minecraft:is_forest", "minecraft:windswept_hills", "minecraft:cherry_grove"],
+                  56, 22, 52525252, "beard_thin", [("fan_tower", 1)], {}),
+    "spike_labyrinth": (["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_jungle", "minecraft:plains", "minecraft:swamp"],
+                        48, 20, 37373737, "beard_thin", [("spike_labyrinth", 1)], {}),
     "coastal_ruins": (["minecraft:beach", "minecraft:snowy_beach", "minecraft:stony_shore"], 36, 14, 27272727, "beard_thin",
                       [("coastal_ruins", 1)], {}),
 }
@@ -197,6 +203,9 @@ L.update({
     "zone.chaossuper.speed_track": "Speed Track",
     "zone.chaossuper.loop_arch": "Loop Arch",
     "zone.chaossuper.coastal_ruins": "Coastal Ruins",
+    "zone.chaossuper.rail_course": "Rail Course",
+    "zone.chaossuper.fan_tower": "Fan Tower",
+    "zone.chaossuper.spike_labyrinth": "Spike Labyrinth",
 })
 
 # chest loot
@@ -215,7 +224,9 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
         entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
         entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1),
         entry(f"{NS}:emerald_radar", 2)]}]})
-for _n, _extra in (("loop_arch", []), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
+for _n, _extra in (("loop_arch", []), ("rail_course", [entry(f"{NS}:grind_rail", 4, 4, 16), entry(f"{NS}:dash_ring", 2)]),
+                   ("fan_tower", [entry(f"{NS}:updraft_fan", 3), entry(f"{NS}:rainbow_ring", 2)]),
+                   ("spike_labyrinth", [entry(f"{NS}:spikes", 3, 2, 8), entry(f"{NS}:shield_monitor", 2), entry(f"{NS}:invincibility_monitor", 1)]), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
                    ("coastal_ruins", [entry("minecraft:prismarine_shard", 6, 2, 6), entry("minecraft:nautilus_shell", 1),
                                       entry(f"{NS}:bubble_shield_monitor", 2), entry("minecraft:heart_of_the_sea", 1)])):
     w(f"{D}/loot_table/chests/{_n}.json", {"type": "minecraft:chest", "pools": [
@@ -657,7 +668,7 @@ L.update({
 })
 
 # put one in each zone's chest, so finding one zone leads you to the next
-for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins"):
+for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth"):
     path = f"{D}/loot_table/chests/{z}.json"
     t = json.load(open(path))
     t["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:zone_compass", "weight": 1},
@@ -771,6 +782,30 @@ shaped("rainbow_ring", ["RYG", "B C", "PWO"], {"R": "minecraft:red_dye", "Y": "m
     "B": "minecraft:blue_dye", "C": "minecraft:cyan_dye", "P": "minecraft:purple_dye", "W": "minecraft:gold_ingot", "O": "minecraft:orange_dye"},
     f"{NS}:rainbow_ring", 2)
 PICK += ["dash_ring", "rainbow_ring"]
+_rf = {k: {"texture": "#r"} for k in ("north", "south", "east", "west", "up", "down")}
+model("grind_rail", {"parent": "minecraft:block/block", "textures": {"r": f"{NS}:block/grind_rail", "particle": f"{NS}:block/grind_rail"},
+    "elements": [{"from": [6, 2, 0], "to": [10, 3, 16], "faces": _rf}, {"from": [7, 0, 2], "to": [9, 2, 4], "faces": _rf},
+                 {"from": [7, 0, 12], "to": [9, 2, 14], "faces": _rf}]})
+bs("grind_rail", {"axis=z": {"model": f"{NS}:block/grind_rail"}, "axis=x": {"model": f"{NS}:block/grind_rail", "y": 90}})
+_sf = {k: {"texture": "#s"} for k in ("north", "south", "east", "west", "up", "down")}
+_spk = [{"from": [0, 0, 0], "to": [16, 1, 16], "faces": _sf}]
+for _x in (2, 10):
+    for _z in (2, 10):
+        _spk += [{"from": [_x, 1, _z], "to": [_x + 4, 3, _z + 4], "faces": _sf}, {"from": [_x + 1, 3, _z + 1], "to": [_x + 3, 6, _z + 3], "faces": _sf},
+                 {"from": [_x + 1.5, 6, _z + 1.5], "to": [_x + 2.5, 8, _z + 2.5], "faces": _sf}]
+model("spikes", {"parent": "minecraft:block/block", "textures": {"s": f"{NS}:block/spike", "particle": f"{NS}:block/spike"}, "elements": _spk})
+model("updraft_fan", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": f"{NS}:block/updraft_fan_top",
+    "side": f"{NS}:block/updraft_fan_side", "bottom": f"{NS}:block/updraft_fan_side"}})
+bs("spikes", {"": {"model": f"{NS}:block/spikes"}})
+bs("updraft_fan", {"powered=false": {"model": f"{NS}:block/updraft_fan"}, "powered=true": {"model": f"{NS}:block/updraft_fan"}})
+for _b in ("grind_rail", "spikes", "updraft_fan"):
+    item_block(_b)
+    loot_self(_b)
+shaped("grind_rail", ["III", "N N"], {"I": "minecraft:iron_ingot", "N": "minecraft:iron_nugget"}, f"{NS}:grind_rail", 8)
+shaped("spikes", [" I ", "III", "SSS"], {"I": "minecraft:iron_ingot", "S": "minecraft:smooth_stone_slab"}, f"{NS}:spikes", 4)
+shaped("updraft_fan", ["IBI", "IPI", "IRI"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_bars", "P": "minecraft:piston",
+    "R": "minecraft:redstone"}, f"{NS}:updraft_fan")
+PICK += ["grind_rail", "spikes", "updraft_fan"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -1033,6 +1068,11 @@ L.update({
     "block.chaossuper.dash_ring": "Dash Ring",
     "block.chaossuper.rainbow_ring": "Rainbow Ring",
     "key.chaossuper.sonic_camera": "Toggle Sonic camera",
+    "block.chaossuper.grind_rail": "Grind Rail",
+    "block.chaossuper.spikes": "Spikes",
+    "block.chaossuper.updraft_fan": "Updraft Fan",
+    "message.chaossuper.act.start": "ACT START! Reach a Goal Sign (use it) to stop the clock.",
+    "message.chaossuper.act.clear": "ACT CLEAR!  Time %s  |  Rings +%s  |  Rank %s",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

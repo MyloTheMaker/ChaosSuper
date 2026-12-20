@@ -687,7 +687,114 @@ def coastal_ruins():
     t.save("coastal_ruins")
 
 
+BARS = {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"}
+
+
+# ------------------------------------------------------------------ Rail Course (44 x 12 x 9): spring up, grind across
+def rail_course():
+    t = Template(44, 12, 9)
+    t.fill(0, 1, 0, 43, 11, 8, "air")
+    # start pad with a star post and a spring up to the rails
+    t.fill(0, 0, 2, 5, 0, 6, f"{NS}:checkered_tiles")
+    t.set(1, 1, 4, f"{NS}:star_post", {"active": "false"})
+    t.set(3, 1, 4, f"{NS}:dash_panel", {"facing": "east"})
+    t.set(5, 1, 4, f"{NS}:red_spring")
+    # two rails on iron posts, one high, one low, swapping halfway
+    for x in range(7, 42):
+        hi = 9 if x < 24 else 7
+        lo = 6 if x < 24 else 8
+        t.set(x, hi, 3, f"{NS}:grind_rail", {"axis": "x"})
+        t.set(x, lo, 6, f"{NS}:grind_rail", {"axis": "x"})
+        if x % 7 == 0:
+            t.fill(x, 0, 3, x, hi - 1, 3, "iron_bars", BARS)
+            t.fill(x, 0, 6, x, lo - 1, 6, "iron_bars", BARS)
+        if x % 3 == 0:
+            t.set(x, hi + 1, 3, f"{NS}:ring_pickup")
+    t.set(24, 9, 4, f"{NS}:dash_ring", {"facing": "east"})
+    # landing at the far end
+    t.fill(40, 5, 1, 43, 5, 7, f"{NS}:checkered_tiles")
+    t.fill(42, 0, 1, 42, 4, 1, "iron_bars", BARS)
+    t.fill(42, 0, 7, 42, 4, 7, "iron_bars", BARS)
+    t.set(42, 6, 4, f"{NS}:goal_sign")
+    place(t, 43, 6, 2, chest("rail_course", "west"))
+    t.save("rail_course")
+
+
+# ------------------------------------------------------------------ Fan Tower (9 x 24 x 9): ride the updrafts up
+def fan_tower():
+    t = Template(9, 24, 9)
+    t.fill(0, 1, 0, 8, 23, 8, "air")
+    t.fill(0, 0, 0, 8, 0, 8, "smooth_stone")
+    for y in range(1, 22):
+        for (x, z) in ((0, 0), (8, 0), (0, 8), (8, 8)):
+            t.set(x, y, z, "quartz_pillar", {"axis": "y"})
+    # three stages: a fan lifts you to each ledge
+    prev = None
+    for i, y in enumerate((0, 7, 14)):
+        fx, fz = (4, 4) if i % 2 == 0 else (2, 6)
+        if y:
+            t.fill(1, y, 1, 7, y, 7, f"{NS}:checkered_tiles")
+            t.set(prev[0], y, prev[1], "air")  # the hole the last fan blows you through
+        t.set(fx, y, fz, f"{NS}:updraft_fan", {"powered": "false"})
+        for k in range(2, 6, 2):
+            t.set(fx, y + k, fz, f"{NS}:ring_pickup")
+        prev = (fx, fz)
+    # top platform
+    t.fill(0, 21, 0, 8, 21, 8, f"{NS}:checkered_tiles")
+    t.set(prev[0], 21, prev[1], "air")
+    t.set(4, 22, 2, f"{NS}:goal_sign")
+    place(t, 4, 22, 6, chest("fan_tower", "north"))
+    for x in range(9):
+        for z in (0, 8):
+            t.set(x, 22, z, "white_stained_glass_pane", BARS)
+    t.save("fan_tower")
+
+
+# ------------------------------------------------------------------ Spike Labyrinth (17 x 6 x 17): a little trap maze
+def spike_labyrinth():
+    r = random.Random(77)
+    t = Template(17, 6, 17)
+    t.fill(0, 1, 0, 16, 5, 16, "air")
+    t.fill(0, 0, 0, 16, 0, 16, "stone_bricks")
+    # maze: walls on even cells, carved with a randomized DFS
+    for x in range(17):
+        for z in range(17):
+            if x % 2 == 0 or z % 2 == 0:
+                t.fill(x, 1, z, x, 3, z, r.choice(["stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks"]))
+    seen, stack = {(1, 1)}, [(1, 1)]
+    while stack:
+        cx, cz = stack[-1]
+        nbrs = [(cx + dx, cz + dz, dx, dz) for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)) if 0 < cx + dx < 16 and 0 < cz + dz < 16 and (cx + dx, cz + dz) not in seen]
+        if not nbrs:
+            stack.pop()
+            continue
+        nx, nz, dx, dz = r.choice(nbrs)
+        t.fill(cx + dx // 2, 1, cz + dz // 2, cx + dx // 2, 3, cz + dz // 2, "air")
+        seen.add((nx, nz))
+        stack.append((nx, nz))
+    t.fill(0, 1, 1, 0, 3, 1, "air")  # entrance
+    t.fill(16, 1, 15, 16, 3, 15, "air")  # exit
+    for x in range(1, 16, 2):
+        for z in range(1, 16, 2):
+            if (x, z) in ((1, 1), (15, 15)):
+                continue
+            roll = r.random()
+            if roll < 0.18:
+                t.set(x, 1, z, f"{NS}:spikes")
+            elif roll < 0.45:
+                t.set(x, 2, z, f"{NS}:ring_pickup")
+    t.set(1, 1, 1, f"{NS}:star_post", {"active": "false"})
+    t.set(15, 1, 15, f"{NS}:goal_sign")
+    place(t, 13, 1, 15, chest("spike_labyrinth", "east"))
+    for x in range(0, 17, 4):
+        t.set(x, 4, 0, "lantern", {"hanging": "false", "waterlogged": "false"})
+    t.save("spike_labyrinth")
+
+
 if __name__ == "__main__":
+    rail_course()
+    fan_tower()
+    spike_labyrinth()
     speed_track()
     loop_arch()
     coastal_ruins()

@@ -60,6 +60,12 @@ public final class ModBlocks {
     public static final Block RED_SPRING = add("red_spring", new SpringBlock(2.1, metal()), true);
     public static final Block DASH_PANEL = add("dash_panel", new DashPanelBlock(metal().luminance(s -> 5)), true);
     public static final Block DASH_RING = add("dash_ring", new LaunchRingBlock(false, metal().noCollision().luminance(s -> 9)), true);
+    public static final Block GRIND_RAIL = add("grind_rail", new dev.chaossuper.level.LevelBlocks.GrindRail(metal()), true);
+    public static final Block SPIKES = add("spikes", new dev.chaossuper.level.LevelBlocks.Spikes(metal()), true);
+    public static final Block UPDRAFT_FAN = add("updraft_fan", new dev.chaossuper.level.LevelBlocks.Fan(metal().luminance(s -> 4)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.level.LevelBlocks.FanEntity> FAN_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("updraft_fan"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.LevelBlocks.FanEntity::new, UPDRAFT_FAN).build(null));
     public static final Block RAINBOW_RING = add("rainbow_ring", new LaunchRingBlock(true, metal().noCollision().luminance(s -> 12)), true);
     public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);

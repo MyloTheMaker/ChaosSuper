@@ -65,6 +65,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.robot.RobotWorkshop.init();
         dev.chaossuper.robot.CustomParts.init();
         dev.chaossuper.sonic.Shields.init();
+        dev.chaossuper.level.Acts.init();
         dev.chaossuper.gear.Gear.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");
     }

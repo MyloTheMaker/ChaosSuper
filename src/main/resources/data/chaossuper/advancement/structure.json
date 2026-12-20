@@ -266,6 +266,54 @@
           }
         ]
       }
+    },
+    "rail_course": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:rail_course"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "fan_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:fan_tower"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "spike_labyrinth": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:spike_labyrinth"
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "parent": "chaossuper:root",
@@ -286,7 +334,10 @@
       "clockwork_ruin",
       "speed_track",
       "loop_arch",
-      "coastal_ruins"
+      "coastal_ruins",
+      "rail_course",
+      "fan_tower",
+      "spike_labyrinth"
     ]
   ]
 }

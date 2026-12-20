@@ -38,6 +38,9 @@
     "chaossuper:base_alarm",
     "chaossuper:emerald_vault",
     "chaossuper:dash_ring",
-    "chaossuper:rainbow_ring"
+    "chaossuper:rainbow_ring",
+    "chaossuper:grind_rail",
+    "chaossuper:spikes",
+    "chaossuper:updraft_fan"
   ]
 }
