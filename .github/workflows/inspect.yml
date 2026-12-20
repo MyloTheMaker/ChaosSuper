@@ -8,4 +8,4 @@ jobs:
           URL=$(curl -s "https://api.modrinth.com/v2/project/soulbound-turnbattle/version" | python3 -c "import json,sys; v=[x for x in json.load(sys.stdin) if x['version_number'].startswith('2.1.13')] ; print(v[0]['files'][0]['url'])")
           curl -sL "$URL" -o tb.jar
           mkdir x && cd x && unzip -q ../tb.jar
-          for c in $(find . -path '*pixelcite/turnbattle*' -name '*.class' | grep -iE 'Battle(Manager|Data|State|Session)|Combat|Damage|Actor|Fighter' | grep -v '\$' | head -20); do echo "== $c"; javap -p "$c" | grep -iE 'hp|damage|hurt|down|defeat|ko|faint|lose|apply|deal|turn' | head -40; done
+          for c in BattleManager LiveCombat 'BattleData$PlayerProgress'; do echo "== $c"; javap -p "com/pixelcite/turnbattle/$c.class" | grep -iE 'hurt|damage|down|defeat|faint|hp|knock|lose|revive' | grep -v lambda | head -40; done
