@@ -26,4 +26,15 @@ public final class TurnbattleBoost {
         b.pointValue = Math.max(b.pointValue, (int) Math.ceil(1 + power));
         return b;
     }
+
+    /** A hit in a Turnbattle fight: while Super it eats rings first; returns what's left of it for battle HP. */
+    public static float battleHit(net.minecraft.server.network.ServerPlayerEntity p, float amount) {
+        if (p == null || amount <= 0 || !Config.power().ringHealth || !SuperForms.isActive(p)) return amount;
+        return SuperForms.ringHit(p, amount);
+    }
+
+    /** Downed in a battle: you fall out of Super. */
+    public static void downed(net.minecraft.server.network.ServerPlayerEntity p) {
+        if (p != null && SuperForms.isActive(p)) SuperForms.revert(p, "message.chaossuper.downed_out_of_super");
+    }
 }

@@ -746,6 +746,11 @@ public final class SuperForms {
                 }
             }
         }
+        // running low: a warning beep every second under 20 rings
+        if (p.age % 20 == 0 && !freeRings(p) && countRings(p) < 20) {
+            p.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), SoundCategory.PLAYERS, 0.6f, 1.8f);
+            p.sendMessage(Text.translatable("message.chaossuper.low_rings", countRings(p)).formatted(Formatting.RED), true);
+        }
 
         // emeralds still there? (and the form follows your inventory live: gain emeralds as Hyper and you grow stronger)
         if (p.age % 10 == 0) {
@@ -891,9 +896,42 @@ public final class SuperForms {
         }
         if (target instanceof ServerPlayerEntity tp && !bypasses(source)) {
             State s = STATES.get(tp.getUuid());
-            if (s != null && s.active()) amount *= (float) takenFactor(s.power);
+            if (s != null && s.active()) {
+                if (!source.isIn(DamageTypeTags.IS_FALL) && !(source.isIn(DamageTypeTags.IS_FIRE) && (Config.power().fireImmune || s.has(BURNING)))) {
+                    float left = ringHit(tp, amount);
+                    if (left > 0) return left; // out of rings: out of Super, and the rest of the hit lands
+                }
+                amount *= (float) takenFactor(s.power);
+            }
         }
         return amount;
+    }
+
+    private static final java.util.Map<java.util.UUID, Integer> RING_HIT_AT = new java.util.HashMap<>();
+
+    /**
+     * Rings as health while Super: a hit destroys as many rings as the damage it would have dealt (a short grace
+     * period after each hit, like flashing after being hurt). Run out and you drop out of Super. Returns the damage
+     * the rings couldn't soak up (0 while you still have rings, or if ring health is off).
+     */
+    public static float ringHit(ServerPlayerEntity p, float amount) {
+        if (!Config.power().ringHealth || amount <= 0 || p.isCreative() || freeRings(p)) return 0;
+        State s = STATES.get(p.getUuid());
+        if (s == null || !s.active()) return 0;
+        int now = p.getServer().getTicks();
+        Integer last = RING_HIT_AT.get(p.getUuid());
+        if (last != null && now - last < 10) return 0;
+        RING_HIT_AT.put(p.getUuid(), now);
+        int lose = (int) Math.ceil(amount), have = countRings(p);
+        int took = dev.chaossuper.movie.RingBagItem.take(p.getInventory(), Math.min(lose, have), true);
+        ServerWorld w = p.getServerWorld();
+        w.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(net.minecraft.particle.ParticleTypes.ITEM,
+            new net.minecraft.item.ItemStack(dev.chaossuper.item.ModItems.RING)), p.getX(), p.getBodyY(0.6), p.getZ(), Math.min(40, 4 + took), 0.5, 0.5, 0.5, 0.25);
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.PLAYERS, 0.8f, 1.6f);
+        p.sendMessage(Text.translatable("message.chaossuper.ring_hit", took, countRings(p)).formatted(Formatting.GOLD), true);
+        if (took >= lose) return 0;
+        revert(p, "message.chaossuper.rings_shattered");
+        return Math.max(0.5f, amount - took);
     }
 
     private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {

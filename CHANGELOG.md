@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.46]
+
+- **Rings are your health while Super.**
+  - Every hit destroys as many rings as the damage it would have dealt, with a burst of ring shards and a "-N rings" readout. A short grace period after each hit stops one blow from draining you twice.
+  - When a hit takes your last rings, you drop out of Super and the rest of the hit lands.
+  - Fall damage, and fire if you're fire-immune, still cost nothing.
+  - It can be turned off with power.ringHealth in the config.
+- **Low-ring warning:** under 20 rings while Super, a warning beep plays every second with a count on screen.
+- **Soulbound Turnbattle:**
+  - Turn-based and live battles use the same ring health: hits eat your rings before your battle HP, and running out drops you out of Super.
+  - Being downed in a battle now always drops you out of Super.
+
 ## [1.9.45]
 
 - Fixed a crash when Holomap tables were placed in a shape that isn't a full rectangle (an L or T, say). Only full rectangles join into one map; any other layout shows each table as its own map.

@@ -287,6 +287,8 @@ public final class Config {
     }
 
     public static final class Power {
+        /** Rings are your health while Super: each hit destroys as many rings as the damage it would deal; run out and you drop out of Super. */
+        public boolean ringHealth = true;
         /** Fraction of incoming damage you still take while Super (0 = none). Hyper scales toward 1. */
         public double damageTaken = 0.0;
         /** Out-of-world (void) and /kill damage still hurt you. */

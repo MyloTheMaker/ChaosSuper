@@ -4,6 +4,6 @@
   "package": "dev.chaossuper.mixin.turnbattle",
   "compatibilityLevel": "JAVA_21",
   "plugin": "dev.chaossuper.mixin.turnbattle.TurnbattleMixinPlugin",
-  "mixins": ["BattleManagerStatsMixin"],
+  "mixins": ["BattleManagerStatsMixin", "BattleDamageMixin", "LiveCombatHurtMixin"],
   "injectors": { "defaultRequire": 0 }
 }
