@@ -102,6 +102,11 @@ public final class ModItems {
         for (var k : dev.chaossuper.robot.Mods.Kind.values()) MODS.put(k, add(k.id + "_mod", new dev.chaossuper.robot.Mods.ModItem(k,
             new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON))));
     }
+    public static final java.util.Map<String, Item> ENGINES = new java.util.LinkedHashMap<>();
+    static {
+        for (var e : dev.chaossuper.robot.BotPower.ENGINES) ENGINES.put(e.id(), add(e.id() + "_engine",
+            new dev.chaossuper.robot.BotPower.EngineItem(e.id(), new Item.Settings().maxCount(1).rarity(e.speed() > 0.7 ? Rarity.RARE : Rarity.UNCOMMON))));
+    }
     public static final Item BOT_REMOTE = add("bot_remote", new dev.chaossuper.robot.BotRemoteItem(new Item.Settings().maxCount(1)));
     public static final Item EGGMAN_REMOTE = add("eggman_remote", new dev.chaossuper.robot.EggmanRemoteItem(new Item.Settings()
         .maxCount(16).rarity(net.minecraft.util.Rarity.RARE)));

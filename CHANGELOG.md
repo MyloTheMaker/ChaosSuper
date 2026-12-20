@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.49]
+
+- **Power sources for machines:** every bot and robot player runs on a battery (normal speed) unless you fit an engine. An engine burns fuel for extra speed (walking and flying):
+  - **Coal Engine:** +20%, burns coal, charcoal or coal blocks.
+  - **Redstone Engine:** +35%, burns redstone dust or blocks.
+  - **Blaze Engine:** +50%, burns blaze powder or rods, and keeps you fireproof.
+  - **Chaos Engine:** +75%, burns Chaos Shards.
+  - **Master Engine:** +110%, burns Chaos Shards, or a Nether Star for a very long time.
+- **Fitting an engine:** use it on one of your bots, or use it yourself while you're a machine. The old engine comes back to you.
+- **Fuel:** bots burn fuel they've gathered (miner bots keep themselves topped up with coal), then fuel from your inventory when you're within 32 blocks. Robot players burn fuel from their own inventory. Out of fuel, a machine drops back to battery speed.
+- **Engines show:** exhaust smoke, redstone dust, flames, sparkles and so on while running. Each engine is crafted from the one before it, and a broken core stops the engine. The "status" chat report shows each bot's engine.
+
 ## [1.9.48]
 
 - **Lots more bot commands in chat** (robot players; bots within 48 blocks; numbers optional):

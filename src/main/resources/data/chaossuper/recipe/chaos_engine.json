@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "PEP",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "P": {
+      "item": "chaossuper:chaos_plating"
+    },
+    "E": {
+      "item": "chaossuper:blaze_engine"
+    }
+  },
+  "result": {
+    "id": "chaossuper:chaos_engine",
+    "count": 1
+  }
+}

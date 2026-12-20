@@ -112,6 +112,11 @@ public final class BotMining {
     private static final Map<CometBotEntity, Job> JOBS = new WeakHashMap<>();
     private static final int REACH = 16, ROAM = 40, LOAD = 24;
 
+    /** A bot's job if it has one (no new one made). */
+    static Job JOBS_VIEW(CometBotEntity bot) {
+        return JOBS.get(bot);
+    }
+
     static Job job(CometBotEntity bot) {
         return JOBS.computeIfAbsent(bot, b -> new Job());
     }
@@ -563,7 +568,7 @@ public final class BotMining {
                 String what = b.order() == CometBotEntity.MINE && j != null ? (j.type == Type.MINE ? "mining " + j.kind : j.type.name().toLowerCase(Locale.ROOT))
                     : CometBotEntity.ORDERS[b.order()];
                 sb.append("\n ").append(b.getName().getString()).append(": ").append(Math.round(b.getHealth() / b.getMaxHealth() * 100)).append("% , ")
-                    .append(what).append(carry > 0 ? ", carrying " + carry : "");
+                    .append(what).append(carry > 0 ? ", carrying " + carry : "").append(", ").append(b.robotDesign().engine);
             }
             reply = Text.literal("Bot report:" + sb);
         } else if (any(msg, "scout", "look around", "scan the area", "what's around", "whats around")) {

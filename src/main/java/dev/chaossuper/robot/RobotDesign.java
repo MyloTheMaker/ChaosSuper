@@ -45,6 +45,8 @@ public final class RobotDesign {
     public String skin = "";
     /** The robot's name (shown over its head), up to 32 characters. */
     public String name = "";
+    /** The power source: "battery" (default) or an engine (see BotPower.ENGINES). */
+    public String engine = "battery";
     public boolean useSkin;
     /**
      * Damage to each part (head, arms, legs, back, core): 0 = like new, 100 = broken. A broken part stops working
@@ -163,6 +165,7 @@ public final class RobotDesign {
         for (String s : custom) cl.add(net.minecraft.nbt.NbtString.of(s));
         n.put("Custom", cl);
         n.putIntArray("Wear", wear.clone());
+        n.putString("Engine", engine);
         return n;
     }
 
@@ -185,6 +188,8 @@ public final class RobotDesign {
         d.useSkin = n.getBoolean("UseSkin") && !d.skin.isEmpty();
         String nm = n.getString("Name").replaceAll("[\\p{Cntrl}\u00a7]", "").trim();
         d.name = nm.length() > 32 ? nm.substring(0, 32) : nm;
+        String en = n.getString("Engine");
+        d.engine = BotPower.engine(en) == null ? "battery" : en;
         net.minecraft.nbt.NbtList cl = n.getList("Custom", net.minecraft.nbt.NbtElement.STRING_TYPE);
         for (int i = 0; i < Math.min(cl.size(), d.custom.length); i++) {
             String id = cl.getString(i);

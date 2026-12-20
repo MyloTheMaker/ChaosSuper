@@ -698,6 +698,17 @@ loot_self("time_branch")
 shaped("time_branch", ["ECE", "PTP", "PPP"], {"E": "minecraft:ender_eye", "C": "minecraft:clock", "P": f"{NS}:chaos_plating",
     "T": f"{NS}:time_core"}, f"{NS}:time_branch")
 PICK += ["time_branch"]
+item_flat("coal_engine")
+shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
+item_flat("redstone_engine")
+shaped("redstone_engine", ["IRI", "ECE", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone_block", "E": "chaossuper:coal_engine", "C": "minecraft:comparator"}, f"{NS}:redstone_engine")
+item_flat("blaze_engine")
+shaped("blaze_engine", ["GBG", "BEB", "GBG"], {"G": "minecraft:gold_ingot", "B": "minecraft:blaze_rod", "E": "chaossuper:redstone_engine"}, f"{NS}:blaze_engine")
+item_flat("chaos_engine")
+shaped("chaos_engine", ["SPS", "PEP", "SPS"], {"S": "chaossuper:chaos_shard", "P": "chaossuper:chaos_plating", "E": "chaossuper:blaze_engine"}, f"{NS}:chaos_engine")
+item_flat("master_engine")
+shaped("master_engine", ["SNS", "DED", "SNS"], {"S": "chaossuper:chaos_shard", "N": "minecraft:nether_star", "D": "minecraft:diamond_block", "E": "chaossuper:chaos_engine"}, f"{NS}:master_engine")
+
 item_flat("booster_mod")
 shaped("booster_mod", ["RXR", "ICI", "RIR"], {"R": "minecraft:redstone", "I": "minecraft:iron_ingot", "C": f"{NS}:chaos_shard", "X": "minecraft:fire_charge"}, f"{NS}:booster_mod")
 item_flat("overdrive_mod")
@@ -909,6 +920,26 @@ L.update({
     "message.chaossuper.bots.called_back": "%s bot(s) called back from mining",
     "message.chaossuper.bots.delivered": "Your bots brought back %s items",
     "message.chaossuper.bots.none_left": "Your bots can't find any more %s nearby",
+    "item.chaossuper.coal_engine": "Coal Engine",
+    "item.chaossuper.redstone_engine": "Redstone Engine",
+    "item.chaossuper.blaze_engine": "Blaze Engine",
+    "item.chaossuper.chaos_engine": "Chaos Engine",
+    "item.chaossuper.master_engine": "Master Engine",
+    "engine.chaossuper.coal": "Coal Engine",
+    "engine.chaossuper.redstone": "Redstone Engine",
+    "engine.chaossuper.blaze": "Blaze Engine",
+    "engine.chaossuper.chaos": "Chaos Engine",
+    "engine.chaossuper.master": "Master Engine",
+    "engine.chaossuper.speed": "+%s%% speed while burning fuel",
+    "engine.chaossuper.fuel.coal": "Burns coal, charcoal or coal blocks",
+    "engine.chaossuper.fuel.redstone": "Burns redstone dust or blocks",
+    "engine.chaossuper.fuel.blaze": "Burns blaze powder or rods (and keeps you fireproof)",
+    "engine.chaossuper.fuel.chaos": "Burns Chaos Shards",
+    "engine.chaossuper.fuel.master": "Burns Chaos Shards, or a Nether Star for ages",
+    "engine.chaossuper.how": "Use on one of your bots, or on yourself as a machine, to fit it",
+    "message.chaossuper.engine.fitted": "%s fitted",
+    "message.chaossuper.engine.empty": "Your %s is out of fuel: running on battery",
+    "message.chaossuper.engine.how": "Engines fit machines: use it on one of your bots, or while you're a machine",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

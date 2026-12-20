@@ -124,6 +124,14 @@ public final class MachineForm {
         return n == null ? null : RobotDesign.fromNbt(n);
     }
 
+    /** Changes the body you're in (a refit), keeping everything else as it is. */
+    static void setDesign(ServerPlayerEntity p, RobotDesign d) {
+        if (!isMachine(p)) return;
+        p.setAttached(BODY, d.toNbt());
+        applyStats(p, d);
+        sync(p);
+    }
+
     /** Into a body (from being human, a projection, or another body). */
     static void setBody(ServerPlayerEntity p, RobotDesign d) {
         boolean wasProjection = isProjection(p);
@@ -556,6 +564,7 @@ public final class MachineForm {
                     if (docked) w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getBodyY(0.5), p.getZ(), 4, 0.3, 0.5, 0.3, 0.05);
                 }
             }
+            BotPower.tickPlayer(p, d);
             // optics: machine eyes see in the dark (while the head works)
             if (!d.broken(RobotDesign.HEAD) && p.age % 100 == 0) {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, true, false, false));

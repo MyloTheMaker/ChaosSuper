@@ -559,6 +559,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     public void tick() {
         super.tick();
         if (age % 40 == 7 && getWorld() instanceof ServerWorld bw && owner().isPresent()) Bodies.report(this);
+        if (getWorld() instanceof ServerWorld pw && pilot == null) BotPower.tickBot(this, pw);
         if (stunTicks > 0 && getWorld() instanceof ServerWorld w) {
             stunTicks--;
             if (age % 4 == 0) w.spawnParticles(net.minecraft.particle.ParticleTypes.ELECTRIC_SPARK, getX(), getBodyY(0.4 + random.nextDouble() * 0.5), getZ(),
@@ -835,6 +836,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         nbt.put("Design", robotDesign().toNbt());
         nbt.putInt("Order", order() == ATTACK ? previousOrder : order());
         BotMining.save(this, nbt);
+        BotPower.saveBot(this, nbt);
         owner().ifPresent(u -> nbt.putUuid("Owner", u));
         if (post != null) nbt.put("Post", NbtHelper.fromBlockPos(post));
         nbt.putInt("Squad", squad());
@@ -848,6 +850,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         setDesign(RobotDesign.fromNbt(nbt.getCompound("Design")));
         dataTracker.set(ORDER, MathHelper.clamp(nbt.getInt("Order"), 0, 2));
         BotMining.load(this, nbt);
+        BotPower.loadBot(this, nbt);
         previousOrder = order();
         if (nbt.containsUuid("Owner")) setOwner(nbt.getUuid("Owner"));
         post = NbtHelper.toBlockPos(nbt, "Post").orElse(null);
