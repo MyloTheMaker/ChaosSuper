@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:shard_red_chaos_emerald"
+    },
+    "title": "Sharp Edges",
+    "description": "Go Shard Super with the seven Chaos Shards.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "chaossuper:first_emerald"
+}

@@ -69,6 +69,10 @@ public final class SuperCommands {
             .then(formCmd("dark", SuperForms.DARK))
             .then(formCmd("neo", SuperForms.NEO))
             .then(formCmd("mirror", SuperForms.MIRROR))
+            .then(formCmd("cyber", SuperForms.CYBER))
+            .then(formCmd("shard", SuperForms.SHARD))
+            .then(formCmd("paradox", SuperForms.PARADOX))
+            .then(formCmd("void", SuperForms.VOID))
             .then(formCmd("true", SuperForms.TRUE_SUPER))
             .then(formCmd("revert", SuperForms.NONE))
             .then(CommandManager.literal("team").then(CommandManager.literal("join").executes(c -> {

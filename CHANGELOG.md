@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.65]
+
+- **Four new gem sets, each with its own form.** Collect all seven of a set to unlock its form; each set also has a Fractured version.
+  - **Cyber Emeralds → Cyber Super** (power x2.5). Each gem keeps its colour behind scanlines and a pixel grid. Craft one from a Chaos Emerald with redstone and copper, or find them in Badnik Factories.
+    - Ability: glitch out of 30% of hits. You sidestep the blow in a burst of sparks.
+  - **Chaos Shards → Shard Super** (x2.0). Cracked, snapped-off pieces of the emeralds. Craft from a Chaos Emerald with Chaos Shards and amethyst, or find them in Ring Caves.
+    - Ability: every time you're hit, shards burst out and hurt everything within 4 blocks.
+  - **Paradox Prisms → Paradox Super** (x3.5). Each colour split through a rainbow. Craft from a Chaos Emerald with prismarine crystals and clocks, or find them in Clockwork Ruins.
+    - Ability: time slows around you, so hostile mobs within 10 blocks crawl.
+  - **Void Emeralds → Void Super** (x4.5). Each colour sunk into dark purple with starlight specks. Craft from a Chaos Emerald with crying obsidian and eyes of ender, or find them in Mirror Shrines.
+    - Ability: a gravity well drags hostile mobs within 9 blocks toward you, and you get night vision.
+- Each form has its own aura colour (Paradox cycles through the rainbow), particles, HUD label and form-wheel entry.
+- Each form also gets its own form-skin and theme slot, a `/chaossuper form` command, a challenge advancement, and a config option for its power. `forms.extraFormsEnabled` switches all four off.
+- All four sets count as Chaos Emeralds of their colour for regular Super.
+
 ## [1.9.64]
 
 - **Fixed: Mimic mob disguises drawing wrong.** Disguised as a Zombie or Husk you were missing your left arm and leg, and as a Drowned you were missing its outer layer.

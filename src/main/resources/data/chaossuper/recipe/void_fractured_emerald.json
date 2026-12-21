@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chaossuper:void_green_chaos_emerald"
+    },
+    {
+      "item": "chaossuper:void_red_chaos_emerald"
+    },
+    {
+      "item": "chaossuper:void_blue_chaos_emerald"
+    },
+    {
+      "item": "chaossuper:void_yellow_chaos_emerald"
+    },
+    {
+      "item": "chaossuper:void_cyan_chaos_emerald"
+    },
+    {
+      "item": "chaossuper:void_purple_chaos_emerald"
+    },
+    {
+      "item": "chaossuper:void_white_chaos_emerald"
+    }
+  ],
+  "result": {
+    "id": "chaossuper:void_fractured_emerald",
+    "count": 1
+  }
+}

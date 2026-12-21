@@ -402,7 +402,13 @@ for c in COLORS:
     shaped(f"inverted_{c}_chaos_emerald", ["ACA", "CEC", "ACA"], {"A": "minecraft:amethyst_shard", "C": "minecraft:popped_chorus_fruit",
                                                                   "E": f"{NS}:{c}_chaos_emerald"}, f"{NS}:inverted_{c}_chaos_emerald")
     w(f"{D}/tags/item/{c}_chaos_emeralds.json", {"replace": False, "values": [f"{NS}:{c}_chaos_emerald", f"{NS}:dark_{c}_chaos_emerald",
-                                                                          f"{NS}:true_{c}_chaos_emerald", f"{NS}:inverted_{c}_chaos_emerald"]})
+        f"{NS}:true_{c}_chaos_emerald"] + [f"{NS}:{s}_{c}_chaos_emerald" for s in ("inverted", "cyber", "shard", "paradox", "void")]})
+    # the newer sets: a Chaos Emerald worked with their own materials
+    for _s, _pat, _keys in (("cyber", ["RCR", "CEC", "RCR"], {"R": "minecraft:redstone", "C": "minecraft:copper_ingot"}),
+                            ("shard", ["SAS", "AEA", "SAS"], {"S": f"{NS}:chaos_shard", "A": "minecraft:amethyst_shard"}),
+                            ("paradox", ["PCP", "CEC", "PCP"], {"P": "minecraft:prismarine_crystals", "C": "minecraft:clock"}),
+                            ("void", ["OYO", "YEY", "OYO"], {"O": "minecraft:crying_obsidian", "Y": "minecraft:ender_eye"})):
+        shaped(f"{_s}_{c}_chaos_emerald", _pat, dict(_keys, E=f"{NS}:{c}_chaos_emerald"), f"{NS}:{_s}_{c}_chaos_emerald")
 # a set's seven emeralds fuse into its Fractured Emerald
 for set_id in G.SETS:
     shapeless(f"{set_id}_fractured_emerald",
@@ -500,6 +506,11 @@ adv("mimic", f"{NS}:personality", f"{NS}:personality_quiz", "Who Are You?", "As 
     {"go": {"trigger": "minecraft:impossible"}})
 adv("mirror_double", f"{NS}:first_emerald", f"{NS}:inverted_green_chaos_emerald", "Face Yourself",
     "Defeat your Mirror Double to unlock Mirror Super.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+for _f, _icon, _t, _d in (("cyber", "cyber_green", "Upload Complete", "Go Cyber Super with the seven Cyber Emeralds."),
+                         ("shard", "shard_red", "Sharp Edges", "Go Shard Super with the seven Chaos Shards."),
+                         ("paradox", "paradox_cyan", "Time Paradox", "Go Paradox Super with the seven Paradox Prisms."),
+                         ("void", "void_purple", "Into the Void", "Go Void Super with the seven Void Emeralds.")):
+    adv(_f, f"{NS}:first_emerald", f"{NS}:{_icon}_chaos_emerald", _t, _d, {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("mirror", f"{NS}:first_emerald", f"{NS}:inverted_white_chaos_emerald", "Through the Looking Glass",
     "Go Mirror Super with the seven Inverted Emeralds.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("team", f"{NS}:first_emerald", f"{NS}:white_chaos_emerald", "Team Blast", "Go Team Super with your friends.",
@@ -582,6 +593,12 @@ for c in COLORS:
     L[f"item.chaossuper.inverted_{c}_chaos_emerald"] = f"Inverted {c.capitalize()} Emerald"
 L["item.chaossuper.inverted_fractured_emerald"] = "Fractured Inverted Emerald"
 L["set.chaossuper.inverted"] = "Inverted Emeralds"
+for _s, _name, _set in (("cyber", "Cyber {} Emerald", "Cyber Emeralds"), ("shard", "{} Chaos Shard", "Chaos Shards"),
+                        ("paradox", "{} Paradox Prism", "Paradox Prisms"), ("void", "Void {} Emerald", "Void Emeralds")):
+    for c in COLORS:
+        L[f"item.chaossuper.{_s}_{c}_chaos_emerald"] = _name.format(c.capitalize())
+    L[f"item.chaossuper.{_s}_fractured_emerald"] = "Fractured " + _set[:-1]
+    L[f"set.chaossuper.{_s}"] = _set
 L["set.chaossuper.chaos"] = "Chaos Emeralds"
 L["set.chaossuper.dark"] = "Dark Chaos Emeralds"
 L.update({

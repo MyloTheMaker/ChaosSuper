@@ -46,6 +46,10 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             case SuperForms.OMEGA -> MathHelper.hsvToRgb(0.75f + 0.08f * MathHelper.sin(time * 0.15f), (time / 3) % 2 < 1 ? 0.15f : 0.75f, 1f);
             case SuperForms.DARK -> 0x9A4DFF;
             case SuperForms.MIRROR -> MathHelper.sin(time * 0.25f) > 0 ? 0x1A40F2 : 0xE6F0FF;
+            case SuperForms.CYBER -> ((int) time / 3) % 5 == 0 ? 0xE6FFE6 : 0x1AFF73;
+            case SuperForms.SHARD -> 0xFF4050;
+            case SuperForms.PARADOX -> java.awt.Color.HSBtoRGB((time % 60) / 60f, 0.6f, 1f) & 0xFFFFFF;
+            case SuperForms.VOID -> 0x4D0D73;
             case SuperForms.NEO -> MathHelper.sin(time * 0.3f) > 0.6f ? 0xFFFFFF : 0x6FFFE8;
             case SuperForms.TRUE_SUPER -> {
                 // blends smoothly through Super gold, Burning orange, Omega violet and Dark purple, with white flashes
@@ -153,6 +157,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
                     case SuperForms.BURNING -> new ItemStack(ModItems.SOL.get(c));
                     case SuperForms.DARK -> new ItemStack(ModItems.SETS.get(dev.chaossuper.item.GemSet.DARK).get(c));
                     case SuperForms.MIRROR -> new ItemStack(ModItems.SETS.get(dev.chaossuper.item.GemSet.INVERTED).get(c));
+                    case SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID -> new ItemStack(ModItems.SETS.get(SuperForms.setOf(f.form())).get(c));
                     case SuperForms.OMEGA -> new ItemStack(ModItems.FRACTURED.get(dev.chaossuper.item.GemSet.values()[i % dev.chaossuper.item.GemSet.values().length]));
                     case SuperForms.MASTER -> new ItemStack(i == 0 ? ModItems.MASTER_EMERALD : ModItems.EMERALDS.get(c));
                     default -> new ItemStack(ModItems.EMERALDS.get(c));

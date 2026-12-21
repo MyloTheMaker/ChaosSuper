@@ -47,6 +47,10 @@ public class FormWheelScreen extends Screen {
             case SuperForms.DARK -> "Dark";
             case SuperForms.NEO -> "Neo";
             case SuperForms.MIRROR -> "Mirror";
+            case SuperForms.CYBER -> "Cyber";
+            case SuperForms.SHARD -> "Shard";
+            case SuperForms.PARADOX -> "Paradox";
+            case SuperForms.VOID -> "Void";
             case SuperForms.TRUE_SUPER -> "TRUE";
             default -> "Super";
         };
@@ -61,6 +65,7 @@ public class FormWheelScreen extends Screen {
             case SuperForms.DARK -> new ItemStack(ModItems.SETS.get(GemSet.DARK).get(EmeraldColor.PURPLE));
             case SuperForms.NEO -> new ItemStack(ModItems.TRUE_EMERALDS.get(EmeraldColor.CYAN));
             case SuperForms.MIRROR -> new ItemStack(ModItems.SETS.get(GemSet.INVERTED).get(EmeraldColor.WHITE));
+            case SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID -> new ItemStack(ModItems.SETS.get(SuperForms.setOf(form)).get(EmeraldColor.GREEN));
             case SuperForms.TRUE_SUPER -> new ItemStack(ModItems.FRACTURED.get(GemSet.DARK));
             default -> new ItemStack(ModItems.EMERALDS.get(EmeraldColor.YELLOW));
         };

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "CEC",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "E": {
+      "item": "chaossuper:red_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:paradox_red_chaos_emerald",
+    "count": 1
+  }
+}

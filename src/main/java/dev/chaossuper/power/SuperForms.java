@@ -69,8 +69,8 @@ import org.joml.Vector3f;
 public final class SuperForms {
     private SuperForms() {}
 
-    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8, MIRROR = 9;
-    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true", "mirror"};
+    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8, MIRROR = 9, CYBER = 10, SHARD = 11, PARADOX = 12, VOID = 13;
+    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true", "mirror", "cyber", "shard", "paradox", "void"};
 
     /** The forms TRUE Super is made of: it needs all of them available, and has all of their powers. */
     public static final int[] TRUE_PARTS = {SUPER, BURNING, OMEGA, DARK};
@@ -196,6 +196,11 @@ public final class SuperForms {
         }
         if (f.mirrorEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.INVERTED, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) {
             m.put(MIRROR, (float) f.mirrorPower);
+        }
+        // the newer sets: all seven of one gives its form
+        for (int extra : EXTRA) {
+            var set = setOf(extra);
+            if (f.extraFormsEnabled && g.perSet.getOrDefault(set, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) m.put(extra, extraPower(extra));
         }
         if (f.burningEnabled && g.sol.size() >= 7) m.put(BURNING, (float) f.burningPower);
         float tb = trueBoost(g);
@@ -409,6 +414,7 @@ public final class SuperForms {
             case DARK -> (float) f.darkPower;
             case NEO -> (float) f.neoPower;
             case MIRROR -> (float) f.mirrorPower;
+            case CYBER, SHARD, PARADOX, VOID -> extraPower(form);
             case TRUE_SUPER -> (float) f.truePower;
             default -> 1f;
         };
@@ -463,6 +469,10 @@ public final class SuperForms {
             case DARK -> Formatting.DARK_PURPLE;
             case NEO -> Formatting.AQUA;
             case MIRROR -> Formatting.LIGHT_PURPLE;
+            case CYBER -> Formatting.GREEN;
+            case SHARD -> Formatting.RED;
+            case PARADOX -> Formatting.AQUA;
+            case VOID -> Formatting.DARK_PURPLE;
             case TRUE_SUPER -> Formatting.WHITE;
             default -> Formatting.GOLD;
         };
@@ -828,6 +838,11 @@ public final class SuperForms {
             case DARK -> (age / 3) % 3 == 0 ? new Vector3f(0.05f, 0.0f, 0.1f) : new Vector3f(0.42f, 0.1f, 0.7f);
             case NEO -> new Vector3f(0.45f, 1f, 0.92f);
             // Mirror Super: Super gold turned negative (a cold blue), flickering to its reflection
+            case CYBER -> (age / 3) % 5 == 0 ? new Vector3f(0.9f, 1f, 0.9f) : new Vector3f(0.1f, 1f, 0.45f);
+            case SHARD -> new Vector3f(1f, 0.25f + 0.1f * (float) Math.sin(age * 0.3), 0.3f);
+            case PARADOX -> { float h = (age % 60) / 60f; int rgb = java.awt.Color.HSBtoRGB(h, 0.6f, 1f);
+                yield new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f); }
+            case VOID -> new Vector3f(0.3f, 0.05f, 0.45f);
             case MIRROR -> (age / 6) % 2 == 0 ? new Vector3f(0.1f, 0.25f, 0.95f) : new Vector3f(0.9f, 0.95f, 1f);
             // TRUE Super cycles through the four forms it's made of
             case TRUE_SUPER -> auraColor(TRUE_PARTS[(age / 5) % TRUE_PARTS.length], age);
@@ -859,6 +874,7 @@ public final class SuperForms {
                 w.spawnParticles(new DustParticleEffect(new Vector3f(0.6f, 0.2f, 1f), 0.8f), x, y, z, 4, 0.1, 0.1, 0.1, 0);
             }
         }
+        extraTick(p, s, w);
         if (s.has(MIRROR) && p.age % 6 == 0) {
             // a reflected afterimage: the same dust, mirrored to the other side of you
             double yaw = Math.toRadians(p.getYaw());
@@ -955,6 +971,85 @@ public final class SuperForms {
         return Math.max(0.5f, amount - took);
     }
 
+    // ------------------------------------------------------------------ the newer gem-set forms
+
+    public static final int[] EXTRA = {CYBER, SHARD, PARADOX, VOID};
+
+    public static dev.chaossuper.item.GemSet setOf(int form) {
+        return switch (form) {
+            case CYBER -> dev.chaossuper.item.GemSet.CYBER;
+            case SHARD -> dev.chaossuper.item.GemSet.SHARD;
+            case PARADOX -> dev.chaossuper.item.GemSet.PARADOX;
+            case VOID -> dev.chaossuper.item.GemSet.VOID;
+            default -> dev.chaossuper.item.GemSet.CHAOS;
+        };
+    }
+
+    public static float extraPower(int form) {
+        Config.Forms f = Config.forms();
+        return (float) switch (form) {
+            case CYBER -> f.cyberPower;
+            case SHARD -> f.shardPower;
+            case PARADOX -> f.paradoxPower;
+            case VOID -> f.voidPower;
+            default -> 1.0;
+        };
+    }
+
+    /** Each form's passive, once a second (and its look every few ticks). */
+    private static void extraTick(ServerPlayerEntity p, State s, ServerWorld w) {
+        if (s.has(CYBER) && p.age % 4 == 0) {
+            w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 3, 0.4, 0.7, 0.4, 0.05);
+            if (p.age % 20 == 0) w.spawnParticles(ParticleTypes.GLOW, p.getX(), p.getY() + 1, p.getZ(), 4, 0.5, 0.8, 0.5, 0);
+        }
+        if (s.has(SHARD) && p.age % 5 == 0) {
+            w.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(ParticleTypes.ITEM,
+                new net.minecraft.item.ItemStack(net.minecraft.item.Items.REDSTONE)), p.getX(), p.getY() + 1, p.getZ(), 3, 0.4, 0.6, 0.4, 0.05);
+        }
+        if (s.has(PARADOX) && p.age % 20 == 0) {
+            // time runs slow around you: nearby hostiles crawl
+            for (var e : w.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, p.getBoundingBox().expand(10), Entity::isAlive)) {
+                e.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 40, 2, false, true));
+                w.spawnParticles(ParticleTypes.END_ROD, e.getX(), e.getBodyY(0.6), e.getZ(), 2, 0.2, 0.3, 0.2, 0);
+            }
+            w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.6, 0.8, 0.6, 0.02);
+        }
+        if (s.has(VOID)) {
+            if (p.age % 4 == 0) w.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 2, 0.4, 0.6, 0.4, 0);
+            if (p.age % 10 == 0) {
+                // a gravity well: hostiles are dragged toward you
+                for (var e : w.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, p.getBoundingBox().expand(9), Entity::isAlive)) {
+                    Vec3d pull = p.getPos().subtract(e.getPos());
+                    if (pull.lengthSquared() < 4) continue;
+                    e.addVelocity(pull.normalize().multiply(0.35));
+                    e.velocityModified = true;
+                }
+            }
+            if (p.age % 100 == 0) p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 320, 0, false, false));
+        }
+    }
+
+    /** Hurt hooks: Cyber glitches out of some hits, Shard sprays shards at whoever's near. Returns true to cancel the hit. */
+    private static boolean extraHurt(ServerPlayerEntity p, State s, DamageSource source, float amount) {
+        ServerWorld w = p.getServerWorld();
+        if (s.has(CYBER) && source.getAttacker() != null && p.getRandom().nextFloat() < 0.3f) {
+            Vec3d side = p.getRotationVector().crossProduct(new Vec3d(0, 1, 0)).normalize().multiply(p.getRandom().nextBoolean() ? 1.5 : -1.5);
+            w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.6, 0.3, 0.3);
+            p.requestTeleport(p.getX() + side.x, p.getY(), p.getZ() + side.z);
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_SCULK_SENSOR_CLICKING, SoundCategory.PLAYERS, 1f, 2f);
+            return true;
+        }
+        if (s.has(SHARD) && amount > 0) {
+            for (var e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(4), e -> e != p && e.isAlive())) {
+                if (e instanceof ServerPlayerEntity other && !p.shouldDamagePlayer(other)) continue;
+                e.damage(p.getDamageSources().thorns(p), 3f);
+            }
+            w.spawnParticles(ParticleTypes.CRIT, p.getX(), p.getY() + 1, p.getZ(), 25, 1.5, 0.8, 1.5, 0.4);
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.PLAYERS, 1f, 1.2f);
+        }
+        return false;
+    }
+
     /** Mirror Super: projectiles bounce off you back the way they came; a hit reflects part of its damage to the attacker. */
     private static boolean mirror(ServerPlayerEntity p, DamageSource source, float amount) {
         if (source.getSource() instanceof net.minecraft.entity.projectile.ProjectileEntity proj && !proj.isRemoved()) {
@@ -979,6 +1074,7 @@ public final class SuperForms {
         if (s.transforming) return !Config.forms().invulnerableWhileTransforming;
         if (s.form == NONE) return true;
         if (s.has(MIRROR) && mirror(p, source, amount)) return false;
+        if (extraHurt(p, s, source, amount)) return false;
         if ((Config.power().fireImmune || s.has(BURNING)) && source.isIn(DamageTypeTags.IS_FIRE)) return false;
         if (source.isIn(DamageTypeTags.IS_FALL)) return false;
         return takenFactor(s.power) > 1e-4;

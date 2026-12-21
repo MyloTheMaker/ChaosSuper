@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SAS",
+    "AEA",
+    "SAS"
+  ],
+  "key": {
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "E": {
+      "item": "chaossuper:green_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:shard_green_chaos_emerald",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OYO",
+    "YEY",
+    "OYO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "Y": {
+      "item": "minecraft:ender_eye"
+    },
+    "E": {
+      "item": "chaossuper:blue_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:void_blue_chaos_emerald",
+    "count": 1
+  }
+}

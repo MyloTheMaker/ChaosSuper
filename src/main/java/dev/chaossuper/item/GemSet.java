@@ -7,7 +7,15 @@ public enum GemSet {
     /** The Dark Chaos Emeralds (ids "dark_green_chaos_emerald"...). */
     DARK("dark", false),
     /** The Inverted Emeralds (ids "inverted_green_chaos_emerald"...): Chaos Emeralds in negative. Mirror Super. */
-    INVERTED("inverted", false);
+    INVERTED("inverted", false),
+    /** Cyber Emeralds: digital copies, all scanlines and circuit green. Cyber Super. */
+    CYBER("cyber", false),
+    /** Chaos Shards: cracked, broken-off pieces of the emeralds. Shard Super. */
+    SHARD("shard", false),
+    /** Paradox Prisms: rainbow-split crystals from a broken timeline. Paradox Super. */
+    PARADOX("paradox", false),
+    /** Void Emeralds: emeralds swallowed by the dark between worlds. Void Super. */
+    VOID("void", false);
 
     public final String id;
     /** The original set keeps the item ids it shipped with ("green_chaos_emerald"). */

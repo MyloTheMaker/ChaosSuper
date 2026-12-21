@@ -195,6 +195,10 @@ public class ChaosMenuScreen extends Screen {
                 case dev.chaossuper.power.SuperForms.DARK -> "Dark Super";
                 case dev.chaossuper.power.SuperForms.NEO -> "Neo";
                 case dev.chaossuper.power.SuperForms.MIRROR -> "Mirror Super";
+                case dev.chaossuper.power.SuperForms.CYBER -> "Cyber Super";
+                case dev.chaossuper.power.SuperForms.SHARD -> "Shard Super";
+                case dev.chaossuper.power.SuperForms.PARADOX -> "Paradox Super";
+                case dev.chaossuper.power.SuperForms.VOID -> "Void Super";
                 case dev.chaossuper.power.SuperForms.TRUE_SUPER -> "TRUE Super";
                 default -> "Super";
             };

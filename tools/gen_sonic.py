@@ -235,9 +235,10 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
         entry(f"{NS}:emerald_radar", 2)]}]})
 for _n, _extra in (("sky_islands", [entry(f"{NS}:rail_post", 3, 2, 6), entry(f"{NS}:updraft_fan", 2), entry(f"{NS}:prison_capsule", 1)]),
                    ("badnik_factory", [entry(f"{NS}:badnik_kit", 5, 1, 3), entry(f"{NS}:animal_capsule", 3, 1, 2), entry(f"{NS}:base_alarm", 2),
-                                       entry(f"{NS}:emerald_vault", 1), entry("minecraft:iron_ingot", 8, 3, 9), entry("minecraft:redstone", 6, 4, 12)]),
+                                       entry(f"{NS}:emerald_vault", 1), entry("minecraft:iron_ingot", 8, 3, 9), entry("minecraft:redstone", 6, 4, 12)]
+                                      + [entry(f"{NS}:cyber_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("ring_cave", [entry(f"{NS}:ring", 20, 20, 64), entry(f"{NS}:ring_monitor", 3), entry(f"{NS}:time_stone_shard", 0)
-                                  if False else entry(f"{NS}:chaos_shard", 4, 2, 5)]),
+                                  if False else entry(f"{NS}:chaos_shard", 4, 2, 5)] + [entry(f"{NS}:shard_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("loop_arch", []), ("rail_course", [entry(f"{NS}:rail_post", 4, 4, 12), entry(f"{NS}:rail_wrench", 2), entry(f"{NS}:dash_ring", 2)]),
                    ("fan_tower", [entry(f"{NS}:updraft_fan", 3), entry(f"{NS}:rainbow_ring", 2)]),
                    ("spike_labyrinth", [entry(f"{NS}:spikes", 3, 2, 8), entry(f"{NS}:shield_monitor", 2), entry(f"{NS}:invincibility_monitor", 1)]), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
@@ -248,7 +249,8 @@ for _n, _extra in (("sky_islands", [entry(f"{NS}:rail_post", 3, 2, 6), entry(f"{
         {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
             entry(f"{NS}:ring", 10, 5, 30), entry(f"{NS}:chaos_shard", 5, 1, 3), entry("minecraft:gold_ingot", 5, 1, 4)] + _extra}]})
 w(f"{D}/loot_table/chests/mirror_shrine.json", {"type": "minecraft:chest", "pools": [
-    {"rolls": 1, "entries": [entry(f"{NS}:inverted_{c}_chaos_emerald", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 10}]},
+    {"rolls": 1, "entries": [entry(f"{NS}:inverted_{c}_chaos_emerald", 1) for c in COLORS] + [entry(f"{NS}:void_{c}_chaos_emerald", 1) for c in COLORS]
+     + [{"type": "minecraft:empty", "weight": 10}]},
     {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
         entry("minecraft:amethyst_shard", 8, 2, 8), entry("minecraft:popped_chorus_fruit", 5, 1, 4), entry(f"{NS}:chaos_shard", 6, 1, 4),
         entry(f"{NS}:ring", 8, 5, 25), entry("minecraft:echo_shard", 1), entry("minecraft:tinted_glass", 3, 1, 4)]}]})
@@ -258,7 +260,8 @@ w(f"{D}/loot_table/chests/badnik_scrapyard.json", {"type": "minecraft:chest", "p
         entry("minecraft:comparator", 3), entry(f"{NS}:badnik_kit", 2), entry(f"{NS}:animal_capsule", 2), entry(f"{NS}:ring", 5, 3, 12),
         entry("minecraft:iron_bars", 4, 2, 6)]}]})
 w(f"{D}/loot_table/chests/clockwork_ruin.json", {"type": "minecraft:chest", "pools": [
-    {"rolls": 1, "entries": [entry(f"{NS}:{c}_time_stone", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 12}]},
+    {"rolls": 1, "entries": [entry(f"{NS}:{c}_time_stone", 1) for c in COLORS] + [entry(f"{NS}:paradox_{c}_chaos_emerald", 1) for c in COLORS]
+     + [{"type": "minecraft:empty", "weight": 12}]},
     {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
         entry("minecraft:clock", 4), entry("minecraft:gold_ingot", 6, 1, 4), entry("minecraft:copper_ingot", 8, 2, 8),
         entry(f"{NS}:ring", 8, 5, 20), entry(f"{NS}:chaos_shard", 4, 1, 3), entry("minecraft:compass", 2)]}]})

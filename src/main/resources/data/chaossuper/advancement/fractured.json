@@ -40,6 +40,46 @@
           }
         ]
       }
+    },
+    "cyber": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:cyber_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:shard_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "paradox": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:paradox_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "void": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:void_fractured_emerald"
+          }
+        ]
+      }
     }
   },
   "parent": "chaossuper:all_seven",
@@ -47,7 +87,11 @@
     [
       "chaos",
       "dark",
-      "inverted"
+      "inverted",
+      "cyber",
+      "shard",
+      "paradox",
+      "void"
     ]
   ]
 }

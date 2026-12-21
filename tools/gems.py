@@ -21,7 +21,67 @@ SETS = {
     "chaos": ("Chaos", "mania.png", "green"),
     "dark": ("Dark", "mania.png", "green"),
     "inverted": ("Inverted", "mania.png", "green"),
+    "cyber": ("Cyber", "mania.png", "green"),
+    "shard": ("Shard", "mania.png", "green"),
+    "paradox": ("Paradox", "mania.png", "green"),
+    "void": ("Void", "mania.png", "green"),
 }
+
+
+def _px(img, fn):
+    out = img.copy()
+    p = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = p[x, y]
+            if a == 0 or max(r, g, b) < 24:
+                continue
+            p[x, y] = fn(x, y, r, g, b, a, out.width, out.height)
+    return out
+
+
+def cyber(img):
+    """Digital: its own colour, rendered on a screen - dark scanlines and a bright pixel grid."""
+    def f(x, y, r, g, b, a, w, h):
+        nr, ng, nb = int(r * 0.8), int(min(255, g * 0.8 + 35)), int(min(255, b * 0.8 + 25))
+        if y % max(2, h // 8) == 0:
+            nr, ng, nb = nr // 2, ng // 2, nb // 2
+        if (x + y) % max(3, w // 5) == 0:
+            nr, ng, nb = min(255, nr + 70), min(255, ng + 90), min(255, nb + 70)
+        return (nr, ng, nb, a)
+    return _px(img, f)
+
+
+def shard(img):
+    """A broken piece: keeps the colour but a corner is snapped off and dark cracks run through it."""
+    def f(x, y, r, g, b, a, w, h):
+        if x + (h - 1 - y) > (w + h) * 0.62:
+            return (0, 0, 0, 0)
+        if abs(x - y * 0.6 - w * 0.2) < 0.6 or abs((w - x) - y * 0.9) < 0.6:
+            return (r // 3, g // 3, b // 3, a)
+        return (min(255, r + 15), min(255, g + 15), min(255, b + 15), a)
+    return _px(img, f)
+
+
+def paradox(img):
+    """A prism: its own colour, with the light split into a rainbow running across it."""
+    import colorsys
+    def f(x, y, r, g, b, a, w, h):
+        v = (r + g + b) / (3 * 255)
+        hue = ((x + y) / (w + h) * 1.4) % 1.0
+        rr, gg, bb = colorsys.hsv_to_rgb(hue, 0.6, min(1.0, 0.35 + v * 0.9))
+        k = 0.45
+        return (int(r * (1 - k) + rr * 255 * k), int(g * (1 - k) + gg * 255 * k), int(b * (1 - k) + bb * 255 * k), a)
+    return _px(img, f)
+
+
+def void(img):
+    """Swallowed by the void: its colour sunk nearly to black, washed purple, with starlight specks."""
+    def f(x, y, r, g, b, a, w, h):
+        if (x * 7 + y * 13) % 23 == 0:
+            return (230, 210, 255, a)
+        return (int(r * 0.35 + 25), int(g * 0.25 + 5), int(b * 0.35 + 40), a)
+    return _px(img, f)
 
 
 def invert(img):
@@ -38,7 +98,8 @@ def invert(img):
 
 
 def finish(set_id, img):
-    return darken(img) if set_id == "dark" else invert(img) if set_id == "inverted" else img
+    fx = {"dark": darken, "inverted": invert, "cyber": cyber, "shard": shard, "paradox": paradox, "void": void}.get(set_id)
+    return fx(img) if fx else img
 
 
 def darken(img):

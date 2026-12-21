@@ -40,6 +40,41 @@
           "weight": 1
         },
         {
+          "type": "minecraft:item",
+          "name": "chaossuper:paradox_green_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:paradox_red_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:paradox_blue_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:paradox_yellow_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:paradox_cyan_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:paradox_purple_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:paradox_white_chaos_emerald",
+          "weight": 1
+        },
+        {
           "type": "minecraft:empty",
           "weight": 12
         }

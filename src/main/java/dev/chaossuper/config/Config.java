@@ -215,6 +215,11 @@ public final class Config {
         public double mirrorReflect = 0.4;
         /** Mirror Super stays sealed until you defeat your Mirror Double (summoned by trying to go Super with all seven). */
         public boolean mirrorNeedsDouble = true;
+        /** The newer seven-gem sets and their forms: Cyber Emeralds (glitch out of 30% of hits), Chaos Shards (getting
+         * hit sprays shards at everything nearby), Paradox Prisms (hostiles near you slow down) and Void Emeralds (a
+         * gravity well that drags hostiles to you). */
+        public boolean extraFormsEnabled = true;
+        public double cyberPower = 2.5, shardPower = 2.0, paradoxPower = 3.5, voidPower = 4.5;
         /** Neo: a Copycat who has biocopied someone in a Super form can go Super with no emeralds at all, burning rings
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;
