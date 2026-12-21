@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.69]
+
+- **Fixed: newer Super forms showed a raw `message.chaossuper.<form>` key when you transformed.** Mirror, Cyber, Shard, Paradox, Void, Darkspine, Wisp and Crystal now announce themselves properly.
+- **Hyper and Super with mismatched emeralds now show the right gems.**
+  - The emeralds orbiting you are the ones you actually carry, from whichever sets they come from (Chaos first, then the others in set order).
+  - Hyper only shows the colours you have, instead of always the first few.
+
 ## [1.9.68]
 
 - **Omega reworked for all ten gem sets.**

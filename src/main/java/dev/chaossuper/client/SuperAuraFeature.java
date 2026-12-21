@@ -148,8 +148,12 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             float height = f.transforming() ? 1.3f - 1.6f * build : 0.4f;
             float speed = f.transforming() ? 0.15f + 0.5f * build : 0.08f;
             var ir = MinecraftClient.getInstance().getItemRenderer();
+            // Hyper (and plain Super) show the emeralds you actually carry, from whichever sets they are
+            java.util.List<EmeraldColor> carried = new java.util.ArrayList<>();
+            for (EmeraldColor col : EmeraldColor.values()) if (f.gem(col) != null) carried.add(col);
+            if (f.hyper() && !carried.isEmpty()) n = Math.min(n, carried.size());
             for (int i = 0; i < n; i++) {
-                EmeraldColor c = EmeraldColor.values()[i % 7];
+                EmeraldColor c = f.hyper() && !carried.isEmpty() ? carried.get(i % carried.size()) : EmeraldColor.values()[i % 7];
                 double ang = time * speed + i * (Math.PI * 2 / n);
                 matrices.push();
                 matrices.translate(Math.cos(ang) * radius, height + 0.1 * Math.sin(time * 0.2 + i), Math.sin(ang) * radius);
@@ -163,7 +167,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
                     case SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID, SuperForms.DARKSPINE, SuperForms.WISP, SuperForms.CRYSTAL -> new ItemStack(ModItems.SETS.get(SuperForms.setOf(f.form())).get(c));
                     case SuperForms.OMEGA -> new ItemStack(ModItems.FRACTURED.get(dev.chaossuper.item.GemSet.values()[i % dev.chaossuper.item.GemSet.values().length]));
                     case SuperForms.MASTER -> new ItemStack(i == 0 ? ModItems.MASTER_EMERALD : ModItems.EMERALDS.get(c));
-                    default -> new ItemStack(ModItems.EMERALDS.get(c));
+                    default -> new ItemStack(f.gem(c) != null ? f.gem(c) : ModItems.EMERALDS.get(c));
                 };
                 ir.renderItem(gem, ModelTransformationMode.GROUND, LightmapTextureManager.MAX_LIGHT_COORDINATE,
                     OverlayTexture.DEFAULT_UV, matrices, vcp, player.getWorld(), player.getId() * 7 + i);

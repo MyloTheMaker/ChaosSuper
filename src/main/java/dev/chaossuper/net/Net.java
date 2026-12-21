@@ -59,12 +59,13 @@ public final class Net {
     // ------------------------------------------------------------------ server -> client
 
     /** A player's form, for drawing (aura, orbiting emeralds) and for the local player's movement and HUD. */
-    public record FormPayload(int entityId, int form, int form2, boolean transforming, int emeralds, float power, int transformLeft) implements CustomPayload {
+    /** gemSets: for each of the 7 colours, 4 bits naming which gem set that colour's emerald comes from (15 = none). */
+    public record FormPayload(int entityId, int form, int form2, boolean transforming, int emeralds, float power, int transformLeft, int gemSets) implements CustomPayload {
         public static final Id<FormPayload> ID = new Id<>(ChaosSuper.id("form"));
         public static final PacketCodec<RegistryByteBuf, FormPayload> CODEC = PacketCodec.of((p, b) -> {
             b.writeVarInt(p.entityId()); b.writeByte(p.form()); b.writeByte(p.form2()); b.writeBoolean(p.transforming()); b.writeByte(p.emeralds());
-            b.writeFloat(p.power()); b.writeVarInt(p.transformLeft());
-        }, b -> new FormPayload(b.readVarInt(), b.readByte(), b.readByte(), b.readBoolean(), b.readByte(), b.readFloat(), b.readVarInt()));
+            b.writeFloat(p.power()); b.writeVarInt(p.transformLeft()); b.writeInt(p.gemSets());
+        }, b -> new FormPayload(b.readVarInt(), b.readByte(), b.readByte(), b.readBoolean(), b.readByte(), b.readFloat(), b.readVarInt(), b.readInt()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 

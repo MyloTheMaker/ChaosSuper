@@ -11,7 +11,13 @@ import net.minecraft.util.math.Vec3d;
 public final class ClientState {
     private ClientState() {}
 
-    public record FormInfo(int form, int form2, boolean transforming, int emeralds, float power, int transformLeft, long receivedAt, int transformTotal) {
+    public record FormInfo(int form, int form2, boolean transforming, int emeralds, float power, int transformLeft, long receivedAt, int transformTotal, int gemSets) {
+        /** The emerald of this colour the player carries (its set), or null if they don't have one. */
+        public net.minecraft.item.Item gem(dev.chaossuper.item.EmeraldColor c) {
+            int idx = gemSets == -1 ? 0 : (gemSets >>> (c.ordinal() * 4)) & 15;
+            var sets = dev.chaossuper.item.GemSet.values();
+            return idx >= sets.length ? null : dev.chaossuper.item.ModItems.SETS.get(sets[idx]).get(c);
+        }
         public boolean active() { return form != SuperForms.NONE && !transforming; }
         public boolean hyper() { return form == SuperForms.HYPER && form2 == SuperForms.NONE; }
         public boolean has(int f) { return form == f || (form2 == f && f != SuperForms.NONE) || (SuperForms.contains(f) && (form == SuperForms.TRUE_SUPER || form2 == SuperForms.TRUE_SUPER)); }
@@ -130,7 +136,7 @@ public final class ClientState {
         if (p.form() == SuperForms.NONE) FORMS.remove(p.entityId());
         else {
             int total = p.transforming() && old != null && old.transforming() ? old.transformTotal() : Math.max(1, p.transformLeft());
-            FORMS.put(p.entityId(), new FormInfo(p.form(), p.form2(), p.transforming(), p.emeralds(), p.power(), p.transformLeft(), ticks, total));
+            FORMS.put(p.entityId(), new FormInfo(p.form(), p.form2(), p.transforming(), p.emeralds(), p.power(), p.transformLeft(), ticks, total, p.gemSets()));
         }
         boolean nowActive = p.form() != SuperForms.NONE && !p.transforming();
         if (mc.player != null && p.entityId() == mc.player.getId() && nowActive && (old == null || old.transforming())) {

@@ -1133,6 +1133,25 @@ public final class SuperForms {
 
     // ------------------------------------------------------------------ syncing
 
+    /**
+     * Which set each colour's emerald comes from, so the orbit (and Hyper with mismatched emeralds) shows the gems you
+     * actually carry: 4 bits per colour, Chaos Emeralds preferred, 15 = that colour is missing.
+     */
+    public static int gemSets(ServerPlayerEntity p) {
+        GemInventory g = GemInventory.of(p);
+        int out = 0;
+        var sets = dev.chaossuper.item.GemSet.values();
+        for (EmeraldColor c : EmeraldColor.values()) {
+            int idx = 15;
+            for (int i = 0; i < sets.length && i < 15; i++) {
+                var have = g.perSet.get(sets[i]);
+                if (have != null && have.contains(c)) { idx = i; break; }
+            }
+            out |= idx << (c.ordinal() * 4);
+        }
+        return out;
+    }
+
     public static void sync(ServerPlayerEntity p) {
         State s = STATES.get(p.getUuid());
         if (s == null) sendForm(p, NONE, NONE, false, 0, 0f, 0);
@@ -1140,7 +1159,7 @@ public final class SuperForms {
     }
 
     private static void sendForm(ServerPlayerEntity p, int form, int form2, boolean transforming, int emeralds, float power, int left) {
-        Net.FormPayload payload = new Net.FormPayload(p.getId(), form, form2, transforming, emeralds, power, left);
+        Net.FormPayload payload = new Net.FormPayload(p.getId(), form, form2, transforming, emeralds, power, left, form == NONE ? -1 : gemSets(p));
         if (ServerPlayNetworking.canSend(p, Net.FormPayload.ID)) ServerPlayNetworking.send(p, payload);
         for (ServerPlayerEntity other : PlayerLookup.tracking(p)) {
             if (other != p && ServerPlayNetworking.canSend(other, Net.FormPayload.ID)) ServerPlayNetworking.send(other, payload);
@@ -1181,7 +1200,7 @@ public final class SuperForms {
             if (tracked instanceof ServerPlayerEntity sp) {
                 State s = STATES.get(sp.getUuid());
                 if (s != null && ServerPlayNetworking.canSend(player, Net.FormPayload.ID)) {
-                    ServerPlayNetworking.send(player, new Net.FormPayload(sp.getId(), s.form, s.form2, s.transforming, s.emeralds, s.power, s.transformLeft));
+                    ServerPlayNetworking.send(player, new Net.FormPayload(sp.getId(), s.form, s.form2, s.transforming, s.emeralds, s.power, s.transformLeft, gemSets(sp)));
                 }
             }
         });
