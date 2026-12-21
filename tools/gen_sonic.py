@@ -883,6 +883,14 @@ for _b in ("metal_grass_block", "metal_dirt", "metal_log", "metal_leaves"):
     loot_self(_b)
 item_flat("metal_sprout", f"{NS}:block/metal_sprout")
 PICK += ["metal_grass_block", "metal_dirt", "metal_log", "metal_leaves", "metal_sprout"]
+model("liquid_metal", {"parent": "minecraft:block/thin_block", "textures": {"particle": f"{NS}:block/liquid_metal", "t": f"{NS}:block/liquid_metal"},
+    "elements": [{"from": [0, 0, 0], "to": [16, 1, 16], "faces": {
+        "up": {"uv": [0, 0, 16, 16], "texture": "#t"}, "down": {"uv": [0, 0, 16, 16], "texture": "#t", "cullface": "down"},
+        "north": {"uv": [0, 15, 16, 16], "texture": "#t"}, "south": {"uv": [0, 15, 16, 16], "texture": "#t"},
+        "east": {"uv": [0, 15, 16, 16], "texture": "#t"}, "west": {"uv": [0, 15, 16, 16], "texture": "#t"}}}]})
+bs("liquid_metal", {f"reach={i}": {"model": f"{NS}:block/liquid_metal"} for i in range(8)})
+item_block("liquid_metal")
+PICK += ["liquid_metal"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -1203,6 +1211,7 @@ L.update({
     "block.chaossuper.metal_log": "Metal Log",
     "block.chaossuper.metal_leaves": "Metal Leaves",
     "block.chaossuper.metal_sprout": "Metal Sprout",
+    "block.chaossuper.liquid_metal": "Liquid Metal",
     "effect.chaossuper.metal_virus": "Metal Virus",
     "entity.chaossuper.zombot": "Zombot",
     "message.chaossuper.virus.infected": "You've caught the Metal Virus! Find a Warp Topaz, or go Super, before it takes you.",

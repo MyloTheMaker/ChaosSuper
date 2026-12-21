@@ -58,6 +58,7 @@ public final class MetalMassBlock {
         if (s.isOf(ModBlocks.METAL_LOG)) return Blocks.OAK_LOG.getDefaultState().with(Properties.AXIS, s.get(Properties.AXIS));
         if (s.isOf(ModBlocks.METAL_LEAVES)) return Blocks.OAK_LEAVES.getDefaultState().with(Properties.PERSISTENT, true);
         if (s.isOf(ModBlocks.METAL_SPROUT)) return Blocks.SHORT_GRASS.getDefaultState();
+        if (s.isOf(ModBlocks.LIQUID_METAL)) return Blocks.AIR.getDefaultState();
         return null;
     }
 
@@ -96,7 +97,20 @@ public final class MetalMassBlock {
                 more = true;
             }
         }
+        // over what it can't infect (stone, sand, planks...) it flows across the top as liquid metal
+        for (Direction d : Direction.Type.HORIZONTAL) {
+            BlockPos n = pos.offset(d);
+            if (r.nextInt(3) == 0 && pour(w, n.up(), Liquid.MAX)) more = true;
+        }
         if (more) w.scheduleBlockTick(pos, w.getBlockState(pos).getBlock(), delay(r));
+    }
+
+    /** Puts a layer of liquid metal at `at` if there's room and solid, un-infectable ground under it. */
+    static boolean pour(ServerWorld w, BlockPos at, int reach) {
+        if (reach <= 0 || !dev.chaossuper.config.Config.power().virusBlockSpread || !dev.chaossuper.config.Config.power().metalVirus) return false;
+        BlockState here = w.getBlockState(at), below = w.getBlockState(at.down());
+        if (!here.isAir() || !below.isSideSolidFullSquare(w, at.down(), Direction.UP) || metalOf(below) != null || isMetal(below)) return false;
+        return w.setBlockState(at, ModBlocks.LIQUID_METAL.getDefaultState().with(Liquid.REACH, reach));
     }
 
     static void added(World w, BlockPos pos, Block b) {
@@ -138,6 +152,49 @@ public final class MetalMassBlock {
         @Override protected void randomTick(BlockState s, ServerWorld w, BlockPos pos, Random r) { spread(w, pos, r); }
         @Override protected VoxelShape getCameraCollisionShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return VoxelShapes.empty(); }
         @Override protected int getOpacity(BlockState s, BlockView w, BlockPos p) { return 1; }
+    }
+
+    /**
+     * Liquid metal: a thin silver film flowing over ground the virus can't turn (stone, sand, planks...). It runs up to
+     * {@link #MAX} blocks from the nearest metal, infects living blocks it touches, and anything wading through it.
+     */
+    public static class Liquid extends Block {
+        public static final int MAX = 7;
+        public static final net.minecraft.state.property.IntProperty REACH = net.minecraft.state.property.IntProperty.of("reach", 0, MAX);
+        private static final VoxelShape SHAPE = Block.createCuboidShape(0, 0, 0, 16, 1, 16);
+
+        public Liquid(Settings s) {
+            super(s);
+            setDefaultState(getStateManager().getDefaultState().with(REACH, MAX));
+        }
+
+        @Override protected MapCodec<? extends Block> getCodec() { return createCodec(Liquid::new); }
+        @Override protected void appendProperties(net.minecraft.state.StateManager.Builder<Block, BlockState> b) { b.add(REACH); }
+        @Override protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return SHAPE; }
+        @Override protected VoxelShape getCollisionShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return VoxelShapes.empty(); }
+        @Override protected void onBlockAdded(BlockState s, World w, BlockPos pos, BlockState old, boolean notify) { added(w, pos, this); }
+        @Override protected void onEntityCollision(BlockState s, World w, BlockPos pos, Entity e) { stepped(w, e); }
+
+        @Override
+        protected BlockState getStateForNeighborUpdate(BlockState s, Direction d, BlockState n, net.minecraft.world.WorldAccess w, BlockPos pos, BlockPos np) {
+            return d == Direction.DOWN && !n.isSideSolidFullSquare(w, np, Direction.UP) ? Blocks.AIR.getDefaultState() : s;
+        }
+
+        @Override
+        protected void scheduledTick(BlockState s, ServerWorld w, BlockPos pos, Random r) {
+            int reach = s.get(REACH);
+            boolean more = false;
+            for (Direction d : Direction.Type.HORIZONTAL) {
+                BlockPos n = pos.offset(d);
+                // living blocks it runs into (or under it) catch the virus
+                if (metalOf(w.getBlockState(n)) != null) { infectBlock(w, n); more = true; continue; }
+                if (reach > 1) {
+                    if (pour(w, n, reach - 1) || pour(w, n.down(), reach - 1) || pour(w, n.up(), reach - 1)) more = true;
+                }
+            }
+            if (metalOf(w.getBlockState(pos.down())) != null) infectBlock(w, pos.down());
+            if (more) w.scheduleBlockTick(pos, this, delay(r));
+        }
     }
 
     /** What small plants become: a little twist of wire. */

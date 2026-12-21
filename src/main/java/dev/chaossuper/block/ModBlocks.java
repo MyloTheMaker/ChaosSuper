@@ -77,6 +77,8 @@ public final class ModBlocks {
     public static final Block METAL_LOG = add("metal_log", new dev.chaossuper.artifact.MetalMassBlock.Log(metal().ticksRandomly()), false);
     public static final Block METAL_LEAVES = add("metal_leaves", new dev.chaossuper.artifact.MetalMassBlock.Leaves(metal().ticksRandomly().nonOpaque()
         .strength(0.6f).allowsSpawning((s, w, p, t) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false)), true);
+    public static final Block LIQUID_METAL = add("liquid_metal", new dev.chaossuper.artifact.MetalMassBlock.Liquid(metal().noCollision().nonOpaque()
+        .strength(0.3f).luminance(s -> 3)), true);
     public static final Block METAL_SPROUT = add("metal_sprout", new dev.chaossuper.artifact.MetalMassBlock.Sprout(metal().noCollision().nonOpaque()
         .breakInstantly()), true);
     public static final Block RAINBOW_RING = add("rainbow_ring", new LaunchRingBlock(true, metal().noCollision().luminance(s -> 12)), true);

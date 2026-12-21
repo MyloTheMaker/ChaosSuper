@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.77]
+
+- **Liquid metal:** where the Metal Virus meets ground it can't infect (stone, sand, planks...), it flows across the top as a thin, faintly glowing silver film.
+  - It runs up to 7 blocks out from the nearest metal, down and up single steps.
+  - It infects any living blocks it reaches, and anything wading through it.
+  - A Warp Topaz clears it away.
+- Machine players were already immune to the virus, and still are.
+
 ## [1.9.76]
 
 - **Infected blocks turn into metal versions of themselves:**

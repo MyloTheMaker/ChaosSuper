@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "reach=0": {
+      "model": "chaossuper:block/liquid_metal"
+    },
+    "reach=1": {
+      "model": "chaossuper:block/liquid_metal"
+    },
+    "reach=2": {
+      "model": "chaossuper:block/liquid_metal"
+    },
+    "reach=3": {
+      "model": "chaossuper:block/liquid_metal"
+    },
+    "reach=4": {
+      "model": "chaossuper:block/liquid_metal"
+    },
+    "reach=5": {
+      "model": "chaossuper:block/liquid_metal"
+    },
+    "reach=6": {
+      "model": "chaossuper:block/liquid_metal"
+    },
+    "reach=7": {
+      "model": "chaossuper:block/liquid_metal"
+    }
+  }
+}
