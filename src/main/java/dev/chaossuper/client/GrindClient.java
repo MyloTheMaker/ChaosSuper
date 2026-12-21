@@ -50,7 +50,16 @@ public final class GrindClient {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             ticks++;
             if (mc.player == null || mc.isPaused()) return;
-            tick(mc, mc.player);
+            try {
+                tick(mc, mc.player);
+            } catch (RuntimeException ex) {
+                // a grinding bug must never crash the game: drop off the rail and carry on
+                dev.chaossuper.ChaosSuper.LOGGER.warn("Grinding hit an error; letting go of the rail", ex);
+                seg = null;
+                hopTo = null;
+                cooldown = 20;
+                try { send((byte) 0, (byte) 0); } catch (RuntimeException ignored) {}
+            }
         });
     }
 
@@ -124,7 +133,7 @@ public final class GrindClient {
             cooldown = 8;
             return;
         }
-        if (sidePressed) tryHop(p, side > 0 ? 1 : -1, tanNow);
+        if (sidePressed && tryHop(p, side > 0 ? 1 : -1, tanNow)) return; // now mid-hop: the hop takes over next tick
 
         // sparks, grinding sound
         Vec3d feet = p.getPos();
@@ -194,14 +203,15 @@ public final class GrindClient {
         p.getWorld().playSound(p, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.25f, 1.9f);
     }
 
-    private static void tryHop(ClientPlayerEntity p, int sideSign, Vec3d tanNow) {
+    /** Returns true if a hop started (the current rail is let go). */
+    private static boolean tryHop(ClientPlayerEntity p, int sideSign, Vec3d tanNow) {
         Vec3d here = p.getPos();
         Vec3d left = new Vec3d(0, 1, 0).crossProduct(tanNow).normalize();
         Vec3d sideV = left.multiply(sideSign);
         Spline.Segment best = null;
         double bestT = 0, bestLat = 1e9;
         for (Spline.Segment s : RailNet.near(here, 7)) {
-            if (s == seg) continue;
+            if (s == seg || s.a.equals(seg.a) || s.a.equals(seg.b) || s.b.equals(seg.a) || s.b.equals(seg.b)) continue;
             for (int i = 0; i <= 16; i++) {
                 Vec3d rel = s.samples[i].subtract(here);
                 double lat = rel.dotProduct(sideV), along = rel.dotProduct(tanNow);
@@ -209,9 +219,10 @@ public final class GrindClient {
                 if (lat < bestLat) { bestLat = lat; best = s; bestT = i / 16.0; }
             }
         }
-        if (best == null) return;
+        if (best == null) return false;
         // land a little ahead, since we keep moving during the hop
         double tt = best.nearest(here.add(tanNow.multiply(speed * HOP_TICKS)).add(sideV.multiply(bestLat)));
+        if (!Double.isFinite(tt)) return false;
         hopTo = best;
         hopT = tt;
         hopDir = best.tangent(tt).dotProduct(tanNow) >= 0 ? 1 : -1;
@@ -221,11 +232,12 @@ public final class GrindClient {
         seg = null;
         p.getWorld().playSound(p, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.6f, 1.5f);
         send(sideSign > 0 ? GrindNet.HOP_LEFT : GrindNet.HOP_RIGHT, (byte) (sideSign * 30));
+        return true;
     }
 
     private static void hopTick(ClientPlayerEntity p) {
         hopTick++;
-        if (RailNet.get(hopTo.a, hopTo.b) == null) { detach(p, p.getVelocity()); hopTo = null; return; }
+        if (hopFrom == null || RailNet.get(hopTo.a, hopTo.b) == null || hopTick > HOP_TICKS * 3) { detach(p, p.getVelocity()); hopTo = null; return; }
         hopT = MathHelper.clamp(hopT + hopDir * speed / hopTo.length, 0, 1);
         double f = Math.min(1, hopTick / (double) HOP_TICKS);
         Vec3d to = hopTo.point(hopT).add(hopTo.up(hopT).multiply(0.08));

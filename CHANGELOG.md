@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.61]
+
+- **Fixed: hopping to a neighbouring grind rail crashed the game.** Starting a hop let go of the current rail, but the rest of that tick still read it.
+- Grinding can no longer crash the game at all. If anything in it goes wrong, you simply drop off the rail and the error goes to the log.
+- Rail drawing is guarded the same way.
+- Hops ignore rails that share a post with the one you're on (that's the same rail continuing, not a neighbour).
+- A hop that somehow never lands lets you go.
+
 ## [1.9.60]
 
 - **New personality: Mimic.**

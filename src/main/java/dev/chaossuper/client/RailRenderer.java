@@ -27,6 +27,17 @@ public class RailRenderer implements BlockEntityRenderer<RailPost.Entity> {
 
     @Override
     public void render(RailPost.Entity be, float tickDelta, MatrixStack matrices, VertexConsumerProvider buffers, int light, int overlay) {
+        try {
+            draw(be, matrices, buffers, overlay);
+        } catch (RuntimeException ex) {
+            // never crash rendering over a rail
+            if (!warned) { warned = true; dev.chaossuper.ChaosSuper.LOGGER.warn("Couldn't draw a rail", ex); }
+        }
+    }
+
+    private static boolean warned;
+
+    private void draw(RailPost.Entity be, MatrixStack matrices, VertexConsumerProvider buffers, int overlay) {
         if (be.getWorld() == null) return;
         var segs = RailNet.owned(be.getPos());
         if (segs.isEmpty()) return;
