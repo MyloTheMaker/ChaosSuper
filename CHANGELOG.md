@@ -3,6 +3,19 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.74]
+
+- **Paradox Super reworked: moving at the speed of light.**
+  - You move at an ordinary walking pace, with no Super running or flight boosts. Everything else within 14 blocks slows almost to a stop:
+    - mobs and other players (creative players excepted) are frozen in place and can't hurt anyone;
+    - arrows and other projectiles hang in the air;
+    - falling blocks and items drift.
+  - The edge of the slowed bubble shimmers in prism colours.
+  - The Shatter Rift ability still works, and the radius can be changed in the config (`forms.paradoxRadius`).
+- **Paradox Prisms are now creative-only.**
+  - There are no recipes for them or their Fractured Prism, and no loot drops them.
+  - They're never required for anything: a full Omega (and so TRUE Super) needs the other nine sets' Fractured Emeralds. A Fractured Prism still counts as a bonus toward Omega if you have one.
+
 ## [1.9.73]
 
 - **Every Super form has its own ability**, on the new **Super form ability** key (` by default).

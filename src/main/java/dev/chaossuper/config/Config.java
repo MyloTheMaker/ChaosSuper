@@ -226,6 +226,8 @@ public final class Config {
         /** World Rings -> Darkspine (Strength and Haste), Wisp Cores -> Wisp (a random Color Power every 10 s), Chaos
          * Crystals -> Crystal (a regrowing crystal shield of absorption hearts). */
         public double darkspinePower = 5.0, wispPower = 3.0, crystalPower = 3.0;
+        /** Paradox: how far out everything slows almost to a stop while you walk at normal speed. */
+        public double paradoxRadius = 14.0;
         /** Neo: a Copycat who has biocopied someone in a Super form can go Super with no emeralds at all, burning rings
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;

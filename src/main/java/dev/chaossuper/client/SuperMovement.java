@@ -75,6 +75,11 @@ public final class SuperMovement {
             return;
         }
         ClientState.FormInfo f = ClientState.local();
+        if (f != null && f.active() && f.has(dev.chaossuper.power.SuperForms.PARADOX)) {
+            // Paradox walks: no Super running or flight boosts, it's the world that slows down
+            reset();
+            return;
+        }
         Input in = p.input;
         boolean jumpPressed = in.jumping && !jumpWasDown;
         jumpWasDown = in.jumping;

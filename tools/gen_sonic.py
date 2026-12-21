@@ -261,8 +261,7 @@ w(f"{D}/loot_table/chests/badnik_scrapyard.json", {"type": "minecraft:chest", "p
         entry("minecraft:comparator", 3), entry(f"{NS}:badnik_kit", 2), entry(f"{NS}:animal_capsule", 2), entry(f"{NS}:ring", 5, 3, 12),
         entry("minecraft:iron_bars", 4, 2, 6)]}]})
 w(f"{D}/loot_table/chests/clockwork_ruin.json", {"type": "minecraft:chest", "pools": [
-    {"rolls": 1, "entries": [entry(f"{NS}:{c}_time_stone", 1) for c in COLORS] + [entry(f"{NS}:paradox_{c}_chaos_emerald", 1) for c in COLORS]
-     + [{"type": "minecraft:empty", "weight": 12}]},
+    {"rolls": 1, "entries": [entry(f"{NS}:{c}_time_stone", 1) for c in COLORS] + [{"type": "minecraft:empty", "weight": 12}]},
     {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
         entry("minecraft:clock", 4), entry("minecraft:gold_ingot", 6, 1, 4), entry("minecraft:copper_ingot", 8, 2, 8),
         entry(f"{NS}:ring", 8, 5, 20), entry(f"{NS}:chaos_shard", 4, 1, 3), entry("minecraft:compass", 2)]}]})

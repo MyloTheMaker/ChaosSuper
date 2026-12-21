@@ -189,7 +189,9 @@ public final class SuperForms {
         var m = new java.util.LinkedHashMap<Integer, Float>();
         // Omega: Fractured Emeralds from the sets. It opens up at a few and grows with every set's you add, reaching full
         // power with all of them (every set: Chaos, Dark, Inverted, Cyber, Shards, Paradox, Void, World, Wisp, Crystal)
-        int sets = dev.chaossuper.item.GemSet.values().length, frac = g.fractured.size();
+        // Paradox Prisms are creative-only: their Fractured Prism is a bonus, never needed for a full Omega
+        int sets = dev.chaossuper.item.GemSet.values().length - 1;
+        int frac = g.fractured.size() - (g.fractured.contains(dev.chaossuper.item.GemSet.PARADOX) ? 1 : 0);
         if (f.omegaEnabled && frac >= Math.max(1, Math.min(f.omegaFracturedRequired, sets))) {
             m.put(OMEGA, (float) (f.omegaPower * (frac >= sets ? 1.0 : 0.3 + 0.7 * frac / (double) sets)));
         }
@@ -594,7 +596,8 @@ public final class SuperForms {
         Config.Power pw = Config.power();
         Config.Movement m = Config.movement();
         float k = s.power, mk = movePower(k);
-        mod(p, EntityAttributes.GENERIC_MOVEMENT_SPEED, MOD_SPEED, 1.2 * mk, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        // Paradox moves at an ordinary walk: it's everything else that's slowed (see paradoxTick)
+        if (!s.has(PARADOX)) mod(p, EntityAttributes.GENERIC_MOVEMENT_SPEED, MOD_SPEED, 1.2 * mk, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         mod(p, EntityAttributes.GENERIC_ATTACK_DAMAGE, MOD_DAMAGE, pw.attackDamageBonus * k, EntityAttributeModifier.Operation.ADD_VALUE);
         mod(p, EntityAttributes.GENERIC_ATTACK_SPEED, MOD_ATTACK_SPEED, pw.attackSpeedBonus * mk, EntityAttributeModifier.Operation.ADD_VALUE);
         mod(p, EntityAttributes.GENERIC_STEP_HEIGHT, MOD_STEP, m.stepHeightBonus, EntityAttributeModifier.Operation.ADD_VALUE);
@@ -1024,14 +1027,7 @@ public final class SuperForms {
             w.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(ParticleTypes.ITEM,
                 new net.minecraft.item.ItemStack(net.minecraft.item.Items.REDSTONE)), p.getX(), p.getY() + 1, p.getZ(), 3, 0.4, 0.6, 0.4, 0.05);
         }
-        if (s.has(PARADOX) && p.age % 20 == 0) {
-            // time runs slow around you: nearby hostiles crawl
-            for (var e : w.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, p.getBoundingBox().expand(10), Entity::isAlive)) {
-                e.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 40, 2, false, true));
-                w.spawnParticles(ParticleTypes.END_ROD, e.getX(), e.getBodyY(0.6), e.getZ(), 2, 0.2, 0.3, 0.2, 0);
-            }
-            w.spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.6, 0.8, 0.6, 0.02);
-        }
+        if (s.has(PARADOX)) paradoxTick(p, w);
         if (s.has(VOID)) {
             if (p.age % 4 == 0) w.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 2, 0.4, 0.6, 0.4, 0);
             if (p.age % 10 == 0) {
@@ -1044,6 +1040,39 @@ public final class SuperForms {
                 }
             }
             if (p.age % 100 == 0) p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 320, 0, false, false));
+        }
+    }
+
+    /**
+     * Paradox: as if you were moving at the speed of light. You walk at an ordinary pace, while everything else within
+     * the radius (mobs, other players, arrows, falling things, items) is slowed almost to a stop.
+     */
+    private static void paradoxTick(ServerPlayerEntity p, ServerWorld w) {
+        double r = Config.forms().paradoxRadius;
+        for (Entity e : w.getOtherEntities(p, p.getBoundingBox().expand(r), e -> e.isAlive() && !e.isSpectator())) {
+            if (e.squaredDistanceTo(p) > r * r) continue;
+            if (e instanceof LivingEntity le) {
+                if (e instanceof ServerPlayerEntity other && other.isCreative()) continue;
+                le.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 5, 255, false, false));
+                le.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.MINING_FATIGUE, 5, 255, false, false));
+                le.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WEAKNESS, 5, 255, false, false));
+                if (e instanceof net.minecraft.entity.mob.MobEntity mob) mob.getNavigation().stop();
+            }
+            // drift instead of move: what's moving keeps a sliver of its speed
+            e.setVelocity(e.getVelocity().multiply(0.04));
+            e.velocityModified = true;
+            if (!e.hasNoGravity()) e.addVelocity(0, 0.0768, 0); // cancel almost all of a tick's gravity
+            if (p.age % 10 == 0 && w.random.nextInt(4) == 0) w.spawnParticles(ParticleTypes.END_ROD, e.getX(), e.getBodyY(0.6), e.getZ(), 1, 0.2, 0.3, 0.2, 0);
+        }
+        if (p.age % 4 == 0) {
+            // the edge of the slowed bubble, shimmering in prism colours
+            for (int i = 0; i < 6; i++) {
+                double a = w.random.nextDouble() * Math.PI * 2, b = (w.random.nextDouble() - 0.5) * Math.PI;
+                Vec3d at = p.getPos().add(Math.cos(a) * Math.cos(b) * r, 1 + Math.sin(b) * r * 0.5, Math.sin(a) * Math.cos(b) * r);
+                int rgb = java.awt.Color.HSBtoRGB(w.random.nextFloat(), 0.6f, 1f);
+                w.spawnParticles(new DustParticleEffect(new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f), 1.2f),
+                    at.x, at.y, at.z, 1, 0, 0, 0, 0);
+            }
         }
     }
 

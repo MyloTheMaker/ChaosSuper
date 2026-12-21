@@ -406,7 +406,6 @@ for c in COLORS:
     # the newer sets: a Chaos Emerald worked with their own materials
     for _s, _pat, _keys in (("cyber", ["RCR", "CEC", "RCR"], {"R": "minecraft:redstone", "C": "minecraft:copper_ingot"}),
                             ("shard", ["SAS", "AEA", "SAS"], {"S": f"{NS}:chaos_shard", "A": "minecraft:amethyst_shard"}),
-                            ("paradox", ["PCP", "CEC", "PCP"], {"P": "minecraft:prismarine_crystals", "C": "minecraft:clock"}),
                             ("void", ["OYO", "YEY", "OYO"], {"O": "minecraft:crying_obsidian", "Y": "minecraft:ender_eye"}),
                             ("world", ["GRG", "RER", "GRG"], {"G": "minecraft:gold_ingot", "R": f"{NS}:ring"}),
                             ("wisp", ["GLG", "LEL", "GLG"], {"G": "minecraft:glowstone_dust", "L": "minecraft:glow_ink_sac"}),
@@ -414,6 +413,8 @@ for c in COLORS:
         shaped(f"{_s}_{c}_chaos_emerald", _pat, dict(_keys, E=f"{NS}:{c}_chaos_emerald"), f"{NS}:{_s}_{c}_chaos_emerald")
 # a set's seven emeralds fuse into its Fractured Emerald
 for set_id in G.SETS:
+    if set_id == "paradox":
+        continue  # Paradox Prisms are creative-only
     shapeless(f"{set_id}_fractured_emerald",
               [f"{NS}:{c}_chaos_emerald" if set_id == "chaos" else f"{NS}:{set_id}_{c}_chaos_emerald" for c in COLORS],
               f"{NS}:{set_id}_fractured_emerald")
@@ -511,7 +512,7 @@ adv("mirror_double", f"{NS}:first_emerald", f"{NS}:inverted_green_chaos_emerald"
     "Defeat your Mirror Double to unlock Mirror Super.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 for _f, _icon, _t, _d in (("cyber", "cyber_green", "Upload Complete", "Go Cyber Super with the seven Cyber Emeralds."),
                          ("shard", "shard_red", "Sharp Edges", "Go Shard Super with the seven Chaos Shards."),
-                         ("paradox", "paradox_cyan", "Time Paradox", "Go Paradox Super with the seven Paradox Prisms."),
+                         ("paradox", "paradox_cyan", "Time Paradox", "Go Paradox Super with the seven Paradox Prisms (creative only)."),
                          ("void", "void_purple", "Into the Void", "Go Void Super with the seven Void Emeralds."),
                          ("darkspine", "world_purple", "Rings of Emotion", "Become Darkspine with the seven World Rings."),
                          ("wisp", "wisp_yellow", "Color Power", "Go Wisp Super with the seven Wisp Cores."),
