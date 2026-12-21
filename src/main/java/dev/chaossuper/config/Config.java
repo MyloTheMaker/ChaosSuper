@@ -294,6 +294,10 @@ public final class Config {
     public static final class Power {
         /** Rings are your health while Super: each hit destroys as many rings as the damage it would deal; run out and you drop out of Super. */
         public boolean ringHealth = true;
+        /** Time strain step in minutes: the wait before your next time jump grows by this much every jump (5, 10, 15...,
+         * up to 12 steps) and resets after resting twice the wait. Jumping early shatters a random Chaos Emerald or Time
+         * Stone you carry. 0 turns it off. Being pulled back when your time runs out doesn't count. */
+        public int timeStrainMinutes = 5;
         /** Fraction of incoming damage you still take while Super (0 = none). Hyper scales toward 1. */
         public double damageTaken = 0.0;
         /** Out-of-world (void) and /kill damage still hurt you. */

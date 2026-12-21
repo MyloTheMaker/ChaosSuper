@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.57]
+
+- **Time strain** (to stop time-travel duping): after every time jump you have to wait before the next one, and the wait grows each time.
+  - The waits go 5 minutes, then 10, then 15, and so on, up to an hour.
+  - Jump before the wait is over and a random Chaos Emerald or Time Stone in your inventory **shatters for good**.
+  - Stay in one time for twice your current wait and it resets to 5 minutes.
+  - After each jump, chat tells you how long the next wait is.
+  - It counts Time Stone jumps, branch jumps and riding a Time Machine. Being pulled back when your time runs out doesn't count.
+  - It's saved on the player, so relogging or restarting the server doesn't reset it. Creative players are exempt.
+  - The step length is set by the config option `power.timeStrainMinutes` (default 5; 0 turns it off).
+
 ## [1.9.56]
 
 - **Spline grind rails:** place **Rail Posts** and a curved rail runs between linked posts.

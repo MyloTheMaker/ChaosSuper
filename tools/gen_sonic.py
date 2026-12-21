@@ -1093,6 +1093,8 @@ L.update({
     "message.chaossuper.rail.linked": "Rails linked",
     "message.chaossuper.rail.unlinked": "Rails unlinked",
     "message.chaossuper.rail.tilt": "Rail tilt: %s°",
+    "message.chaossuper.time.strain": "Time strain! Your %s shattered from jumping again too soon. You had %s:%s left to wait.",
+    "message.chaossuper.time.strain_next": "Time strain: wait %s minutes before your next jump, or a gem will shatter",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

@@ -226,6 +226,7 @@ public final class TimeMachine {
             if (moved != null) moved.fallDistance = 0;
             if (moved instanceof ServerPlayerEntity p) {
                 p.removeAttached(TimeTravel.SPENT);
+                TimeTravel.strain(p);
                 p.sendMessage(Text.translatable("message.chaossuper.machine.arrived",
                     TimeTravel.eraTitle(src.getServer(), era)).formatted(Formatting.AQUA), true);
             }

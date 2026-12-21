@@ -199,12 +199,59 @@ public final class TimeTravel {
         Integer ready = COOLDOWN.get(p.getUuid());
         if (ready != null && now < ready || WARPS.containsKey(p.getUuid())) return;
         COOLDOWN.put(p.getUuid(), now + 100);
+        strain(p);
         // the warp: two seconds of light spiralling round you as you lift off, then you're gone
         WARPS.put(p.getUuid(), new int[]{era, WARP_TICKS});
         if (ServerPlayNetworking.canSend(p, TimeWarpPayload.ID)) ServerPlayNetworking.send(p, new TimeWarpPayload(era));
         ServerWorld w = p.getServerWorld();
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1f, 0.6f);
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_PORTAL_TRIGGER, SoundCategory.PLAYERS, 0.5f, 1.6f);
+    }
+
+    /** Time strain: {Last: overworld time of your last jump, Level: how many minutes-steps the next jump must wait}. */
+    public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<NbtCompound> STRAIN = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
+        .<NbtCompound>builder().persistent(NbtCompound.CODEC).buildAndRegister(ChaosSuper.id("time_strain"));
+
+    /**
+     * Time strain (against time-travel duping): after each jump you must wait before the next one, and the wait grows
+     * by one step (default 5 minutes) every jump: 5, then 10, then 15... up to an hour. Jump before the wait is over and
+     * a random Chaos Emerald or Time Stone you carry shatters for good. Stay put for twice the current wait and it
+     * resets to one step. Being pulled back when your time runs out doesn't count. Survives relogs and restarts.
+     */
+    public static void strain(ServerPlayerEntity p) {
+        int step = dev.chaossuper.config.Config.power().timeStrainMinutes * 60 * 20;
+        if (step <= 0 || p.isCreative()) return;
+        long now = p.getServer().getOverworld().getTime();
+        NbtCompound tag = p.getAttachedOrCreate(STRAIN, NbtCompound::new).copy();
+        long last = tag.contains("Last") ? tag.getLong("Last") : Long.MIN_VALUE / 2;
+        int level = Math.max(1, tag.getInt("Level"));
+        long gap = now - last, wait = (long) level * step;
+        if (gap >= 2 * wait || gap < 0) level = 1;           // rested long enough: back to the first step
+        else if (gap < wait) shatter(p, (int) ((wait - gap) / 20));
+        tag.putLong("Last", now);
+        tag.putInt("Level", Math.min(12, gap >= 2 * wait || gap < 0 ? 1 : level + 1));
+        p.setAttached(STRAIN, tag);
+        int next = Math.min(12, tag.getInt("Level")) * step / 20;
+        p.sendMessage(Text.translatable("message.chaossuper.time.strain_next", next / 60).formatted(Formatting.GRAY), false);
+    }
+
+    private static void shatter(ServerPlayerEntity p, int secsLeft) {
+        var inv = p.getInventory();
+        java.util.List<Integer> slots = new java.util.ArrayList<>();
+        for (int i = 0; i < inv.size(); i++) {
+            if (inv.getStack(i).getItem() instanceof dev.chaossuper.item.GemItem g
+                && (g.kind == dev.chaossuper.item.GemItem.Kind.CHAOS || g.kind == dev.chaossuper.item.GemItem.Kind.TIME)) slots.add(i);
+        }
+        if (slots.isEmpty()) return;
+        int slot = slots.get(p.getRandom().nextInt(slots.size()));
+        var lost = inv.getStack(slot).copyWithCount(1);
+        inv.getStack(slot).decrement(1);
+        ServerWorld w = p.getServerWorld();
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 1.2f, 0.5f);
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.PLAYERS, 1.2f, 0.6f);
+        w.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(ParticleTypes.ITEM, lost), p.getX(), p.getY() + 1.2, p.getZ(), 30, 0.3, 0.3, 0.3, 0.15);
+        p.sendMessage(Text.translatable("message.chaossuper.time.strain", lost.getName(), secsLeft / 60, String.format("%02d", secsLeft % 60))
+            .formatted(Formatting.RED), false);
     }
 
     // ------------------------------------------------------------------ the Past changes the Present
