@@ -52,8 +52,16 @@ public class SpringBlock extends Block {
 
     private void bounce(Entity entity) {
         Vec3d v = entity.getVelocity();
-        if (v.y > power * 0.5) return;
-        entity.setVelocity(v.x, power, v.z);
+        var field = dev.chaossuper.space.GravityCore.fieldAt(entity.getWorld(), entity.getBoundingBox().getCenter());
+        if (field != null && field.accel().lengthSquared() > 1e-8) {
+            // on a planet, "up" is away from the core
+            Vec3d up = field.accel().normalize().multiply(-1);
+            if (v.dotProduct(up) > power * 0.5) return;
+            entity.setVelocity(v.subtract(up.multiply(v.dotProduct(up))).add(up.multiply(power)));
+        } else {
+            if (v.y > power * 0.5) return;
+            entity.setVelocity(v.x, power, v.z);
+        }
         entity.fallDistance = 0;
         if (entity instanceof LivingEntity) entity.velocityModified = true;
         World w = entity.getWorld();

@@ -15,52 +15,98 @@ public final class GravityClient {
     private GravityClient() {}
 
     private static boolean jumpWas;
-    /** The local player's current "down" (null outside a field), for the camera and poses. */
+    /** The local player's current "down" (null outside a field). */
     public static Vec3d down;
+    /** Whether we're inside a field right now (Sonic movement hands over to this). */
+    public static boolean inField;
+    /**
+     * Your frame: the rotation from the world's up to yours. It turns a little each tick toward the field's up
+     * (carried along, never snapping), so walking round a planet the view rolls smoothly with you.
+     */
+    private static final org.joml.Quaternionf FRAME = new org.joml.Quaternionf(), PREV = new org.joml.Quaternionf();
+
+    public static boolean viewActive() {
+        return FRAME.w < 0.99999f || PREV.w < 0.99999f;
+    }
+
+    /** The frame for this render frame (between last tick and this one). */
+    public static org.joml.Quaternionf frame(float delta) {
+        return new org.joml.Quaternionf(PREV).slerp(FRAME, delta);
+    }
+
+    /** A direction in your own frame, turned into the world's. */
+    public static Vec3d toWorld(Vec3d local) {
+        org.joml.Vector3f v = FRAME.transform(new org.joml.Vector3f((float) local.x, (float) local.y, (float) local.z));
+        return new Vec3d(v.x, v.y, v.z);
+    }
+
+    private static void turnFrame(Vec3d targetUp) {
+        PREV.set(FRAME);
+        org.joml.Vector3f cur = FRAME.transform(new org.joml.Vector3f(0, 1, 0));
+        org.joml.Vector3f want = new org.joml.Vector3f((float) targetUp.x, (float) targetUp.y, (float) targetUp.z).normalize();
+        if (cur.dot(want) > 0.99995f) return;
+        org.joml.Quaternionf step = new org.joml.Quaternionf().rotationTo(cur, want);
+        step = new org.joml.Quaternionf().slerp(step, 0.22f);
+        FRAME.premul(step).normalize();
+    }
 
     public static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         down = null;
-        if (p == null || mc.isPaused() || p.getAbilities().flying || p.isSpectator() || p.hasVehicle()) return;
+        inField = false;
+        if (p == null) { FRAME.identity(); PREV.identity(); return; }
+        if (mc.isPaused()) return;
         Vec3d center = p.getBoundingBox().getCenter();
-        GravityCore.Field f = GravityCore.fieldAt(p.getWorld(), center);
+        GravityCore.Field f = p.isSpectator() || p.hasVehicle() ? null : GravityCore.fieldAt(p.getWorld(), center);
+        Vec3d acc = f == null ? null : f.accel();
+        // the view follows your "up" (back to normal once you leave the field)
+        turnFrame(acc != null && acc.lengthSquared() > 1e-8 ? acc.normalize().multiply(-1) : new Vec3d(0, 1, 0));
         boolean jump = p.input.jumping, jumpPressed = jump && !jumpWas;
         jumpWas = jump;
-        if (f == null) return;
-        Vec3d acc = f.accel();
+        if (f == null || p.getAbilities().flying) return;
+        inField = true;
         Vec3d v = p.getVelocity().add(0, 0.08 * 0.98, 0); // undo this tick's vanilla gravity
         p.fallDistance = 0;
+        Vec3d look = toWorld(lookLocal(p));
         if (acc.lengthSquared() < 1e-8) {
             // zero-G: drift, with gentle thrust from your keys
-            Vec3d look = p.getRotationVec(1f);
-            v = v.multiply(0.98).add(look.multiply(p.input.movementForward * 0.01));
-            if (jump) v = v.add(0, 0.01, 0);
-            if (p.input.sneaking) v = v.add(0, -0.01, 0);
+            v = v.multiply(0.98).add(look.multiply(p.input.movementForward * 0.012));
+            if (jump) v = v.add(toWorld(new Vec3d(0, 0.012, 0)));
+            if (p.input.sneaking) v = v.add(toWorld(new Vec3d(0, -0.012, 0)));
             p.setVelocity(v);
             return;
         }
         Vec3d dn = acc.normalize(), up = dn.multiply(-1);
         down = dn;
-        var hit = p.getWorld().raycast(new RaycastContext(center, center.add(dn.multiply(p.getHeight() * 0.5 + 0.25)),
+        var hit = p.getWorld().raycast(new RaycastContext(center, center.add(dn.multiply(p.getHeight() * 0.5 + 0.3)),
             RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
         boolean grounded = hit.getType() == HitResult.Type.BLOCK;
-        // your keys move you across the ground, whichever way up it is
-        Vec3d look = p.getRotationVec(1f);
+        // your keys move you across the ground, whichever way up it is, the way your view faces
         Vec3d fwd = look.subtract(up.multiply(look.dotProduct(up)));
-        if (fwd.lengthSquared() < 1e-4) fwd = new Vec3d(-Math.sin(Math.toRadians(p.getYaw())), 0, Math.cos(Math.toRadians(p.getYaw()))).subtract(up.multiply(0));
+        if (fwd.lengthSquared() < 1e-4) fwd = toWorld(new Vec3d(0, 0, 1)).subtract(up.multiply(toWorld(new Vec3d(0, 0, 1)).dotProduct(up)));
         fwd = fwd.normalize();
         Vec3d left = up.crossProduct(fwd).normalize();
-        double sp = p.isSprinting() ? 0.32 : 0.22;
+        // Sonic speed works here too: Super forms and the speedy run much faster, and boosting goes faster still
+        var form = ClientState.form(p.getId());
+        boolean superForm = form != null && form.active();
+        double sp = (p.isSprinting() ? 0.34 : 0.22) * (superForm ? 1.6 + Math.min(1.5, form.power() * 0.15) : 1.0)
+            * (ClientState.chosenPersonality == dev.chaossuper.personality.Personality.SPEEDY ? 1.2 : 1.0);
         Vec3d want = fwd.multiply(p.input.movementForward * sp).add(left.multiply(p.input.movementSideways * sp));
         Vec3d normalPart = up.multiply(v.dotProduct(up));
         Vec3d tangent = v.subtract(normalPart);
         if (grounded) {
             tangent = tangent.add(want.subtract(tangent).multiply(0.45));
             if (normalPart.dotProduct(up) < 0) normalPart = normalPart.multiply(0.2); // landed: stop sinking into it
-            if (jumpPressed) normalPart = up.multiply(0.55);
+            if (jumpPressed) normalPart = up.multiply(superForm ? 0.8 : 0.55);
         } else {
-            tangent = tangent.add(want.subtract(tangent).multiply(0.04));
+            tangent = tangent.add(want.subtract(tangent).multiply(superForm ? 0.1 : 0.04));
         }
         p.setVelocity(tangent.add(normalPart).add(acc));
+    }
+
+    /** Your look direction in your own frame (from your yaw and pitch). */
+    public static Vec3d lookLocal(ClientPlayerEntity p) {
+        float yaw = (float) Math.toRadians(p.getYaw()), pitch = (float) Math.toRadians(p.getPitch());
+        return new Vec3d(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     }
 }

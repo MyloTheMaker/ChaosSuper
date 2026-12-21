@@ -56,6 +56,11 @@ public final class SuperMovement {
     public static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.isPaused()) return;
+        if (GravityClient.inField && !p.getAbilities().flying) {
+            // on a Gravity Core planet the field moves you (with Super speed), not the flat-world Sonic physics
+            stopLoop();
+            return;
+        }
         if (wallSprint(p, p.input)) {
             carrying = false;
             speed = p.getVelocity().length();

@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.81]
+
+- **The view works on planets.** Inside a Gravity Core field your whole view turns with your "up", so walking round a planet you see the ground under your feet and the sky above, all the way round.
+  - The view rolls smoothly as you go (it never snaps or flips), then rights itself when you leave the field. It works in third person too.
+  - Your aim and crosshair turn with it, so you can mine, place and fight on any side of a planet.
+  - Your body turns too, so other players see you standing on the side or underside of a planet.
+- **Sonic stuff works with gravity:**
+  - Super forms run much faster round planets (more with power), jump higher, and steer better in mid-air. Speedy runs faster too.
+  - Springs launch you away from the planet's core instead of straight up.
+  - Flight still works normally in a field.
+  - The flat-world Sonic physics (running, wall runs, loops) steps aside on planets so they don't fight the field.
+
 ## [1.9.80]
 
 - **Wall runs and loops are synced:** other players now see you lean round loops and run up walls, not just you.
