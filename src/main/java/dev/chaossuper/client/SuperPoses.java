@@ -592,6 +592,14 @@ public final class SuperPoses {
 
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
         if (!ClientConfig.v.poses) return;
+        if (e == net.minecraft.client.MinecraftClient.getInstance().player && !Float.isNaN(SuperMovement.loopAngle)) {
+            // running a wall or a loop: lean back with the surface, upside down at the top
+            float h = e.getHeight() * 0.5f;
+            matrices.translate(0, h, 0);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) Math.toDegrees(SuperMovement.loopAngle)));
+            matrices.translate(0, -h, 0);
+            return;
+        }
         if (GrindClient.mode(e) != 0) {
             // side-on stance on the rail, leaning with its bank; a full spin during a rail hop
             float hop = GrindClient.hop(e, tickDelta);

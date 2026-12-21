@@ -323,58 +323,130 @@ public final class SuperMovement {
      * shaft). Not in Super, flying, swimming or riding. Returns whether a wall run is in control this tick.
      */
     private static double climbSpeed;
+    private static boolean climbJumpWas, looped;
     private static int climbTicks;
-    private static boolean climbJumpWas;
+    /** The loop's plane: the heading you came in with (horizontal), and the surface normal you're running on. */
+    private static Vec3d loopH, loopN;
+    /** For the pose: how far round the loop you are (radians, 0 = upright), NaN when not on a wall or loop. */
+    public static float loopAngle = Float.NaN;
+
+    private static final Vec3d UP = new Vec3d(0, 1, 0);
+
+    /** Direction of travel along the surface: the normal turned a quarter in the loop's plane. */
+    private static Vec3d tangent(Vec3d n) {
+        double s = n.dotProduct(loopH), y = n.y;
+        return loopH.multiply(y).add(UP.multiply(-s)).normalize();
+    }
+
+    private static net.minecraft.util.hit.BlockHitResult cast(ClientPlayerEntity p, Vec3d from, Vec3d dir, double len) {
+        var hit = p.getWorld().raycast(new net.minecraft.world.RaycastContext(from, from.add(dir.multiply(len)),
+            net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
+        return hit.getType() == net.minecraft.util.hit.HitResult.Type.BLOCK ? hit : null;
+    }
+
+    /** Keeps a vector in the loop's plane. */
+    private static Vec3d inPlane(Vec3d v) {
+        Vec3d side = loopH.crossProduct(UP);
+        Vec3d out = v.subtract(side.multiply(v.dotProduct(side)));
+        return out.lengthSquared() < 1e-6 ? v : out.normalize();
+    }
 
     /**
-     * Sprinting straight up walls: hit a wall head-on fast enough while sprinting (Super, or just a quick run) and you
-     * run up it, keeping your speed and slowly losing it; at the top you vault over the edge. Jump to kick off.
+     * Running up walls, and all the way round loops: hit a wall head-on fast enough while sprinting and you run up it,
+     * following the surface wherever it curves (up the wall, along the ceiling upside down, down the far side) as long
+     * as you keep your speed. Built loops, curves and stair-stepped walls all work: the surface is felt out with two
+     * rays each tick. Over the top of a plain wall you vault onto the ledge; jump to kick off; too slow and you drop.
      */
     private static boolean wallSprint(ClientPlayerEntity p, Input in) {
-        boolean jumpNow = in.jumping, jumpPressed = jumpNow && !climbJumpWas;
-        climbJumpWas = jumpNow;
-        if (!ClientConfig.v.wallMoves || p.getAbilities().flying || p.isFallFlying() || p.isTouchingWater() || p.hasVehicle() || p.isSpectator()
-            || in.movementForward <= 0.5) {
-            climbSpeed = 0;
-            return false;
+        boolean jumpPressed = in.jumping && !climbJumpWas;
+        climbJumpWas = in.jumping;
+        if (!ClientConfig.v.wallMoves || p.getAbilities().flying || p.isFallFlying() || p.isTouchingWater() || p.hasVehicle() || p.isSpectator()) {
+            return stopLoop();
         }
-        Vec3d fwd = forward(p);
-        Vec3d n = wallNormal(p, fwd, 0.6);
         Vec3d v = p.getVelocity();
         double horiz = Math.sqrt(v.x * v.x + v.z * v.z);
+        var f = ClientState.form(p.getId());
+        boolean superForm = f != null && f.active();
         if (climbSpeed <= 0) {
+            if (in.movementForward <= 0.5) return false;
+            Vec3d fwd = forward(p);
+            Vec3d n = wallNormal(p, fwd, 0.6);
             boolean fast = horiz > 0.3 || speed > 0.34 || runSpeed > 0.34;
             if (n == null || !p.isSprinting() && runSpeed < 0.34 || !fast || n.dotProduct(fwd) > -0.75) return false;
-            climbSpeed = Math.min(2.2, Math.max(0.55, Math.max(horiz, runSpeed) * 1.05));
+            loopH = new Vec3d(fwd.x, 0, fwd.z).normalize();
+            loopN = inPlane(n);
+            climbSpeed = Math.min(2.4, Math.max(0.6, Math.max(horiz, runSpeed) * 1.1));
             climbTicks = 0;
+            looped = false;
             p.getWorld().playSound(p, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_BREEZE_JUMP,
                 net.minecraft.sound.SoundCategory.PLAYERS, 0.5f, 1.4f);
         }
-        if (jumpPressed && n != null) {
-            // kick off the wall, backwards and up
-            p.setVelocity(n.x * 0.6, 0.55, n.z * 0.6);
-            climbSpeed = 0;
+        Vec3d c = p.getPos().add(0, p.getHeight() * 0.5, 0);
+        Vec3d t = tangent(loopN);
+        if (jumpPressed) {
+            p.setVelocity(t.multiply(climbSpeed * 0.6).add(loopN.multiply(0.6)));
             wallCooldown = 10;
-            return true;
+            return stopLoopKeep();
         }
-        if (n == null) {
-            // over the top: vault onto the ledge
-            p.setVelocity(fwd.x * 0.45, 0.45, fwd.z * 0.45);
-            climbSpeed = 0;
-            return true;
+        // feel out the surface under you with two rays (behind and ahead), and the one you're about to run into
+        double reach = p.getHeight() * 0.5 + 0.9;
+        var a = cast(p, c.add(t.multiply(0.45)), loopN.multiply(-1), reach);
+        var b = cast(p, c.subtract(t.multiply(0.45)), loopN.multiply(-1), reach);
+        var front = cast(p, c, t, 0.8);
+        if (a == null && b == null) {
+            if (Math.abs(loopN.y) < 0.6) {
+                // over the top of a wall: vault onto the ledge
+                p.setVelocity(loopH.x * 0.45, 0.45, loopH.z * 0.45);
+            } else if (loopN.y < 0) {
+                p.setVelocity(t.multiply(climbSpeed * 0.8));      // off the end of a ceiling: fly off it
+            }
+            return stopLoopKeep();
         }
-        var f = ClientState.form(p.getId());
-        climbSpeed *= f != null && f.active() ? 0.995 : 0.965;
-        if (climbSpeed < 0.18 || ++climbTicks > 200) {
-            // out of momentum: slide off
-            p.setVelocity(n.x * 0.2, Math.min(v.y, 0), n.z * 0.2);
-            climbSpeed = 0;
+        Vec3d nNew = loopN;
+        if (a != null && b != null) {
+            Vec3d tan = inPlane(a.getPos().subtract(b.getPos()));
+            Vec3d cand = loopH.multiply(-tan.y).add(UP.multiply(tan.dotProduct(loopH)));   // the tangent turned back a quarter
+            if (cand.dotProduct(c.subtract(a.getPos())) < 0) cand = cand.multiply(-1);
+            nNew = inPlane(cand);
+        } else {
+            var hit = a != null ? a : b;
+            nNew = inPlane(Vec3d.of(hit.getSide().getVector()));
+        }
+        if (front != null) nNew = inPlane(nNew.add(Vec3d.of(front.getSide().getVector()).multiply(1.5)));   // a corner coming up: turn into it
+        loopN = inPlane(loopN.multiply(0.45).add(nNew.multiply(0.55)));
+        t = tangent(loopN);
+        if (loopN.y < -0.5) looped = true;
+        // back on the floor after going round: the loop's done, carry on running
+        if (looped && loopN.y > 0.8) {
+            p.setVelocity(t.multiply(climbSpeed));
+            return stopLoopKeep();
+        }
+        climbSpeed -= 0.07 * t.y;                                    // gravity along the track
+        climbSpeed *= superForm ? 0.998 : 0.99;
+        if (in.movementForward > 0.5 && superForm) climbSpeed = Math.max(climbSpeed, 0.9);
+        if (climbSpeed < 0.3 || ++climbTicks > 300) {
+            // out of momentum: fall away from the surface
+            p.setVelocity(loopN.multiply(0.25).add(0, -0.1, 0));
             wallCooldown = 12;
-            return true;
+            return stopLoopKeep();
         }
-        p.setVelocity(-n.x * 0.08, climbSpeed, -n.z * 0.08);
+        p.setVelocity(t.multiply(climbSpeed).subtract(loopN.multiply(0.12)));
         p.fallDistance = 0;
-        if (climbTicks % 3 == 0) p.getWorld().addParticle(net.minecraft.particle.ParticleTypes.CLOUD, p.getX() - n.x * 0.4, p.getY(), p.getZ() - n.z * 0.4, 0, -0.05, 0);
+        loopAngle = (float) Math.atan2(loopN.dotProduct(loopH) * -1, loopN.y);
+        if (climbTicks % 3 == 0) p.getWorld().addParticle(net.minecraft.particle.ParticleTypes.CLOUD,
+            c.x - loopN.x * 0.9, c.y - loopN.y * 0.9, c.z - loopN.z * 0.9, 0, 0, 0);
+        return true;
+    }
+
+    private static boolean stopLoop() {
+        climbSpeed = 0;
+        loopAngle = Float.NaN;
+        return false;
+    }
+
+    private static boolean stopLoopKeep() {
+        climbSpeed = 0;
+        loopAngle = Float.NaN;
         return true;
     }
 

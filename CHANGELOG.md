@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.79]
+
+- **Full loops.** Wall running now follows the surface wherever it goes: up a wall, along the ceiling upside down, down the far side, and back out onto the floor, as long as you keep your speed.
+  - It feels out the surface with two rays each tick, so built loops, curves, quarter-pipes and stair-stepped walls all work. Corners ahead turn you into them smoothly.
+  - Gravity acts along the track: you slow going up and speed up coming down. Super forms holding forward keep their speed all the way round.
+  - Over the top of a plain wall you vault onto the ledge. Off the end of a ceiling you fly off. Too slow and you fall away. Jump to kick off at any point.
+  - Your body tilts with the surface, upside down at the top of a loop (your own view for now).
+
 ## [1.9.78]
 
 - **Sprint up walls.** Run head-on into a wall fast enough while sprinting (any Super form, or just a quick run) and you run straight up it.
