@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.83]
+
+- **Story rewrite.** Echo's lines are rewritten to sound like an actual character: a chatty old shrine light, four thousand years into a long shift, who is a bit sarcastic and a bit worried about you. The chapters and goals are the same.
+
 ## [1.9.82]
 
 - **Story mode: "The Hollow Signal".** A 13-chapter storyline told by Echo, the last spark of an ancient Chaos shrine, as you chase the Hollow, a hungry thing waking under the stone.
