@@ -66,6 +66,10 @@ public final class ModBlocks {
     public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.level.LevelBlocks.FanEntity> FAN_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("updraft_fan"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.LevelBlocks.FanEntity::new, UPDRAFT_FAN).build(null));
+    public static final Block RAIL_POST = add("rail_post", new dev.chaossuper.level.RailPost(metal().nonOpaque()), true);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.level.RailPost.Entity> RAIL_POST_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("rail_post"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.RailPost.Entity::new, RAIL_POST).build(null));
     public static final Block RAINBOW_RING = add("rainbow_ring", new LaunchRingBlock(true, metal().noCollision().luminance(s -> 12)), true);
     public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);

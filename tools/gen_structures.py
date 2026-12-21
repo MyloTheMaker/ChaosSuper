@@ -687,36 +687,39 @@ def coastal_ruins():
     t.save("coastal_ruins")
 
 
+# ------------------------------------------------------------------ Rail Course (52 x 16 x 22): two curving spline rails
 BARS = {"north": "false", "south": "false", "east": "false", "west": "false", "waterlogged": "false"}
 
 
-# ------------------------------------------------------------------ Rail Course (44 x 12 x 9): spring up, grind across
+def rail_post(chain, index, tilt=0):
+    return Compound({"id": String(f"{NS}:rail_post"), "Chain": String(chain), "Index": Int(index), "Tilt": Int(tilt)})
+
+
 def rail_course():
-    t = Template(44, 12, 9)
-    t.fill(0, 1, 0, 43, 11, 8, "air")
-    # start pad with a star post and a spring up to the rails
-    t.fill(0, 0, 2, 5, 0, 6, f"{NS}:checkered_tiles")
-    t.set(1, 1, 4, f"{NS}:star_post", {"active": "false"})
-    t.set(3, 1, 4, f"{NS}:dash_panel", {"facing": "east"})
-    t.set(5, 1, 4, f"{NS}:red_spring")
-    # two rails on iron posts, one high, one low, swapping halfway
-    for x in range(7, 42):
-        hi = 9 if x < 24 else 7
-        lo = 6 if x < 24 else 8
-        t.set(x, hi, 3, f"{NS}:grind_rail", {"axis": "x"})
-        t.set(x, lo, 6, f"{NS}:grind_rail", {"axis": "x"})
-        if x % 7 == 0:
-            t.fill(x, 0, 3, x, hi - 1, 3, "iron_bars", BARS)
-            t.fill(x, 0, 6, x, lo - 1, 6, "iron_bars", BARS)
-        if x % 3 == 0:
-            t.set(x, hi + 1, 3, f"{NS}:ring_pickup")
-    t.set(24, 9, 4, f"{NS}:dash_ring", {"facing": "east"})
-    # landing at the far end
-    t.fill(40, 5, 1, 43, 5, 7, f"{NS}:checkered_tiles")
-    t.fill(42, 0, 1, 42, 4, 1, "iron_bars", BARS)
-    t.fill(42, 0, 7, 42, 4, 7, "iron_bars", BARS)
-    t.set(42, 6, 4, f"{NS}:goal_sign")
-    place(t, 43, 6, 2, chest("rail_course", "west"))
+    t = Template(52, 16, 22)
+    t.fill(0, 1, 0, 51, 15, 21, "air")
+    # start tower with a ladder, a star post on top
+    t.fill(0, 0, 7, 3, 6, 13, "smooth_stone")
+    t.fill(0, 7, 7, 3, 7, 13, f"{NS}:checkered_tiles")
+    t.fill(4, 1, 10, 4, 7, 10, "ladder", {"facing": "east", "waterlogged": "false"})
+    t.set(1, 8, 10, f"{NS}:star_post", {"active": "false"})
+    t.set(3, 8, 10, f"{NS}:dash_panel", {"facing": "east"})
+    # two parallel rails that weave and dip together (hop between them with left/right)
+    for chain, off in (("a", -1.5), ("b", 1.5)):
+        for k in range(12):
+            x = 5 + k * 4
+            z = round(10 + off + 5 * math.sin(k * 0.6))
+            y = round(7 + 3 * math.sin(k * 0.8) - (2 if 4 <= k <= 6 else 0))
+            tilt = 30 if chain == "a" and 7 <= k <= 9 else (-30 if chain == "b" and 7 <= k <= 9 else 0)
+            t.set(x, y, z, f"{NS}:rail_post", None, rail_post(chain, k, tilt))
+            t.fill(x, 0, z, x, y - 1, z, "iron_bars", BARS)
+            if k % 2 == 1 and k < 11:
+                t.set(x + 2, y + 2, z, f"{NS}:ring_pickup")
+    # landing platform
+    t.fill(48, 0, 6, 51, 5, 15, "smooth_stone")
+    t.fill(48, 6, 6, 51, 6, 15, f"{NS}:checkered_tiles")
+    t.set(50, 7, 10, f"{NS}:goal_sign")
+    place(t, 51, 7, 12, chest("rail_course", "west"))
     t.save("rail_course")
 
 

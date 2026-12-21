@@ -3,6 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.56]
+
+- **Spline grind rails:** place **Rail Posts** and a curved rail runs between linked posts.
+  - Rails turn, bend, slope and loop smoothly through every post, like a Catmull-Rom spline. They bank into turns automatically.
+  - Posts link up to 24 blocks apart, and each post can have up to 4 links, so rails can branch.
+  - Linking: a post placed within 20 blocks of the last one you placed links to it automatically (sneak while placing to start a new rail). Or use the new **Rail Wrench**: click one post, then another, to link or unlink them.
+  - Tilt: sneak-click a post with the wrench to tilt the rail there, from -60° to 60°, for banked turns and twists.
+  - The rails render as steel tubes with support ties and a glowing guide stripe that pulses along them.
+- **Grinding:**
+  - Land on or run onto a rail to lock on, and ride it through every bend, slope and post. Going downhill speeds you up, uphill slows you down, and if you stall you roll back. Hold forward to push and back to brake.
+  - At a junction you take the branch that's most straight ahead.
+  - Press **left or right** to hop to a neighbouring rail on that side (up to about 6 blocks away), with a spinning hop.
+  - **Jump** launches you off the rail; **sneak** drops off. No fall damage while grinding.
+- **Grinding animations:** a side-on balancing stance with arms out and a wobble, leaning with the rail's bank. Hops have a full spin. Sparks fly from your feet (plus flames at high speed), with a grinding sound. Other players see your pose too.
+- The **Rail Course** structure now uses two weaving, dipping, banked spline rails side by side, so you can hop between them.
+- The old straight Grind Rail block still works as before.
+
 ## [1.9.55]
 
 - **Level-building blocks:**

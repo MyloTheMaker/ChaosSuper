@@ -38,6 +38,29 @@ public final class SuperPoses {
         return e instanceof PlayerEntity p && MachineClient.engined(p.getUuid()) && flying(e) && (p != MinecraftClient.getInstance().player || p.getAbilities().flying);
     }
 
+    /** On a rail: knees bent, arms out for balance (wobbling), head turned to look along the rail. */
+    private static void grind(BipedEntityModel<?> m, LivingEntity e, float age) {
+        float w = MathHelper.sin(age * 0.35f) * 0.12f;
+        m.head.yaw += 1.05f;
+        m.hat.yaw = m.head.yaw;
+        m.rightArm.pitch = -0.2f;
+        m.rightArm.yaw = 0;
+        m.rightArm.roll = 1.25f + w;
+        m.leftArm.pitch = -0.2f;
+        m.leftArm.yaw = 0;
+        m.leftArm.roll = -1.25f + w;
+        m.rightLeg.pitch = -0.45f;
+        m.leftLeg.pitch = 0.35f;
+        m.rightLeg.roll = 0.08f;
+        m.leftLeg.roll = -0.08f;
+        if (GrindClient.hop(e, age - (float) Math.floor(age)) > 0) {
+            m.rightArm.roll = 2.6f;
+            m.leftArm.roll = -2.6f;
+            m.rightLeg.pitch = -0.9f;
+            m.leftLeg.pitch = -0.9f;
+        }
+    }
+
     public static boolean flying(LivingEntity e) {
         if (e instanceof PlayerEntity p && p == MinecraftClient.getInstance().player) return p.getAbilities().flying;
         return !e.isOnGround() && !e.isTouchingWater() && !e.hasVehicle() && !PoseTracker.onWater(e);
@@ -78,6 +101,8 @@ public final class SuperPoses {
             action(m, a.action(), a.progress(delta), age);
         } else if (f != null && f.transforming()) {
             transform(m, f.progress(delta), age);
+        } else if (GrindClient.mode(e) != 0) {
+            grind(m, e, age);
         } else if (ClientState.wallRun(e) != 0) {
             wallRun(m, age);
         } else if (ClientState.skydiving(e) && !e.isOnGround()) {
@@ -567,6 +592,19 @@ public final class SuperPoses {
 
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
         if (!ClientConfig.v.poses) return;
+        if (GrindClient.mode(e) != 0) {
+            // side-on stance on the rail, leaning with its bank; a full spin during a rail hop
+            float hop = GrindClient.hop(e, tickDelta);
+            float h = e.getHeight() * 0.5f;
+            if (hop > 0) {
+                matrices.translate(0, h, 0);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(hop * 360f * (GrindClient.mode(e) == dev.chaossuper.level.GrindNet.HOP_LEFT ? 1 : -1)));
+                matrices.translate(0, -h, 0);
+            }
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-GrindClient.roll(e)));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(60f));
+            return;
+        }
         skidBody(e, matrices, tickDelta);
         skydiveBody(e, matrices);
         // a skydive is its own pose: no flips or spins on top of it

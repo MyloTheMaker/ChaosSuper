@@ -224,7 +224,7 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
         entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
         entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1),
         entry(f"{NS}:emerald_radar", 2)]}]})
-for _n, _extra in (("loop_arch", []), ("rail_course", [entry(f"{NS}:grind_rail", 4, 4, 16), entry(f"{NS}:dash_ring", 2)]),
+for _n, _extra in (("loop_arch", []), ("rail_course", [entry(f"{NS}:rail_post", 4, 4, 12), entry(f"{NS}:rail_wrench", 2), entry(f"{NS}:dash_ring", 2)]),
                    ("fan_tower", [entry(f"{NS}:updraft_fan", 3), entry(f"{NS}:rainbow_ring", 2)]),
                    ("spike_labyrinth", [entry(f"{NS}:spikes", 3, 2, 8), entry(f"{NS}:shield_monitor", 2), entry(f"{NS}:invincibility_monitor", 1)]), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
                    ("coastal_ruins", [entry("minecraft:prismarine_shard", 6, 2, 6), entry("minecraft:nautilus_shell", 1),
@@ -806,6 +806,17 @@ shaped("spikes", [" I ", "III", "SSS"], {"I": "minecraft:iron_ingot", "S": "mine
 shaped("updraft_fan", ["IBI", "IPI", "IRI"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_bars", "P": "minecraft:piston",
     "R": "minecraft:redstone"}, f"{NS}:updraft_fan")
 PICK += ["grind_rail", "spikes", "updraft_fan"]
+_pf = {k: {"texture": "#p"} for k in ("north", "south", "east", "west", "up", "down")}
+model("rail_post", {"parent": "minecraft:block/block", "textures": {"p": f"{NS}:block/rail_post", "particle": f"{NS}:block/rail_post"},
+    "elements": [{"from": [6, 0, 6], "to": [10, 14, 10], "faces": _pf}, {"from": [5, 0, 5], "to": [11, 2, 11], "faces": _pf},
+                 {"from": [5, 12, 5], "to": [11, 15, 11], "faces": _pf}]})
+bs("rail_post", {"": {"model": f"{NS}:block/rail_post"}})
+item_block("rail_post")
+loot_self("rail_post")
+shaped("rail_post", [" I ", " I ", "ISI"], {"I": "minecraft:iron_ingot", "S": "minecraft:smooth_stone"}, f"{NS}:rail_post", 4)
+item_flat("rail_wrench")
+shaped("rail_wrench", [" I ", " GI", "I  "], {"I": "minecraft:iron_ingot", "G": "minecraft:gold_ingot"}, f"{NS}:rail_wrench")
+PICK += ["rail_post"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -1073,6 +1084,15 @@ L.update({
     "block.chaossuper.updraft_fan": "Updraft Fan",
     "message.chaossuper.act.start": "ACT START! Reach a Goal Sign (use it) to stop the clock.",
     "message.chaossuper.act.clear": "ACT CLEAR!  Time %s  |  Rings +%s  |  Rank %s",
+    "block.chaossuper.rail_post": "Rail Post",
+    "item.chaossuper.rail_wrench": "Rail Wrench",
+    "item.chaossuper.rail_wrench.desc": "Click a Rail Post, then another, to link or unlink them. Sneak-click a post to tilt it.",
+    "message.chaossuper.rail.first": "Now click the Rail Post to link it to",
+    "message.chaossuper.rail.cancel": "Cancelled",
+    "message.chaossuper.rail.far": "Too far: posts can link up to %s blocks apart",
+    "message.chaossuper.rail.linked": "Rails linked",
+    "message.chaossuper.rail.unlinked": "Rails unlinked",
+    "message.chaossuper.rail.tilt": "Rail tilt: %s°",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",
