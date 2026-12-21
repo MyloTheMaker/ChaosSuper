@@ -12,13 +12,17 @@ SET_SHAPES = {
     "dark": "twisted",
     "inverted": "fancy",
     "cyber": "flattened",
-    "shard": "twisted",
-    "paradox": "fancy",
-    "void": "flattened",
     "world": "ringed",
-    "wisp": "flattened",
-    "crystal": "twisted",
+    "shard": "shard",
+    "paradox": "prism",
+    "void": "orb",
+    "wisp": "flame",
+    "crystal": "cluster",
 }
+
+
+# extra turn for a whole shape (degrees about X, Y, Z), e.g. stand the ring up on its edge
+SHAPE_TURN = {"ringed": (90, 0, 0)}
 
 
 def rot(v, r):
@@ -65,7 +69,10 @@ def main():
     shapes = {}
     for path in sorted(glob.glob("tools/gem_models/*.bbmodel")):
         name = os.path.splitext(os.path.basename(path))[0].lower().replace(" ", "_").replace("-", "_")
-        shapes[name] = faces_of(path)
+        faces = faces_of(path)
+        if name in SHAPE_TURN:
+            faces = [[rot(p, SHAPE_TURN[name]) for p in f] for f in faces]
+        shapes[name] = faces
     lines = []
     for name, faces in shapes.items():
         nums = ", ".join(f"{c:.4f}f" for f in faces for p in f for c in p)

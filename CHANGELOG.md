@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.67]
+
+- **Every gem set now has its own 3D model.** Five new ones were made in the same low-poly, flat-shaded style as the hand-made models, and saved as real `.bbmodel` files in `tools/gem_models/` so they can be opened and edited in Blockbench:
+  - **Chaos Shards → Shard:** a broken-off piece with eight uneven sides, the top snapped off at a slant and the point off-centre.
+  - **Paradox Prisms → Prism:** a long six-sided crystal, pointed at both ends.
+  - **Void Emeralds → Orb:** a faceted orb of staggered 12-sided bands.
+  - **Wisp Cores → Flame:** a round base drawing up into a flame-like tip that curls to one side.
+  - **Chaos Crystals → Cluster:** a tall hex crystal with two smaller ones leaning out of its base.
+- The hand-made models: Dark → Twisted, Inverted → Fancy, Cyber → Flattened, World Rings → Ringed (now standing up on its edge, so it reads as a ring). Chaos Emeralds keep the brilliant cut.
+
 ## [1.9.66]
 
 - **Custom 3D gem shapes from Blockbench models:** Fancy, Twisted, Flattened and Ringed.

@@ -764,4 +764,5 @@ print("data generated")
 
 # gem meshes from tools/gem_models/*.bbmodel
 import runpy as _rp
+_rp.run_path("tools/make_gem_models.py", run_name="__main__")
 _rp.run_path("tools/gen_gem_shapes.py", run_name="__main__")
