@@ -464,7 +464,7 @@ public final class SuperForms {
         return false;
     }
 
-    private static Formatting color(int form) {
+    public static Formatting color(int form) {
         return switch (form) {
             case HYPER -> Formatting.LIGHT_PURPLE;
             case MASTER -> Formatting.GREEN;

@@ -52,10 +52,10 @@ class Mesh:
     def element(self):
         faces = {}
         for f in self.faces:
-            faces[uuid.uuid4().hex[:8]] = {"uv": {k: [0, 0] for k in f}, "vertices": f}
+            faces[f"f{len(faces)}"] = {"uv": {k: [0, 0] for k in f}, "vertices": f}
         return {"name": self.name, "color": 7, "origin": self.origin, "rotation": self.rotation, "shading": "flat", "export": True,
                 "visibility": True, "locked": False, "render_order": "default", "scope": 0, "allow_mirror_modeling": True,
-                "vertices": self.verts, "faces": faces, "type": "mesh", "uuid": str(uuid.uuid4())}
+                "vertices": self.verts, "faces": faces, "type": "mesh", "uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, "chaossuper/" + self.name))}
 
 
 def save(name, meshes):

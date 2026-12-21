@@ -19,7 +19,7 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class ChaosSuperClient implements ClientModInitializer {
-    private static KeyBinding superKey, chaosKey, homingKey, menuKey, sonicCamKey;
+    private static KeyBinding superKey, chaosKey, homingKey, menuKey, sonicCamKey, abilityKey;
 
     public static List<KeyBinding> keys() {
         return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key, MachineClient.menuKey, MachineClient.boostKey, MachineClient.timelineKey);
@@ -37,6 +37,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         homingKey = key("homing", GLFW.GLFW_KEY_B);
         menuKey = key("menu", GLFW.GLFW_KEY_J);
         sonicCamKey = key("sonic_camera", GLFW.GLFW_KEY_N);
+        abilityKey = key("form_ability", GLFW.GLFW_KEY_GRAVE_ACCENT);
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         MachineClient.menuKey = key("machine_menu", GLFW.GLFW_KEY_K);
         MachineClient.boostKey = key("machine_boost", GLFW.GLFW_KEY_R);
@@ -151,6 +152,10 @@ public class ChaosSuperClient implements ClientModInitializer {
                 int mode = blast ? 2 : (m == 1 || m == 3 || m == 4 ? m : 0);
                 if (mode == 1 || mode == 3) SuperMovement.lock(4);
                 ClientPlayNetworking.send(new Net.ChaosControlPayload(mode));
+            }
+            while (abilityKey.wasPressed()) {
+                if (connected && ClientPlayNetworking.canSend(dev.chaossuper.power.FormAbilities.UsePayload.ID))
+                    ClientPlayNetworking.send(new dev.chaossuper.power.FormAbilities.UsePayload());
             }
             while (homingKey.wasPressed()) {
                 if (!connected) continue;

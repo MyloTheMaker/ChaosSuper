@@ -3,6 +3,28 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.73]
+
+- **Every Super form has its own ability**, on the new **Super form ability** key (` by default).
+  - Each ability has its own cooldown, and the action bar says when it's ready. A fused form uses its first form's ability.
+  - Abilities never hit your own pets, and only hit players when PvP is on.
+  - **Super: Super Boost** (4 s): a burst of speed that bowls over everything in your path.
+  - **Hyper: Hyper Flash** (12 s): a blinding flash that hits everything within 12 blocks.
+  - **Master: Emerald Barrier** (20 s): Resistance IV for 5 seconds, and everything nearby is thrown back.
+  - **Burning: Flame Burst** (8 s): a ring of fire that burns everything within 6 blocks.
+  - **Omega: Omega Nova** (30 s): a huge blast for 20 damage within 10 blocks (no block damage).
+  - **Dark: Dark Lance** (6 s): a beam of darkness that pierces everything in a line and withers it.
+  - **Neo: Data Pulse** (10 s): everything within 16 blocks is weakened and lit up.
+  - **TRUE: True Chaos** (45 s): 40 damage to everything within 24 blocks.
+  - **Mirror: Mirror Swap** (8 s): trade places with whatever you're looking at.
+  - **Cyber: Glitch Jump** (5 s): teleport straight to where you're looking.
+  - **Shard: Shard Storm** (10 s): a burst of shards that cuts and slows everything within 8 blocks.
+  - **Paradox: Shatter Rift** (8 s), in the style of Sonic Prime's Paradox Prism: tear a rainbow prism rift 14 blocks through space and travel along it. Everything caught in the rift is damaged and frozen in time for 3 seconds.
+  - **Void: Black Hole** (15 s): everything within 16 blocks is dragged into a point ahead of you.
+  - **Darkspine: Time Break** (20 s): everything within 20 blocks slows to a crawl while you speed up.
+  - **Wisp: Color Laser** (8 s): a long piercing beam of light.
+  - **Crystal: Crystal Prison** (15 s): everything within 8 blocks is encased and can't move or jump.
+
 ## [1.9.72]
 
 - **Gem models are symmetric now** (at least two-fold, like the hand-made ones). The Cluster is the one exception, on purpose.
