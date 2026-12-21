@@ -891,6 +891,12 @@ model("liquid_metal", {"parent": "minecraft:block/thin_block", "textures": {"par
 bs("liquid_metal", {f"reach={i}": {"model": f"{NS}:block/liquid_metal"} for i in range(8)})
 item_block("liquid_metal")
 PICK += ["liquid_metal"]
+model("gravity_core", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/gravity_core"}})
+bs("gravity_core", {"": {"model": f"{NS}:block/gravity_core"}})
+item_block("gravity_core")
+loot_self("gravity_core")
+shaped("gravity_core", ["OPO", "PSP", "OPO"], {"O": "minecraft:crying_obsidian", "P": "minecraft:ender_pearl", "S": f"{NS}:chaos_shard"}, f"{NS}:gravity_core")
+PICK += ["gravity_core"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -1224,6 +1230,17 @@ L.update({
     "message.chaossuper.virus.turned": "The Metal Virus has taken you. You're a machine now.",
     "message.chaossuper.topaz.cured": "The Warp Topaz cured %s",
     "message.chaossuper.virus.evolved": "The Metal Virus has evolved! Generation %s: %s",
+    "block.chaossuper.gravity_core": "Gravity Core",
+    "message.chaossuper.gravity.status": "Gravity: %s, reach %s, strength %s, facing %s (use: mode, sneak-use: reach, redstone: strength, compass: direction)",
+    "gravity.chaossuper.planet": "Planet",
+    "gravity.chaossuper.cylinder": "Cylinder",
+    "gravity.chaossuper.ring": "Ring",
+    "gravity.chaossuper.cube": "Cube",
+    "gravity.chaossuper.plane": "Plane",
+    "gravity.chaossuper.repel": "Repel",
+    "gravity.chaossuper.zero": "Zero-G",
+    "message.chaossuper.space.enter": "You've left the atmosphere. No air up here: be Super, or wear a glass block on your head!",
+    "message.chaossuper.space.no_air": "You can't breathe in space!",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

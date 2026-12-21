@@ -101,7 +101,7 @@ public final class SuperPoses {
             action(m, a.action(), a.progress(delta), age);
         } else if (f != null && f.transforming()) {
             transform(m, f.progress(delta), age);
-        } else if (GrindClient.mode(e) != 0) {
+        } else if (GrindClient.mode(e) != 0 && GrindClient.mode(e) != dev.chaossuper.level.GrindNet.LOOP) {
             grind(m, e, age);
         } else if (ClientState.wallRun(e) != 0) {
             wallRun(m, age);
@@ -592,15 +592,17 @@ public final class SuperPoses {
 
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
         if (!ClientConfig.v.poses) return;
-        if (e == net.minecraft.client.MinecraftClient.getInstance().player && !Float.isNaN(SuperMovement.loopAngle)) {
-            // running a wall or a loop: lean back with the surface, upside down at the top
+        boolean self = e == net.minecraft.client.MinecraftClient.getInstance().player;
+        if (self && !Float.isNaN(SuperMovement.loopAngle) || !self && GrindClient.mode(e) == dev.chaossuper.level.GrindNet.LOOP) {
+            // running a wall or a loop: lean back with the surface, upside down at the top (others see it too)
             float h = e.getHeight() * 0.5f;
+            float deg = self ? (float) Math.toDegrees(SuperMovement.loopAngle) : GrindClient.roll(e) * 2f;
             matrices.translate(0, h, 0);
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) Math.toDegrees(SuperMovement.loopAngle)));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(deg));
             matrices.translate(0, -h, 0);
             return;
         }
-        if (GrindClient.mode(e) != 0) {
+        if (GrindClient.mode(e) != 0 && GrindClient.mode(e) != dev.chaossuper.level.GrindNet.LOOP) {
             // side-on stance on the rail, leaning with its bank; a full spin during a rail hop
             float hop = GrindClient.hop(e, tickDelta);
             float h = e.getHeight() * 0.5f;

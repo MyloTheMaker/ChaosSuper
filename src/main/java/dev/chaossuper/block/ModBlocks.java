@@ -81,6 +81,10 @@ public final class ModBlocks {
         .strength(0.3f).luminance(s -> 3)), true);
     public static final Block METAL_SPROUT = add("metal_sprout", new dev.chaossuper.artifact.MetalMassBlock.Sprout(metal().noCollision().nonOpaque()
         .breakInstantly()), true);
+    public static final Block GRAVITY_CORE = add("gravity_core", new dev.chaossuper.space.GravityCore.CoreBlock(metal().luminance(s -> 10)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.space.GravityCore.Core> GRAVITY_CORE_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("gravity_core"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.space.GravityCore.Core::new, GRAVITY_CORE).build(null));
     public static final Block RAINBOW_RING = add("rainbow_ring", new LaunchRingBlock(true, metal().noCollision().luminance(s -> 12)), true);
     public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);

@@ -19,7 +19,7 @@ import java.util.UUID;
 public final class GrindNet {
     private GrindNet() {}
 
-    public static final byte NONE = 0, GRIND = 1, HOP_LEFT = 2, HOP_RIGHT = 3;
+    public static final byte NONE = 0, GRIND = 1, HOP_LEFT = 2, HOP_RIGHT = 3, LOOP = 4;
 
     public record GrindPayload(byte mode, byte roll) implements CustomPayload {
         public static final Id<GrindPayload> ID = new Id<>(ChaosSuper.id("grind"));

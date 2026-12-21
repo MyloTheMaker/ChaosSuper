@@ -3,6 +3,30 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.80]
+
+- **Wall runs and loops are synced:** other players now see you lean round loops and run up walls, not just you.
+- **Gravity Core** (new block): its own gravity, Mario Galaxy style. Build a planet round one and walk all the way round it.
+  - Your keys move you across the ground whichever way up it is, jump pushes you off it, and there's no fall damage inside a field.
+  - Mobs, items and arrows fall toward it too.
+  - **Modes** (use the core to cycle them):
+    - Planet: toward the core.
+    - Cylinder: toward a line.
+    - Ring: toward a circle (a donut world).
+    - Cube: toward the nearest face.
+    - Plane: one direction, any way up, for walking on walls and ceilings.
+    - Repel: pushes away.
+    - Zero-G: no gravity at all.
+  - **Settings:** sneak-use changes the reach (8 to 64), use it with redstone to change strength (1 to 8), and use it with a compass to turn its direction.
+  - Craft it from crying obsidian, ender pearls and a Chaos Shard.
+- **Space:** fly above y 5000 in the Overworld to leave the atmosphere.
+  - It's a starry void full of planets in eight shapes: spheres, hollow shells (with a core inside), cubes, donuts, columns, capsules, crescents and ringed planets.
+  - Planets come in nine themes: grassland, desert, ice, magma, crystal, moon rock, End, mushroom and checkered Sonic zones. Their cores hold Chaos Ore.
+  - Every planet has a Gravity Core at its heart, set to suit its shape.
+  - **There's no air.** You suffocate unless you're Super, a machine, or wearing a glass block on your head.
+  - Fall out of the bottom and you drop back to the Overworld with slow falling.
+- **Glass blocks are wearable:** put any glass block in your helmet slot. It's your space helmet.
+
 ## [1.9.79]
 
 - **Full loops.** Wall running now follows the surface wherever it goes: up a wall, along the ceiling upside down, down the far side, and back out onto the floor, as long as you keep your speed.

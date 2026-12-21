@@ -104,7 +104,12 @@ public final class GrindClient {
         if (hopTo != null) { hopTick(p); return; }
         if (seg == null) {
             if (cooldown == 0 && !p.isSneaking()) tryAttach(p);
-            if (seg == null) { send((byte) 0, (byte) 0); return; }
+            if (seg == null) {
+                // running a wall or a loop: share the lean so everyone sees it (2 degrees a step)
+                if (!Float.isNaN(SuperMovement.loopAngle)) send(GrindNet.LOOP, (byte) MathHelper.clamp(Math.round(Math.toDegrees(SuperMovement.loopAngle) / 2), -90, 90));
+                else send((byte) 0, (byte) 0);
+                return;
+            }
         }
         // the segment may have been rebuilt (post changed): find it again
         Spline.Segment fresh = RailNet.get(seg.a, seg.b);
