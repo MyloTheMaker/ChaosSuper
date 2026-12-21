@@ -47,7 +47,10 @@ public final class RevertBurst {
     private static void addGems(List<ItemStack> gems, int form, ClientState.FormInfo f) {
         switch (form) {
             case SuperForms.HYPER -> {
-                for (int i = 0; i < Math.max(1, Math.min(7, f.emeralds())); i++) gems.add(new ItemStack(ModItems.EMERALDS.get(EmeraldColor.values()[i])));
+                // the emeralds you actually had, whatever sets they came from
+                int added = 0;
+                for (EmeraldColor c : EmeraldColor.values()) if (f.gem(c) != null) { gems.add(new ItemStack(f.gem(c))); added++; }
+                if (added == 0) for (int i = 0; i < Math.max(1, Math.min(7, f.emeralds())); i++) gems.add(new ItemStack(ModItems.EMERALDS.get(EmeraldColor.values()[i])));
             }
             case SuperForms.DARK -> {
                 for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.SETS.get(GemSet.DARK).get(c)));
@@ -76,7 +79,7 @@ public final class RevertBurst {
                 for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.EMERALDS.get(c)));
             }
             default -> {
-                for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.EMERALDS.get(c)));
+                for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(f.gem(c) != null ? f.gem(c) : ModItems.EMERALDS.get(c)));
             }
         }
     }
