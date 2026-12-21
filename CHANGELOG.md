@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.64]
+
+- **Fixed: Mimic mob disguises drawing wrong.** Disguised as a Zombie or Husk you were missing your left arm and leg, and as a Drowned you were missing its outer layer.
+  - Zombie textures don't have their own left limbs (the zombie model mirrors the right ones), and the Drowned's outer layer is a separate file.
+  - The disguise now builds a proper player-style skin from them: left limbs mirrored in, and the Drowned's outer layer moved into the skin's second layer.
+
 ## [1.9.63]
 
 - **Ring Bag portals are switched off for now.** Using the bag no longer throws a portal ring, and any portal already open closes right away.

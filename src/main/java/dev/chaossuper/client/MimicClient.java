@@ -43,8 +43,7 @@ public final class MimicClient {
             Supplier<SkinTextures> skin;
             if (mob != null) {
                 String file = switch (mob) { case "minecraft:husk" -> "husk"; case "minecraft:drowned" -> "drowned"; default -> "zombie"; };
-                SkinTextures st = new SkinTextures(net.minecraft.util.Identifier.ofVanilla("textures/entity/zombie/" + file + ".png"), null, null, null,
-                    SkinTextures.Model.WIDE, false);
+                SkinTextures st = new SkinTextures(mobSkin(file), null, null, null, SkinTextures.Model.WIDE, false);
                 skin = () -> st;
             } else if (old != null && java.util.Objects.equals(old.target, target) && old.name.equals(p.name())) skin = old.skin;
             else {
@@ -70,6 +69,79 @@ public final class MimicClient {
                     pl.getX() + (pl.getRandom().nextDouble() - 0.5) * 0.8, pl.getY() + pl.getRandom().nextDouble() * 1.9, pl.getZ() + (pl.getRandom().nextDouble() - 0.5) * 0.8, 0, 0, 0);
             }
         });
+    }
+
+    private static final Map<String, net.minecraft.util.Identifier> MOB_SKINS = new HashMap<>();
+
+    /**
+     * A mob's texture rebuilt in the player-skin layout: zombie textures have no left arm/leg of their own (the zombie
+     * model mirrors the right ones) and the Drowned's outer layer is a separate file, so both are filled in here.
+     */
+    private static net.minecraft.util.Identifier mobSkin(String file) {
+        return MOB_SKINS.computeIfAbsent(file, f -> {
+            net.minecraft.util.Identifier fallback = net.minecraft.util.Identifier.ofVanilla("textures/entity/zombie/" + f + ".png");
+            try {
+                var rm = MinecraftClient.getInstance().getResourceManager();
+                net.minecraft.client.texture.NativeImage base = normalize(read(rm, fallback));
+                if (base == null) return fallback;
+                net.minecraft.client.texture.NativeImage outer = f.equals("drowned")
+                    ? normalize(read(rm, net.minecraft.util.Identifier.ofVanilla("textures/entity/zombie/drowned_outer_layer.png"))) : null;
+                if (outer != null) {
+                    // the outer layer's parts, moved to the player skin's second-layer spots
+                    int[][] moves = {{0, 0, 32, 16, 32, 0}, {16, 16, 24, 16, 16, 32}, {40, 16, 16, 16, 40, 32}, {0, 16, 16, 16, 0, 32},
+                        {32, 48, 16, 16, 48, 48}, {16, 48, 16, 16, 0, 48}};
+                    for (int[] m : moves) for (int y = 0; y < m[3]; y++) for (int x = 0; x < m[2]; x++) {
+                        int c = outer.getColor(m[0] + x, m[1] + y);
+                        if ((c >>> 24) != 0) base.setColor(m[4] + x, m[5] + y, c);
+                    }
+                    outer.close();
+                }
+                net.minecraft.util.Identifier id = dev.chaossuper.ChaosSuper.id("mimic/" + f);
+                MinecraftClient.getInstance().getTextureManager().registerTexture(id, new net.minecraft.client.texture.NativeImageBackedTexture(base));
+                return id;
+            } catch (Exception ex) {
+                dev.chaossuper.ChaosSuper.LOGGER.warn("Couldn't build the Mimic skin for {}", f, ex);
+                return fallback;
+            }
+        });
+    }
+
+    private static net.minecraft.client.texture.NativeImage read(net.minecraft.resource.ResourceManager rm, net.minecraft.util.Identifier id) throws java.io.IOException {
+        var res = rm.getResource(id);
+        if (res.isEmpty()) return null;
+        try (var in = res.get().getInputStream()) {
+            return net.minecraft.client.texture.NativeImage.read(in);
+        }
+    }
+
+    /** 64x64, with the left arm and leg filled in (mirrored from the right) if the texture doesn't have its own. */
+    private static net.minecraft.client.texture.NativeImage normalize(net.minecraft.client.texture.NativeImage img) {
+        if (img == null) return null;
+        net.minecraft.client.texture.NativeImage out = new net.minecraft.client.texture.NativeImage(64, 64, true);
+        for (int y = 0; y < Math.min(64, img.getHeight()); y++) for (int x = 0; x < Math.min(64, img.getWidth()); x++) out.setColor(x, y, img.getColor(x, y));
+        img.close();
+        if (empty(out, 16, 48, 16, 16)) {
+            out.copyRect(4, 16, 16, 32, 4, 4, true, false);
+            out.copyRect(8, 16, 16, 32, 4, 4, true, false);
+            out.copyRect(0, 20, 24, 32, 4, 12, true, false);
+            out.copyRect(4, 20, 16, 32, 4, 12, true, false);
+            out.copyRect(8, 20, 8, 32, 4, 12, true, false);
+            out.copyRect(12, 20, 16, 32, 4, 12, true, false);
+        }
+        if (empty(out, 32, 48, 16, 16)) {
+            out.copyRect(44, 16, -8, 32, 4, 4, true, false);
+            out.copyRect(48, 16, -8, 32, 4, 4, true, false);
+            out.copyRect(40, 20, 0, 32, 4, 12, true, false);
+            out.copyRect(44, 20, -8, 32, 4, 12, true, false);
+            out.copyRect(48, 20, -16, 32, 4, 12, true, false);
+            out.copyRect(52, 20, -8, 32, 4, 12, true, false);
+        }
+        return out;
+    }
+
+    private static boolean empty(net.minecraft.client.texture.NativeImage img, int x0, int y0, int w, int h) {
+        for (int y = y0; y < y0 + h; y++) for (int x = x0; x < x0 + w; x++) if ((img.getColor(x, y) >>> 24) != 0) return false;
+        return true;
     }
 
     public static void clear() {
