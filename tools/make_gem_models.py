@@ -68,16 +68,15 @@ def save(name, meshes):
 
 
 def shard():
-    """A broken-off piece: eight uneven sides, the top snapped off at a slant, the point off-centre."""
-    rnd = random.Random(7)
+    """A broken-off piece: eight sides of two alternating widths, the top snapped into a V on both sides (two-fold
+    symmetric, like the hand-made ones)."""
     m = Mesh("shard")
-    radii = [rnd.uniform(5.5, 8.2) for _ in range(8)]
+    radii = [8.0, 6.0, 7.2, 5.6] * 2
     gird = m.ring(8, 0, 0, 10, radii)
-    top = m.ring(8, 0, 2.5, 10, [r * 0.62 for r in radii], dy=lambda x, z: 0.32 * x)
+    top = m.ring(8, 0, 2.4, 10, [r * 0.62 for r in radii], dy=lambda x, z: 0.3 * abs(x) - 0.8)
     m.band(gird, top, quads=True)
-    c = m.v(0, 2.5, 0)
-    m.fan(top, c)
-    m.fan(gird[::-1], m.v(1.5, -8.5, 0.8))
+    m.fan(top, m.v(0, 1.2, 0))
+    m.fan(gird[::-1], m.v(0, -8.5, 0))
     return [m]
 
 
@@ -104,13 +103,14 @@ def orb():
 
 
 def flame():
-    """A wisp of energy: a round base drawing up into a flame-like tip that curls to one side (eight-sided, low-poly)."""
+    """A wisp of energy: a round base drawing up into a flame tip, its bands twisting as they rise (eight-fold
+    symmetric, low-poly)."""
     m = Mesh("flame")
-    spec = ((5, -4.5, 0), (7.2, -1, 0.3), (4.8, 3, 1.3), (2.2, 6.4, 2.6))
-    rings = [m.ring(8, r, y, 22.5, shift=(sx, 0)) for r, y, sx in spec]
+    spec = ((5, -4.5), (7.2, -1), (4.8, 3), (2.2, 6.4))
+    rings = [m.ring(8, r, y, 22.5 + 12 * k) for k, (r, y) in enumerate(spec)]
     for a, b in zip(rings, rings[1:]):
         m.band(a, b, quads=True)
-    m.fan(rings[-1], m.v(4.4, 10, 0))
+    m.fan(rings[-1], m.v(0, 10.5, 0))
     m.fan(rings[0][::-1], m.v(0, -7, 0))
     return [m]
 

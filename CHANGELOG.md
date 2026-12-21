@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.72]
+
+- **Gem models are symmetric now** (at least two-fold, like the hand-made ones). The Cluster is the one exception, on purpose.
+  - **Shard:** two alternating side widths, with the top snapped into a V on both sides and the point centred.
+  - **Flame:** the tip is centred, and its bands twist as they rise instead of the tip curling off to one side.
+
 ## [1.9.71]
 
 - **The gem burst when you revert** now shows the gems you actually had: mixed-set Hyper and plain Super show their real emeralds, from whatever sets they came from. (This was meant to be in 1.9.70 but didn't make it in.)
