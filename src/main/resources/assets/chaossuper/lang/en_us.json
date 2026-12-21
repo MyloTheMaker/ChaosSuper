@@ -866,7 +866,7 @@
   "message.chaossuper.rail.far": "Too far: posts can link up to %s blocks apart",
   "message.chaossuper.rail.linked": "Rails linked",
   "message.chaossuper.rail.unlinked": "Rails unlinked",
-  "message.chaossuper.rail.tilt": "Rail tilt: %s\u00b0",
+  "message.chaossuper.rail.tilt": "Rail tilt: %s°",
   "message.chaossuper.time.strain": "Time strain! Your %s shattered from jumping again too soon. You had %s:%s left to wait.",
   "message.chaossuper.time.strain_next": "Time strain: wait %s minutes before your next jump, or a gem will shatter",
   "message.chaossuper.act.record": "NEW RECORD for this goal!",
@@ -971,7 +971,7 @@
   "message.chaossuper.machine.wrong_world": "Time only flows here in the Overworld, the Past and the Future",
   "message.chaossuper.machine.arrived": "The time machine has landed in %s",
   "jei.chaossuper.aging": "Aging (Time Capsule)",
-  "jei.chaossuper.aging.note": "Past \u2192 Present, Present \u2192 Future",
+  "jei.chaossuper.aging.note": "Past → Present, Present → Future",
   "jei.chaossuper.aging.chance": "One possible outcome (down to chance)",
   "message.chaossuper.capsule.sent.present": "Sealed! The contents will be waiting here in the Present... a little older.",
   "message.chaossuper.capsule.sent.future": "Sealed! The contents will be waiting here in the Future... a lot older.",
@@ -1009,5 +1009,7 @@
   "message.chaossuper.bodies.waking": "Waking up a far body...",
   "message.chaossuper.bodies.lost": "That body is gone (destroyed or taken).",
   "message.chaossuper.time.ripple": "Your sapling took root: it has grown into a tree in the Present!",
-  "message.chaossuper.time.ripple_blocked": "Your sapling can't take root in the Present here (something's in the way)."
+  "message.chaossuper.time.ripple_blocked": "Your sapling can't take root in the Present here (something's in the way).",
+  "item.chaossuper.grapple_gun": "Grapple Gun",
+  "item.chaossuper.knights_blade": "Knight's Blade"
 }

@@ -155,6 +155,9 @@ public final class ModItems {
         };
     }
 
+    public static final Item GRAPPLE_GUN = add("grapple_gun", new dev.chaossuper.gear.GrappleItem(new Item.Settings().maxDamage(250)));
+    public static final Item KNIGHTS_BLADE = add("knights_blade", new dev.chaossuper.gear.KnightBladeItem(new Item.Settings().rarity(Rarity.RARE)));
+
     private static Item add(String name, Item item) {
         Registry.register(Registries.ITEM, ChaosSuper.id(name), item);
         ALL.add(item);

@@ -50,6 +50,10 @@ public final class Showcase {
     private record Combo(int count, long last) {}
     private static final Map<UUID, Combo> COMBOS = new HashMap<>();
     private static final Map<UUID, Long> STORMS = new HashMap<>(); // player -> storm end tick
+    private record Rift(BlockPos at, long end, int spawned) {}
+    private static final Map<UUID, Rift> RIFTS = new HashMap<>();
+    private static final EntityType<?>[] FROM_OTHER_SHARDS = {EntityType.BLAZE, EntityType.ENDERMAN, EntityType.WITHER_SKELETON,
+        EntityType.HUSK, EntityType.STRAY, EntityType.PIGLIN_BRUTE, EntityType.VEX, EntityType.BOGGED};
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Showcase::tick);
@@ -131,6 +135,7 @@ public final class Showcase {
             try {
                 if (now % 10 == 0) lifeCheck(p);
                 storm(p, now);
+                rift(p, now);
             } catch (Exception e) {
                 ChaosSuper.LOGGER.warn("Showcase tick failed", e);
             }
@@ -195,6 +200,65 @@ public final class Showcase {
                 w.spawnEntity(bolt);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ Shatter Rifts
+
+    private static void rift(ServerPlayerEntity p, long now) {
+        if (!Config.sonic().shatterRifts) return;
+        ServerWorld w = p.getServerWorld();
+        Rift r = RIFTS.get(p.getUuid());
+        var rnd = w.random;
+        if (r == null) {
+            if (now % 20 != 0 || w.getRegistryKey() != World.OVERWORLD) return;
+            if (rnd.nextDouble() >= 20.0 / (Math.max(0.1, Config.sonic().riftDays) * 24000.0)) return;
+            openRift(p);
+            return;
+        }
+        if (p.getServerWorld().getRegistryKey() != World.OVERWORLD || p.squaredDistanceTo(r.at().toCenterPos()) > 96 * 96) {
+            RIFTS.remove(p.getUuid());
+            return;
+        }
+        double cx = r.at().getX() + 0.5, cy = r.at().getY() + 3.5, cz = r.at().getZ() + 0.5;
+        if (now % 2 == 0) {
+            for (int i = 0; i < 6; i++) {
+                double a = rnd.nextDouble() * Math.PI * 2, h = (rnd.nextDouble() - 0.5) * 5;
+                w.spawnParticles(ParticleTypes.REVERSE_PORTAL, cx + Math.cos(a) * 0.6, cy + h, cz + Math.sin(a) * 0.6, 1, 0, 0, 0, 0.02);
+            }
+            w.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(rnd.nextFloat(), 0.4f, 1f), 1.6f),
+                cx, cy + (rnd.nextDouble() - 0.5) * 5, cz, 2, 0.15, 0.1, 0.15, 0);
+        }
+        if (now >= r.end()) {
+            RIFTS.remove(p.getUuid());
+            for (int i = 0; i < 2 + rnd.nextInt(3); i++)
+                w.spawnEntity(new ItemEntity(w, cx, cy, cz, new ItemStack(ModItems.CHAOS_SHARD), rnd.nextGaussian() * 0.2, 0.3, rnd.nextGaussian() * 0.2));
+            w.spawnEntity(new ItemEntity(w, cx, cy, cz, new ItemStack(ModItems.RING, 20)));
+            w.spawnParticles(ParticleTypes.FLASH, cx, cy, cz, 1, 0, 0, 0, 0);
+            w.playSound(null, r.at(), SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.HOSTILE, 0.6f, 2f);
+            p.sendMessage(Text.literal("The rift seals itself.").formatted(Formatting.LIGHT_PURPLE), true);
+            return;
+        }
+        if (now % 100 == 0 && r.spawned() < 6) {
+            EntityType<?> t = FROM_OTHER_SHARDS[rnd.nextInt(FROM_OTHER_SHARDS.length)];
+            var e = t.spawn(w, r.at(), net.minecraft.entity.SpawnReason.EVENT);
+            if (e != null) {
+                e.addCommandTag("chaossuper_rift");
+                w.playSound(null, r.at(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 1f, 0.5f);
+            }
+            RIFTS.put(p.getUuid(), new Rift(r.at(), r.end(), r.spawned() + 1));
+        }
+    }
+
+    /** Opens a Shatter Rift 10-18 blocks from the player (ops: /chaossuper rift). */
+    public static void openRift(ServerPlayerEntity p) {
+        ServerWorld w = p.getServerWorld();
+        double a = w.random.nextDouble() * Math.PI * 2, d = 10 + w.random.nextDouble() * 8;
+        int x = (int) Math.floor(p.getX() + Math.cos(a) * d), z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
+        BlockPos at = new BlockPos(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        RIFTS.put(p.getUuid(), new Rift(at, (long) p.getServer().getTicks() + 900, 0));
+        for (ServerPlayerEntity o : w.getPlayers(o -> o.squaredDistanceTo(p) < 64 * 64))
+            title(o, Text.literal("Shatter Rift").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), Text.literal("Something is coming through from another world").formatted(Formatting.WHITE));
+        w.playSound(null, at, SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 2f, 0.5f);
     }
 
     /** Ops: /chaossuper storm starts one now. */

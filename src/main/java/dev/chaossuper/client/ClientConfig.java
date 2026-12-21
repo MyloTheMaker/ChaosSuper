@@ -40,6 +40,8 @@ public final class ClientConfig {
         // effects
         public boolean windFx = true;
         public boolean speedLines = true;
+        /** Drop Dash: jump, hold jump again in the air, land holding it to rocket off. */
+        public boolean dropDash = true;
         public boolean sonicBoom = true;
         public boolean impacts = true;
         public boolean waterFx = true;

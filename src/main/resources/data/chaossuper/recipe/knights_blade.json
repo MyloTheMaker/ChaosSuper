@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "GCG",
+    " S "
+  ],
+  "key": {
+    "C": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:iron_sword"
+    }
+  },
+  "result": {
+    "id": "chaossuper:knights_blade",
+    "count": 1
+  }
+}

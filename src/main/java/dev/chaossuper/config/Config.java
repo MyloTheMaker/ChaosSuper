@@ -119,6 +119,10 @@ public final class Config {
         public boolean chaosStorms = true;
         /** Average in-game days between Chaos Storms for each player. */
         public double stormDays = 3.0;
+        /** Shatter Rifts: cracks into other worlds that open near a player, let mobs from elsewhere through, then seal and leave shards. */
+        public boolean shatterRifts = true;
+        /** Average in-game days between Shatter Rifts for each player. */
+        public double riftDays = 4.0;
         /** Classic ring loss: when you're hit (and not transformed) your rings scatter, and the hit is softened. Turn off to keep your rings. */
         public boolean ringLoss = true;
         /** The most rings one hit can knock loose. */

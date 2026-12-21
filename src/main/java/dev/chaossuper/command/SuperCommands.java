@@ -37,6 +37,8 @@ public final class SuperCommands {
                 c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Extra lives: " + dev.chaossuper.sonic.Showcase.lives(pl)), false);
                 return 1;
             }))
+            .then(CommandManager.literal("rift").requires(s -> s.hasPermissionLevel(2))
+                .executes(c -> { dev.chaossuper.sonic.Showcase.openRift(c.getSource().getPlayerOrThrow()); return 1; }))
             .then(CommandManager.literal("storm").requires(s -> s.hasPermissionLevel(2))
                 .executes(c -> { dev.chaossuper.sonic.Showcase.startStorm(c.getSource().getPlayerOrThrow()); return 1; }))
             .then(CommandManager.literal("zone").executes(c -> {

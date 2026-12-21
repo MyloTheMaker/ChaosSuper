@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.86]
+
+- **Drop Dash.** Jump, then press and hold jump again while you're in the air. Sparks mean it's revved. Land still holding jump and you rocket off the way you're facing, faster when Super, keeping any speed you already had. Toggle: dropDash in the client config.
+- **Grapple Gun.** Use it on any block up to 40 blocks away to get yanked there, keeping your momentum, so you can swing from point to point. Crafted from string, iron, a Chaos Shard and a tripwire hook.
+- **Knight's Blade.** A Chaos-tier sword with a Soul gauge: every kill with it adds a soul (up to 10).
+  - Use: Soul Dash, a lunge that cuts through everything in front of you. It's stronger while you have souls (costs 1).
+  - Crouch + use with a full gauge: Soul Surge, a huge slash all around you that knocks everything back.
+  - Crafted from an iron sword, two Chaos Shards and two gold.
+- **Shatter Rifts.** Every few in-game days (about 4), a crack into another world may open near you in the Overworld. For 45 seconds, mobs from elsewhere come through (blazes, endermen, wither skeletons, piglin brutes, vexes and more). Then it seals and leaves Chaos Shards and rings. Ops can open one with /chaossuper rift. Config: shatterRifts, riftDays.
+
 ## [1.9.85]
 
 - **Extra lives.** Every 100 rings you hold earns a 1UP, up to 9 (banking 200 rings earns two). When you'd die, a life is spent instead: you get back up with half health and a few seconds of protection. Dropping rings and picking them up again doesn't earn more; you have to reach a new hundred. /chaossuper lives shows your count.
