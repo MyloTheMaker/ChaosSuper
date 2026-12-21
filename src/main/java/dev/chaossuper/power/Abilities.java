@@ -347,6 +347,7 @@ public final class Abilities {
                 boolean active = SuperForms.isActive(p);
                 float dmg = (float) (Config.homing().damage * (active ? 1 + SuperForms.power(p) : 1));
                 target.damage(p.getDamageSources().playerAttack(p), dmg);
+                dev.chaossuper.sonic.Showcase.comboHit(p);
                 p.setVelocity(0, 0.85, 0);
                 p.velocityModified = true;
                 p.fallDistance = 0;

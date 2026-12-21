@@ -40,6 +40,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.item.Charge.init();
         ModItems.init();
         dev.chaossuper.sonic.Sonic.init();
+        dev.chaossuper.sonic.Showcase.init();
         dev.chaossuper.skin.FormSkins.init();
         dev.chaossuper.sonic.Sfx.init();
         dev.chaossuper.sonic.Themes.init();

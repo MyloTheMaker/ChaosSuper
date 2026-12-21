@@ -109,6 +109,16 @@ public final class Config {
     }
 
     public static final class Sonic {
+        /** Every 100 rings you hold (counting up from your last life) earns an extra life that saves you from one death. */
+        public boolean extraLives = true;
+        /** Most extra lives you can bank. */
+        public int maxLives = 9;
+        /** Homing attacks chained without touching the ground build a combo that pays out rings. */
+        public boolean homingCombos = true;
+        /** Rare Chaos Storms that rain rings, shards and the odd gem around a player outdoors. */
+        public boolean chaosStorms = true;
+        /** Average in-game days between Chaos Storms for each player. */
+        public double stormDays = 3.0;
         /** Classic ring loss: when you're hit (and not transformed) your rings scatter, and the hit is softened. Turn off to keep your rings. */
         public boolean ringLoss = true;
         /** The most rings one hit can knock loose. */

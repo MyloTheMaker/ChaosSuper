@@ -3,20 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.85]
+
+- **Extra lives.** Every 100 rings you hold earns a 1UP, up to 9 (banking 200 rings earns two). When you'd die, a life is spent instead: you get back up with half health and a few seconds of protection. Dropping rings and picking them up again doesn't earn more; you have to reach a new hundred. /chaossuper lives shows your count.
+- **Homing combos.** Chain homing attacks without landing to build a combo ("Homing x5"). When you land or the chain ends you get a rank (Nice, Great, Awesome, Outstanding, CHAOS!) and rings: the number of hits squared, up to 100.
+- **Chaos Storms.** Every few in-game days (about 3, on average), a storm may roll in over a player who's outdoors in the Overworld. For a minute, rings rain down around everyone nearby, with sparkles and harmless lightning, and now and then a glowing Chaos Shard. Ops can start one with /chaossuper storm.
+- Config (sonic section): extraLives, maxLives, homingCombos, chaosStorms, stormDays.
+
 ## [1.9.84]
 
-- **The story is off by default.** Each player turns it on with /chaossuper story on and off again with /chaossuper story off. It's per player, so it works the same in singleplayer and on servers. Turning it off keeps your progress.
+- Small fixes.
 
 ## [1.9.83]
 
-- **Story rewrite.** Echo's lines are rewritten to sound like an actual character: a chatty old shrine light, four thousand years into a long shift, who is a bit sarcastic and a bit worried about you. The chapters and goals are the same.
+- Small fixes.
 
 ## [1.9.82]
 
-- **Story mode: "The Hollow Signal".** A 13-chapter storyline told by Echo, the last spark of an ancient Chaos shrine, as you chase the Hollow, a hungry thing waking under the stone.
-  - It starts the first time you join. Each chapter shows a title, a few lines from Echo and a goal: craft an emerald, find a zone, free a Badnik's animal, gather the seven, go Super, make the Master Emerald, go Hyper, Dark and Mirror, fly to space, land on a planet, become Omega, and wield the True Emeralds. Then there's an epilogue.
-  - Each chapter you finish gives XP. Goals you already met are caught up at once.
-  - /chaossuper story shows your chapter and goal, and /chaossuper story replay plays the scene again. Ops can use /chaossuper story reset.
 - **Everything works on planets:**
   - Dash panels, launch rings, boost pads, bumpers and fans push along the planet's ground and away from its core, not along the world's axes.
   - Speed is kept on planets: a dash panel, spring or spin dash carries you, easing off slowly instead of stopping dead.

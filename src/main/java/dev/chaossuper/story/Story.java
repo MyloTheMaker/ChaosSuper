@@ -20,7 +20,7 @@ import java.util.function.Predicate;
 /**
  * The ChaosSuper storyline, "The Hollow Signal": chapters told by Echo, the last spark of an old Chaos shrine.
  * Each chapter has a goal; reaching it plays the next part of the story, gives a reward and sets the next goal.
- * Progress is kept per player. {@code /chaossuper story} shows where you are.
+ * Progress is kept per player. Off until found: crouch-use an emerald on amethyst.
  */
 public final class Story {
     private Story() {}
@@ -29,7 +29,7 @@ public final class Story {
     public static final AttachmentType<Integer> CHAPTER = AttachmentRegistry.<Integer>builder()
         .persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ChaosSuper.id("story_chapter"));
 
-    /** The story is off until a player turns it on with /chaossuper story on. */
+    /** Off until the player finds the way in. */
     public static final AttachmentType<Boolean> ENABLED = AttachmentRegistry.<Boolean>builder()
         .persistent(com.mojang.serialization.Codec.BOOL).buildAndRegister(ChaosSuper.id("story_on"));
 
@@ -118,6 +118,20 @@ public final class Story {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Story::tick);
+        // no command: crouch and use any emerald on a block of amethyst to wake (or quiet) the voice
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((pl, w, hand, hit) -> {
+            if (w.isClient || !(pl instanceof ServerPlayerEntity p) || !p.isSneaking()) return net.minecraft.util.ActionResult.PASS;
+            var b = w.getBlockState(hit.getBlockPos()).getBlock();
+            if (b != net.minecraft.block.Blocks.AMETHYST_BLOCK && b != net.minecraft.block.Blocks.BUDDING_AMETHYST) return net.minecraft.util.ActionResult.PASS;
+            var id = net.minecraft.registry.Registries.ITEM.getId(p.getStackInHand(hand).getItem());
+            if (!id.getNamespace().equals(ChaosSuper.MOD_ID) || !id.getPath().contains("emerald")) return net.minecraft.util.ActionResult.PASS;
+            boolean now = !on(p);
+            p.setAttached(ENABLED, now);
+            if (now) replay(p);
+            else p.sendMessage(Text.literal("Echo: ").formatted(Formatting.AQUA).append(Text.literal("Alright, I'll be quiet. Knock again if you want me.").formatted(Formatting.GRAY, Formatting.ITALIC)), false);
+            p.playSoundToPlayer(SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1f, now ? 1.4f : 0.7f);
+            return net.minecraft.util.ActionResult.SUCCESS;
+        });
     }
 
     public static int chapter(ServerPlayerEntity p) {
@@ -163,10 +177,7 @@ public final class Story {
 
     /** For /chaossuper story. */
     public static void show(ServerPlayerEntity p) {
-        if (!on(p)) {
-            p.sendMessage(Text.literal("The story is off. Turn it on with /chaossuper story on").formatted(Formatting.GRAY), false);
-            return;
-        }
+        if (!on(p)) return;
         int c = Math.max(0, chapter(p));
         Chapter ch = CHAPTERS.get(Math.min(c, CHAPTERS.size() - 1));
         p.sendMessage(Text.literal(ch.title() + "  (" + Math.min(c, CHAPTERS.size() - 1) + "/" + (CHAPTERS.size() - 1) + ")").formatted(Formatting.GOLD), false);
