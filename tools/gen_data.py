@@ -518,6 +518,10 @@ for _f, _icon, _t, _d in (("cyber", "cyber_green", "Upload Complete", "Go Cyber 
                          ("wisp", "wisp_yellow", "Color Power", "Go Wisp Super with the seven Wisp Cores."),
                          ("crystal", "crystal_cyan", "Crystal Clear", "Go Crystal Super with the seven Chaos Crystals.")):
     adv(_f, f"{NS}:first_emerald", f"{NS}:{_icon}_chaos_emerald", _t, _d, {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+adv("fleetway", f"{NS}:first_emerald", f"{NS}:dark_red_chaos_emerald", "Out of Control",
+    "Go Fleetway with all seven Chaos and all seven Dark Chaos Emeralds.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+adv("mimic_fake", f"{NS}:personality", f"{NS}:personality_quiz", "Nobody You Know", "As a Mimic, become someone who doesn't exist.",
+    {"go": {"trigger": "minecraft:impossible"}})
 adv("mirror", f"{NS}:first_emerald", f"{NS}:inverted_white_chaos_emerald", "Through the Looking Glass",
     "Go Mirror Super with the seven Inverted Emeralds.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("team", f"{NS}:first_emerald", f"{NS}:white_chaos_emerald", "Team Blast", "Go Team Super with your friends.",
@@ -642,6 +646,9 @@ L.update({
     "message.chaossuper.darkspine": "D A R K S P I N E",
     "message.chaossuper.wisp": "WISP SUPER!",
     "message.chaossuper.crystal": "CRYSTAL SUPER!",
+    "message.chaossuper.fleetway": "F L E E T W A Y",
+    "message.chaossuper.fleetway.rage": "YOU'VE LOST CONTROL",
+    "message.chaossuper.fleetway.calm": "You come back to yourself...",
     "message.chaossuper.team_super": "TEAM SUPER!",
     "message.chaossuper.team.join_button": "Join",
     "message.chaossuper.team.join_hover": "Join the Team Super (or press your Super key)",

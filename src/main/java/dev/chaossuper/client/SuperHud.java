@@ -125,6 +125,7 @@ public final class SuperHud {
                     case dev.chaossuper.power.SuperForms.DARKSPINE -> "DARKSPINE";
                     case dev.chaossuper.power.SuperForms.WISP -> "WISP SUPER";
                     case dev.chaossuper.power.SuperForms.CRYSTAL -> "CRYSTAL SUPER";
+                    case dev.chaossuper.power.SuperForms.FLEETWAY -> "FLEETWAY";
                     case dev.chaossuper.power.SuperForms.TRUE_SUPER -> "TRUE SUPER";
                     default -> "SUPER";
                 };

@@ -53,6 +53,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             case SuperForms.DARKSPINE -> ((int) time / 4) % 3 == 0 ? 0xD999FF : 0x731ABF;
             case SuperForms.WISP -> java.awt.Color.HSBtoRGB((((int) time / 20) % 6) / 6f, 0.7f, 1f) & 0xFFFFFF;
             case SuperForms.CRYSTAL -> 0x99F2FF;
+            case SuperForms.FLEETWAY -> ((int) time / 3) % 4 == 0 ? 0xFF2619 : 0xFFD91A;
             case SuperForms.NEO -> MathHelper.sin(time * 0.3f) > 0.6f ? 0xFFFFFF : 0x6FFFE8;
             case SuperForms.TRUE_SUPER -> {
                 // blends smoothly through Super gold, Burning orange, Omega violet and Dark purple, with white flashes
@@ -182,6 +183,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
                 new ItemStack(ModItems.SETS.get(SuperForms.setOf(form)).get(c));
             case SuperForms.OMEGA -> new ItemStack(ModItems.FRACTURED.get(dev.chaossuper.item.GemSet.values()[i % dev.chaossuper.item.GemSet.values().length]));
             case SuperForms.MASTER -> new ItemStack(i == 0 ? ModItems.MASTER_EMERALD : ModItems.EMERALDS.get(c));
+            case SuperForms.FLEETWAY -> new ItemStack(i % 2 == 0 ? ModItems.EMERALDS.get(c) : ModItems.SETS.get(dev.chaossuper.item.GemSet.DARK).get(c));
             default -> new ItemStack(f.gem(c) != null ? f.gem(c) : ModItems.EMERALDS.get(c));
         };
     }

@@ -244,6 +244,9 @@ public final class Personalities {
             case KIND -> mod(p, EntityAttributes.GENERIC_ATTACK_KNOCKBACK, 0.6, EntityAttributeModifier.Operation.ADD_VALUE);
             case SLY, EASYGOING -> mod(p, EntityAttributes.GENERIC_LUCK, 1, EntityAttributeModifier.Operation.ADD_VALUE);
             case MECHANICAL -> mod(p, EntityAttributes.GENERIC_ARMOR, 2, EntityAttributeModifier.Operation.ADD_VALUE);
+            case TREASURE -> mod(p, EntityAttributes.GENERIC_LUCK, 2, EntityAttributeModifier.Operation.ADD_VALUE);
+            case WINDY -> mod(p, EntityAttributes.GENERIC_FALL_DAMAGE_MULTIPLIER, -0.3, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            case GUARDIAN -> mod(p, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.5, EntityAttributeModifier.Operation.ADD_VALUE);
             default -> {
             }
         }
@@ -409,6 +412,38 @@ public final class Personalities {
             }
             case ACROBATIC -> {
                 if (!p.isOnGround() && dy > -0.3) p.fallDistance = Math.min(p.fallDistance, 3f);
+            }
+            case TREASURE -> {
+                // a nose for treasure: dig faster underground, and nearby ores sparkle
+                if (p.age % 40 == 0 && p.getY() < 50) p.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 60, 0, true, false, true));
+                if (p.age % 40 == 20) {
+                    var at = p.getBlockPos();
+                    for (var bp : net.minecraft.util.math.BlockPos.iterate(at.add(-5, -4, -5), at.add(5, 4, 5))) {
+                        var st = w.getBlockState(bp);
+                        if (st.isIn(net.minecraft.registry.tag.BlockTags.DIAMOND_ORES) || st.isIn(net.minecraft.registry.tag.BlockTags.EMERALD_ORES)
+                            || st.isIn(net.minecraft.registry.tag.BlockTags.GOLD_ORES)) {
+                            p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.ParticleS2CPacket(ParticleTypes.WAX_OFF, true,
+                                bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5, 0.3f, 0.3f, 0.3f, 0f, 3));
+                        }
+                    }
+                }
+            }
+            case WINDY -> {
+                // ride the wind: sprinting builds speed, and sprint-jumps carry you further
+                if (p.isSprinting() && p.age % 20 == 0) p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 30, 0, true, false, true));
+                if (p.isSprinting() && !p.isOnGround() && dy > 0.25) {
+                    Vec3d look = p.getRotationVector().multiply(1, 0, 1).normalize();
+                    p.addVelocity(look.x * 0.08, 0, look.z * 0.08);
+                    p.velocityModified = true;
+                    if (p.age % 2 == 0) w.spawnParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.2, p.getZ(), 1, 0.2, 0, 0.2, 0.01);
+                }
+            }
+            case GUARDIAN -> {
+                // stand your ground: holding still makes you a wall
+                boolean still = Math.abs(dy) < 0.01 && p.getVelocity().horizontalLengthSquared() < 1e-4;
+                int s = still ? STILL.getOrDefault(p.getUuid(), 0) + 1 : 0;
+                STILL.put(p.getUuid(), s);
+                if (s >= 20) p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 12, 1, true, false, true));
             }
             default -> {
             }

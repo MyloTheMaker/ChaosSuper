@@ -134,6 +134,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "chaossuper:heart_crystal",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
           "name": "chaossuper:shard_green_chaos_emerald",
           "weight": 1
         },

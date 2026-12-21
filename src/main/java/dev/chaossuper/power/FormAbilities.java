@@ -80,6 +80,7 @@ public final class FormAbilities {
             case SuperForms.DARKSPINE -> new Info(20, "Time Break");
             case SuperForms.WISP -> new Info(8, "Color Laser");
             case SuperForms.CRYSTAL -> new Info(15, "Crystal Prison");
+            case SuperForms.FLEETWAY -> new Info(25, "Fleetway Fury");
             default -> null;
         };
     }
@@ -238,6 +239,13 @@ public final class FormAbilities {
                     fx(w, e.getPos().add(0, 1, 0), ParticleTypes.END_ROD, 20, 0.4);
                 }
                 sound(w, p, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 1.2f);
+            }
+            case SuperForms.FLEETWAY -> {
+                // a storm of blows on everything within 10 blocks, on purpose this time
+                for (LivingEntity e : targets(p, p.getBoundingBox().expand(10))) hit(p, e, 25, e.getPos().subtract(p.getPos()).normalize().multiply(1.8));
+                fx(w, p.getPos().add(0, 1, 0), ParticleTypes.SWEEP_ATTACK, 60, 5);
+                fx(w, p.getPos().add(0, 1, 0), dust(1f, 0.2f, 0.1f), 150, 5);
+                sound(w, p, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, 1.2f);
             }
             default -> {}
         }

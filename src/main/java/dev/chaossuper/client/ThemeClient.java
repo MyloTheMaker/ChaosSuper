@@ -20,7 +20,7 @@ public final class ThemeClient {
     private static final Map<Integer, Track> PLAYING = new HashMap<>();
     /** The forms players can pick a theme for. */
     public static final int[] FORMS = {SuperForms.SUPER, SuperForms.HYPER, SuperForms.MASTER, SuperForms.BURNING, SuperForms.DARK,
-        SuperForms.OMEGA, SuperForms.NEO, SuperForms.TRUE_SUPER, SuperForms.MIRROR, SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID, SuperForms.DARKSPINE, SuperForms.WISP, SuperForms.CRYSTAL};
+        SuperForms.OMEGA, SuperForms.NEO, SuperForms.TRUE_SUPER, SuperForms.MIRROR, SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID, SuperForms.DARKSPINE, SuperForms.WISP, SuperForms.CRYSTAL, SuperForms.FLEETWAY};
 
     private static final class Track extends MovingSoundInstance {
         private final Entity e;

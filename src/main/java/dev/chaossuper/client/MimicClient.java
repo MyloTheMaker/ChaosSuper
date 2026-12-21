@@ -38,10 +38,18 @@ public final class MimicClient {
             }
             UUID target = null;
             String mob = p.target().startsWith("mob:") ? p.target().substring(4) : null;
-            if (mob == null) try { target = p.target().isEmpty() ? null : UUID.fromString(p.target()); } catch (IllegalArgumentException ignored) {}
+            int fake = -1;
+            if (p.target().startsWith("fake:")) {
+                try { fake = Integer.parseInt(p.target().substring(5)); } catch (NumberFormatException ignored) {}
+            }
+            if (mob == null && fake < 0) try { target = p.target().isEmpty() ? null : UUID.fromString(p.target()); } catch (IllegalArgumentException ignored) {}
             Entry old = BY_OWNER.get(p.owner());
             Supplier<SkinTextures> skin;
-            if (mob != null) {
+            if (fake >= 0 && fake < dev.chaossuper.personality.MimicSkins.COUNT) {
+                SkinTextures st = new SkinTextures(MimicScreen.skin(fake), null, null, null,
+                    dev.chaossuper.personality.MimicSkins.SLIM[fake] ? SkinTextures.Model.SLIM : SkinTextures.Model.WIDE, false);
+                skin = () -> st;
+            } else if (mob != null) {
                 String file = switch (mob) { case "minecraft:husk" -> "husk"; case "minecraft:drowned" -> "drowned"; default -> "zombie"; };
                 SkinTextures st = new SkinTextures(mobSkin(file), null, null, null, SkinTextures.Model.WIDE, false);
                 skin = () -> st;

@@ -169,6 +169,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "chaossuper:warp_topaz",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "chaossuper:cyber_green_chaos_emerald",
           "weight": 1
         },

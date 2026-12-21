@@ -236,10 +236,11 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
 for _n, _extra in (("sky_islands", [entry(f"{NS}:rail_post", 3, 2, 6), entry(f"{NS}:updraft_fan", 2), entry(f"{NS}:prison_capsule", 1)]
                     + [entry(f"{NS}:wisp_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("badnik_factory", [entry(f"{NS}:badnik_kit", 5, 1, 3), entry(f"{NS}:animal_capsule", 3, 1, 2), entry(f"{NS}:base_alarm", 2),
-                                       entry(f"{NS}:emerald_vault", 1), entry("minecraft:iron_ingot", 8, 3, 9), entry("minecraft:redstone", 6, 4, 12)]
+                                       entry(f"{NS}:emerald_vault", 1), entry("minecraft:iron_ingot", 8, 3, 9), entry("minecraft:redstone", 6, 4, 12),
+                                       entry(f"{NS}:warp_topaz", 1)]
                                       + [entry(f"{NS}:cyber_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("ring_cave", [entry(f"{NS}:ring", 20, 20, 64), entry(f"{NS}:ring_monitor", 3), entry(f"{NS}:time_stone_shard", 0)
-                                  if False else entry(f"{NS}:chaos_shard", 4, 2, 5)] + [entry(f"{NS}:shard_{c}_chaos_emerald", 1) for c in COLORS]),
+                                  if False else entry(f"{NS}:chaos_shard", 4, 2, 5), entry(f"{NS}:heart_crystal", 2)] + [entry(f"{NS}:shard_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("loop_arch", []), ("rail_course", [entry(f"{NS}:world_{c}_chaos_emerald", 1) for c in COLORS] + [entry(f"{NS}:rail_post", 4, 4, 12), entry(f"{NS}:rail_wrench", 2), entry(f"{NS}:dash_ring", 2)]),
                    ("fan_tower", [entry(f"{NS}:updraft_fan", 3), entry(f"{NS}:rainbow_ring", 2)] + [entry(f"{NS}:crystal_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("spike_labyrinth", [entry(f"{NS}:spikes", 3, 2, 8), entry(f"{NS}:shield_monitor", 2), entry(f"{NS}:invincibility_monitor", 1)]), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
@@ -638,6 +639,11 @@ L.update({
     "quiz.chaossuper.a9b": "Build a bridge so everyone can cross.",
     "quiz.chaossuper.a9c": "Jump. I'll figure out the landing.",
     "quiz.chaossuper.a9d": "Sing until someone carries me over.",
+    "quiz.chaossuper.q11": "You find a sealed vault in ancient ruins. You...",
+    "quiz.chaossuper.a11a": "...crack it open. Whatever's inside is mine.",
+    "quiz.chaossuper.a11b": "...race to the top of the ruins to see what else is out there.",
+    "quiz.chaossuper.a11c": "...stand guard so nobody else gets hurt opening it.",
+    "quiz.chaossuper.a11d": "...wait for whoever owns it, and become them.",
     "quiz.chaossuper.q10": "Your team just won. You...",
     "quiz.chaossuper.a10a": "...do a victory flip.",
     "quiz.chaossuper.a10b": "...thank every single teammate.",
@@ -851,6 +857,16 @@ loot_self("prison_capsule")
 shaped("prison_capsule", ["RRR", "IBI", "III"], {"R": "minecraft:red_concrete", "I": "minecraft:iron_ingot", "B": "minecraft:iron_bars"},
        f"{NS}:prison_capsule")
 PICK += ["prison_capsule"]
+for _i in ("warp_topaz", "heart_crystal", "metal_virus_sample"):
+    item_flat(_i)
+shaped("warp_topaz", ["GYG", "YEY", "GYG"], {"G": "minecraft:gold_ingot", "Y": "minecraft:glowstone_dust", "E": f"{NS}:yellow_chaos_emerald"}, f"{NS}:warp_topaz")
+shaped("heart_crystal", ["GRG", "RDR", "GRG"], {"G": "minecraft:gold_ingot", "R": "minecraft:redstone_block", "D": "minecraft:diamond"}, f"{NS}:heart_crystal")
+# the Metal Virus is creative-only: no recipe, no loot
+model("metal_virus_mass", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/metal_virus_mass"}})
+bs("metal_virus_mass", {"": {"model": f"{NS}:block/metal_virus_mass"}})
+item_block("metal_virus_mass")
+loot_self("metal_virus_mass")
+PICK += ["metal_virus_mass"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -1146,6 +1162,37 @@ L.update({
     "message.chaossuper.ability.not_super": "Form abilities work while you're Super",
     "message.chaossuper.ability.cooldown": "%s ready in %s s",
     "message.chaossuper.ability.no_target": "Look at something to swap with",
+    "personality.chaossuper.treasure": "Treasure Hunter",
+    "personality.chaossuper.treasure.perk": "Lucky (+2 luck). Dig faster underground, and nearby diamond, emerald and gold ores sparkle for you.",
+    "personality.chaossuper.windy": "Windy",
+    "personality.chaossuper.windy.perk": "Ride the wind: sprinting speeds you up, sprint-jumps carry you further, and you take less fall damage.",
+    "personality.chaossuper.guardian": "Guardian",
+    "personality.chaossuper.guardian.perk": "Stand your ground: hold still for a second and you take far less damage. Harder to knock back.",
+    "message.chaossuper.mimic.bad_name": "Names are 3-16 letters, numbers or _",
+    "gui.chaossuper.mimic.title": "Who will you be?",
+    "gui.chaossuper.mimic.name": "Name",
+    "gui.chaossuper.mimic.random_name": "Random name",
+    "gui.chaossuper.mimic.random_skin": "Random skin",
+    "gui.chaossuper.mimic.become": "Become",
+    "gui.chaossuper.mimic.page": "Page %s / %s",
+    "item.chaossuper.warp_topaz": "Warp Topaz",
+    "item.chaossuper.warp_topaz.desc": "Use: cure the Metal Virus in everything within 8 blocks. Sneak-use: warp up to 16 blocks.",
+    "item.chaossuper.heart_crystal": "Heart Crystal",
+    "item.chaossuper.heart_crystal.desc": "Use: heal fully and gain extra hearts (2 minute cooldown).",
+    "item.chaossuper.metal_virus_sample": "Metal Virus Sample",
+    "item.chaossuper.metal_virus_sample.desc": "Use on a creature or a living block to start the Metal Virus. Creative only.",
+    "block.chaossuper.metal_virus_mass": "Metal Virus Mass",
+    "effect.chaossuper.metal_virus": "Metal Virus",
+    "entity.chaossuper.zombot": "Zombot",
+    "message.chaossuper.virus.infected": "You've caught the Metal Virus! Find a Warp Topaz, or go Super, before it takes you.",
+    "message.chaossuper.virus.cured": "The Metal Virus is gone.",
+    "message.chaossuper.virus.super": "Your Super form burns the Metal Virus away!",
+    "message.chaossuper.virus.immune": "That can't catch the Metal Virus",
+    "message.chaossuper.virus.stage1": "Your limbs feel heavy... (Metal Virus stage 1)",
+    "message.chaossuper.virus.stage2": "Your skin is turning to metal... (stage 2)",
+    "message.chaossuper.virus.stage3": "You can barely move... (stage 3, last chance!)",
+    "message.chaossuper.virus.turned": "The Metal Virus has taken you. You're a machine now.",
+    "message.chaossuper.topaz.cured": "The Warp Topaz cured %s",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

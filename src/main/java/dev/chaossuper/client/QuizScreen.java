@@ -29,19 +29,20 @@ public class QuizScreen extends Screen {
     private static final Personality SP = Personality.SPEEDY, CL = Personality.CLEVER, TO = Personality.TOUGH, ED = Personality.EDGY,
         KI = Personality.KIND, FI = Personality.FIERY, PS = Personality.PSYCHIC, SL = Personality.SLY, EA = Personality.EASYGOING,
         ME = Personality.MECHANICAL, CO = Personality.COPYCAT, AC = Personality.ACROBATIC, NO = Personality.NOBLE, RE = Personality.RECKLESS,
-        CH = Personality.CHEERFUL, MI = Personality.MIMIC;
+        CH = Personality.CHEERFUL, MI = Personality.MIMIC, TR = Personality.TREASURE, WI = Personality.WINDY, GU = Personality.GUARDIAN;
 
     private static final List<List<Answer>> QUESTIONS = List.of(
         List.of(ans("1a", SP, 2), ans("1b", CL, 2), ans("1c", TO, 2), ans("1d", CO, 2)),
         List.of(ans("2a", SP, 1, KI, 1), ans("2b", KI, 2), ans("2c", ED, 2), ans("2d", CL, 1, PS, 1)),
-        List.of(ans("3a", EA, 2), ans("3b", FI, 2), ans("3c", SL, 2), ans("3d", ME, 1, CL, 1)),
+        List.of(ans("3a", EA, 2), ans("3b", FI, 2), ans("3c", SL, 1, TR, 1), ans("3d", ME, 1, CL, 1)),
         List.of(ans("4a", SP, 1, FI, 1), ans("4b", TO, 1, KI, 1), ans("4c", ME, 2), ans("4d", SL, 2)),
         List.of(ans("5a", PS, 2), ans("5b", FI, 2), ans("5c", ED, 2), ans("5d", CO, 1, MI, 1)),
-        List.of(ans("6a", EA, 2), ans("6b", TO, 2), ans("6c", SL, 2), ans("6d", KI, 1, PS, 1)),
+        List.of(ans("6a", EA, 2), ans("6b", TO, 1, GU, 1), ans("6c", SL, 1, TR, 1), ans("6d", KI, 1, PS, 1)),
         List.of(ans("7a", SP, 2), ans("7b", EA, 2), ans("7c", ME, 2), ans("7d", MI, 2)),
         List.of(ans("8a", SP, 1, TO, 1), ans("8b", PS, 2), ans("8c", FI, 1, ED, 1), ans("8d", CO, 1, CL, 1)),
-        List.of(ans("9a", AC, 2), ans("9b", NO, 2), ans("9c", RE, 2), ans("9d", CH, 2)),
-        List.of(ans("10a", AC, 1, SP, 1), ans("10b", NO, 1, KI, 1), ans("10c", RE, 1, FI, 1), ans("10d", CH, 1, EA, 1)));
+        List.of(ans("9a", AC, 1, WI, 1), ans("9b", NO, 2), ans("9c", RE, 2), ans("9d", CH, 2)),
+        List.of(ans("10a", AC, 1, SP, 1), ans("10b", NO, 1, KI, 1), ans("10c", RE, 1, FI, 1), ans("10d", CH, 1, EA, 1)),
+        List.of(ans("11a", TR, 2), ans("11b", WI, 2), ans("11c", GU, 2), ans("11d", MI, 2)));
 
     private final Map<Personality, Integer> score = new EnumMap<>(Personality.class);
     private final Random rng = new Random();

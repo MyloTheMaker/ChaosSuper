@@ -54,6 +54,7 @@ public class FormWheelScreen extends Screen {
             case SuperForms.DARKSPINE -> "Darkspine";
             case SuperForms.WISP -> "Wisp";
             case SuperForms.CRYSTAL -> "Crystal";
+            case SuperForms.FLEETWAY -> "Fleetway";
             case SuperForms.TRUE_SUPER -> "TRUE";
             default -> "Super";
         };

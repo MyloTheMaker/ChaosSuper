@@ -228,6 +228,11 @@ public final class Config {
         public double darkspinePower = 5.0, wispPower = 3.0, crystalPower = 3.0;
         /** Paradox: how far out everything slows almost to a stop while you walk at normal speed. */
         public double paradoxRadius = 14.0;
+        /** Fleetway: all seven Chaos Emeralds plus all seven Dark Chaos Emeralds. Hugely strong, but every 20-45 s the
+         * rage takes over for this many ticks: you lose control and attack everything nearby. */
+        public boolean fleetwayEnabled = true;
+        public double fleetwayPower = 12.0;
+        public int fleetwayRageTicks = 100;
         /** Neo: a Copycat who has biocopied someone in a Super form can go Super with no emeralds at all, burning rings
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;
@@ -315,6 +320,11 @@ public final class Config {
          * up to 12 steps) and resets after resting twice the wait. Jumping early shatters a random Chaos Emerald or Time
          * Stone you carry. 0 turns it off. Being pulled back when your time runs out doesn't count. */
         public int timeStrainMinutes = 5;
+        /** The Metal Virus: whether it can infect at all, and how many seconds each of its four stages takes. */
+        public boolean metalVirus = true;
+        public int virusStageSeconds = 90;
+        /** The virus also turns living blocks (grass, dirt, logs, leaves...) to metal, and that metal keeps spreading. */
+        public boolean virusBlockSpread = true;
         /** Fraction of incoming damage you still take while Super (0 = none). Hyper scales toward 1. */
         public double damageTaken = 0.0;
         /** Out-of-world (void) and /kill damage still hurt you. */

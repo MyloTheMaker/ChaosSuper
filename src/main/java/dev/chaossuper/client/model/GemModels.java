@@ -28,6 +28,9 @@ import net.minecraft.util.Identifier;
 public final class GemModels {
     private GemModels() {}
 
+    /** Artifact textures are five shade bands, lightest at the top. */
+    private static final float[] BANDS = {0.5f, 0.09f, 0.5f, 0.28f, 0.5f, 0.47f, 0.5f, 0.66f, 0.5f, 0.88f};
+
     public static Identifier flatId(Identifier item) {
         return Identifier.of(item.getNamespace(), "item/flat/" + item.getPath());
     }
@@ -55,6 +58,16 @@ public final class GemModels {
                 float[] masterUv = GemPalettes.UV.get("master_emerald");
                 if (id.getPath().equals("block/master_emerald") && masterUv != null) return new BrilliantGemModel(masterTex, masterUv, 1.45f, true);
                 if (id.getPath().equals("item/master_emerald") && masterUv != null) return new BrilliantGemModel(masterTex, masterUv, 1.2f, false);
+                // artifacts drawn with their Blockbench shapes (in inventories too)
+                String art = switch (id.getPath()) {
+                    case "item/warp_topaz" -> "topaz";
+                    case "item/heart_crystal" -> "heartcrystal";
+                    default -> null;
+                };
+                if (art != null && GemShapes.SHAPES.containsKey(art)) {
+                    String name = id.getPath().substring(5);
+                    return new BrilliantGemModel(Identifier.of(ChaosSuper.MOD_ID, "item/" + name), BANDS, 0.85f, false, GemShapes.SHAPES.get(art));
+                }
                 if (!id.getPath().startsWith("gem_brilliant/")) return null;
                 String gem = id.getPath().substring("gem_brilliant/".length());
                 float[] uv = GemPalettes.UV.get(gem);

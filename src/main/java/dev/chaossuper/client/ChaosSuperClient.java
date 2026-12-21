@@ -147,6 +147,11 @@ public class ChaosSuperClient implements ClientModInitializer {
             while (superKey.wasPressed()) if (connected) ClientPlayNetworking.send(new Net.TogglePayload());
             while (chaosKey.wasPressed()) {
                 if (!connected) continue;
+                // a Mimic sneaking: pick a made-up identity instead
+                if (mc.player.isSneaking() && ClientState.chosenPersonality == dev.chaossuper.personality.Personality.MIMIC) {
+                    mc.setScreen(new MimicScreen());
+                    continue;
+                }
                 boolean blast = mc.player.isSneaking();
                 int m = ClientConfig.v.chaosControlMode;
                 int mode = blast ? 2 : (m == 1 || m == 3 || m == 4 ? m : 0);

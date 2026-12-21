@@ -107,6 +107,9 @@ public final class ModItems {
         for (var e : dev.chaossuper.robot.BotPower.ENGINES) ENGINES.put(e.id(), add(e.id() + "_engine",
             new dev.chaossuper.robot.BotPower.EngineItem(e.id(), new Item.Settings().maxCount(1).rarity(e.speed() > 0.7 ? Rarity.RARE : Rarity.UNCOMMON))));
     }
+    public static final Item WARP_TOPAZ = add("warp_topaz", new dev.chaossuper.artifact.Artifacts.WarpTopaz(new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC)));
+    public static final Item HEART_CRYSTAL = add("heart_crystal", new dev.chaossuper.artifact.Artifacts.HeartCrystal(new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item METAL_VIRUS_SAMPLE = add("metal_virus_sample", new dev.chaossuper.artifact.Artifacts.VirusSample(new Item.Settings().maxCount(16)));
     public static final Item BADNIK_KIT = add("badnik_kit", new dev.chaossuper.villain.VillainItems.BadnikKit(new Item.Settings().maxCount(16)));
     public static final Item RAIL_WRENCH = add("rail_wrench", new dev.chaossuper.level.RailWrench(new Item.Settings().maxCount(1)));
     public static final Item ANIMAL_CAPSULE = add("animal_capsule", new dev.chaossuper.villain.VillainItems.AnimalCapsule(new Item.Settings().maxCount(16)));

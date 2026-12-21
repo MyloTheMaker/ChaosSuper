@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GYG",
+    "YEY",
+    "GYG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "Y": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "E": {
+      "item": "chaossuper:yellow_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:warp_topaz",
+    "count": 1
+  }
+}

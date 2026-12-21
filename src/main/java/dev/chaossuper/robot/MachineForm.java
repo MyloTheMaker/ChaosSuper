@@ -132,6 +132,11 @@ public final class MachineForm {
         sync(p);
     }
 
+    /** The Metal Virus's last stage: a human's body becomes a plain robot's. */
+    public static void roboticize(ServerPlayerEntity p) {
+        if (!isMachine(p)) setBody(p, new RobotDesign());
+    }
+
     /** Into a body (from being human, a projection, or another body). */
     static void setBody(ServerPlayerEntity p, RobotDesign d) {
         boolean wasProjection = isProjection(p);

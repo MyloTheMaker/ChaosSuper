@@ -3,6 +3,32 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.75]
+
+- **Fleetway** (all seven Chaos Emeralds plus all seven Dark Chaos Emeralds): a hugely powerful form (x12) with a red-flickering gold aura, but you can't fully trust it.
+  - Every 20 to 45 seconds the rage takes over: "YOU'VE LOST CONTROL".
+  - For 5 seconds you hunt down the nearest living thing and tear through everything around you, pets and friends included.
+  - Its ability, **Fleetway Fury** (25 s), is the same destruction on purpose: 25 damage to everything within 10 blocks.
+  - Config options: `forms.fleetwayEnabled`, `fleetwayPower` and `fleetwayRageTicks`.
+- **The Metal Virus** (from the comics). Creative-only: it starts from a Metal Virus Sample.
+  - Infected creatures go through four stages, 90 s each: slower, then weaker and heavier, then barely able to move. At the end, players become robots and mobs become **Zombots**.
+  - It spreads by touch and by hits from the infected and from Zombots. Milk doesn't cure it.
+  - **Living blocks catch it too.** Grass, dirt, logs, leaves, moss, mushrooms and crops near the infected turn into creeping **Metal Virus Mass**, which spreads into the living blocks next to it (small plants just wither). Walking on it can infect you.
+  - Going Super burns the virus out of you. Machines, the undead and golems can't catch it.
+  - Config options: `power.metalVirus`, `virusStageSeconds` and `virusBlockSpread`.
+- **New artifacts, using the Topaz and Heart Crystal models** (shown as 3D models everywhere, inventory included):
+  - **Warp Topaz:** use it to cure the Metal Virus in everything within 8 blocks and turn the metal back to dirt; sneak-use it to warp up to 16 blocks. Craftable, and found in Badnik Factories.
+  - **Heart Crystal:** use it to heal fully, gain extra hearts and regeneration (2-minute cooldown). Craftable, and found in Ring Caves.
+- **Mimics can pick a made-up identity.** Sneak and press Chaos Control to open the picker.
+  - Choose from 252 skins (from DeltaSkin's `skins_generic`), with slim or wide arms detected automatically.
+  - Type a name or roll a random one.
+  - You go by that name everywhere, with the usual glitches.
+- **Three new personalities:**
+  - **Treasure Hunter:** +2 luck, faster digging underground, and nearby diamond, emerald and gold ores sparkle for you.
+  - **Windy:** sprinting speeds you up, sprint-jumps carry you further, and you take less fall damage.
+  - **Guardian:** hold still for a second and you take far less damage; harder to knock back.
+  - The Personality Quiz has a new 11th question, and existing answers now lean toward the new personalities too.
+
 ## [1.9.74]
 
 - **Paradox Super reworked: moving at the speed of light.**

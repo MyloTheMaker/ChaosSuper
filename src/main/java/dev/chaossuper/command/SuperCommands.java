@@ -76,6 +76,7 @@ public final class SuperCommands {
             .then(formCmd("darkspine", SuperForms.DARKSPINE))
             .then(formCmd("wisp", SuperForms.WISP))
             .then(formCmd("crystal", SuperForms.CRYSTAL))
+            .then(formCmd("fleetway", SuperForms.FLEETWAY))
             .then(formCmd("true", SuperForms.TRUE_SUPER))
             .then(formCmd("revert", SuperForms.NONE))
             .then(CommandManager.literal("team").then(CommandManager.literal("join").executes(c -> {

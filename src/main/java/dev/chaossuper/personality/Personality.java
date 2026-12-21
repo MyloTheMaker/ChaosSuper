@@ -25,7 +25,11 @@ public enum Personality {
     RECKLESS("reckless", Formatting.RED),
     CHEERFUL("cheerful", Formatting.LIGHT_PURPLE),
     // added in 1.9.60: becomes whoever it scans (see Mimic)
-    MIMIC("mimic", Formatting.DARK_PURPLE);
+    MIMIC("mimic", Formatting.DARK_PURPLE),
+    // added in 1.9.75
+    TREASURE("treasure", Formatting.GOLD),
+    WINDY("windy", Formatting.GREEN),
+    GUARDIAN("guardian", Formatting.DARK_RED);
 
     public final String id;
     public final Formatting color;

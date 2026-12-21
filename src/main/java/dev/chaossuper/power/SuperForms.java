@@ -69,8 +69,8 @@ import org.joml.Vector3f;
 public final class SuperForms {
     private SuperForms() {}
 
-    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8, MIRROR = 9, CYBER = 10, SHARD = 11, PARADOX = 12, VOID = 13, DARKSPINE = 14, WISP = 15, CRYSTAL = 16;
-    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true", "mirror", "cyber", "shard", "paradox", "void", "darkspine", "wisp", "crystal"};
+    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8, MIRROR = 9, CYBER = 10, SHARD = 11, PARADOX = 12, VOID = 13, DARKSPINE = 14, WISP = 15, CRYSTAL = 16, FLEETWAY = 17;
+    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true", "mirror", "cyber", "shard", "paradox", "void", "darkspine", "wisp", "crystal", "fleetway"};
 
     /** The forms TRUE Super is made of: it needs all of them available, and has all of their powers. */
     public static final int[] TRUE_PARTS = {SUPER, BURNING, OMEGA, DARK};
@@ -206,6 +206,11 @@ public final class SuperForms {
         for (int extra : EXTRA) {
             var set = setOf(extra);
             if (f.extraFormsEnabled && g.perSet.getOrDefault(set, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) m.put(extra, extraPower(extra));
+        }
+        // Fleetway: the Chaos Emeralds and the Dark Chaos Emeralds together, and the power goes to your head
+        if (f.fleetwayEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.CHAOS, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7
+            && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.DARK, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) {
+            m.put(FLEETWAY, (float) f.fleetwayPower);
         }
         if (f.burningEnabled && g.sol.size() >= 7) m.put(BURNING, (float) f.burningPower);
         float tb = trueBoost(g);
@@ -421,6 +426,7 @@ public final class SuperForms {
             case NEO -> (float) f.neoPower;
             case MIRROR -> (float) f.mirrorPower;
             case CYBER, SHARD, PARADOX, VOID, DARKSPINE, WISP, CRYSTAL -> extraPower(form);
+            case FLEETWAY -> (float) f.fleetwayPower;
             case TRUE_SUPER -> (float) f.truePower;
             default -> 1f;
         };
@@ -482,6 +488,7 @@ public final class SuperForms {
             case DARKSPINE -> Formatting.DARK_PURPLE;
             case WISP -> Formatting.YELLOW;
             case CRYSTAL -> Formatting.AQUA;
+            case FLEETWAY -> Formatting.GOLD;
             case TRUE_SUPER -> Formatting.WHITE;
             default -> Formatting.GOLD;
         };
@@ -857,6 +864,7 @@ public final class SuperForms {
             case WISP -> { float h = ((age / 20) % 6) / 6f; int rgb = java.awt.Color.HSBtoRGB(h, 0.7f, 1f);
                 yield new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f); }
             case CRYSTAL -> new Vector3f(0.6f, 0.95f, 1f);
+            case FLEETWAY -> (age / 3) % 4 == 0 ? new Vector3f(1f, 0.15f, 0.1f) : new Vector3f(1f, 0.85f, 0.1f);
             case MIRROR -> (age / 6) % 2 == 0 ? new Vector3f(0.1f, 0.25f, 0.95f) : new Vector3f(0.9f, 0.95f, 1f);
             // TRUE Super cycles through the four forms it's made of
             case TRUE_SUPER -> auraColor(TRUE_PARTS[(age / 5) % TRUE_PARTS.length], age);
@@ -890,6 +898,8 @@ public final class SuperForms {
         }
         extraTick(p, s, w);
         extraTick2(p, s, w);
+        if (s.has(FLEETWAY)) fleetwayTick(p, w);
+        else { RAGE_NEXT.remove(p.getUuid()); RAGE_UNTIL.remove(p.getUuid()); }
         if (s.has(MIRROR) && p.age % 6 == 0) {
             // a reflected afterimage: the same dust, mirrored to the other side of you
             double yaw = Math.toRadians(p.getYaw());
@@ -1073,6 +1083,56 @@ public final class SuperForms {
                 w.spawnParticles(new DustParticleEffect(new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f), 1.2f),
                     at.x, at.y, at.z, 1, 0, 0, 0, 0);
             }
+        }
+    }
+
+    private static final Map<UUID, Long> RAGE_NEXT = new HashMap<>(), RAGE_UNTIL = new HashMap<>();
+
+    /**
+     * Fleetway: enormously strong, but every so often the rage takes over. For a few seconds you're not in control: you
+     * hunt down whatever's nearest and tear through everything around you (pets, friends, anything).
+     */
+    private static void fleetwayTick(ServerPlayerEntity p, ServerWorld w) {
+        long now = w.getTime();
+        if (p.age % 3 == 0) w.spawnParticles(new DustParticleEffect(new Vector3f(1f, 0.2f, 0.1f), 1.0f), p.getX(), p.getY() + 1.6, p.getZ(), 1, 0.15, 0.1, 0.15, 0);
+        Long until = RAGE_UNTIL.get(p.getUuid());
+        if (until == null) {
+            long next = RAGE_NEXT.computeIfAbsent(p.getUuid(), k -> now + 400 + w.random.nextInt(500));
+            if (now < next || now - next > 1000) { if (now - next > 1000) RAGE_NEXT.remove(p.getUuid()); return; }
+            RAGE_UNTIL.put(p.getUuid(), now + Config.forms().fleetwayRageTicks);
+            p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.translatable("message.chaossuper.fleetway.rage").formatted(Formatting.RED, Formatting.BOLD)));
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.PLAYERS, 0.7f, 1.6f);
+            return;
+        }
+        if (now >= until) {
+            RAGE_UNTIL.remove(p.getUuid());
+            RAGE_NEXT.put(p.getUuid(), now + 400 + w.random.nextInt(600));
+            p.sendMessage(Text.translatable("message.chaossuper.fleetway.calm").formatted(Formatting.GOLD), true);
+            return;
+        }
+        // out of control: chase the nearest living thing and wreck everything close by
+        LivingEntity target = null;
+        double best = 24 * 24;
+        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(24), e -> e != p && e.isAlive() && !e.isSpectator()
+            && !(e instanceof ServerPlayerEntity o && (o.isCreative() || !p.shouldDamagePlayer(o))) && !(e instanceof net.minecraft.entity.decoration.ArmorStandEntity))) {
+            double d = e.squaredDistanceTo(p);
+            if (d < best) { best = d; target = e; }
+        }
+        if (target != null) {
+            Vec3d to = target.getEyePos().subtract(p.getEyePos());
+            p.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES, target.getEyePos());
+            if (to.lengthSquared() > 4) {
+                p.setVelocity(to.normalize().multiply(1.3));
+                p.velocityModified = true;
+            }
+        }
+        if (p.age % 5 == 0) {
+            for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(3.5), e -> e != p && e.isAlive()
+                && !(e instanceof ServerPlayerEntity o && (o.isCreative() || !p.shouldDamagePlayer(o))))) {
+                e.damage(p.getDamageSources().playerAttack(p), 12f);
+                w.spawnParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getBodyY(0.5), e.getZ(), 1, 0, 0, 0, 0);
+            }
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1f, 0.7f);
         }
     }
 

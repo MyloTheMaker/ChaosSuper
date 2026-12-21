@@ -204,6 +204,7 @@ public class ChaosMenuScreen extends Screen {
                 case dev.chaossuper.power.SuperForms.DARKSPINE -> "Darkspine";
                 case dev.chaossuper.power.SuperForms.WISP -> "Wisp Super";
                 case dev.chaossuper.power.SuperForms.CRYSTAL -> "Crystal Super";
+                case dev.chaossuper.power.SuperForms.FLEETWAY -> "Fleetway";
                 case dev.chaossuper.power.SuperForms.TRUE_SUPER -> "TRUE Super";
                 default -> "Super";
             };

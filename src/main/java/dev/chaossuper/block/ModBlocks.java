@@ -71,6 +71,7 @@ public final class ModBlocks {
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("rail_post"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.RailPost.Entity::new, RAIL_POST).build(null));
     public static final Block PRISON_CAPSULE = add("prison_capsule", new dev.chaossuper.level.PrisonCapsule(metal().nonOpaque()), true);
+    public static final Block METAL_VIRUS_MASS = add("metal_virus_mass", new dev.chaossuper.artifact.MetalMassBlock(metal().ticksRandomly()), true);
     public static final Block RAINBOW_RING = add("rainbow_ring", new LaunchRingBlock(true, metal().noCollision().luminance(s -> 12)), true);
     public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);

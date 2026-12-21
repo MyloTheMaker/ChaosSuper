@@ -64,8 +64,18 @@ public final class Mimic {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** Client -> server: become a made-up player (one of MimicSkins, with a name of your choosing). */
+    public record FakePayload(int skin, String name) implements CustomPayload {
+        public static final Id<FakePayload> ID = new Id<>(ChaosSuper.id("mimic_fake"));
+        public static final PacketCodec<RegistryByteBuf, FakePayload> CODEC = PacketCodec.of((m, b) -> { b.writeVarInt(m.skin); b.writeString(m.name, 16); },
+            b -> new FakePayload(b.readVarInt(), b.readString(16)));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     public static void init() {
         PayloadTypeRegistry.playS2C().register(MimicPayload.ID, MimicPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(FakePayload.ID, FakePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(FakePayload.ID, (m, ctx) -> fake(ctx.player(), m.skin(), m.name()));
         ServerPlayConnectionEvents.JOIN.register((h, s, server) -> {
             NbtCompound d = h.player.getAttached(DISGUISE);
             if (d != null && !isMimic(h.player)) { h.player.removeAttached(DISGUISE); d = null; }
@@ -176,6 +186,24 @@ public final class Mimic {
         ChaosSuper.grant(p, "mimic");
     }
 
+    /** Become someone who doesn't exist: a skin from the list and a made-up name. */
+    public static void fake(ServerPlayerEntity p, int skin, String name) {
+        if (!isMimic(p)) return;
+        name = name == null ? "" : name.trim();
+        if (skin < 0 || skin >= MimicSkins.COUNT || !name.matches("[A-Za-z0-9_]{3,16}")) {
+            p.sendMessage(Text.translatable("message.chaossuper.mimic.bad_name").formatted(Formatting.RED), true);
+            return;
+        }
+        NbtCompound d = new NbtCompound();
+        d.putInt("Fake", skin);
+        d.putString("Name", name);
+        d.putString("Tex", "");
+        d.putString("Sig", "");
+        d.putString("Personality", Personality.MIMIC.id);
+        become(p, d, p);
+        ChaosSuper.grant(p, "mimic_fake");
+    }
+
     public static void drop(ServerPlayerEntity p) {
         if (p.getAttached(DISGUISE) == null) return;
         p.removeAttached(DISGUISE);
@@ -191,7 +219,8 @@ public final class Mimic {
     private static MimicPayload payload(ServerPlayerEntity p) {
         NbtCompound d = disguise(p);
         if (d == null) return new MimicPayload(p.getId(), p.getUuid(), "", "", "", "");
-        String target = d.contains("Mob") ? "mob:" + d.getString("Mob") : d.containsUuid("Target") ? d.getUuid("Target").toString() : "";
+        String target = d.contains("Mob") ? "mob:" + d.getString("Mob") : d.contains("Fake") ? "fake:" + d.getInt("Fake")
+            : d.containsUuid("Target") ? d.getUuid("Target").toString() : "";
         return new MimicPayload(p.getId(), p.getUuid(), target, d.getString("Name"),
             d.getString("Tex"), d.getString("Sig"));
     }

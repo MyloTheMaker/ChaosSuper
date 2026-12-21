@@ -70,6 +70,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.personality.Mimic.init();
         dev.chaossuper.boss.MirrorDouble.init();
         dev.chaossuper.power.FormAbilities.init();
+        dev.chaossuper.artifact.MetalVirus.init();
         dev.chaossuper.level.GrindNet.init();
         dev.chaossuper.gear.Gear.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");
