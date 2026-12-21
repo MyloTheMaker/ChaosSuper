@@ -493,7 +493,7 @@ adv("master", f"{NS}:master_emerald", f"{NS}:master_emerald", "Guardian's Might"
 adv("fractured", f"{NS}:all_seven", f"{NS}:chaos_fractured_emerald", "Shattered", "Fuse a set's seven emeralds into a Fractured Emerald.",
     {s: has(f"{NS}:{s}_fractured_emerald") for s in G.SETS})
 w(f"{D}/advancement/fractured.json", {**json.load(open(f"{D}/advancement/fractured.json")), "requirements": [list(G.SETS)]})
-adv("omega", f"{NS}:fractured", f"{NS}:dark_fractured_emerald", "OMEGA", "Carry every set's Fractured Emerald and go Omega.",
+adv("omega", f"{NS}:fractured", f"{NS}:dark_fractured_emerald", "OMEGA", "Carry Fractured Emeralds and go Omega (full power with all ten sets').",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("burning", f"{NS}:first_emerald", f"{NS}:red_sol_emerald", "Burning Bright", "Go Burning Super with the seven Sol Emeralds.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
@@ -525,7 +525,7 @@ adv("neo_unlocked", f"{NS}:copycat", f"{NS}:cyan_chaos_emerald", "Imitation of P
     {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
 adv("neo", f"{NS}:neo_unlocked", f"{NS}:cyan_chaos_emerald", "NEO", "Go Neo: Super, with no emeralds at all.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
-adv("true", f"{NS}:omega", f"{NS}:dark_fractured_emerald", "TRUE Power", "With Super, Burning, Omega and Dark all within reach, become all of them at once: TRUE Super.",
+adv("true", f"{NS}:omega", f"{NS}:dark_fractured_emerald", "TRUE Power", "With Super, Burning and a full Omega (every set's Fractured Emerald) within reach, become all of them at once: TRUE Super.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge", hidden=True)
 adv("chaos_control", f"{NS}:first_emerald", f"{NS}:purple_chaos_emerald", "Chaos Control!", "Stop time.",
     {"go": {"trigger": "minecraft:impossible"}})

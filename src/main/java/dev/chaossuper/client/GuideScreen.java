@@ -25,7 +25,8 @@ public class GuideScreen extends Screen {
             + "floating rings, or wreck Motobugs. Loose rings fly to you when you're close. Get hit while not Super and up to 20 "
             + "of your rings scatter: grab them back before they blink out."),
         new Page("Super forms", "All 7 Chaos Emeralds: Super. Fewer: Hyper (weaker, scaling with how many you have). The Master Emerald "
-            + "gives Master Super; Sol Emeralds, Burning Super; every Fractured Emerald, Omega; Dark Chaos Emeralds, Dark Super. With Super, Burning, Omega and Dark all in reach you can go TRUE Super: all four at once. "
+            + "gives Master Super; Sol Emeralds, Burning Super; Dark Chaos Emeralds, Dark Super; and every other set of seven (Inverted, Cyber, Shards, Paradox, Void, World Rings, Wisp, Crystal) its own form. "
+            + "Fractured Emeralds (seven of a set fused) give Omega, stronger with every set's you carry. With Super, Burning and a full Omega (all ten Fractured) you can go TRUE Super. "
             + "Copycats who biocopy a Super can go Neo. Pick two forms on the wheel to merge them. Nearby players with a full set "
             + "between them can go Team Super together. Super burns rings: run out and you revert."),
         new Page("Moving like Sonic", "Super: fly with dynamic Sonic-style flight, run on water, boost. Crouch and tap jump to rev a Spin Dash, "

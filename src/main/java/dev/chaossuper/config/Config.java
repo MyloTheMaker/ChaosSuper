@@ -203,8 +203,11 @@ public final class Config {
         /** Every set's Fractured Emerald gives Omega. */
         public boolean omegaEnabled = true;
         public double omegaPower = 10.0;
-        /** How many different Fractured Emeralds Omega needs (there are 2: Chaos and Dark). */
+        /** How many different Fractured Emeralds open Omega (one per gem set: 10 now). Omega's power grows with each one
+         * you carry, from 30% at none up to full omegaPower with every set's. */
         public int omegaFracturedRequired = 2;
+        /** TRUE Super needs a full Omega (every set's Fractured Emerald) alongside Super and Burning. */
+        public boolean trueNeedsEverySet = true;
         /** All seven Dark Chaos Emeralds give Dark Super (its own aura). */
         public boolean darkEnabled = true;
         public double darkPower = 1.3;
@@ -227,7 +230,7 @@ public final class Config {
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;
         public double neoPower = 1.0;
-        /** TRUE Super: with Super, Burning, Omega and Dark all available at once, become all of them together. */
+        /** TRUE Super: with Super, Burning and a full Omega (every set's Fractured Emerald) available at once, become all of them together. */
         public boolean trueEnabled = true;
         public double truePower = 20.0;
         /** Emeralds hold a charge: they spend it while they keep you transformed and burn out when it's gone. */

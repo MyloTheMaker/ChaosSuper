@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.68]
+
+- **Omega reworked for all ten gem sets.**
+  - It still opens with 2 Fractured Emeralds (any sets), but now grows with each set's Fractured Emerald you carry.
+  - It reaches full power (x10) only with all ten: Chaos, Dark, Inverted, Cyber, Shards, Paradox, Void, World Rings, Wisp and Crystal. With 2 it's about x4.4.
+  - The orbit around you shows every set's Fractured Emerald.
+- **TRUE Super reworked:** it now needs Super, Burning and a full Omega (every set's Fractured Emerald) instead of Omega plus Dark, so every set feeds into it.
+  - The config option `forms.trueNeedsEverySet` can relax this.
+- The guide, advancements and config notes are updated to match.
+
 ## [1.9.67]
 
 - **Every gem set now has its own 3D model.** Five new ones were made in the same low-poly, flat-shaded style as the hand-made models, and saved as real `.bbmodel` files in `tools/gem_models/` so they can be opened and edited in Blockbench:

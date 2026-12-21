@@ -69,7 +69,6 @@ public final class RevertBurst {
                 // every gem that made it bursts away
                 for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.EMERALDS.get(c)));
                 for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.SOL.get(c)));
-                for (EmeraldColor c : EmeraldColor.values()) gems.add(new ItemStack(ModItems.SETS.get(GemSet.DARK).get(c)));
                 for (GemSet s : GemSet.values()) gems.add(new ItemStack(ModItems.FRACTURED.get(s)));
             }
             case SuperForms.MASTER -> {

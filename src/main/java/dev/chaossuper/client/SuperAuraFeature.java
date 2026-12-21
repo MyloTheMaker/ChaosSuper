@@ -143,13 +143,13 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         }
 
         if ((f.transforming() && cfg.transformOrbit) || (f.active() && cfg.orbitWhileActive)) {
-            int n = f.hyper() ? Math.max(1, Math.min(7, f.emeralds())) : 7;
+            int n = f.hyper() ? Math.max(1, Math.min(7, f.emeralds())) : f.form() == SuperForms.OMEGA ? dev.chaossuper.item.GemSet.values().length : 7;
             float radius = f.transforming() ? 1.3f - 0.8f * build : 1.1f;
             float height = f.transforming() ? 1.3f - 1.6f * build : 0.4f;
             float speed = f.transforming() ? 0.15f + 0.5f * build : 0.08f;
             var ir = MinecraftClient.getInstance().getItemRenderer();
             for (int i = 0; i < n; i++) {
-                EmeraldColor c = EmeraldColor.values()[i];
+                EmeraldColor c = EmeraldColor.values()[i % 7];
                 double ang = time * speed + i * (Math.PI * 2 / n);
                 matrices.push();
                 matrices.translate(Math.cos(ang) * radius, height + 0.1 * Math.sin(time * 0.2 + i), Math.sin(ang) * radius);

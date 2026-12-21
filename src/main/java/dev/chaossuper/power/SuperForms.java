@@ -187,8 +187,11 @@ public final class SuperForms {
         Config.Forms f = Config.forms();
         int n = g.chaosCount(f.allowMixedSets);
         var m = new java.util.LinkedHashMap<Integer, Float>();
-        if (f.omegaEnabled && g.fractured.size() >= Math.max(1, Math.min(f.omegaFracturedRequired, dev.chaossuper.item.GemSet.values().length))) {
-            m.put(OMEGA, (float) f.omegaPower);
+        // Omega: Fractured Emeralds from the sets. It opens up at a few and grows with every set's you add, reaching full
+        // power with all of them (every set: Chaos, Dark, Inverted, Cyber, Shards, Paradox, Void, World, Wisp, Crystal)
+        int sets = dev.chaossuper.item.GemSet.values().length, frac = g.fractured.size();
+        if (f.omegaEnabled && frac >= Math.max(1, Math.min(f.omegaFracturedRequired, sets))) {
+            m.put(OMEGA, (float) (f.omegaPower * (frac >= sets ? 1.0 : 0.3 + 0.7 * frac / (double) sets)));
         }
         if (f.masterEmeraldGrantsSuper && g.master) m.put(MASTER, (float) f.masterPower);
         if (f.darkEnabled && g.perSet.getOrDefault(dev.chaossuper.item.GemSet.DARK, java.util.EnumSet.noneOf(EmeraldColor.class)).size() >= 7) {
@@ -206,8 +209,9 @@ public final class SuperForms {
         float tb = trueBoost(g);
         if (f.sevenEmeraldsGrantSuper && n >= 7) m.put(SUPER, tb);
         if (neo && f.neoEnabled) m.put(NEO, (float) f.neoPower);
-        // TRUE Super: Super, Burning, Omega and Dark all at once
-        if (f.trueEnabled && m.containsKey(SUPER) && m.containsKey(BURNING) && m.containsKey(OMEGA) && m.containsKey(DARK)) {
+        // TRUE Super: Super and Burning, plus a FULL Omega (every set's Fractured Emerald), all at once
+        boolean fullOmega = frac >= sets;
+        if (f.trueEnabled && m.containsKey(SUPER) && m.containsKey(BURNING) && m.containsKey(OMEGA) && (fullOmega || !f.trueNeedsEverySet)) {
             m.put(TRUE_SUPER, (float) f.truePower * tb);
         }
         // Hyper is the partial-set form: offered while you don't have the full seven
