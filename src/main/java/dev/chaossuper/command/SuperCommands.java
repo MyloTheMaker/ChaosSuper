@@ -34,6 +34,8 @@ public final class SuperCommands {
             .then(CommandManager.literal("status").executes(SuperCommands::status))
             .then(CommandManager.literal("story")
                 .executes(c -> { dev.chaossuper.story.Story.show(c.getSource().getPlayerOrThrow()); return 1; })
+                .then(CommandManager.literal("on").executes(c -> { dev.chaossuper.story.Story.setOn(c.getSource().getPlayerOrThrow(), true); return 1; }))
+                .then(CommandManager.literal("off").executes(c -> { dev.chaossuper.story.Story.setOn(c.getSource().getPlayerOrThrow(), false); return 1; }))
                 .then(CommandManager.literal("replay").executes(c -> { dev.chaossuper.story.Story.replay(c.getSource().getPlayerOrThrow()); return 1; }))
                 .then(CommandManager.literal("reset").requires(s -> s.hasPermissionLevel(2))
                     .executes(c -> { dev.chaossuper.story.Story.reset(c.getSource().getPlayerOrThrow()); return 1; })))

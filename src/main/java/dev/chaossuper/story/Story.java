@@ -29,6 +29,19 @@ public final class Story {
     public static final AttachmentType<Integer> CHAPTER = AttachmentRegistry.<Integer>builder()
         .persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ChaosSuper.id("story_chapter"));
 
+    /** The story is off until a player turns it on with /chaossuper story on. */
+    public static final AttachmentType<Boolean> ENABLED = AttachmentRegistry.<Boolean>builder()
+        .persistent(com.mojang.serialization.Codec.BOOL).buildAndRegister(ChaosSuper.id("story_on"));
+
+    public static boolean on(ServerPlayerEntity p) {
+        return Boolean.TRUE.equals(p.getAttached(ENABLED));
+    }
+
+    public static void setOn(ServerPlayerEntity p, boolean on) {
+        p.setAttached(ENABLED, on);
+        p.sendMessage(Text.literal(on ? "Story on. Echo will talk to you." : "Story off. Your progress is kept.").formatted(Formatting.GOLD), false);
+    }
+
     record Chapter(String id, String title, String goal, Predicate<ServerPlayerEntity> done, int xp, String... lines) {}
 
     private static Predicate<ServerPlayerEntity> adv(String name) {
@@ -116,6 +129,7 @@ public final class Story {
         if (server.getTicks() % 40 != 0) return;
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             try {
+                if (!on(p)) continue;
                 int c = chapter(p);
                 if (c < 0) { start(p, 0); continue; }
                 int last = CHAPTERS.size() - 1;
@@ -149,6 +163,10 @@ public final class Story {
 
     /** For /chaossuper story. */
     public static void show(ServerPlayerEntity p) {
+        if (!on(p)) {
+            p.sendMessage(Text.literal("The story is off. Turn it on with /chaossuper story on").formatted(Formatting.GRAY), false);
+            return;
+        }
         int c = Math.max(0, chapter(p));
         Chapter ch = CHAPTERS.get(Math.min(c, CHAPTERS.size() - 1));
         p.sendMessage(Text.literal(ch.title() + "  (" + Math.min(c, CHAPTERS.size() - 1) + "/" + (CHAPTERS.size() - 1) + ")").formatted(Formatting.GOLD), false);

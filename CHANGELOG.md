@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.84]
+
+- **The story is off by default.** Each player turns it on with /chaossuper story on and off again with /chaossuper story off. It's per player, so it works the same in singleplayer and on servers. Turning it off keeps your progress.
+
 ## [1.9.83]
 
 - **Story rewrite.** Echo's lines are rewritten to sound like an actual character: a chatty old shrine light, four thousand years into a long shift, who is a bit sarcastic and a bit worried about you. The chapters and goals are the same.
