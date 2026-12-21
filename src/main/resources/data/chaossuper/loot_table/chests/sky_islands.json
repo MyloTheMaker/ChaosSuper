@@ -121,6 +121,41 @@
           "type": "minecraft:item",
           "name": "chaossuper:prison_capsule",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:wisp_green_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:wisp_red_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:wisp_blue_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:wisp_yellow_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:wisp_cyan_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:wisp_purple_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:wisp_white_chaos_emerald",
+          "weight": 1
         }
       ]
     },

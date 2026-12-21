@@ -80,6 +80,36 @@
           }
         ]
       }
+    },
+    "world": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:world_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "wisp": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:wisp_fractured_emerald"
+          }
+        ]
+      }
+    },
+    "crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chaossuper:crystal_fractured_emerald"
+          }
+        ]
+      }
     }
   },
   "parent": "chaossuper:all_seven",
@@ -91,7 +121,10 @@
       "cyber",
       "shard",
       "paradox",
-      "void"
+      "void",
+      "world",
+      "wisp",
+      "crystal"
     ]
   ]
 }

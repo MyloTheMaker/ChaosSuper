@@ -34,7 +34,7 @@ public class PouchScreen extends HandledScreen<PouchScreenHandler> {
     protected void init() {
         super.init();
         // make room for the checklist on the right
-        x = Math.max(4, (width - backgroundWidth - PANEL_W - 4) / 2);
+        x = Math.max(4, (width - backgroundWidth - PANEL_W * 2 - 8) / 2);
     }
 
     @Override
@@ -51,31 +51,35 @@ public class PouchScreen extends HandledScreen<PouchScreenHandler> {
         checklist(ctx, x + backgroundWidth + 4, y);
     }
 
-    /** What's in the pouch: one row per kind of gem. */
+    /** What's in the pouch: one row per kind of gem (every set, Sol Emeralds, Time Stones), in two columns. */
     private void checklist(DrawContext ctx, int px, int py) {
         List<ItemStack> in = new ArrayList<>();
         for (int i = 0; i < handler.pouchInv.size(); i++) if (!handler.pouchInv.getStack(i).isEmpty()) in.add(handler.pouchInv.getStack(i));
-        int h = 8 + 7 * 22 + 12;
-        ctx.fill(px, py, px + PANEL_W, py + h, 0xE0101018);
-        ctx.drawBorder(px, py, PANEL_W, h, 0xFF4A4A60);
-        int ty = py + 5;
-        ctx.drawTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.pouch.inside", in.size(), PouchScreenHandler.SIZE), px + 5, ty, 0xFFE0E0E0);
-        ty += 12;
-        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.chaos"), c -> ModItems.SETS.get(GemSet.CHAOS).get(c), GemItem.Kind.CHAOS, GemSet.CHAOS);
-        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.dark"), c -> ModItems.SETS.get(GemSet.DARK).get(c), GemItem.Kind.CHAOS, GemSet.DARK);
-        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.inverted"), c -> ModItems.SETS.get(GemSet.INVERTED).get(c), GemItem.Kind.CHAOS, GemSet.INVERTED);
-        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.sol"), c -> ModItems.SOL.get(c), GemItem.Kind.SOL, null);
-        ty = row(ctx, in, px, ty, Text.translatable("gui.chaossuper.pouch.time"), c -> ModItems.TIME_STONES.get(c), GemItem.Kind.TIME, null);
-        // the one-offs: Fractured Emeralds, the Master Emerald, the Phantom Ruby
+        int rows = GemSet.values().length + 2, perCol = (rows + 1) / 2;
+        int w = PANEL_W * 2 + 4, h = 17 + perCol * 22 + 24;
+        ctx.fill(px, py, px + w, py + h, 0xE0101018);
+        ctx.drawBorder(px, py, w, h, 0xFF4A4A60);
+        ctx.drawTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.pouch.inside", in.size(), PouchScreenHandler.SIZE), px + 5, py + 5, 0xFFE0E0E0);
+        int n = 0, top = py + 17;
+        for (GemSet set : GemSet.values()) {
+            int cx = px + (n / perCol) * (PANEL_W + 4), cy = top + (n % perCol) * 22;
+            row(ctx, in, cx, cy, Text.translatable("gui.chaossuper.pouch." + set.id), c -> ModItems.SETS.get(set).get(c), GemItem.Kind.CHAOS, set);
+            n++;
+        }
+        row(ctx, in, px + (n / perCol) * (PANEL_W + 4), top + (n % perCol) * 22, Text.translatable("gui.chaossuper.pouch.sol"), c -> ModItems.SOL.get(c), GemItem.Kind.SOL, null);
+        n++;
+        row(ctx, in, px + (n / perCol) * (PANEL_W + 4), top + (n % perCol) * 22, Text.translatable("gui.chaossuper.pouch.time"), c -> ModItems.TIME_STONES.get(c), GemItem.Kind.TIME, null);
+        // the one-offs: every set's Fractured Emerald, the Master Emerald, the Phantom Ruby
+        int ty = top + perCol * 22;
         ctx.drawTextWithShadow(textRenderer, Text.translatable("gui.chaossuper.pouch.other"), px + 5, ty, 0xFFB0B0C0);
         ty += 10;
         int ix = px + 5;
         for (GemSet s : GemSet.values()) {
             icon(ctx, ModItems.FRACTURED.get(s), ix, ty, find(in, st -> st.getItem() == ModItems.FRACTURED.get(s)));
-            ix += 17;
+            ix += 16;
         }
         icon(ctx, ModItems.MASTER_EMERALD, ix, ty, find(in, st -> st.isOf(ModItems.MASTER_EMERALD)));
-        ix += 17;
+        ix += 16;
         icon(ctx, ModItems.PHANTOM_RUBY, ix, ty, find(in, st -> st.isOf(ModItems.PHANTOM_RUBY)));
     }
 

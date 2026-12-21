@@ -220,6 +220,9 @@ public final class Config {
          * gravity well that drags hostiles to you). */
         public boolean extraFormsEnabled = true;
         public double cyberPower = 2.5, shardPower = 2.0, paradoxPower = 3.5, voidPower = 4.5;
+        /** World Rings -> Darkspine (Strength and Haste), Wisp Cores -> Wisp (a random Color Power every 10 s), Chaos
+         * Crystals -> Crystal (a regrowing crystal shield of absorption hearts). */
+        public double darkspinePower = 5.0, wispPower = 3.0, crystalPower = 3.0;
         /** Neo: a Copycat who has biocopied someone in a Super form can go Super with no emeralds at all, burning rings
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;

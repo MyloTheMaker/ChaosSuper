@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GLG",
+    "LEL",
+    "GLG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "L": {
+      "item": "minecraft:glow_ink_sac"
+    },
+    "E": {
+      "item": "chaossuper:red_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:wisp_red_chaos_emerald",
+    "count": 1
+  }
+}

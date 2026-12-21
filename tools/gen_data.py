@@ -402,12 +402,15 @@ for c in COLORS:
     shaped(f"inverted_{c}_chaos_emerald", ["ACA", "CEC", "ACA"], {"A": "minecraft:amethyst_shard", "C": "minecraft:popped_chorus_fruit",
                                                                   "E": f"{NS}:{c}_chaos_emerald"}, f"{NS}:inverted_{c}_chaos_emerald")
     w(f"{D}/tags/item/{c}_chaos_emeralds.json", {"replace": False, "values": [f"{NS}:{c}_chaos_emerald", f"{NS}:dark_{c}_chaos_emerald",
-        f"{NS}:true_{c}_chaos_emerald"] + [f"{NS}:{s}_{c}_chaos_emerald" for s in ("inverted", "cyber", "shard", "paradox", "void")]})
+        f"{NS}:true_{c}_chaos_emerald"] + [f"{NS}:{s}_{c}_chaos_emerald" for s in ("inverted", "cyber", "shard", "paradox", "void", "world", "wisp", "crystal")]})
     # the newer sets: a Chaos Emerald worked with their own materials
     for _s, _pat, _keys in (("cyber", ["RCR", "CEC", "RCR"], {"R": "minecraft:redstone", "C": "minecraft:copper_ingot"}),
                             ("shard", ["SAS", "AEA", "SAS"], {"S": f"{NS}:chaos_shard", "A": "minecraft:amethyst_shard"}),
                             ("paradox", ["PCP", "CEC", "PCP"], {"P": "minecraft:prismarine_crystals", "C": "minecraft:clock"}),
-                            ("void", ["OYO", "YEY", "OYO"], {"O": "minecraft:crying_obsidian", "Y": "minecraft:ender_eye"})):
+                            ("void", ["OYO", "YEY", "OYO"], {"O": "minecraft:crying_obsidian", "Y": "minecraft:ender_eye"}),
+                            ("world", ["GRG", "RER", "GRG"], {"G": "minecraft:gold_ingot", "R": f"{NS}:ring"}),
+                            ("wisp", ["GLG", "LEL", "GLG"], {"G": "minecraft:glowstone_dust", "L": "minecraft:glow_ink_sac"}),
+                            ("crystal", ["QAQ", "AEA", "QAQ"], {"Q": "minecraft:quartz", "A": "minecraft:amethyst_block"})):
         shaped(f"{_s}_{c}_chaos_emerald", _pat, dict(_keys, E=f"{NS}:{c}_chaos_emerald"), f"{NS}:{_s}_{c}_chaos_emerald")
 # a set's seven emeralds fuse into its Fractured Emerald
 for set_id in G.SETS:
@@ -509,7 +512,10 @@ adv("mirror_double", f"{NS}:first_emerald", f"{NS}:inverted_green_chaos_emerald"
 for _f, _icon, _t, _d in (("cyber", "cyber_green", "Upload Complete", "Go Cyber Super with the seven Cyber Emeralds."),
                          ("shard", "shard_red", "Sharp Edges", "Go Shard Super with the seven Chaos Shards."),
                          ("paradox", "paradox_cyan", "Time Paradox", "Go Paradox Super with the seven Paradox Prisms."),
-                         ("void", "void_purple", "Into the Void", "Go Void Super with the seven Void Emeralds.")):
+                         ("void", "void_purple", "Into the Void", "Go Void Super with the seven Void Emeralds."),
+                         ("darkspine", "world_purple", "Rings of Emotion", "Become Darkspine with the seven World Rings."),
+                         ("wisp", "wisp_yellow", "Color Power", "Go Wisp Super with the seven Wisp Cores."),
+                         ("crystal", "crystal_cyan", "Crystal Clear", "Go Crystal Super with the seven Chaos Crystals.")):
     adv(_f, f"{NS}:first_emerald", f"{NS}:{_icon}_chaos_emerald", _t, _d, {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("mirror", f"{NS}:first_emerald", f"{NS}:inverted_white_chaos_emerald", "Through the Looking Glass",
     "Go Mirror Super with the seven Inverted Emeralds.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
@@ -594,7 +600,9 @@ for c in COLORS:
 L["item.chaossuper.inverted_fractured_emerald"] = "Fractured Inverted Emerald"
 L["set.chaossuper.inverted"] = "Inverted Emeralds"
 for _s, _name, _set in (("cyber", "Cyber {} Emerald", "Cyber Emeralds"), ("shard", "{} Chaos Shard", "Chaos Shards"),
-                        ("paradox", "{} Paradox Prism", "Paradox Prisms"), ("void", "Void {} Emerald", "Void Emeralds")):
+                        ("paradox", "{} Paradox Prism", "Paradox Prisms"), ("void", "Void {} Emerald", "Void Emeralds"),
+                        ("world", "{} World Ring", "World Rings"), ("wisp", "{} Wisp Core", "Wisp Cores"),
+                        ("crystal", "{} Chaos Crystal", "Chaos Crystals")):
     for c in COLORS:
         L[f"item.chaossuper.{_s}_{c}_chaos_emerald"] = _name.format(c.capitalize())
     L[f"item.chaossuper.{_s}_fractured_emerald"] = "Fractured " + _set[:-1]
@@ -753,3 +761,7 @@ L.update({
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_sonic.py")).read())
 w(f"{A}/lang/en_us.json", L)
 print("data generated")
+
+# gem meshes from tools/gem_models/*.bbmodel
+import runpy as _rp
+_rp.run_path("tools/gen_gem_shapes.py", run_name="__main__")

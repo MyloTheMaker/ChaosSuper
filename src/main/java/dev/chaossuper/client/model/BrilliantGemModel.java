@@ -44,10 +44,30 @@ public class BrilliantGemModel implements UnbakedModel {
     }
 
     public BrilliantGemModel(Identifier texture, float[] uv, float width, boolean block) {
+        this(texture, uv, width, block, null);
+    }
+
+    /** A custom mesh (from GemShapes: faces of 4 corners, Blockbench units), or null for the brilliant cut. */
+    private final float[] mesh;
+    private float span = 16.5644f, midY = -3f, lowY = -8f;
+
+    public BrilliantGemModel(Identifier texture, float[] uv, float width, boolean block, float[] mesh) {
         this.texture = texture;
         this.uv = uv;
         this.width = width;
         this.block = block;
+        this.mesh = mesh;
+        if (mesh != null && mesh.length >= 12) {
+            float r = 0, y0 = Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+            for (int i = 0; i + 2 < mesh.length; i += 3) {
+                r = Math.max(r, (float) Math.hypot(mesh[i], mesh[i + 2]));
+                y0 = Math.min(y0, mesh[i + 1]);
+                y1 = Math.max(y1, mesh[i + 1]);
+            }
+            span = Math.max(1f, Math.max(2 * r, (y1 - y0) * 0.9f));
+            midY = (y0 + y1) / 2f;
+            lowY = y0;
+        }
     }
 
     @Override
@@ -64,6 +84,24 @@ public class BrilliantGemModel implements UnbakedModel {
     public BakedModel bake(Baker baker, Function<SpriteIdentifier, Sprite> textureGetter, ModelBakeSettings settings) {
         Sprite sprite = textureGetter.apply(new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, texture));
         List<BakedQuad> quads = new ArrayList<>();
+        if (mesh != null) {
+            for (int f = 0; f + 11 < mesh.length; f += 12) {
+                Vector3f a = p(mesh[f], mesh[f + 1], mesh[f + 2]), b = p(mesh[f + 3], mesh[f + 4], mesh[f + 5]);
+                Vector3f c = p(mesh[f + 6], mesh[f + 7], mesh[f + 8]), d = p(mesh[f + 9], mesh[f + 10], mesh[f + 11]);
+                Vector3f nrm = new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a));
+                if (nrm.lengthSquared() < 1e-12f) nrm = new Vector3f(c).sub(a).cross(new Vector3f(d).sub(a));
+                if (nrm.lengthSquared() < 1e-12f) continue;
+                // shade by how much the facet faces up: the top lightest, the underside darkest
+                Vector3f mid = new Vector3f(a).add(b).add(c).add(d).div(4f).sub(p(0, midY, 0));
+                if (nrm.dot(mid) < 0) nrm.negate();
+                float ny = nrm.normalize().y;
+                int idx = f / 12;
+                int shade = ny > 0.85f ? 0 : ny > 0.3f ? (idx % 2 == 0 ? 1 : 2) : ny > -0.3f ? (idx % 2 == 0 ? 2 : 3) : (idx % 3 == 0 ? 4 : 3);
+                quads.add(quad(sprite, shade, a, b, c, d, false));
+                quads.add(quad(sprite, shade, a, b, c, d, true)); // both sides, so hollow shapes (rings) never lose a wall
+            }
+            return new Baked(quads, sprite, block ? BLOCK_TRANSFORMS : TRANSFORMS);
+        }
         int n = 12;
         Vector3f[] girdle = new Vector3f[n], table = new Vector3f[n];
         for (int i = 0; i < n; i++) {
@@ -83,18 +121,22 @@ public class BrilliantGemModel implements UnbakedModel {
 
     /** Blockbench units to model space: {@link #width} blocks wide; centred, or (as a block) standing on its point. */
     private Vector3f p(double x, double y, double z) {
-        float s = width / 16.5644f;
-        float cy = block ? 0.02f + (float) (y + 8) * s : 0.5f + (float) (y + 3) * s;
+        float s = width / span;
+        float cy = block ? 0.02f + (float) (y - lowY) * s : 0.5f + (float) (y - midY) * s;
         return new Vector3f(0.5f + (float) x * s, cy, 0.5f + (float) z * s);
     }
 
     private BakedQuad quad(Sprite sprite, int shade, Vector3f a, Vector3f b, Vector3f c, Vector3f d) {
-        Vector3f center = p(0, -1, 0);
+        return quad(sprite, shade, a, b, c, d, false);
+    }
+
+    private BakedQuad quad(Sprite sprite, int shade, Vector3f a, Vector3f b, Vector3f c, Vector3f d, boolean back) {
+        Vector3f center = mesh != null ? p(0, midY, 0) : p(0, -1, 0);
         // vanilla quads wind counter-clockwise seen from outside, so (b-a) x (c-a) points out
         Vector3f n = new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a));
         Vector3f mid = new Vector3f(a).add(b).add(c).add(d).div(4f).sub(center);
         Vector3f[] v = {a, b, c, d};
-        if (n.dot(mid) < 0) {
+        if (n.dot(mid) < 0 != back) {
             v = new Vector3f[] {d, c, b, a};
             n.negate();
         }
@@ -126,7 +168,7 @@ public class BrilliantGemModel implements UnbakedModel {
         t(10, 45, -10, 0, 2.5f, 0, 0.36f),   // first person left
         t(10, -45, 10, 0, 2.5f, 0, 0.36f),   // first person right
         t(0, 180, 0, 0, 13, 7, 1f),          // head
-        t(25, 30, 0, 0, 0, 0, 1f),           // gui (never used: inventories draw the flat sprite)
+        t(25, 30, 0, 0, 0, 0, 1.05f),        // gui (3D gems in inventories)
         t(0, 0, 0, 0, 2, 0, 0.5f),           // ground
         t(0, 180, 0, 0, 0, 0, 1f));          // fixed
 

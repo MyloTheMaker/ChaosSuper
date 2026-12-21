@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "chaossuper:crystal_cyan_chaos_emerald"
+    },
+    "title": "Crystal Clear",
+    "description": "Go Crystal Super with the seven Chaos Crystals.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "chaossuper:first_emerald"
+}

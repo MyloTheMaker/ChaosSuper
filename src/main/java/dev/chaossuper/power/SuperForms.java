@@ -69,8 +69,8 @@ import org.joml.Vector3f;
 public final class SuperForms {
     private SuperForms() {}
 
-    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8, MIRROR = 9, CYBER = 10, SHARD = 11, PARADOX = 12, VOID = 13;
-    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true", "mirror", "cyber", "shard", "paradox", "void"};
+    public static final int NONE = 0, SUPER = 1, HYPER = 2, MASTER = 3, BURNING = 4, OMEGA = 5, DARK = 6, NEO = 7, TRUE_SUPER = 8, MIRROR = 9, CYBER = 10, SHARD = 11, PARADOX = 12, VOID = 13, DARKSPINE = 14, WISP = 15, CRYSTAL = 16;
+    private static final String[] NAMES = {"none", "super", "hyper", "master", "burning", "omega", "dark", "neo", "true", "mirror", "cyber", "shard", "paradox", "void", "darkspine", "wisp", "crystal"};
 
     /** The forms TRUE Super is made of: it needs all of them available, and has all of their powers. */
     public static final int[] TRUE_PARTS = {SUPER, BURNING, OMEGA, DARK};
@@ -414,7 +414,7 @@ public final class SuperForms {
             case DARK -> (float) f.darkPower;
             case NEO -> (float) f.neoPower;
             case MIRROR -> (float) f.mirrorPower;
-            case CYBER, SHARD, PARADOX, VOID -> extraPower(form);
+            case CYBER, SHARD, PARADOX, VOID, DARKSPINE, WISP, CRYSTAL -> extraPower(form);
             case TRUE_SUPER -> (float) f.truePower;
             default -> 1f;
         };
@@ -473,6 +473,9 @@ public final class SuperForms {
             case SHARD -> Formatting.RED;
             case PARADOX -> Formatting.AQUA;
             case VOID -> Formatting.DARK_PURPLE;
+            case DARKSPINE -> Formatting.DARK_PURPLE;
+            case WISP -> Formatting.YELLOW;
+            case CRYSTAL -> Formatting.AQUA;
             case TRUE_SUPER -> Formatting.WHITE;
             default -> Formatting.GOLD;
         };
@@ -843,6 +846,10 @@ public final class SuperForms {
             case PARADOX -> { float h = (age % 60) / 60f; int rgb = java.awt.Color.HSBtoRGB(h, 0.6f, 1f);
                 yield new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f); }
             case VOID -> new Vector3f(0.3f, 0.05f, 0.45f);
+            case DARKSPINE -> (age / 4) % 3 == 0 ? new Vector3f(0.85f, 0.6f, 1f) : new Vector3f(0.45f, 0.1f, 0.75f);
+            case WISP -> { float h = ((age / 20) % 6) / 6f; int rgb = java.awt.Color.HSBtoRGB(h, 0.7f, 1f);
+                yield new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f); }
+            case CRYSTAL -> new Vector3f(0.6f, 0.95f, 1f);
             case MIRROR -> (age / 6) % 2 == 0 ? new Vector3f(0.1f, 0.25f, 0.95f) : new Vector3f(0.9f, 0.95f, 1f);
             // TRUE Super cycles through the four forms it's made of
             case TRUE_SUPER -> auraColor(TRUE_PARTS[(age / 5) % TRUE_PARTS.length], age);
@@ -875,6 +882,7 @@ public final class SuperForms {
             }
         }
         extraTick(p, s, w);
+        extraTick2(p, s, w);
         if (s.has(MIRROR) && p.age % 6 == 0) {
             // a reflected afterimage: the same dust, mirrored to the other side of you
             double yaw = Math.toRadians(p.getYaw());
@@ -973,7 +981,7 @@ public final class SuperForms {
 
     // ------------------------------------------------------------------ the newer gem-set forms
 
-    public static final int[] EXTRA = {CYBER, SHARD, PARADOX, VOID};
+    public static final int[] EXTRA = {CYBER, SHARD, PARADOX, VOID, DARKSPINE, WISP, CRYSTAL};
 
     public static dev.chaossuper.item.GemSet setOf(int form) {
         return switch (form) {
@@ -981,6 +989,9 @@ public final class SuperForms {
             case SHARD -> dev.chaossuper.item.GemSet.SHARD;
             case PARADOX -> dev.chaossuper.item.GemSet.PARADOX;
             case VOID -> dev.chaossuper.item.GemSet.VOID;
+            case DARKSPINE -> dev.chaossuper.item.GemSet.WORLD;
+            case WISP -> dev.chaossuper.item.GemSet.WISP;
+            case CRYSTAL -> dev.chaossuper.item.GemSet.CRYSTAL;
             default -> dev.chaossuper.item.GemSet.CHAOS;
         };
     }
@@ -992,6 +1003,9 @@ public final class SuperForms {
             case SHARD -> f.shardPower;
             case PARADOX -> f.paradoxPower;
             case VOID -> f.voidPower;
+            case DARKSPINE -> f.darkspinePower;
+            case WISP -> f.wispPower;
+            case CRYSTAL -> f.crystalPower;
             default -> 1.0;
         };
     }
@@ -1026,6 +1040,39 @@ public final class SuperForms {
                 }
             }
             if (p.age % 100 == 0) p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 320, 0, false, false));
+        }
+    }
+
+    /** Darkspine, Wisp and Crystal passives. */
+    private static void extraTick2(ServerPlayerEntity p, State s, ServerWorld w) {
+        if (s.has(DARKSPINE)) {
+            if (p.age % 3 == 0) w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, p.getX(), p.getY() + 1, p.getZ(), 2, 0.35, 0.7, 0.35, 0.01);
+            // the rings of rage, pride and sorrow: strike harder and faster
+            if (p.age % 40 == 0) {
+                p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, 60, 1, false, false));
+                p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.HASTE, 60, 2, false, false));
+            }
+        }
+        if (s.has(WISP) && p.age % 200 == 0) {
+            // a different Color Power every ten seconds
+            var fx = switch (p.getRandom().nextInt(4)) {
+                case 0 -> net.minecraft.entity.effect.StatusEffects.SPEED;
+                case 1 -> net.minecraft.entity.effect.StatusEffects.JUMP_BOOST;
+                case 2 -> net.minecraft.entity.effect.StatusEffects.SLOW_FALLING;
+                default -> net.minecraft.entity.effect.StatusEffects.REGENERATION;
+            };
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(fx, 200, 1, false, true));
+            w.spawnParticles(ParticleTypes.GLOW, p.getX(), p.getY() + 1, p.getZ(), 30, 0.6, 0.9, 0.6, 0.1);
+            w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1f, 1.8f);
+        }
+        if (s.has(WISP) && p.age % 5 == 0) w.spawnParticles(ParticleTypes.GLOW, p.getX(), p.getY() + 1, p.getZ(), 1, 0.4, 0.7, 0.4, 0);
+        if (s.has(CRYSTAL)) {
+            if (p.age % 6 == 0) w.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 1, 0.4, 0.7, 0.4, 0.01);
+            // crystal armour: a shield that keeps topping itself up
+            if (p.age % 100 == 0 && p.getAbsorptionAmount() < 8f) {
+                p.setAbsorptionAmount(Math.min(8f, p.getAbsorptionAmount() + 4f));
+                w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_CLUSTER_PLACE, SoundCategory.PLAYERS, 0.8f, 1.4f);
+            }
         }
     }
 

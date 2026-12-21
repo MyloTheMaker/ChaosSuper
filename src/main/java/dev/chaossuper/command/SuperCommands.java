@@ -73,6 +73,9 @@ public final class SuperCommands {
             .then(formCmd("shard", SuperForms.SHARD))
             .then(formCmd("paradox", SuperForms.PARADOX))
             .then(formCmd("void", SuperForms.VOID))
+            .then(formCmd("darkspine", SuperForms.DARKSPINE))
+            .then(formCmd("wisp", SuperForms.WISP))
+            .then(formCmd("crystal", SuperForms.CRYSTAL))
             .then(formCmd("true", SuperForms.TRUE_SUPER))
             .then(formCmd("revert", SuperForms.NONE))
             .then(CommandManager.literal("team").then(CommandManager.literal("join").executes(c -> {

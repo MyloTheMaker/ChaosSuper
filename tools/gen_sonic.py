@@ -233,14 +233,15 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
         entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
         entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1),
         entry(f"{NS}:emerald_radar", 2)]}]})
-for _n, _extra in (("sky_islands", [entry(f"{NS}:rail_post", 3, 2, 6), entry(f"{NS}:updraft_fan", 2), entry(f"{NS}:prison_capsule", 1)]),
+for _n, _extra in (("sky_islands", [entry(f"{NS}:rail_post", 3, 2, 6), entry(f"{NS}:updraft_fan", 2), entry(f"{NS}:prison_capsule", 1)]
+                    + [entry(f"{NS}:wisp_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("badnik_factory", [entry(f"{NS}:badnik_kit", 5, 1, 3), entry(f"{NS}:animal_capsule", 3, 1, 2), entry(f"{NS}:base_alarm", 2),
                                        entry(f"{NS}:emerald_vault", 1), entry("minecraft:iron_ingot", 8, 3, 9), entry("minecraft:redstone", 6, 4, 12)]
                                       + [entry(f"{NS}:cyber_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("ring_cave", [entry(f"{NS}:ring", 20, 20, 64), entry(f"{NS}:ring_monitor", 3), entry(f"{NS}:time_stone_shard", 0)
                                   if False else entry(f"{NS}:chaos_shard", 4, 2, 5)] + [entry(f"{NS}:shard_{c}_chaos_emerald", 1) for c in COLORS]),
-                   ("loop_arch", []), ("rail_course", [entry(f"{NS}:rail_post", 4, 4, 12), entry(f"{NS}:rail_wrench", 2), entry(f"{NS}:dash_ring", 2)]),
-                   ("fan_tower", [entry(f"{NS}:updraft_fan", 3), entry(f"{NS}:rainbow_ring", 2)]),
+                   ("loop_arch", []), ("rail_course", [entry(f"{NS}:world_{c}_chaos_emerald", 1) for c in COLORS] + [entry(f"{NS}:rail_post", 4, 4, 12), entry(f"{NS}:rail_wrench", 2), entry(f"{NS}:dash_ring", 2)]),
+                   ("fan_tower", [entry(f"{NS}:updraft_fan", 3), entry(f"{NS}:rainbow_ring", 2)] + [entry(f"{NS}:crystal_{c}_chaos_emerald", 1) for c in COLORS]),
                    ("spike_labyrinth", [entry(f"{NS}:spikes", 3, 2, 8), entry(f"{NS}:shield_monitor", 2), entry(f"{NS}:invincibility_monitor", 1)]), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
                    ("coastal_ruins", [entry("minecraft:prismarine_shard", 6, 2, 6), entry("minecraft:nautilus_shell", 1),
                                       entry(f"{NS}:bubble_shield_monitor", 2), entry("minecraft:heart_of_the_sea", 1)])):
@@ -398,6 +399,13 @@ L.update({
     "gui.chaossuper.pouch.chaos": "Chaos",
     "gui.chaossuper.pouch.dark": "Dark Chaos",
     "gui.chaossuper.pouch.inverted": "Inverted",
+    "gui.chaossuper.pouch.cyber": "Cyber",
+    "gui.chaossuper.pouch.shard": "Chaos Shards",
+    "gui.chaossuper.pouch.paradox": "Paradox Prisms",
+    "gui.chaossuper.pouch.void": "Void",
+    "gui.chaossuper.pouch.world": "World Rings",
+    "gui.chaossuper.pouch.wisp": "Wisp Cores",
+    "gui.chaossuper.pouch.crystal": "Chaos Crystals",
     "gui.chaossuper.pouch.sol": "Sol",
     "gui.chaossuper.pouch.time": "Time Stones",
     "gui.chaossuper.pouch.other": "Fractured, Master, Ruby",

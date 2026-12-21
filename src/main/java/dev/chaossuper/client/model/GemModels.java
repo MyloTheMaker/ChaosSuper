@@ -58,7 +58,8 @@ public final class GemModels {
                 if (!id.getPath().startsWith("gem_brilliant/")) return null;
                 String gem = id.getPath().substring("gem_brilliant/".length());
                 float[] uv = GemPalettes.UV.get(gem);
-                return uv == null ? null : new BrilliantGemModel(Identifier.of(ChaosSuper.MOD_ID, "item/" + gem), uv);
+                // each set can have its own cut (GemShapes, from the Blockbench models in tools/gem_models)
+                return uv == null ? null : new BrilliantGemModel(Identifier.of(ChaosSuper.MOD_ID, "item/" + gem), uv, 0.9f, false, GemShapes.forGem(gem));
             });
         });
     }
@@ -77,7 +78,7 @@ public final class GemModels {
             if (mode == ModelTransformationMode.GUI) return get(flatId(item), model);
             return get(brilliantId(item), model);
         }
-        if (mode == ModelTransformationMode.GUI) return get(flatId(item), model);
+        if (mode == ModelTransformationMode.GUI && (!ClientConfig.v.gems3dInInventory || !brilliant(stack))) return get(flatId(item), model);
         if (brilliant(stack)) return get(brilliantId(item), model);
         return model;
     }

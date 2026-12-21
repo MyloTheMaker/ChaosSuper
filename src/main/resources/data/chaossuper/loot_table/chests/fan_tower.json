@@ -106,6 +106,41 @@
           "type": "minecraft:item",
           "name": "chaossuper:rainbow_ring",
           "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:crystal_green_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:crystal_red_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:crystal_blue_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:crystal_yellow_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:crystal_cyan_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:crystal_purple_chaos_emerald",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chaossuper:crystal_white_chaos_emerald",
+          "weight": 1
         }
       ]
     },

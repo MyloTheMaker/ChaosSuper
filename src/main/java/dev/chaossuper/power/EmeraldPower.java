@@ -96,7 +96,7 @@ public final class EmeraldPower {
                 case SuperForms.SUPER, SuperForms.HYPER -> out.add(new Use(GemItem.Kind.CHAOS, null));
                 case SuperForms.DARK -> out.add(new Use(GemItem.Kind.CHAOS, GemSet.DARK));
                 case SuperForms.MIRROR -> out.add(new Use(GemItem.Kind.CHAOS, GemSet.INVERTED));
-                case SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID -> out.add(new Use(GemItem.Kind.CHAOS, SuperForms.setOf(f)));
+                case SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID, SuperForms.DARKSPINE, SuperForms.WISP, SuperForms.CRYSTAL -> out.add(new Use(GemItem.Kind.CHAOS, SuperForms.setOf(f)));
                 case SuperForms.BURNING -> out.add(new Use(GemItem.Kind.SOL, null));
                 case SuperForms.OMEGA -> out.add(new Use(GemItem.Kind.FRACTURED, null));
                 case SuperForms.TRUE_SUPER -> {

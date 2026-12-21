@@ -15,7 +15,13 @@ public enum GemSet {
     /** Paradox Prisms: rainbow-split crystals from a broken timeline. Paradox Super. */
     PARADOX("paradox", false),
     /** Void Emeralds: emeralds swallowed by the dark between worlds. Void Super. */
-    VOID("void", false);
+    VOID("void", false),
+    /** World Rings (Secret Rings): seven rings of emotion, gold-rimmed. Darkspine Super. */
+    WORLD("world", false),
+    /** Wisp Cores (Colors): bottled alien energy. Wisp Super. */
+    WISP("wisp", false),
+    /** Chaos Crystals (Boom): rough-cut crystal clusters. Crystal Super. */
+    CRYSTAL("crystal", false);
 
     public final String id;
     /** The original set keeps the item ids it shipped with ("green_chaos_emerald"). */

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QAQ",
+    "AEA",
+    "QAQ"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "A": {
+      "item": "minecraft:amethyst_block"
+    },
+    "E": {
+      "item": "chaossuper:blue_chaos_emerald"
+    }
+  },
+  "result": {
+    "id": "chaossuper:crystal_blue_chaos_emerald",
+    "count": 1
+  }
+}

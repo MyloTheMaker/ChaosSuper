@@ -3,6 +3,24 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.66]
+
+- **Custom 3D gem shapes from Blockbench models:** Fancy, Twisted, Flattened and Ringed.
+  - Each gem set now has its own cut:
+    - Dark and Shards: Twisted.
+    - Inverted and Paradox: Fancy.
+    - Cyber, Void and Wisp: Flattened.
+    - World Rings: Ringed.
+    - Chaos Emeralds keep the brilliant cut.
+  - New models just go in `tools/gem_models/` and become available automatically.
+- **Gems show as their 3D models in inventories too** (Chaos Menu → "3D gems in inventory"; on by default).
+- **Three more gem sets from across Sonic:**
+  - **World Rings** (Secret Rings) → **Darkspine** (x5): constant Strength and Haste, with purple soul-fire. Craft from a Chaos Emerald with gold and rings, or find them on Rail Courses.
+  - **Wisp Cores** (Colors) → **Wisp Super** (x3): a random Color Power every 10 seconds (speed, jump, slow fall or regeneration), with a glow that cycles colours. Craft with glowstone and glow ink sacs, or find them on Sky Islands.
+  - **Chaos Crystals** (Boom) → **Crystal Super** (x3): a crystal shield of absorption hearts that keeps regrowing. Craft with quartz and amethyst blocks, or find them in Fan Towers.
+  - Each comes with its own textures, aura, HUD and form-wheel entries, form-skin and theme slots, a command, an advancement and a config option for its power.
+- **Emerald Pouch:** the checklist now has a row for every gem set, plus Sol Emeralds and Time Stones, in two columns, and every set's Fractured Emerald. Every gem except True Emeralds fits in the pouch.
+
 ## [1.9.65]
 
 - **Four new gem sets, each with its own form.** Collect all seven of a set to unlock its form; each set also has a Fractured version.

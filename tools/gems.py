@@ -1,3 +1,4 @@
+import math
 """Gem art pipeline shared by make_textures.py and gen_data.py.
 
 Every gem sprite comes from one of the hand-made source sprites in tools/sprites/ (each set's own design), recoloured
@@ -25,6 +26,9 @@ SETS = {
     "shard": ("Shard", "mania.png", "green"),
     "paradox": ("Paradox", "mania.png", "green"),
     "void": ("Void", "mania.png", "green"),
+    "world": ("World", "mania.png", "green"),
+    "wisp": ("Wisp", "mania.png", "green"),
+    "crystal": ("Crystal", "mania.png", "green"),
 }
 
 
@@ -97,8 +101,42 @@ def invert(img):
     return out
 
 
+def world(img):
+    """A World Ring: the gem hollowed into a ring, with a gold rim around its colour."""
+    def f(x, y, r, g, b, a, w, h):
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        d = math.hypot((x - cx) / (w / 2), (y - cy) / (h / 2))
+        if d < 0.38:
+            return (0, 0, 0, 0)
+        if d < 0.5 or d > 0.85:
+            return (min(255, 200 + r // 6), min(255, 160 + g // 8), 40, a)
+        return (min(255, r + 20), min(255, g + 20), min(255, b + 20), a)
+    return _px(img, f)
+
+
+def wisp(img):
+    """A Wisp Core: glowing energy, brighter towards a white-hot middle."""
+    def f(x, y, r, g, b, a, w, h):
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        d = math.hypot((x - cx) / (w / 2), (y - cy) / (h / 2))
+        k = max(0.0, 1 - d * 1.4)
+        return (int(min(255, r * 1.2 + 255 * k)), int(min(255, g * 1.2 + 255 * k)), int(min(255, b * 1.2 + 255 * k)), a)
+    return _px(img, f)
+
+
+def crystal(img):
+    """A Chaos Crystal: icy and pale, with sharp light streaks."""
+    def f(x, y, r, g, b, a, w, h):
+        nr, ng, nb = int(r * 0.6 + 90), int(g * 0.6 + 100), int(min(255, b * 0.6 + 120))
+        if (x - y) % max(4, w // 3) == 0:
+            nr, ng, nb = 255, 255, 255
+        return (min(255, nr), min(255, ng), min(255, nb), a)
+    return _px(img, f)
+
+
 def finish(set_id, img):
-    fx = {"dark": darken, "inverted": invert, "cyber": cyber, "shard": shard, "paradox": paradox, "void": void}.get(set_id)
+    fx = {"dark": darken, "inverted": invert, "cyber": cyber, "shard": shard, "paradox": paradox, "void": void, "world": world, "wisp": wisp,
+          "crystal": crystal}.get(set_id)
     return fx(img) if fx else img
 
 

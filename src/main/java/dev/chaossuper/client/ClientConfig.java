@@ -30,6 +30,8 @@ public final class ClientConfig {
         public boolean flightLean = true;
         /** Use the brilliant-cut 3D gem (Emerald.bbmodel) for every gem, not just the Chaos and Dark Chaos Emeralds. */
         public boolean brilliantForAll = false;
+        /** Gems show as their 3D model in inventories too, not the flat sprite. */
+        public boolean gems3dInInventory = true;
         public boolean timeStopOverlay = true;
         /** Show players' custom form skins. */
         public boolean formSkins = true;

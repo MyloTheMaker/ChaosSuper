@@ -62,6 +62,8 @@ public class ChaosMenuScreen extends Screen {
                 toggle(0, y + 144, "Show form skins", "Show players' custom form skins.", () -> c.formSkins, b -> c.formSkins = b);
                 toggle(1, y + 144, "Tint form skins", "Tint custom form skins gold as well (off: they show exactly as drawn).",
                     () -> c.tintCustomSkins, b -> c.tintCustomSkins = b);
+                toggle(0, y + 168, "3D gems in inventory", "Show gems as their 3D models in inventories and the HUD (off: flat sprites).",
+                    () -> c.gems3dInInventory, b -> c.gems3dInInventory = b);
             }
             case 1 -> {
                 toggle(0, y, "Show HUD", "Ring counter, emerald tracker, form and cooldowns.", () -> c.hud, b -> c.hud = b);
@@ -199,6 +201,9 @@ public class ChaosMenuScreen extends Screen {
                 case dev.chaossuper.power.SuperForms.SHARD -> "Shard Super";
                 case dev.chaossuper.power.SuperForms.PARADOX -> "Paradox Super";
                 case dev.chaossuper.power.SuperForms.VOID -> "Void Super";
+                case dev.chaossuper.power.SuperForms.DARKSPINE -> "Darkspine";
+                case dev.chaossuper.power.SuperForms.WISP -> "Wisp Super";
+                case dev.chaossuper.power.SuperForms.CRYSTAL -> "Crystal Super";
                 case dev.chaossuper.power.SuperForms.TRUE_SUPER -> "TRUE Super";
                 default -> "Super";
             };
