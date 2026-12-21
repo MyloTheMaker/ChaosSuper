@@ -102,6 +102,10 @@ public class WarpRingBlockEntity extends BlockEntity {
             sw.spawnParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * n.z * RADIUS, c.y + Math.sin(a) * RADIUS, c.z + Math.cos(a) * n.x * RADIUS,
                 1, 0, 0, 0, 0);
         }
+        if (world.getTime() % 100 == (pos.asLong() & 63) && be.linked()) {
+            ServerWorld far = sw.getServer().getWorld(be.targetWorld);
+            if (far != null && !sw.getPlayers(pl -> pl.squaredDistanceTo(c) < 24 * 24).isEmpty()) dev.chaossuper.sonic.SafeWarp.preload(far, be.targetPos);
+        }
         Box box = new Box(c, c).expand(RADIUS + 0.5);
         long now = sw.getServer().getTicks();
         for (Entity e : sw.getOtherEntities(null, box, e -> e.isAlive() && !e.isSpectator() && !e.hasVehicle() && !e.hasPassengers()
@@ -114,7 +118,11 @@ public class WarpRingBlockEntity extends BlockEntity {
             if (Math.abs(along) > 0.45 || inPlane.length() > RADIUS - 0.2) continue;
             int side = along >= 0 ? -1 : 1;
             COOLDOWN.put(e.getUuid(), now + 20);
-            PENDING.add(() -> { if (!be.isRemoved() && e.isAlive()) be.warp(sw, e, side, now); });
+            ServerWorld to = sw.getServer().getWorld(be.targetWorld);
+            if (to == null || !be.linked()) continue;
+            if (to != sw && !dev.chaossuper.config.Config.sonic().warpRingsCrossDimension) continue;
+            // the far ring's chunk loads in the background; the move happens once it's ready (never blocks the server)
+            dev.chaossuper.sonic.SafeWarp.queue(e, to, be.targetPos, en -> { if (!be.isRemoved()) be.warp(sw, en, side, sw.getServer().getTicks()); });
         }
         if (now % 1200 == 0) COOLDOWN.values().removeIf(t -> t < now);
     }
@@ -124,7 +132,7 @@ public class WarpRingBlockEntity extends BlockEntity {
         ServerWorld to = from.getServer().getWorld(targetWorld);
         if (to == null || !linked()) return;
         if (to != from && !dev.chaossuper.config.Config.sonic().warpRingsCrossDimension) return;
-        to.getChunk(targetPos); // load it
+        if (!dev.chaossuper.sonic.SafeWarp.loaded(to, targetPos)) return; // SafeWarp only calls once it's loaded
         if (!(to.getBlockEntity(targetPos) instanceof WarpRingBlockEntity target)) {
             unlink();
             return;

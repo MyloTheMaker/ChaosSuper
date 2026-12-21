@@ -64,7 +64,7 @@ public final class WarpView {
         ServerWorld tw = p.getServer().getWorld(be.targetWorld());
         if (tw == null) return;
         BlockPos tp = be.targetPos();
-        tw.getChunk(tp);
+        if (!SafeWarp.loaded(tw, tp)) { SafeWarp.preload(tw, tp); return; } // show it once it's loaded; never block
         if (!(tw.getBlockEntity(tp) instanceof WarpRingBlockEntity target)) return;
         BlockRotation rot = toNorth(target.facing()), inv = inverse(rot);
         int[] states = new int[W * H * D];

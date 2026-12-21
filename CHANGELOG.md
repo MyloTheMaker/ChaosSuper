@@ -3,6 +3,25 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.59]
+
+- **Fixed: Ring Bag portals crashing the server when the destination was far away** (over about 100 blocks).
+  - The portal used to load or generate the far chunk on the server thread at the moment someone stepped through.
+  - Now the far side starts loading in the background as soon as the portal opens, and people and items go through only once it's ready.
+  - If it takes a moment you're told it's still loading. After 15 seconds the warp gives up instead of hanging.
+- **New safety layer for all long-distance warps** (Ring Bag portals and Warp Rings):
+  - Destinations are checked: no broken coordinates, nothing outside the world border or build height.
+  - Each entity can warp at most once a second, which stops ping-pong loops between two portals.
+  - Mobs carrying riders, and entities riding something, are skipped.
+  - The warp queue is capped and moves only a few entities per tick, so item floods can't stall the server.
+  - Every warp runs inside a guard: if one fails it's logged and skipped instead of crashing.
+- **Ring Bag portals:**
+  - Each player can have at most 3 open at once; opening a 4th closes the oldest.
+  - Portal lifetime is capped at 2 minutes, and each portal sends at most 4 things per tick.
+  - A ring that somehow never opens disappears after 10 seconds, and a portal that errors simply closes.
+- **Warp Rings:** a linked ring keeps its partner's chunk loading while players are nearby, so stepping through is instant.
+- **Warp Ring preview** and the **Warp Linker** no longer force-load a far chunk; they wait for it to load in the background. For a far ring, the linker asks you to click again in a moment.
+
 ## [1.9.58]
 
 - **Time strain now reaches into Emerald Pouches:** an early jump picks a random gem from every Chaos Emerald and Time Stone you carry, loose or pouched.

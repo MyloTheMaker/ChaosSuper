@@ -72,7 +72,13 @@ public class WarpLinkerItem extends Item {
         }
         ServerWorld ow = sw.getServer().getWorld(otherWorld);
         if (ow == null) return ActionResult.FAIL;
-        ow.getChunk(otherPos);
+        if (!SafeWarp.loaded(ow, otherPos)) {
+            // never load a far chunk on the server thread: ask for it in the background, then try again
+            SafeWarp.preload(ow, otherPos);
+            stack.set(DataComponentTypes.CUSTOM_DATA, data); // keep the first ring remembered for the retry
+            msg(p, "message.chaossuper.warp.link_loading", Formatting.GOLD);
+            return ActionResult.SUCCESS;
+        }
         if (!(ow.getBlockEntity(otherPos) instanceof WarpRingBlockEntity other)) {
             msg(p, "message.chaossuper.warp.gone", Formatting.RED);
             return ActionResult.SUCCESS;
