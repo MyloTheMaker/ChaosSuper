@@ -57,7 +57,8 @@ public final class Artifacts {
             }
             // and the metal it left in the ground goes back to earth
             for (var bp : net.minecraft.util.math.BlockPos.iterate(user.getBlockPos().add(-8, -4, -8), user.getBlockPos().add(8, 4, 8))) {
-                if (w.getBlockState(bp).isOf(dev.chaossuper.block.ModBlocks.METAL_VIRUS_MASS)) w.setBlockState(bp, net.minecraft.block.Blocks.DIRT.getDefaultState());
+                var back = MetalMassBlock.cured(w.getBlockState(bp));
+                if (back != null) w.setBlockState(bp, back);
             }
             w.spawnParticles(ParticleTypes.WAX_ON, user.getX(), user.getY() + 1, user.getZ(), 80, 4, 1.5, 4, 0.1);
             w.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 1f, 1.6f);

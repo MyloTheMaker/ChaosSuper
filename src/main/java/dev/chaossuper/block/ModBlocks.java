@@ -71,7 +71,14 @@ public final class ModBlocks {
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("rail_post"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.RailPost.Entity::new, RAIL_POST).build(null));
     public static final Block PRISON_CAPSULE = add("prison_capsule", new dev.chaossuper.level.PrisonCapsule(metal().nonOpaque()), true);
-    public static final Block METAL_VIRUS_MASS = add("metal_virus_mass", new dev.chaossuper.artifact.MetalMassBlock(metal().ticksRandomly()), true);
+    public static final Block METAL_VIRUS_MASS = add("metal_virus_mass", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
+    public static final Block METAL_GRASS = add("metal_grass_block", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
+    public static final Block METAL_DIRT = add("metal_dirt", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
+    public static final Block METAL_LOG = add("metal_log", new dev.chaossuper.artifact.MetalMassBlock.Log(metal().ticksRandomly()), false);
+    public static final Block METAL_LEAVES = add("metal_leaves", new dev.chaossuper.artifact.MetalMassBlock.Leaves(metal().ticksRandomly().nonOpaque()
+        .strength(0.6f).allowsSpawning((s, w, p, t) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false)), true);
+    public static final Block METAL_SPROUT = add("metal_sprout", new dev.chaossuper.artifact.MetalMassBlock.Sprout(metal().noCollision().nonOpaque()
+        .breakInstantly()), true);
     public static final Block RAINBOW_RING = add("rainbow_ring", new LaunchRingBlock(true, metal().noCollision().luminance(s -> 12)), true);
     public static final Block RING_MONITOR = add("ring_monitor", new MonitorBlock(AbstractBlock.Settings.create().mapColor(MapColor.GRAY)
         .strength(0.6f).nonOpaque().sounds(BlockSoundGroup.GLASS)), true);

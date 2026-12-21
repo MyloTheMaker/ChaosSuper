@@ -322,9 +322,12 @@ public final class Config {
         public int timeStrainMinutes = 5;
         /** The Metal Virus: whether it can infect at all, and how many seconds each of its four stages takes. */
         public boolean metalVirus = true;
-        public int virusStageSeconds = 90;
+        public int virusStageSeconds = 60;
         /** The virus also turns living blocks (grass, dirt, logs, leaves...) to metal, and that metal keeps spreading. */
         public boolean virusBlockSpread = true;
+        /** How fast metal spreads through living blocks: each metal block infects its neighbours every this-many ticks
+         * (or up to twice that). */
+        public int virusSpreadTicks = 40;
         /** Fraction of incoming damage you still take while Super (0 = none). Hyper scales toward 1. */
         public double damageTaken = 0.0;
         /** Out-of-world (void) and /kill damage still hurt you. */

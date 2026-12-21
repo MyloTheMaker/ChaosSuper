@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "chaossuper:block/metal_log"
+    },
+    "axis=z": {
+      "model": "chaossuper:block/metal_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "chaossuper:block/metal_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -44,6 +44,11 @@
     "chaossuper:updraft_fan",
     "chaossuper:rail_post",
     "chaossuper:prison_capsule",
-    "chaossuper:metal_virus_mass"
+    "chaossuper:metal_virus_mass",
+    "chaossuper:metal_grass_block",
+    "chaossuper:metal_dirt",
+    "chaossuper:metal_log",
+    "chaossuper:metal_leaves",
+    "chaossuper:metal_sprout"
   ]
 }

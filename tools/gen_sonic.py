@@ -867,6 +867,22 @@ bs("metal_virus_mass", {"": {"model": f"{NS}:block/metal_virus_mass"}})
 item_block("metal_virus_mass")
 loot_self("metal_virus_mass")
 PICK += ["metal_virus_mass"]
+model("metal_grass_block", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": f"{NS}:block/metal_grass_block_top",
+    "side": f"{NS}:block/metal_grass_block_side", "bottom": f"{NS}:block/metal_dirt"}})
+model("metal_dirt", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/metal_dirt"}})
+model("metal_log", {"parent": "minecraft:block/cube_column", "textures": {"end": f"{NS}:block/metal_log_top", "side": f"{NS}:block/metal_log"}})
+model("metal_log_horizontal", {"parent": "minecraft:block/cube_column_horizontal", "textures": {"end": f"{NS}:block/metal_log_top", "side": f"{NS}:block/metal_log"}})
+model("metal_leaves", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/metal_leaves"}})
+model("metal_sprout", {"parent": "minecraft:block/cross", "textures": {"cross": f"{NS}:block/metal_sprout"}})
+for _b in ("metal_grass_block", "metal_dirt", "metal_leaves", "metal_sprout"):
+    bs(_b, {"": {"model": f"{NS}:block/{_b}"}})
+bs("metal_log", {"axis=y": {"model": f"{NS}:block/metal_log"}, "axis=z": {"model": f"{NS}:block/metal_log_horizontal", "x": 90},
+                 "axis=x": {"model": f"{NS}:block/metal_log_horizontal", "x": 90, "y": 90}})
+for _b in ("metal_grass_block", "metal_dirt", "metal_log", "metal_leaves"):
+    item_block(_b)
+    loot_self(_b)
+item_flat("metal_sprout", f"{NS}:block/metal_sprout")
+PICK += ["metal_grass_block", "metal_dirt", "metal_log", "metal_leaves", "metal_sprout"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -1182,6 +1198,11 @@ L.update({
     "item.chaossuper.metal_virus_sample": "Metal Virus Sample",
     "item.chaossuper.metal_virus_sample.desc": "Use on a creature or a living block to start the Metal Virus. Creative only.",
     "block.chaossuper.metal_virus_mass": "Metal Virus Mass",
+    "block.chaossuper.metal_grass_block": "Metal Grass Block",
+    "block.chaossuper.metal_dirt": "Metal Dirt",
+    "block.chaossuper.metal_log": "Metal Log",
+    "block.chaossuper.metal_leaves": "Metal Leaves",
+    "block.chaossuper.metal_sprout": "Metal Sprout",
     "effect.chaossuper.metal_virus": "Metal Virus",
     "entity.chaossuper.zombot": "Zombot",
     "message.chaossuper.virus.infected": "You've caught the Metal Virus! Find a Warp Topaz, or go Super, before it takes you.",

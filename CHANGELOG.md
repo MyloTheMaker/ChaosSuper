@@ -3,6 +3,22 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.76]
+
+- **Infected blocks turn into metal versions of themselves:**
+  - grass (and podzol, mycelium, moss) → **Metal Grass Block**
+  - dirt, mud, farmland and paths → **Metal Dirt**
+  - logs → **Metal Log** (keeping their direction)
+  - leaves → **Metal Leaves**
+  - flowers, grass, crops and saplings → **Metal Sprouts** (tall plants wither)
+  - pumpkins, melons, hay, mushroom blocks and the like → **Metal Virus Mass**
+- **The virus spreads much faster:**
+  - Every metal block infects the living blocks around it every 2 to 4 seconds. It stops ticking once there's nothing left nearby, so a finished patch costs nothing.
+  - Infected creatures turn the ground under and around them to metal every second.
+  - Catching it from touch or hits is about twice as likely, and the stages move along every 60 seconds instead of 90.
+  - Config option: `power.virusSpreadTicks`.
+- **A Warp Topaz turns every metal block back** within 8 blocks: grass to grass, dirt to dirt, logs to oak logs, leaves to oak leaves, sprouts to grass.
+
 ## [1.9.75]
 
 - **Fleetway** (all seven Chaos Emeralds plus all seven Dark Chaos Emeralds): a hugely powerful form (x12) with a red-flickering gold aura, but you can't fully trust it.

@@ -1,72 +1,157 @@
 package dev.chaossuper.artifact;
 
 import com.mojang.serialization.MapCodec;
+import dev.chaossuper.block.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PillarBlock;
 import net.minecraft.block.PlantBlock;
+import net.minecraft.block.ShapeContext;
+import net.minecraft.block.TallPlantBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 /**
- * Metal Virus mass: what living blocks (grass, dirt, logs, leaves, moss...) turn into. It slowly creeps into the
- * living blocks next to it, small plants it touches wither away, and anything that walks on it can catch the virus.
- * A Warp Topaz turns it back to dirt.
+ * The Metal Virus in the land: living blocks turn into metal copies of themselves (metal grass, metal dirt, metal logs,
+ * metal leaves, metal sprouts for small plants, and Metal Virus Mass for the rest). Every metal block keeps infecting
+ * the living blocks around it every few seconds (a scheduled tick, so it's quick but stops once there's nothing left
+ * to take), and walking on it can infect you. A Warp Topaz turns it all back.
  */
-public class MetalMassBlock extends Block {
-    public MetalMassBlock(Settings s) {
-        super(s);
+public final class MetalMassBlock {
+    private MetalMassBlock() {}
+
+    /** What a living block becomes, or null if the virus can't take it. */
+    public static BlockState metalOf(BlockState s) {
+        if (s.isOf(Blocks.GRASS_BLOCK) || s.isOf(Blocks.PODZOL) || s.isOf(Blocks.MYCELIUM) || s.isOf(Blocks.MOSS_BLOCK))
+            return ModBlocks.METAL_GRASS.getDefaultState();
+        if (s.isIn(BlockTags.DIRT) || s.isOf(Blocks.FARMLAND) || s.isOf(Blocks.DIRT_PATH)) return ModBlocks.METAL_DIRT.getDefaultState();
+        if (s.isIn(BlockTags.LOGS)) {
+            BlockState log = ModBlocks.METAL_LOG.getDefaultState();
+            return s.contains(Properties.AXIS) ? log.with(Properties.AXIS, s.get(Properties.AXIS)) : log;
+        }
+        if (s.isIn(BlockTags.LEAVES)) return ModBlocks.METAL_LEAVES.getDefaultState();
+        if (s.getBlock() instanceof TallPlantBlock) return Blocks.AIR.getDefaultState();
+        if (s.getBlock() instanceof PlantBlock || s.isIn(BlockTags.FLOWERS) || s.isIn(BlockTags.CROPS) || s.isIn(BlockTags.SAPLINGS)
+            || s.isOf(Blocks.VINE) || s.isOf(Blocks.SHORT_GRASS) || s.isOf(Blocks.FERN)) return ModBlocks.METAL_SPROUT.getDefaultState();
+        if (s.isIn(BlockTags.WART_BLOCKS) || s.isOf(Blocks.PUMPKIN) || s.isOf(Blocks.MELON) || s.isOf(Blocks.HAY_BLOCK) || s.isOf(Blocks.MUSHROOM_STEM)
+            || s.isOf(Blocks.BROWN_MUSHROOM_BLOCK) || s.isOf(Blocks.RED_MUSHROOM_BLOCK) || s.isOf(Blocks.CACTUS) || s.isOf(Blocks.SPONGE)
+            || s.isOf(Blocks.MOSS_CARPET) || s.isOf(Blocks.AZALEA) || s.isOf(Blocks.FLOWERING_AZALEA))
+            return ModBlocks.METAL_VIRUS_MASS.getDefaultState();
+        return null;
     }
 
-    @Override
-    protected MapCodec<? extends Block> getCodec() {
-        return createCodec(MetalMassBlock::new);
+    /** What a metal block goes back to when cured. */
+    public static BlockState cured(BlockState s) {
+        if (s.isOf(ModBlocks.METAL_GRASS)) return Blocks.GRASS_BLOCK.getDefaultState();
+        if (s.isOf(ModBlocks.METAL_DIRT) || s.isOf(ModBlocks.METAL_VIRUS_MASS)) return Blocks.DIRT.getDefaultState();
+        if (s.isOf(ModBlocks.METAL_LOG)) return Blocks.OAK_LOG.getDefaultState().with(Properties.AXIS, s.get(Properties.AXIS));
+        if (s.isOf(ModBlocks.METAL_LEAVES)) return Blocks.OAK_LEAVES.getDefaultState().with(Properties.PERSISTENT, true);
+        if (s.isOf(ModBlocks.METAL_SPROUT)) return Blocks.SHORT_GRASS.getDefaultState();
+        return null;
     }
 
-    /** Living blocks the virus can take over. */
-    public static boolean organic(BlockState s) {
-        return s.isIn(BlockTags.LOGS) || s.isIn(BlockTags.LEAVES) || s.isIn(BlockTags.DIRT) || s.isIn(BlockTags.WART_BLOCKS)
-            || s.isOf(Blocks.PUMPKIN) || s.isOf(Blocks.MELON) || s.isOf(Blocks.HAY_BLOCK) || s.isOf(Blocks.MUSHROOM_STEM)
-            || s.isOf(Blocks.BROWN_MUSHROOM_BLOCK) || s.isOf(Blocks.RED_MUSHROOM_BLOCK) || s.isOf(Blocks.CACTUS) || s.isOf(Blocks.SPONGE);
+    public static boolean isMetal(BlockState s) {
+        return cured(s) != null;
     }
 
-    /** Small plants: they don't become metal, they just die. */
-    public static boolean plant(BlockState s) {
-        return s.getBlock() instanceof PlantBlock || s.isIn(BlockTags.FLOWERS) || s.isIn(BlockTags.CROPS) || s.isOf(Blocks.VINE);
-    }
-
-    /** Spreads into one block: living ones turn to metal, plants wither. Returns true if something changed. */
+    /** Spreads into one block. Returns true if something changed. */
     public static boolean infectBlock(ServerWorld w, BlockPos pos) {
         if (!dev.chaossuper.config.Config.power().metalVirus || !dev.chaossuper.config.Config.power().virusBlockSpread) return false;
-        BlockState s = w.getBlockState(pos);
-        if (organic(s)) return w.setBlockState(pos, dev.chaossuper.block.ModBlocks.METAL_VIRUS_MASS.getDefaultState());
-        if (plant(s)) return w.removeBlock(pos, false);
-        return false;
+        BlockState to = metalOf(w.getBlockState(pos));
+        if (to == null) return false;
+        if (to.isAir()) return w.removeBlock(pos, false);
+        // a sprout needs ground under it; otherwise the plant just withers
+        if (to.isOf(ModBlocks.METAL_SPROUT) && !w.getBlockState(pos.down()).isSolidBlock(w, pos.down())) return w.removeBlock(pos, false);
+        return w.setBlockState(pos, to);
     }
 
-    @Override
-    protected boolean hasRandomTicks(BlockState state) {
-        return true;
+    private static int delay(Random r) {
+        int base = Math.max(5, dev.chaossuper.config.Config.power().virusSpreadTicks);
+        return base + r.nextInt(base);
     }
 
-    @Override
-    protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (random.nextInt(3) != 0) return;
-        Direction d = Direction.random(random);
-        BlockPos to = pos.offset(d);
-        if (random.nextBoolean()) to = to.offset(Direction.Type.HORIZONTAL.random(random));
-        infectBlock(world, to);
+    /** Every metal block: infect a few neighbours, then go again soon while there's still living stuff nearby. */
+    static void spread(ServerWorld w, BlockPos pos, Random r) {
+        boolean more = false;
+        for (Direction d : Direction.values()) {
+            BlockPos n = pos.offset(d);
+            if (metalOf(w.getBlockState(n)) != null) {
+                if (r.nextInt(3) != 0) infectBlock(w, n);
+                more = true;
+            }
+            BlockPos diag = n.offset(Direction.Type.HORIZONTAL.random(r));
+            if (metalOf(w.getBlockState(diag)) != null) {
+                if (r.nextInt(4) == 0) infectBlock(w, diag);
+                more = true;
+            }
+        }
+        if (more) w.scheduleBlockTick(pos, w.getBlockState(pos).getBlock(), delay(r));
     }
 
-    @Override
-    public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
-        if (!world.isClient && entity instanceof LivingEntity le && world.random.nextInt(40) == 0) MetalVirus.infect(le);
-        super.onSteppedOn(world, pos, state, entity);
+    static void added(World w, BlockPos pos, Block b) {
+        if (w instanceof ServerWorld sw) sw.scheduleBlockTick(pos, b, delay(sw.random));
+    }
+
+    static void stepped(World world, Entity entity) {
+        if (!world.isClient && entity instanceof LivingEntity le && world.random.nextInt(20) == 0) MetalVirus.infect(le);
+    }
+
+    // ------------------------------------------------------------------ the blocks
+
+    /** Metal grass, metal dirt, Metal Virus Mass. */
+    public static class Solid extends Block {
+        public Solid(Settings s) { super(s); }
+        @Override protected MapCodec<? extends Block> getCodec() { return createCodec(Solid::new); }
+        @Override protected void onBlockAdded(BlockState s, World w, BlockPos pos, BlockState old, boolean notify) { added(w, pos, this); }
+        @Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos pos, Random r) { spread(w, pos, r); }
+        @Override protected boolean hasRandomTicks(BlockState s) { return true; }
+        @Override protected void randomTick(BlockState s, ServerWorld w, BlockPos pos, Random r) { spread(w, pos, r); }
+        @Override public void onSteppedOn(World w, BlockPos pos, BlockState s, Entity e) { stepped(w, e); super.onSteppedOn(w, pos, s, e); }
+    }
+
+    public static class Log extends PillarBlock {
+        public Log(Settings s) { super(s); }
+        @Override public MapCodec<? extends PillarBlock> getCodec() { return createCodec(Log::new); }
+        @Override protected void onBlockAdded(BlockState s, World w, BlockPos pos, BlockState old, boolean notify) { added(w, pos, this); }
+        @Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos pos, Random r) { spread(w, pos, r); }
+        @Override protected boolean hasRandomTicks(BlockState s) { return true; }
+        @Override protected void randomTick(BlockState s, ServerWorld w, BlockPos pos, Random r) { spread(w, pos, r); }
+    }
+
+    public static class Leaves extends Block {
+        public Leaves(Settings s) { super(s); }
+        @Override protected MapCodec<? extends Block> getCodec() { return createCodec(Leaves::new); }
+        @Override protected void onBlockAdded(BlockState s, World w, BlockPos pos, BlockState old, boolean notify) { added(w, pos, this); }
+        @Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos pos, Random r) { spread(w, pos, r); }
+        @Override protected boolean hasRandomTicks(BlockState s) { return true; }
+        @Override protected void randomTick(BlockState s, ServerWorld w, BlockPos pos, Random r) { spread(w, pos, r); }
+        @Override protected VoxelShape getCameraCollisionShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return VoxelShapes.empty(); }
+        @Override protected int getOpacity(BlockState s, BlockView w, BlockPos p) { return 1; }
+    }
+
+    /** What small plants become: a little twist of wire. */
+    public static class Sprout extends Block {
+        private static final VoxelShape SHAPE = Block.createCuboidShape(3, 0, 3, 13, 11, 13);
+        public Sprout(Settings s) { super(s); }
+        @Override protected MapCodec<? extends Block> getCodec() { return createCodec(Sprout::new); }
+        @Override protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return SHAPE; }
+        @Override protected VoxelShape getCollisionShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return VoxelShapes.empty(); }
+        @Override protected void onBlockAdded(BlockState s, World w, BlockPos pos, BlockState old, boolean notify) { added(w, pos, this); }
+        @Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos pos, Random r) {
+            if (!w.getBlockState(pos.down()).isSolidBlock(w, pos.down())) { w.removeBlock(pos, false); return; }
+            spread(w, pos, r);
+        }
+        @Override protected void onEntityCollision(BlockState s, World w, BlockPos pos, Entity e) { stepped(w, e); }
     }
 }

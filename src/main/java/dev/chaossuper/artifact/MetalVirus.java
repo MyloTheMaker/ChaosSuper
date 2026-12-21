@@ -68,7 +68,7 @@ public final class MetalVirus {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
             if (taken <= 0 || !(source.getAttacker() instanceof LivingEntity a)) return;
             boolean carrier = a.hasStatusEffect(VIRUS) || a.getCommandTags().contains(ZOMBOT);
-            if (carrier && entity.getRandom().nextFloat() < 0.4f) infect(entity);
+            if (carrier && entity.getRandom().nextFloat() < 0.65f) infect(entity);
         });
         ServerPlayConnectionEvents.JOIN.register((h, s, server) -> {
             Integer st = h.player.getAttached(STAGE);
@@ -151,10 +151,13 @@ public final class MetalVirus {
                 }
                 symptoms(e, stage);
                 // living ground under an infected creature turns to metal
-                if (e.getWorld() instanceof ServerWorld sw && e.getRandom().nextInt(4) == 0) MetalMassBlock.infectBlock(sw, e.getBlockPos().down());
+                if (e.getWorld() instanceof ServerWorld sw) {
+                    MetalMassBlock.infectBlock(sw, e.getBlockPos().down());
+                    MetalMassBlock.infectBlock(sw, e.getBlockPos());
+                }
                 // spreads by touch
-                for (LivingEntity o : e.getWorld().getEntitiesByClass(LivingEntity.class, e.getBoundingBox().expand(0.4), x -> x != e && !immune(x))) {
-                    if (e.getRandom().nextFloat() < 0.15f) infect(o);
+                for (LivingEntity o : e.getWorld().getEntitiesByClass(LivingEntity.class, e.getBoundingBox().expand(1.0), x -> x != e && !immune(x))) {
+                    if (e.getRandom().nextFloat() < 0.35f) infect(o);
                 }
             } catch (RuntimeException ex) {
                 ChaosSuper.LOGGER.warn("Metal Virus tick failed for {}", e, ex);
