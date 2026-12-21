@@ -37,10 +37,16 @@ public final class MimicClient {
                 return;
             }
             UUID target = null;
-            try { target = p.target().isEmpty() ? null : UUID.fromString(p.target()); } catch (IllegalArgumentException ignored) {}
+            String mob = p.target().startsWith("mob:") ? p.target().substring(4) : null;
+            if (mob == null) try { target = p.target().isEmpty() ? null : UUID.fromString(p.target()); } catch (IllegalArgumentException ignored) {}
             Entry old = BY_OWNER.get(p.owner());
             Supplier<SkinTextures> skin;
-            if (old != null && java.util.Objects.equals(old.target, target) && old.name.equals(p.name())) skin = old.skin;
+            if (mob != null) {
+                String file = switch (mob) { case "minecraft:husk" -> "husk"; case "minecraft:drowned" -> "drowned"; default -> "zombie"; };
+                SkinTextures st = new SkinTextures(net.minecraft.util.Identifier.ofVanilla("textures/entity/zombie/" + file + ".png"), null, null, null,
+                    SkinTextures.Model.WIDE, false);
+                skin = () -> st;
+            } else if (old != null && java.util.Objects.equals(old.target, target) && old.name.equals(p.name())) skin = old.skin;
             else {
                 GameProfile gp = new GameProfile(target == null ? UUID.nameUUIDFromBytes(p.name().getBytes()) : target, p.name());
                 if (!p.tex().isEmpty()) gp.getProperties().put("textures", new Property("textures", p.tex(), p.sig().isEmpty() ? null : p.sig()));

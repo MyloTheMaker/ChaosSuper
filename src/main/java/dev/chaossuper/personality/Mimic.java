@@ -119,12 +119,24 @@ public final class Mimic {
         var blockHit = p.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
         double max = blockHit.getPos().squaredDistanceTo(eye);
         EntityHitResult hit = net.minecraft.entity.projectile.ProjectileUtil.raycast(p, eye, eye.add(look.multiply(Math.sqrt(max))),
-            new Box(eye, end).expand(1), e -> e instanceof ServerPlayerEntity && e != p && !e.isSpectator(), max);
-        if (hit == null || !(hit.getEntity() instanceof ServerPlayerEntity tp)) {
+            new Box(eye, end).expand(1), e -> (e instanceof ServerPlayerEntity || MOBS.contains(e.getType())) && e != p && !e.isSpectator(), max);
+        if (hit == null) {
             p.sendMessage(Text.translatable("message.chaossuper.mimic.nothing").formatted(Formatting.GRAY), true);
             return;
         }
         NbtCompound d;
+        if (!(hit.getEntity() instanceof ServerPlayerEntity tp)) {
+            // a zombie (mostly for testing): its look and name, and a Tough personality
+            Entity mob = hit.getEntity();
+            d = new NbtCompound();
+            d.putString("Mob", net.minecraft.registry.Registries.ENTITY_TYPE.getId(mob.getType()).toString());
+            d.putString("Name", mob.getName().getString());
+            d.putString("Tex", "");
+            d.putString("Sig", "");
+            d.putString("Personality", Personality.TOUGH.id);
+            become(p, d, mob);
+            return;
+        }
         NbtCompound theirs = disguise(tp);
         if (theirs != null) {
             d = theirs.copy(); // a mimic of a mimic copies the disguise
@@ -140,6 +152,14 @@ public final class Mimic {
             NbtCompound prefs = dev.chaossuper.sonic.Themes.prefsOf(tp.getUuid());
             if (prefs != null) d.put("Themes", prefs.copy());
         }
+        become(p, d, tp);
+    }
+
+    /** Mobs a Mimic can turn into (they share the player model's skin layout). */
+    private static final java.util.Set<net.minecraft.entity.EntityType<?>> MOBS = java.util.Set.of(
+        net.minecraft.entity.EntityType.ZOMBIE, net.minecraft.entity.EntityType.HUSK, net.minecraft.entity.EntityType.DROWNED);
+
+    private static void become(ServerPlayerEntity p, NbtCompound d, Entity tp) {
         p.setAttached(DISGUISE, d);
         NAMES.put(p.getUuid(), d.getString("Name"));
         ServerWorld w = p.getServerWorld();
@@ -171,7 +191,8 @@ public final class Mimic {
     private static MimicPayload payload(ServerPlayerEntity p) {
         NbtCompound d = disguise(p);
         if (d == null) return new MimicPayload(p.getId(), p.getUuid(), "", "", "", "");
-        return new MimicPayload(p.getId(), p.getUuid(), d.containsUuid("Target") ? d.getUuid("Target").toString() : "", d.getString("Name"),
+        String target = d.contains("Mob") ? "mob:" + d.getString("Mob") : d.containsUuid("Target") ? d.getUuid("Target").toString() : "";
+        return new MimicPayload(p.getId(), p.getUuid(), target, d.getString("Name"),
             d.getString("Tex"), d.getString("Sig"));
     }
 

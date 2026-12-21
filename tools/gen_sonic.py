@@ -1127,7 +1127,7 @@ L.update({
     "message.chaossuper.warp.timeout": "The warp couldn't reach the far side in time",
     "message.chaossuper.mimic.become": "You are now %s",
     "message.chaossuper.mimic.drop": "You let the disguise go",
-    "message.chaossuper.mimic.nothing": "Look at a player to become them",
+    "message.chaossuper.mimic.nothing": "Look at a player (or a zombie) to become them",
     "entity.chaossuper.mirror_double": "Mirror Double",
     "message.chaossuper.mirror_double.appear": "The Inverted Emeralds show your reflection... and it steps out. Beat yourself to unlock Mirror Super!",
     "message.chaossuper.mirror_double.beaten": "You shattered your reflection. Mirror Super is yours!",
