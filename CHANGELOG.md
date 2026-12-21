@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.70]
+
+- **Fused Super forms show both forms' gems:** seven of each, alternating around the circle (e.g. Dark + Cyber shows Dark and Cyber emeralds).
+- **The gem burst when you revert** now shows the gems you actually had: mixed-set Hyper shows its real emeralds, and fused forms show both sets.
+- **Fixed:** Mirror Super's revert burst showed Chaos Emeralds instead of Inverted ones.
+- **Lower-poly gem models:**
+  - Orb: 120 → 32 faces, now eight-sided.
+  - Flame: 144 → 40 faces, now eight-sided.
+  - Shard: 32 → 24 faces.
+  - Same shapes, cleaner facets, closer to the hand-made models.
+
 ## [1.9.69]
 
 - **Fixed: newer Super forms showed a raw `message.chaossuper.<form>` key when you transformed.** Mirror, Cyber, Shard, Paradox, Void, Darkspine, Wisp and Crystal now announce themselves properly.

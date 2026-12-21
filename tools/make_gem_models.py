@@ -74,7 +74,7 @@ def shard():
     radii = [rnd.uniform(5.5, 8.2) for _ in range(8)]
     gird = m.ring(8, 0, 0, 10, radii)
     top = m.ring(8, 0, 2.5, 10, [r * 0.62 for r in radii], dy=lambda x, z: 0.32 * x)
-    m.band(gird, top)
+    m.band(gird, top, quads=True)
     c = m.v(0, 2.5, 0)
     m.fan(top, c)
     m.fan(gird[::-1], m.v(1.5, -8.5, 0.8))
@@ -93,25 +93,25 @@ def prism():
 
 
 def orb():
-    """A faceted orb: five staggered 12-sided bands closing to points top and bottom."""
+    """A faceted orb: three eight-sided bands closing to points top and bottom (kept low-poly)."""
     m = Mesh("orb")
-    rings = [m.ring(12, r, y, 15 * k) for k, (r, y) in enumerate(((3.8, -5.5), (6.6, -3), (8, 0), (6.6, 3), (3.8, 5.5)))]
+    rings = [m.ring(8, r, y, 22.5) for r, y in ((5.2, -4.2), (8, 0), (5.2, 4.2))]
     for a, b in zip(rings, rings[1:]):
-        m.band(a, b)
-    m.fan(rings[-1], m.v(0, 6.6, 0))
-    m.fan(rings[0][::-1], m.v(0, -6.6, 0))
+        m.band(a, b, quads=True)
+    m.fan(rings[-1], m.v(0, 6.8, 0))
+    m.fan(rings[0][::-1], m.v(0, -6.8, 0))
     return [m]
 
 
 def flame():
-    """A wisp of energy: a round base drawing up into a flame-like tip that curls to one side."""
+    """A wisp of energy: a round base drawing up into a flame-like tip that curls to one side (eight-sided, low-poly)."""
     m = Mesh("flame")
-    spec = ((3.5, -6.5, 0), (6.4, -4, 0), (7.4, -1, 0.3), (6.2, 2, 0.9), (4.2, 4.8, 1.7), (2.2, 7.2, 2.6))
-    rings = [m.ring(12, r, y, 15 * (k % 2), shift=(sx, 0)) for k, (r, y, sx) in enumerate(spec)]
+    spec = ((5, -4.5, 0), (7.2, -1, 0.3), (4.8, 3, 1.3), (2.2, 6.4, 2.6))
+    rings = [m.ring(8, r, y, 22.5, shift=(sx, 0)) for r, y, sx in spec]
     for a, b in zip(rings, rings[1:]):
-        m.band(a, b)
-    m.fan(rings[-1], m.v(4.2, 10, 0))
-    m.fan(rings[0][::-1], m.v(0, -7.4, 0))
+        m.band(a, b, quads=True)
+    m.fan(rings[-1], m.v(4.4, 10, 0))
+    m.fan(rings[0][::-1], m.v(0, -7, 0))
     return [m]
 
 

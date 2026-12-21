@@ -152,27 +152,37 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             java.util.List<EmeraldColor> carried = new java.util.ArrayList<>();
             for (EmeraldColor col : EmeraldColor.values()) if (f.gem(col) != null) carried.add(col);
             if (f.hyper() && !carried.isEmpty()) n = Math.min(n, carried.size());
+            if (f.merged()) n = 14; // seven of each
             for (int i = 0; i < n; i++) {
-                EmeraldColor c = f.hyper() && !carried.isEmpty() ? carried.get(i % carried.size()) : EmeraldColor.values()[i % 7];
+                EmeraldColor c = f.hyper() && !carried.isEmpty() ? carried.get(i % carried.size())
+                    : EmeraldColor.values()[(f.merged() ? i / 2 : i) % 7];
                 double ang = time * speed + i * (Math.PI * 2 / n);
                 matrices.push();
                 matrices.translate(Math.cos(ang) * radius, height + 0.1 * Math.sin(time * 0.2 + i), Math.sin(ang) * radius);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(time * 8 + i * 40));
                 matrices.scale(0.6f, 0.6f, 0.6f);
-                ItemStack gem = switch (f.form()) {
-                    case SuperForms.BURNING -> new ItemStack(ModItems.SOL.get(c));
-                    case SuperForms.DARK -> new ItemStack(ModItems.SETS.get(dev.chaossuper.item.GemSet.DARK).get(c));
-                    case SuperForms.MIRROR -> new ItemStack(ModItems.SETS.get(dev.chaossuper.item.GemSet.INVERTED).get(c));
-                    case SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID, SuperForms.DARKSPINE, SuperForms.WISP, SuperForms.CRYSTAL -> new ItemStack(ModItems.SETS.get(SuperForms.setOf(f.form())).get(c));
-                    case SuperForms.OMEGA -> new ItemStack(ModItems.FRACTURED.get(dev.chaossuper.item.GemSet.values()[i % dev.chaossuper.item.GemSet.values().length]));
-                    case SuperForms.MASTER -> new ItemStack(i == 0 ? ModItems.MASTER_EMERALD : ModItems.EMERALDS.get(c));
-                    default -> new ItemStack(f.gem(c) != null ? f.gem(c) : ModItems.EMERALDS.get(c));
-                };
+                // a fused form shows both forms' gems, alternating around the circle
+                int shown = f.merged() && i % 2 == 1 ? f.form2() : f.form();
+                ItemStack gem = gemFor(f, shown, c, i);
                 ir.renderItem(gem, ModelTransformationMode.GROUND, LightmapTextureManager.MAX_LIGHT_COORDINATE,
                     OverlayTexture.DEFAULT_UV, matrices, vcp, player.getWorld(), player.getId() * 7 + i);
                 matrices.pop();
             }
         }
+    }
+
+    /** The gem that orbits for one form: that form's own set, or for plain Super/Hyper the ones you actually carry. */
+    private static ItemStack gemFor(ClientState.FormInfo f, int form, EmeraldColor c, int i) {
+        return switch (form) {
+            case SuperForms.BURNING -> new ItemStack(ModItems.SOL.get(c));
+            case SuperForms.DARK -> new ItemStack(ModItems.SETS.get(dev.chaossuper.item.GemSet.DARK).get(c));
+            case SuperForms.MIRROR -> new ItemStack(ModItems.SETS.get(dev.chaossuper.item.GemSet.INVERTED).get(c));
+            case SuperForms.CYBER, SuperForms.SHARD, SuperForms.PARADOX, SuperForms.VOID, SuperForms.DARKSPINE, SuperForms.WISP, SuperForms.CRYSTAL ->
+                new ItemStack(ModItems.SETS.get(SuperForms.setOf(form)).get(c));
+            case SuperForms.OMEGA -> new ItemStack(ModItems.FRACTURED.get(dev.chaossuper.item.GemSet.values()[i % dev.chaossuper.item.GemSet.values().length]));
+            case SuperForms.MASTER -> new ItemStack(i == 0 ? ModItems.MASTER_EMERALD : ModItems.EMERALDS.get(c));
+            default -> new ItemStack(f.gem(c) != null ? f.gem(c) : ModItems.EMERALDS.get(c));
+        };
     }
 }
