@@ -78,6 +78,11 @@ public final class Abilities {
 
     public static void chaosControl(ServerPlayerEntity p, int mode) {
         if (p.isSpectator()) return;
+        if (dev.chaossuper.personality.Mimic.isMimic(p)) {
+            // Mimics can't use Chaos Control either: the key becomes whoever you look at (or drops the disguise)
+            dev.chaossuper.personality.Mimic.use(p);
+            return;
+        }
         if (dev.chaossuper.personality.Personalities.isCopycat(p)) {
             // Copycats can't use Chaos Control: the key scans biodata instead
             dev.chaossuper.personality.Personalities.scan(p);

@@ -84,9 +84,14 @@ public final class Themes {
         ServerTickEvents.END_SERVER_TICK.register(Themes::tick);
     }
 
+    public static NbtCompound prefsOf(java.util.UUID player) {
+        return PREFS.get(player);
+    }
+
     private static String pick(ServerPlayerEntity p) {
         if (!SuperForms.isActive(p) || ALL.isEmpty()) return "";
-        NbtCompound prefs = PREFS.get(p.getUuid());
+        NbtCompound mimicked = dev.chaossuper.personality.Mimic.themePrefs(p);
+        NbtCompound prefs = mimicked != null ? mimicked : PREFS.get(p.getUuid());
         String form = SuperForms.name(SuperForms.formOf(p));
         String t = prefs != null && prefs.contains(form) ? prefs.getString(form) : "";
         if (t.equals("off")) return "";

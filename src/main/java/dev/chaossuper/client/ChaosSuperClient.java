@@ -117,6 +117,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
             HoloMapRenderer.clear();
             GrindClient.clear();
+            MimicClient.clear();
             ClientState.clear();
             WarpViewClient.clear();
             FormSkinsClient.clear();
@@ -187,6 +188,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.WARP_RING_ENTITY, WarpRingRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RAIL_POST_ENTITY, RailRenderer::new);
         GrindClient.init();
+        MimicClient.init();
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.boss.MirrorDouble.TYPE, MirrorDoubleRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.HOLOMAP_ENTITY, HoloMapRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.holo.HoloMap.DataPayload.ID, (p, ctx) -> HoloMapRenderer.receive(p));

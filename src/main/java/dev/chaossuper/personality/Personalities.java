@@ -90,6 +90,10 @@ public final class Personalities {
             Copy c = COPIES.get(p.getUuid());
             if (c != null && c.until() > now) return c.personality();
         }
+        if (base == Personality.MIMIC) {
+            Personality as = Mimic.personality(p);
+            if (as != null && as != Personality.MIMIC) return as;
+        }
         return base;
     }
 
@@ -126,6 +130,7 @@ public final class Personalities {
         if (choice == Personality.NONE) p.removeAttached(CHOSEN);
         else p.setAttached(CHOSEN, choice.id);
         COPIES.remove(p.getUuid());
+        if (choice != Personality.MIMIC) Mimic.drop(p);
         refresh(p);
     }
 

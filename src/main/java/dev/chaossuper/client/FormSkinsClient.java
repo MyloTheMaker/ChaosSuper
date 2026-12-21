@@ -52,8 +52,9 @@ public final class FormSkinsClient {
         if (f == null || f.form() == dev.chaossuper.power.SuperForms.NONE) return null;
         // the skin changes halfway through the transformation, in the flash
         if (f.transforming() && f.progress(0f) < 0.5f) return null;
-        Entry e = get(p.getUuid(), f.form());
-        if (e == null && f.form2() != dev.chaossuper.power.SuperForms.NONE) e = get(p.getUuid(), f.form2());
+        java.util.UUID owner = MimicClient.formSkinOwner(p); // a disguised Mimic's forms look like their target's
+        Entry e = get(owner, f.form());
+        if (e == null && f.form2() != dev.chaossuper.power.SuperForms.NONE) e = get(owner, f.form2());
         return e;
     }
 

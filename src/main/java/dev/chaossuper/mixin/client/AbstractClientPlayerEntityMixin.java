@@ -13,9 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AbstractClientPlayerEntityMixin {
     @Inject(method = "getSkinTextures", at = @At("RETURN"), cancellable = true)
     private void chaossuper$formSkin(CallbackInfoReturnable<SkinTextures> cir) {
-        FormSkinsClient.Entry e = FormSkinsClient.active((AbstractClientPlayerEntity) (Object) this);
-        if (e == null) return;
+        AbstractClientPlayerEntity self = (AbstractClientPlayerEntity) (Object) this;
         SkinTextures s = cir.getReturnValue();
+        // a disguised Mimic wears their target's skin (glitching now and then)
+        SkinTextures mimic = dev.chaossuper.client.MimicClient.skin(self, s);
+        if (mimic != null) {
+            s = mimic;
+            cir.setReturnValue(s);
+        }
+        FormSkinsClient.Entry e = FormSkinsClient.active(self);
+        if (e == null) return;
         cir.setReturnValue(new SkinTextures(e.texture(), null, s.capeTexture(), s.elytraTexture(),
             e.slim() ? SkinTextures.Model.SLIM : SkinTextures.Model.WIDE, false));
     }

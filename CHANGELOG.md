@@ -3,6 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.60]
+
+- **New personality: Mimic.**
+  - Like Copycat, a Mimic has no Chaos Control.
+  - Instead the key turns you into the player you're looking at: their skin, their name (over your head, in chat, in death messages and in the player list), their personality perks, and their Super form skins and themes.
+  - It lasts until you press the key again.
+  - The only giveaway: every 6 to 10 seconds you glitch for a moment. You flicker through other skins (including your real one), your name scrambles and sparks fly.
+  - Scanning a disguised Mimic copies their disguise.
+  - Mimic shows up in the Personality Quiz, and there's a new "Who Are You?" advancement.
+- **Mirror Super is now earned: the Mirror Double.**
+  - Try to go Super while carrying all seven Inverted Emeralds and your reflection steps out of them as a boss.
+  - It has your skin (mirrored left to right), your armour and weapon, about 3x your health, your attack damage, and extra strength and speed from whatever Super form you're in. It leaps at you from range and bounces most projectiles back.
+  - Beat it to unlock Mirror Super for good, along with the "Face Yourself" advancement.
+  - It comes back at most once a minute, and fades away if you leave, log out or die.
+  - Server owners can turn the requirement off with `forms.mirrorNeedsDouble`.
+- The client-test failure on 1.9.59 was the CI machine failing to install ffmpeg, not the mod.
+
 ## [1.9.59]
 
 - **Fixed: Ring Bag portals crashing the server when the destination was far away** (over about 100 blocks).

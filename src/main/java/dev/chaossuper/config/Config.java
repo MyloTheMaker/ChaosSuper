@@ -211,6 +211,8 @@ public final class Config {
         public boolean mirrorEnabled = true;
         public double mirrorPower = 3.0;
         public double mirrorReflect = 0.4;
+        /** Mirror Super stays sealed until you defeat your Mirror Double (summoned by trying to go Super with all seven). */
+        public boolean mirrorNeedsDouble = true;
         /** Neo: a Copycat who has biocopied someone in a Super form can go Super with no emeralds at all, burning rings
          * 7x faster (one step less per emerald colour carried). */
         public boolean neoEnabled = true;

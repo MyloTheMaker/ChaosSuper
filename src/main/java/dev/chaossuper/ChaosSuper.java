@@ -67,6 +67,8 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.sonic.Shields.init();
         dev.chaossuper.level.Acts.init();
         dev.chaossuper.sonic.SafeWarp.init();
+        dev.chaossuper.personality.Mimic.init();
+        dev.chaossuper.boss.MirrorDouble.init();
         dev.chaossuper.level.GrindNet.init();
         dev.chaossuper.gear.Gear.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");

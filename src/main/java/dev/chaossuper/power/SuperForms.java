@@ -217,6 +217,7 @@ public final class SuperForms {
         int n = g.chaosCount(Config.forms().allowMixedSets);
         boolean neo = dev.chaossuper.personality.Personalities.isCopycat(p) && dev.chaossuper.personality.Personalities.neoUnlocked(p);
         var avail = forms(g, neo);
+        if (avail.containsKey(MIRROR) && !dev.chaossuper.boss.MirrorDouble.unlocked(p)) avail.remove(MIRROR); // beat your Double first
         int best = NONE;
         float bestPower = 0f;
         for (var e : avail.entrySet()) {
@@ -314,6 +315,7 @@ public final class SuperForms {
             return;
         }
         if (dev.chaossuper.sonic.FakeEmeralds.trap(p)) return;
+        dev.chaossuper.boss.MirrorDouble.challenge(p);
         List<Option> opts = options(p);
         // carrying a Time Stone where time travel works: always open the wheel, for its Time jump buttons
         boolean timeStone = !dev.chaossuper.item.GemInventory.of(p).time.isEmpty()

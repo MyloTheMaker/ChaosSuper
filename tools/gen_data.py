@@ -496,6 +496,10 @@ adv("copycat", f"{NS}:personality", f"{NS}:personality_quiz", "Biodata Acquired"
     {"go": {"trigger": "minecraft:impossible"}}, frame="goal")
 adv("dark", f"{NS}:first_emerald", f"{NS}:dark_purple_chaos_emerald", "Darkness Within", "Go Dark Super with the seven Dark Chaos Emeralds.",
     {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
+adv("mimic", f"{NS}:personality", f"{NS}:personality_quiz", "Who Are You?", "As a Mimic, become another player.",
+    {"go": {"trigger": "minecraft:impossible"}})
+adv("mirror_double", f"{NS}:first_emerald", f"{NS}:inverted_green_chaos_emerald", "Face Yourself",
+    "Defeat your Mirror Double to unlock Mirror Super.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("mirror", f"{NS}:first_emerald", f"{NS}:inverted_white_chaos_emerald", "Through the Looking Glass",
     "Go Mirror Super with the seven Inverted Emeralds.", {"go": {"trigger": "minecraft:impossible"}}, frame="challenge")
 adv("team", f"{NS}:first_emerald", f"{NS}:white_chaos_emerald", "Team Blast", "Go Team Super with your friends.",
@@ -723,6 +727,8 @@ L.update({
     "personality.chaossuper.easygoing.perk": "Hunger drains slower, you hold your breath twice as long, +1 luck.",
     "personality.chaossuper.mechanical": "Mechanical",
     "personality.chaossuper.mechanical.perk": "+2 armor, you never drown, and poison and wither don't take.",
+    "personality.chaossuper.mimic": "Mimic",
+    "personality.chaossuper.mimic.perk": "No Chaos Control. Instead your Chaos Control key turns you into the player you look at: their skin, name, personality, Super form skins and themes, until you press it again. Now and then you glitch...",
     "personality.chaossuper.copycat": "Copycat",
     "personality.chaossuper.copycat.perk": "No Chaos Control. Instead your Chaos Control key scans whoever (or whatever) you look at and copies their personality for a few minutes.",
     "effect.chaossuper.transforming": "Transforming",

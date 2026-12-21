@@ -23,7 +23,9 @@ public enum Personality {
     ACROBATIC("acrobatic", Formatting.GREEN),
     NOBLE("noble", Formatting.WHITE),
     RECKLESS("reckless", Formatting.RED),
-    CHEERFUL("cheerful", Formatting.LIGHT_PURPLE);
+    CHEERFUL("cheerful", Formatting.LIGHT_PURPLE),
+    // added in 1.9.60: becomes whoever it scans (see Mimic)
+    MIMIC("mimic", Formatting.DARK_PURPLE);
 
     public final String id;
     public final Formatting color;
