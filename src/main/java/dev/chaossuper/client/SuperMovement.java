@@ -49,6 +49,10 @@ public final class SuperMovement {
         lockTicks = Math.max(lockTicks, ticks);
     }
 
+    public static boolean locked() {
+        return lockTicks > 0;
+    }
+
     public static int stamina() {
         return stamina;
     }
@@ -59,6 +63,7 @@ public final class SuperMovement {
         if (GravityClient.inField && !p.getAbilities().flying) {
             // on a Gravity Core planet the field moves you (with Super speed), not the flat-world Sonic physics
             stopLoop();
+            if (lockTicks > 0) lockTicks--;
             return;
         }
         if (wallSprint(p, p.input)) {

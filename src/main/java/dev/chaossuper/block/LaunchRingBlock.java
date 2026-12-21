@@ -90,7 +90,7 @@ public class LaunchRingBlock extends Block {
         LAST.put(entity.getUuid(), now);
         Direction d = state.get(FACING);
         Vec3d v = rainbow ? new Vec3d(d.getOffsetX() * 1.6, 1.25, d.getOffsetZ() * 1.6) : new Vec3d(d.getOffsetX() * 2.8, 0.25, d.getOffsetZ() * 2.8);
-        entity.setVelocity(v);
+        entity.setVelocity(dev.chaossuper.space.GravityCore.onPlanet(entity, v));
         entity.velocityModified = true;
         entity.fallDistance = 0;
         if (world.isClient) return;

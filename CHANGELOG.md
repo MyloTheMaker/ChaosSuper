@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.82]
+
+- **Story mode: "The Hollow Signal".** A 13-chapter storyline told by Echo, the last spark of an ancient Chaos shrine, as you chase the Hollow, a hungry thing waking under the stone.
+  - It starts the first time you join. Each chapter shows a title, a few lines from Echo and a goal: craft an emerald, find a zone, free a Badnik's animal, gather the seven, go Super, make the Master Emerald, go Hyper, Dark and Mirror, fly to space, land on a planet, become Omega, and wield the True Emeralds. Then there's an epilogue.
+  - Each chapter you finish gives XP. Goals you already met are caught up at once.
+  - /chaossuper story shows your chapter and goal, and /chaossuper story replay plays the scene again. Ops can use /chaossuper story reset.
+- **Everything works on planets:**
+  - Dash panels, launch rings, boost pads, bumpers and fans push along the planet's ground and away from its core, not along the world's axes.
+  - Speed is kept on planets: a dash panel, spring or spin dash carries you, easing off slowly instead of stopping dead.
+  - New: spin dash on planets. Crouch to rev up, then let go.
+  - Grind rails and homing attacks now take over from planet gravity while they run, so they don't fight it.
+
 ## [1.9.81]
 
 - **The view works on planets.** Inside a Gravity Core field your whole view turns with your "up", so walking round a planet you see the ground under your feet and the sky above, all the way round.

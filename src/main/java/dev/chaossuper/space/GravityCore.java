@@ -87,6 +87,25 @@ public final class GravityCore {
         return new Field(best.pull(at), true);
     }
 
+    /**
+     * Turns a flat-world launch (sideways part + "y" part) to fit the field the entity stands in:
+     * sideways runs along the ground, "y" points away from the core. Unchanged outside fields.
+     */
+    public static Vec3d onPlanet(net.minecraft.entity.Entity e, Vec3d v) {
+        Field f = fieldAt(e.getWorld(), e.getBoundingBox().getCenter());
+        if (f == null || f.accel().lengthSquared() < 1e-8) return v;
+        Vec3d up = f.accel().normalize().multiply(-1);
+        Vec3d h = new Vec3d(v.x, 0, v.z);
+        double hl = h.length();
+        Vec3d t = h.subtract(up.multiply(h.dotProduct(up)));
+        if (t.lengthSquared() < 1e-4 && hl > 1e-4) {
+            Vec3d cur = e.getVelocity();
+            t = cur.subtract(up.multiply(cur.dotProduct(up)));
+        }
+        t = t.lengthSquared() < 1e-4 ? Vec3d.ZERO : t.normalize().multiply(hl);
+        return t.add(up.multiply(v.y));
+    }
+
     private static void tickWorld(ServerWorld w) {
         Set<Core> set = SERVER.get(w);
         if (set == null || set.isEmpty()) return;

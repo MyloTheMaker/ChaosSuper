@@ -81,7 +81,7 @@ public class DashPanelBlock extends Block {
         Vec3d v = entity.getVelocity();
         double along = v.x * d.getOffsetX() + v.z * d.getOffsetZ();
         if (along > 1.6) return;
-        entity.setVelocity(d.getOffsetX() * 2.2, Math.max(v.y, 0.1), d.getOffsetZ() * 2.2);
+        entity.setVelocity(dev.chaossuper.space.GravityCore.onPlanet(entity, new Vec3d(d.getOffsetX() * 2.2, Math.max(v.y, 0.1), d.getOffsetZ() * 2.2)));
         entity.velocityModified = true;
         if (!world.isClient) dev.chaossuper.sonic.Sfx.play(world, null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "dash_panel", SoundCategory.BLOCKS, 0.6f, 1.8f);
     }

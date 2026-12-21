@@ -63,7 +63,8 @@ public final class GravityClient {
         turnFrame(acc != null && acc.lengthSquared() > 1e-8 ? acc.normalize().multiply(-1) : new Vec3d(0, 1, 0));
         boolean jump = p.input.jumping, jumpPressed = jump && !jumpWas;
         jumpWas = jump;
-        if (f == null || p.getAbilities().flying) return;
+        if (f == null || p.getAbilities().flying) { charge = 0; return; }
+        if (GrindClient.grinding() || SuperMovement.locked()) { inField = true; return; } // rails and homing attacks steer themselves
         inField = true;
         Vec3d v = p.getVelocity().add(0, 0.08 * 0.98, 0); // undo this tick's vanilla gravity
         p.fallDistance = 0;
@@ -95,7 +96,13 @@ public final class GravityClient {
         Vec3d normalPart = up.multiply(v.dotProduct(up));
         Vec3d tangent = v.subtract(normalPart);
         if (grounded) {
-            tangent = tangent.add(want.subtract(tangent).multiply(0.45));
+            // spin dash: crouch to rev, let go to blast off along the ground
+            if (p.input.sneaking) { charge = Math.min(40, charge + 1); want = Vec3d.ZERO; }
+            else if (charge > 0) { tangent = fwd.multiply(0.9 + charge * 0.04 * (superForm ? 1.5 : 1)); charge = -12; }
+            if (charge < 0) charge++;
+            // momentum: a dash panel, spring or spin dash that sends you faster than you run is kept, easing off slowly
+            if (tangent.length() > sp * 1.1 && charge <= 0) tangent = tangent.multiply(0.975).add(want.multiply(0.04));
+            else tangent = tangent.add(want.subtract(tangent).multiply(0.45));
             if (normalPart.dotProduct(up) < 0) normalPart = normalPart.multiply(0.2); // landed: stop sinking into it
             if (jumpPressed) normalPart = up.multiply(superForm ? 0.8 : 0.55);
         } else {
@@ -105,6 +112,8 @@ public final class GravityClient {
     }
 
     /** Your look direction in your own frame (from your yaw and pitch). */
+    private static int charge;
+
     public static Vec3d lookLocal(ClientPlayerEntity p) {
         float yaw = (float) Math.toRadians(p.getYaw()), pitch = (float) Math.toRadians(p.getPitch());
         return new Vec3d(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));

@@ -67,7 +67,7 @@ public final class LevelBlocks {
             }
             double speed = Math.min(2.4, Math.max(0.9, Math.abs(along) * 1.03));
             double s = Math.signum(along) * speed;
-            e.setVelocity(x ? s : 0, Math.max(v.y, 0), x ? 0 : s);
+            e.setVelocity(dev.chaossuper.space.GravityCore.onPlanet(e, new Vec3d(x ? s : 0, Math.max(v.y, 0), x ? 0 : s)));
             e.velocityModified = true;
             // keep centred on the rail
             if (x) e.setPosition(e.getX(), e.getY(), e.getZ() + (pos.getZ() + 0.5 - e.getZ()) * 0.5);
@@ -94,7 +94,7 @@ public final class LevelBlocks {
             if (l.damage(world.getDamageSources().cactus(), 4f)) {
                 Vec3d push = e.getPos().subtract(Vec3d.ofCenter(pos)).multiply(1, 0, 1);
                 push = push.lengthSquared() < 1e-4 ? new Vec3d(0, 0, 0) : push.normalize().multiply(0.5);
-                e.setVelocity(push.x, 0.55, push.z);
+                e.setVelocity(dev.chaossuper.space.GravityCore.onPlanet(e, new Vec3d(push.x, 0.55, push.z)));
                 e.velocityModified = true;
             }
         }
@@ -129,7 +129,7 @@ public final class LevelBlocks {
                 if (e.isSneaking() || e.isSpectator()) continue;
                 Vec3d v = e.getVelocity();
                 double rise = 0.55 * (1 - (e.getY() - pos.getY() - 1) / (h + 1.0)) + 0.12;
-                e.setVelocity(v.x, Math.max(v.y, rise), v.z);
+                e.setVelocity(dev.chaossuper.space.GravityCore.onPlanet(e, new Vec3d(0, rise, 0)).add(v.multiply(0.8)));
                 e.fallDistance = 0;
                 e.velocityModified = true;
             }

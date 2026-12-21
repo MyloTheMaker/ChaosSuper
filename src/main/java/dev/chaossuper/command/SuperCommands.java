@@ -32,6 +32,11 @@ public final class SuperCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(CommandManager.literal("chaossuper")
             .then(CommandManager.literal("status").executes(SuperCommands::status))
+            .then(CommandManager.literal("story")
+                .executes(c -> { dev.chaossuper.story.Story.show(c.getSource().getPlayerOrThrow()); return 1; })
+                .then(CommandManager.literal("replay").executes(c -> { dev.chaossuper.story.Story.replay(c.getSource().getPlayerOrThrow()); return 1; }))
+                .then(CommandManager.literal("reset").requires(s -> s.hasPermissionLevel(2))
+                    .executes(c -> { dev.chaossuper.story.Story.reset(c.getSource().getPlayerOrThrow()); return 1; })))
             .then(CommandManager.literal("zone").executes(c -> {
                 var src = c.getSource();
                 var f = dev.chaossuper.sonic.ZoneFinder.nearest(src.getWorld(), net.minecraft.util.math.BlockPos.ofFloored(src.getPosition()), null, 14);

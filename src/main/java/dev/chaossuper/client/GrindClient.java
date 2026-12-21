@@ -27,6 +27,10 @@ public final class GrindClient {
     private static final int HOP_TICKS = 8;
 
     private static Spline.Segment seg;
+
+    public static boolean grinding() {
+        return seg != null;
+    }
     private static double t, speed;
     private static int dir = 1, cooldown;
     private static Spline.Segment hopTo;
