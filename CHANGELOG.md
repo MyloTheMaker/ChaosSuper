@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.63]
+
+- **Ring Bag portals are switched off for now.** Using the bag no longer throws a portal ring, and any portal already open closes right away.
+- The bag still stores rings.
+- Server owners can turn portals back on with `sonic.ringBagPortals = true`.
+
 ## [1.9.62]
 
 - **Mimics can copy zombies** (handy for testing without a second player). Scanning a Zombie, Husk or Drowned turns you into it: its skin, its name and a Tough personality, with the usual glitches. Press the key again to drop it.

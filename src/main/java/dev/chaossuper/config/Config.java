@@ -138,6 +138,8 @@ public final class Config {
         public double fakeEmeraldExplosionPower = 2.0;
         /** Movie extras: the Ring Bag's portals stay open this many seconds. */
         public int ringBagPortalSeconds = 10;
+        /** Throwing portal rings from the Ring Bag. Off for now (the bag still stores rings). */
+        public boolean ringBagPortals = false;
         /** Ring Bag portals may lead to another dimension. */
         public boolean ringBagCrossDimension = true;
         /** Sonic's Quill: blue lightning damage, radius (blocks) and cooldown (seconds). */

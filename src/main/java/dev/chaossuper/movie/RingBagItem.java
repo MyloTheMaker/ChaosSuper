@@ -37,6 +37,10 @@ public class RingBagItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
+        if (!dev.chaossuper.config.Config.sonic().ringBagPortals) {
+            if (!world.isClient) user.sendMessage(Text.translatable("message.chaossuper.ring_bag.portals_off").formatted(Formatting.GRAY), true);
+            return TypedActionResult.pass(stack);
+        }
         if (user.isSneaking()) {
             if (!world.isClient) {
                 String dim = world.getRegistryKey().getValue().toString();

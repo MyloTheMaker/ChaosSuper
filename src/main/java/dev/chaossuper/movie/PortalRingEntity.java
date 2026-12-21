@@ -149,6 +149,7 @@ public class PortalRingEntity extends ThrownItemEntity {
     }
 
     private void tickSafely() {
+        if (!getWorld().isClient && !Config.sonic().ringBagPortals) { discard(); return; } // portals are switched off
         if (getWorld().isClient) {
             if (isOpen()) age++; // hangs in place; the server runs the portal
             else super.tick();
