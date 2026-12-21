@@ -898,6 +898,7 @@ public final class SuperForms {
         }
         extraTick(p, s, w);
         extraTick2(p, s, w);
+        if (p.age % 10 == 0) dev.chaossuper.artifact.MetalVirus.burnAround(p, w);
         if (s.has(FLEETWAY)) fleetwayTick(p, w);
         else { RAGE_NEXT.remove(p.getUuid()); RAGE_UNTIL.remove(p.getUuid()); }
         if (s.has(MIRROR) && p.age % 6 == 0) {

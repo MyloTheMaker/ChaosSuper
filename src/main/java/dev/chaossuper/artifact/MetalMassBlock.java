@@ -71,6 +71,7 @@ public final class MetalMassBlock {
         if (!dev.chaossuper.config.Config.power().metalVirus || !dev.chaossuper.config.Config.power().virusBlockSpread) return false;
         BlockState to = metalOf(w.getBlockState(pos));
         if (to == null) return false;
+        VirusEvolution.block();
         if (to.isAir()) return w.removeBlock(pos, false);
         // a sprout needs ground under it; otherwise the plant just withers
         if (to.isOf(ModBlocks.METAL_SPROUT) && !w.getBlockState(pos.down()).isSolidBlock(w, pos.down())) return w.removeBlock(pos, false);
@@ -78,7 +79,7 @@ public final class MetalMassBlock {
     }
 
     private static int delay(Random r) {
-        int base = Math.max(5, dev.chaossuper.config.Config.power().virusSpreadTicks);
+        int base = (int) Math.max(5, dev.chaossuper.config.Config.power().virusSpreadTicks * VirusEvolution.pace());
         return base + r.nextInt(base);
     }
 
@@ -102,11 +103,18 @@ public final class MetalMassBlock {
             BlockPos n = pos.offset(d);
             if (r.nextInt(3) == 0 && pour(w, n.up(), Liquid.MAX)) more = true;
         }
+        // Overlord: the metal starts building Zombots of its own
+        if (VirusEvolution.gen() >= 3 && r.nextInt(600) == 0 && w.getBlockState(pos.up()).isAir() && w.getBlockState(pos.up(2)).isAir()
+            && w.getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, new net.minecraft.util.math.Box(pos).expand(16),
+                z -> z.getCommandTags().contains(MetalVirus.ZOMBOT)).size() < 4) {
+            var z = MetalVirus.zombot(w, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, r.nextFloat() * 360);
+            if (z != null) w.spawnEntity(z);
+        }
         if (more) w.scheduleBlockTick(pos, w.getBlockState(pos).getBlock(), delay(r));
     }
 
     /** Puts a layer of liquid metal at `at` if there's room and solid, un-infectable ground under it. */
-    static boolean pour(ServerWorld w, BlockPos at, int reach) {
+    public static boolean pour(ServerWorld w, BlockPos at, int reach) {
         if (reach <= 0 || !dev.chaossuper.config.Config.power().virusBlockSpread || !dev.chaossuper.config.Config.power().metalVirus) return false;
         BlockState here = w.getBlockState(at), below = w.getBlockState(at.down());
         if (!here.isAir() || !below.isSideSolidFullSquare(w, at.down(), Direction.UP) || metalOf(below) != null || isMetal(below)) return false;

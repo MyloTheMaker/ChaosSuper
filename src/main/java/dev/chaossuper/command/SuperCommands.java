@@ -139,6 +139,16 @@ public final class SuperCommands {
                         c.getSource().sendFeedback(() -> Text.literal("Removed the " + out.getName().getString() + "."), false);
                         return 1;
                     }))))
+            .then(CommandManager.literal("virus").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("status").executes(c -> {
+                    c.getSource().sendFeedback(dev.chaossuper.artifact.VirusEvolution::status, false);
+                    return 1;
+                }))
+                .then(CommandManager.literal("reset").executes(c -> {
+                    dev.chaossuper.artifact.VirusEvolution.reset();
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("The Metal Virus is back to generation 1"), true);
+                    return 1;
+                })))
             .then(CommandManager.literal("stonetheft").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.literal("enable").then(CommandManager.argument("player", net.minecraft.command.argument.GameProfileArgumentType.gameProfile())
                     .executes(c -> theft(c, true))))

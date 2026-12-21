@@ -76,6 +76,27 @@ public final class MetalVirus {
         });
     }
 
+    /**
+     * A Super form's aura burns the virus out of everything close by: infected creatures are cured, Zombots scorched,
+     * and metal blocks and liquid metal within a few blocks revert.
+     */
+    public static void burnAround(ServerPlayerEntity p, ServerWorld w) {
+        if (!dev.chaossuper.config.Config.power().metalVirus) return;
+        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(6), x -> x != p && x.isAlive())) {
+            if (e.getCommandTags().contains(ZOMBOT)) {
+                e.damage(p.getDamageSources().inFire(), 3f);
+                e.setOnFireFor(2);
+            } else if (infected(e)) cure(e);
+        }
+        int burned = 0;
+        for (var bp : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-3, -2, -3), p.getBlockPos().add(3, 2, 3))) {
+            var back = MetalMassBlock.cured(w.getBlockState(bp));
+            if (back == null) continue;
+            w.setBlockState(bp, back);
+            if (burned++ % 3 == 0) w.spawnParticles(ParticleTypes.FLAME, bp.getX() + 0.5, bp.getY() + 1, bp.getZ() + 0.5, 3, 0.3, 0.2, 0.3, 0.01);
+        }
+    }
+
     public static boolean infected(LivingEntity e) {
         return e.hasStatusEffect(VIRUS) || e instanceof PlayerEntity p && p.hasAttached(STAGE);
     }
@@ -84,7 +105,9 @@ public final class MetalVirus {
         if (!(e instanceof MobEntity) && !(e instanceof PlayerEntity)) return true;
         if (e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator() || dev.chaossuper.power.SuperForms.isActive(p)
             || dev.chaossuper.robot.MachineForm.isMachine(p))) return true;
-        if (e.getType().isIn(EntityTypeTags.UNDEAD) || e instanceof IronGolemEntity || e.getCommandTags().contains(ZOMBOT)) return true;
+        // the undead are safe until the virus evolves (generation 2)
+        if (e.getType().isIn(EntityTypeTags.UNDEAD) && VirusEvolution.gen() < 1) return true;
+        if (e instanceof IronGolemEntity || e.getCommandTags().contains(ZOMBOT)) return true;
         return e.getType() == dev.chaossuper.sonic.Sonic.MOTOBUG || e.getType() == dev.chaossuper.boss.MirrorDouble.TYPE;
     }
 
@@ -126,7 +149,10 @@ public final class MetalVirus {
 
     private static void tick(MinecraftServer server) {
         if (++ticks % 20 != 0 || TRACK.isEmpty()) return;
-        int stepSecs = Math.max(10, dev.chaossuper.config.Config.power().virusStageSeconds);
+        int stepSecs = (int) Math.max(8, dev.chaossuper.config.Config.power().virusStageSeconds * VirusEvolution.pace());
+        double reach = VirusEvolution.gen() >= 2 ? 2.0 : 1.0;
+        float touch = VirusEvolution.gen() >= 2 ? 0.5f : 0.35f;
+        zombotTick(server);
         for (LivingEntity e : new ArrayList<>(TRACK.values())) {
             try {
                 if (e.isRemoved() || !e.isAlive()) { TRACK.remove(e.getUuid()); SECONDS.remove(e.getUuid()); continue; }
@@ -156,8 +182,8 @@ public final class MetalVirus {
                     MetalMassBlock.infectBlock(sw, e.getBlockPos());
                 }
                 // spreads by touch
-                for (LivingEntity o : e.getWorld().getEntitiesByClass(LivingEntity.class, e.getBoundingBox().expand(1.0), x -> x != e && !immune(x))) {
-                    if (e.getRandom().nextFloat() < 0.35f) infect(o);
+                for (LivingEntity o : e.getWorld().getEntitiesByClass(LivingEntity.class, e.getBoundingBox().expand(reach), x -> x != e && !immune(x))) {
+                    if (e.getRandom().nextFloat() < touch) infect(o);
                 }
             } catch (RuntimeException ex) {
                 ChaosSuper.LOGGER.warn("Metal Virus tick failed for {}", e, ex);
@@ -183,6 +209,7 @@ public final class MetalVirus {
         ServerWorld w = (ServerWorld) e.getWorld();
         w.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.BLOCK_ANVIL_USE, SoundCategory.HOSTILE, 1f, 0.5f);
         w.spawnParticles(new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.IRON_BLOCK)), e.getX(), e.getBodyY(0.5), e.getZ(), 40, 0.4, 0.6, 0.4, 0.1);
+        VirusEvolution.creature();
         if (e instanceof ServerPlayerEntity p) {
             cure(p);
             dev.chaossuper.robot.MachineForm.roboticize(p);
@@ -191,10 +218,20 @@ public final class MetalVirus {
         }
         TRACK.remove(e.getUuid());
         SECONDS.remove(e.getUuid());
-        ZombieEntity z = EntityType.ZOMBIE.create(w);
+        ZombieEntity z = zombot(w, e.getX(), e.getY(), e.getZ(), e.getYaw());
         if (z == null) return;
-        z.refreshPositionAndAngles(e.getX(), e.getY(), e.getZ(), e.getYaw(), e.getPitch());
-        z.initialize(w, w.getLocalDifficulty(e.getBlockPos()), SpawnReason.CONVERSION, null);
+        e.discard();
+        w.spawnEntity(z);
+    }
+
+    private static final Map<UUID, ZombieEntity> ZOMBOTS = new HashMap<>();
+
+    /** A Zombot, as strong as the virus has evolved to make it. */
+    public static ZombieEntity zombot(ServerWorld w, double x, double y, double z0, float yaw) {
+        ZombieEntity z = EntityType.ZOMBIE.create(w);
+        if (z == null) return null;
+        z.refreshPositionAndAngles(x, y, z0, yaw, 0);
+        z.initialize(w, w.getLocalDifficulty(net.minecraft.util.math.BlockPos.ofFloored(x, y, z0)), SpawnReason.CONVERSION, null);
         z.setCustomName(Text.translatable("entity.chaossuper.zombot").formatted(Formatting.GRAY));
         z.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         z.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
@@ -202,7 +239,27 @@ public final class MetalVirus {
         z.setEquipmentDropChance(EquipmentSlot.CHEST, 0f);
         z.addCommandTag(ZOMBOT);
         z.setPersistent();
-        e.discard();
-        w.spawnEntity(z);
+        int gen = VirusEvolution.gen();
+        if (gen >= 1) z.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, -1, 0, false, false));
+        if (gen >= 2) z.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, -1, 0, false, false));
+        if (gen >= 3) {
+            z.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, -1, 0, false, false));
+            z.equipStack(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+            z.setEquipmentDropChance(EquipmentSlot.LEGS, 0f);
+        }
+        ZOMBOTS.put(z.getUuid(), z);
+        return z;
+    }
+
+    /** Hive and later: Zombots leave the virus wherever they walk. */
+    private static void zombotTick(MinecraftServer server) {
+        if (VirusEvolution.gen() < 2 || ZOMBOTS.isEmpty()) return;
+        for (ZombieEntity z : new ArrayList<>(ZOMBOTS.values())) {
+            if (z.isRemoved() || !z.isAlive()) { ZOMBOTS.remove(z.getUuid()); continue; }
+            if (z.getWorld() instanceof ServerWorld sw) {
+                MetalMassBlock.infectBlock(sw, z.getBlockPos().down());
+                if (z.getRandom().nextInt(3) == 0) MetalMassBlock.pour(sw, z.getBlockPos(), 3);
+            }
+        }
     }
 }

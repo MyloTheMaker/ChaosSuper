@@ -3,6 +3,24 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.78]
+
+- **Sprint up walls.** Run head-on into a wall fast enough while sprinting (any Super form, or just a quick run) and you run straight up it.
+  - You keep your speed and slowly lose it; Super forms barely slow down at all.
+  - At the top you vault over the edge onto the ledge.
+  - Press jump to kick off backwards, or slide off when you run out of momentum.
+- **Super forms burn the Metal Virus away around you:**
+  - Infected creatures within 6 blocks are cured, and Zombots are scorched.
+  - Metal blocks and liquid metal within 3 blocks revert as you pass.
+  - Going Super also cures and protects you, as before.
+- **The Metal Virus evolves.** Every creature it turns and every block it takes count toward the next generation, saved with the world, and the whole server is told when it evolves:
+  1. **Prototype:** as it starts.
+  2. **Adaptive** (15 creatures or 2,000 blocks): stages 25% faster, metal creeps faster, it can now infect the undead, and new Zombots are fast.
+  3. **Hive** (40 creatures or 8,000 blocks): stages twice as fast, it catches over a wider reach, Zombots hit harder and leave metal and liquid metal wherever they walk.
+  4. **Overlord** (100 creatures or 25,000 blocks): stages nearly 3x as fast, metal ground builds Zombots of its own (up to 4 nearby), and Zombots are armoured and tough.
+  - `/chaossuper virus status` shows the generation; `/chaossuper virus reset` sets it back (ops only).
+  - The config option `power.virusEvolution` turns evolution off.
+
 ## [1.9.77]
 
 - **Liquid metal:** where the Metal Virus meets ground it can't infect (stone, sand, planks...), it flows across the top as a thin, faintly glowing silver film.

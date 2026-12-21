@@ -56,6 +56,11 @@ public final class SuperMovement {
     public static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.isPaused()) return;
+        if (wallSprint(p, p.input)) {
+            carrying = false;
+            speed = p.getVelocity().length();
+            return;
+        }
         boolean walled = wallMoves(p, p.input);
         skydiveNow = !walled && skydive(p, p.input);
         updateSkid();
@@ -317,6 +322,62 @@ public final class SuperMovement {
      * slowly. Wall jumping: press jump in mid-air next to a wall and you kick off it, up and away (chain them up a
      * shaft). Not in Super, flying, swimming or riding. Returns whether a wall run is in control this tick.
      */
+    private static double climbSpeed;
+    private static int climbTicks;
+    private static boolean climbJumpWas;
+
+    /**
+     * Sprinting straight up walls: hit a wall head-on fast enough while sprinting (Super, or just a quick run) and you
+     * run up it, keeping your speed and slowly losing it; at the top you vault over the edge. Jump to kick off.
+     */
+    private static boolean wallSprint(ClientPlayerEntity p, Input in) {
+        boolean jumpNow = in.jumping, jumpPressed = jumpNow && !climbJumpWas;
+        climbJumpWas = jumpNow;
+        if (!ClientConfig.v.wallMoves || p.getAbilities().flying || p.isFallFlying() || p.isTouchingWater() || p.hasVehicle() || p.isSpectator()
+            || in.movementForward <= 0.5) {
+            climbSpeed = 0;
+            return false;
+        }
+        Vec3d fwd = forward(p);
+        Vec3d n = wallNormal(p, fwd, 0.6);
+        Vec3d v = p.getVelocity();
+        double horiz = Math.sqrt(v.x * v.x + v.z * v.z);
+        if (climbSpeed <= 0) {
+            boolean fast = horiz > 0.3 || speed > 0.34 || runSpeed > 0.34;
+            if (n == null || !p.isSprinting() && runSpeed < 0.34 || !fast || n.dotProduct(fwd) > -0.75) return false;
+            climbSpeed = Math.min(2.2, Math.max(0.55, Math.max(horiz, runSpeed) * 1.05));
+            climbTicks = 0;
+            p.getWorld().playSound(p, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_BREEZE_JUMP,
+                net.minecraft.sound.SoundCategory.PLAYERS, 0.5f, 1.4f);
+        }
+        if (jumpPressed && n != null) {
+            // kick off the wall, backwards and up
+            p.setVelocity(n.x * 0.6, 0.55, n.z * 0.6);
+            climbSpeed = 0;
+            wallCooldown = 10;
+            return true;
+        }
+        if (n == null) {
+            // over the top: vault onto the ledge
+            p.setVelocity(fwd.x * 0.45, 0.45, fwd.z * 0.45);
+            climbSpeed = 0;
+            return true;
+        }
+        var f = ClientState.form(p.getId());
+        climbSpeed *= f != null && f.active() ? 0.995 : 0.965;
+        if (climbSpeed < 0.18 || ++climbTicks > 200) {
+            // out of momentum: slide off
+            p.setVelocity(n.x * 0.2, Math.min(v.y, 0), n.z * 0.2);
+            climbSpeed = 0;
+            wallCooldown = 12;
+            return true;
+        }
+        p.setVelocity(-n.x * 0.08, climbSpeed, -n.z * 0.08);
+        p.fallDistance = 0;
+        if (climbTicks % 3 == 0) p.getWorld().addParticle(net.minecraft.particle.ParticleTypes.CLOUD, p.getX() - n.x * 0.4, p.getY(), p.getZ() - n.z * 0.4, 0, -0.05, 0);
+        return true;
+    }
+
     private static boolean wallMoves(ClientPlayerEntity p, Input in) {
         boolean jumpPressed = in.jumping && !jumpWas;
         jumpWas = in.jumping;

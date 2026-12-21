@@ -923,6 +923,7 @@
   "message.chaossuper.virus.stage3": "You can barely move... (stage 3, last chance!)",
   "message.chaossuper.virus.turned": "The Metal Virus has taken you. You're a machine now.",
   "message.chaossuper.topaz.cured": "The Warp Topaz cured %s",
+  "message.chaossuper.virus.evolved": "The Metal Virus has evolved! Generation %s: %s",
   "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
   "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
   "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

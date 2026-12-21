@@ -328,6 +328,8 @@ public final class Config {
         /** How fast metal spreads through living blocks: each metal block infects its neighbours every this-many ticks
          * (or up to twice that). */
         public int virusSpreadTicks = 40;
+        /** The virus evolves as it spreads (4 generations, each faster and nastier). /chaossuper virus status | reset. */
+        public boolean virusEvolution = true;
         /** Fraction of incoming damage you still take while Super (0 = none). Hyper scales toward 1. */
         public double damageTaken = 0.0;
         /** Out-of-world (void) and /kill damage still hurt you. */
