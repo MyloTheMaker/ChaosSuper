@@ -314,6 +314,54 @@
           }
         ]
       }
+    },
+    "sky_islands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:sky_islands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "badnik_factory": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:badnik_factory"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ring_cave": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "chaossuper:ring_cave"
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "parent": "chaossuper:root",
@@ -337,7 +385,10 @@
       "coastal_ruins",
       "rail_course",
       "fan_tower",
-      "spike_labyrinth"
+      "spike_labyrinth",
+      "sky_islands",
+      "badnik_factory",
+      "ring_cave"
     ]
   ]
 }

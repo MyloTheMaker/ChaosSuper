@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.58]
+
+- **Time strain now reaches into Emerald Pouches:** an early jump picks a random gem from every Chaos Emerald and Time Stone you carry, loose or pouched.
+- **Prison Capsule** (block): the end-of-act capsule. Use it to pop it open and free 3 to 5 animals with fireworks and hearts. It also finishes your act like a Goal Sign, and closes again after 30 seconds.
+- **Act records:** every Goal Sign and Prison Capsule remembers its best time and who set it, saved with the world. Beat it for "NEW RECORD!"; otherwise you're shown the record to beat.
+- **New structures:**
+  - **Sky Islands:** an updraft fan blows you up a shaft onto a floating island. From there a spline rail climbs across the gap to a second island with a Prison Capsule, a goal and a chest.
+  - **Badnik Factory:** a red-and-iron robot plant with smokestacks, a dash-panel assembly line, Motobug spawners, a base alarm, spikes and a Prison Capsule. Its chest has villain loot.
+  - **Ring Cave:** a grassy mound with a hidden ring hoard inside, lit by glowstone, with a chest full of rings.
+
 ## [1.9.57]
 
 - **Time strain** (to stop time-travel duping): after every time jump you have to wait before the next one, and the wait grows each time.

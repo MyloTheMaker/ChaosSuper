@@ -21,6 +21,28 @@ public final class Acts {
 
     private record Run(long start, int rings) {}
 
+    /** Best time at each Goal Sign (per dimension), saved with the world. */
+    public static final class Records extends net.minecraft.world.PersistentState {
+        final java.util.Map<Long, net.minecraft.nbt.NbtCompound> best = new HashMap<>();
+
+        static Records read(net.minecraft.nbt.NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup l) {
+            Records r = new Records();
+            var list = nbt.getCompound("Best");
+            for (String k : list.getKeys()) r.best.put(Long.parseLong(k), list.getCompound(k));
+            return r;
+        }
+
+        @Override
+        public net.minecraft.nbt.NbtCompound writeNbt(net.minecraft.nbt.NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup l) {
+            var list = new net.minecraft.nbt.NbtCompound();
+            best.forEach((k, v) -> list.put(Long.toString(k), v));
+            nbt.put("Best", list);
+            return nbt;
+        }
+    }
+
+    private static final net.minecraft.world.PersistentState.Type<Records> TYPE = new net.minecraft.world.PersistentState.Type<>(Records::new, Records::read, null);
+
     private static final Map<UUID, Run> RUNS = new HashMap<>();
 
     public static void init() {
@@ -52,6 +74,10 @@ public final class Acts {
     }
 
     public static void finish(ServerPlayerEntity p) {
+        finish(p, null);
+    }
+
+    public static void finish(ServerPlayerEntity p, net.minecraft.util.math.BlockPos goal) {
         Run r = RUNS.remove(p.getUuid());
         if (r == null) return;
         long t = p.getServerWorld().getTime() - r.start;
@@ -65,5 +91,19 @@ public final class Acts {
             .formatted(Formatting.YELLOW), false);
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.literal("RANK " + rank).formatted(col, Formatting.BOLD)));
         p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1f, rank.equals("S") ? 1.2f : 1f);
+        if (goal != null) {
+            Records rec = p.getServerWorld().getPersistentStateManager().getOrCreate(TYPE, "chaossuper_act_records");
+            var old = rec.best.get(goal.asLong());
+            if (old == null || t < old.getLong("Ticks")) {
+                var n = new net.minecraft.nbt.NbtCompound();
+                n.putLong("Ticks", t);
+                n.putString("Name", p.getName().getString());
+                rec.best.put(goal.asLong(), n);
+                rec.markDirty();
+                p.sendMessage(Text.translatable("message.chaossuper.act.record").formatted(Formatting.GOLD, Formatting.BOLD), false);
+            } else {
+                p.sendMessage(Text.translatable("message.chaossuper.act.best", clock(old.getLong("Ticks")), old.getString("Name")).formatted(Formatting.GRAY), false);
+            }
+        }
     }
 }

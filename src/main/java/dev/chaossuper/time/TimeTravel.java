@@ -235,17 +235,38 @@ public final class TimeTravel {
         p.sendMessage(Text.translatable("message.chaossuper.time.strain_next", next / 60).formatted(Formatting.GRAY), false);
     }
 
+    private static boolean strainable(net.minecraft.item.ItemStack st) {
+        return st.getItem() instanceof dev.chaossuper.item.GemItem g
+            && (g.kind == dev.chaossuper.item.GemItem.Kind.CHAOS || g.kind == dev.chaossuper.item.GemItem.Kind.TIME);
+    }
+
     private static void shatter(ServerPlayerEntity p, int secsLeft) {
         var inv = p.getInventory();
-        java.util.List<Integer> slots = new java.util.ArrayList<>();
+        // every Chaos Emerald / Time Stone you carry, loose or in an Emerald Pouch: {slot, index in pouch or -1}
+        java.util.List<int[]> found = new java.util.ArrayList<>();
         for (int i = 0; i < inv.size(); i++) {
-            if (inv.getStack(i).getItem() instanceof dev.chaossuper.item.GemItem g
-                && (g.kind == dev.chaossuper.item.GemItem.Kind.CHAOS || g.kind == dev.chaossuper.item.GemItem.Kind.TIME)) slots.add(i);
+            var st = inv.getStack(i);
+            if (strainable(st)) for (int n = 0; n < st.getCount(); n++) found.add(new int[]{i, -1});
+            if (st.getItem() instanceof dev.chaossuper.gear.EmeraldPouchItem) {
+                var in = dev.chaossuper.gear.EmeraldPouchItem.contents(st);
+                for (int k = 0; k < in.size(); k++) if (strainable(in.get(k))) for (int n = 0; n < in.get(k).getCount(); n++) found.add(new int[]{i, k});
+            }
         }
-        if (slots.isEmpty()) return;
-        int slot = slots.get(p.getRandom().nextInt(slots.size()));
-        var lost = inv.getStack(slot).copyWithCount(1);
-        inv.getStack(slot).decrement(1);
+        if (found.isEmpty()) return;
+        int[] pick = found.get(p.getRandom().nextInt(found.size()));
+        net.minecraft.item.ItemStack lost;
+        if (pick[1] < 0) {
+            lost = inv.getStack(pick[0]).copyWithCount(1);
+            inv.getStack(pick[0]).decrement(1);
+        } else {
+            var pouch = inv.getStack(pick[0]);
+            var in = new java.util.ArrayList<>(dev.chaossuper.gear.EmeraldPouchItem.contents(pouch));
+            var st = in.get(pick[1]).copy();
+            lost = st.copyWithCount(1);
+            st.decrement(1);
+            if (st.isEmpty()) in.remove(pick[1]); else in.set(pick[1], st);
+            pouch.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(in));
+        }
         ServerWorld w = p.getServerWorld();
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 1.2f, 0.5f);
         w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.PLAYERS, 1.2f, 0.6f);

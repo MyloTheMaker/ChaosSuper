@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "chaossuper:sky_islands",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 60,
+    "separation": 24,
+    "salt": 90909090
+  }
+}

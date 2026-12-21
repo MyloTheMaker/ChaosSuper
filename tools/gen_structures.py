@@ -794,7 +794,117 @@ def spike_labyrinth():
     t.save("spike_labyrinth")
 
 
+# ------------------------------------------------------------------ Sky Islands (38 x 24 x 15): fan up, grind across
+def island(t, cx, cz, top, r, rnd):
+    for x in range(cx - r, cx + r + 1):
+        for z in range(cz - r, cz + r + 1):
+            d = math.hypot(x - cx, z - cz)
+            if d > r + 0.3:
+                continue
+            depth = int((r - d) * 1.3) + 1
+            for y in range(top - depth, top + 1):
+                t.set(x, y, z, "grass_block" if y == top else ("dirt" if y > top - 2 else rnd.choice(["stone", "stone", "andesite", "cobblestone"])),
+                      {"snowy": "false"} if y == top else None)
+
+
+def sky_islands():
+    rnd = random.Random(8)
+    t = Template(38, 24, 15)
+    t.fill(0, 0, 0, 37, 23, 14, "air")
+    t.fill(1, 0, 5, 9, 0, 9, f"{NS}:checkered_tiles")
+    t.set(2, 1, 7, f"{NS}:star_post", {"active": "false"})
+    island(t, 6, 7, 9, 4, rnd)
+    t.set(6, 0, 7, f"{NS}:updraft_fan", {"powered": "false"})
+    t.fill(6, 1, 7, 6, 9, 7, "air")  # the shaft the fan blows you up through
+    for y in (3, 5, 7):
+        t.set(6, y, 7, f"{NS}:ring_pickup")
+    island(t, 31, 7, 13, 5, rnd)
+    # a spline rail from island one, rising across the gap to island two
+    pts = [(10, 10, 7), (15, 12, 5), (20, 14, 8), (25, 14, 9), (28, 14, 7)]
+    for k, (x, y, z) in enumerate(pts):
+        t.set(x, y, z, f"{NS}:rail_post", None, rail_post("sky", k, 20 if k == 2 else 0))
+        if 0 < k < len(pts) - 1:
+            t.set(x + 2, y + 2, z, f"{NS}:ring_pickup")
+    t.set(9, 10, 7, "air")
+    t.set(33, 14, 7, f"{NS}:prison_capsule", {"open": "false"})
+    t.set(31, 14, 4, f"{NS}:goal_sign")
+    place(t, 31, 14, 10, chest("sky_islands", "north"))
+    for (x, z) in ((28, 4), (34, 10), (29, 11)):
+        t.set(x, 14, z, "poppy" if rnd.random() < 0.5 else "dandelion")
+    t.save("sky_islands")
+
+
+# ------------------------------------------------------------------ Badnik Factory (21 x 12 x 15): a working robot plant
+def badnik_factory():
+    r = random.Random(4)
+    t = Template(21, 12, 15)
+    t.fill(0, 1, 0, 20, 11, 14, "air")
+    t.fill(0, 0, 0, 20, 0, 14, "polished_andesite")
+    for x in range(21):
+        for z in range(15):
+            wall = x in (0, 20) or z in (0, 14)
+            if wall:
+                for y in range(1, 7):
+                    t.set(x, y, z, "red_concrete" if y == 6 else r.choice(["iron_block", "gray_concrete", "gray_concrete"]))
+    t.fill(1, 7, 0, 19, 7, 14, "smooth_stone_slab", {"type": "bottom", "waterlogged": "false"})
+    t.fill(9, 1, 0, 11, 4, 0, "air")  # the loading door
+    t.fill(9, 1, 0, 11, 1, 0, "yellow_concrete")
+    # smokestacks
+    for (x, z) in ((3, 3), (17, 11)):
+        t.fill(x, 8, z, x, 11, z, "bricks")
+        t.set(x, 11, z, "campfire", {"lit": "true", "signal_fire": "true", "facing": "north", "waterlogged": "false"})
+    # the assembly line: dash panels carrying scrap along, with spawners building Motobugs
+    for x in range(3, 18):
+        t.set(x, 1, 7, f"{NS}:dash_panel", {"facing": "east"})
+    for x in (6, 14):
+        t.set(x, 0, 10, "spawner", None, Compound({"id": String("minecraft:mob_spawner"), "Delay": Int(40),
+            "SpawnData": Compound({"entity": Compound({"id": String(f"{NS}:motobug")})}),
+            "SpawnCount": Int(1), "MaxNearbyEntities": Int(4), "RequiredPlayerRange": Int(14), "MinSpawnDelay": Int(240), "MaxSpawnDelay": Int(600)}))
+    for x in (4, 8, 12, 16):
+        t.set(x, 1, 4, r.choice(["anvil", "smithing_table", "blast_furnace", "crafter"]), {"facing": "south"} if False else None)
+    t.set(2, 1, 12, f"{NS}:base_alarm", {"powered": "false"})
+    t.set(18, 1, 12, f"{NS}:spikes")
+    t.set(17, 1, 12, f"{NS}:spikes")
+    t.set(18, 1, 2, f"{NS}:prison_capsule", {"open": "false"})
+    place(t, 2, 1, 2, chest("badnik_factory", "south"))
+    for x in range(2, 19, 4):
+        t.set(x, 6, 7, "lantern", {"hanging": "true", "waterlogged": "false"})
+    t.save("badnik_factory")
+
+
+# ------------------------------------------------------------------ Ring Cave (15 x 9 x 15): a mound hiding a ring hoard
+def ring_cave():
+    r = random.Random(3)
+    t = Template(15, 9, 15)
+    t.fill(0, 1, 0, 14, 8, 14, "air")
+    for x in range(15):
+        for z in range(15):
+            for y in range(0, 9):
+                d = math.hypot(x - 7, (y - 0) * 1.2, z - 7)
+                if d <= 7.2:
+                    t.set(x, y, z, "grass_block" if d > 6.4 and y > 0 and r.random() < 0.5 else r.choice(["stone", "stone", "andesite", "tuff"]),
+                          {"snowy": "false"} if False else None)
+                if d <= 5.6 and y >= 1:
+                    t.set(x, y, z, "air")
+    t.fill(7, 1, 0, 7, 2, 3, "air")  # the way in
+    for y in range(0, 1):
+        t.fill(1, y, 1, 13, y, 13, "smooth_stone")
+    for a in range(18):
+        ang = a * math.pi / 9
+        x, z = round(7 + 3.5 * math.cos(ang)), round(7 + 3.5 * math.sin(ang))
+        t.set(x, 1 + (a % 2), z, f"{NS}:ring_pickup")
+    t.set(7, 1, 7, f"{NS}:ring_monitor") if False else None
+    t.set(4, 1, 10, "glowstone")
+    t.set(10, 1, 4, "glowstone")
+    t.set(7, 4, 7, "glowstone")
+    place(t, 7, 1, 10, chest("ring_cave", "north"))
+    t.save("ring_cave")
+
+
 if __name__ == "__main__":
+    sky_islands()
+    badnik_factory()
+    ring_cave()
     rail_course()
     fan_tower()
     spike_labyrinth()

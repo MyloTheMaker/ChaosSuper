@@ -117,9 +117,9 @@ adv("snowboard", f"{NS}:root", f"{NS}:snowboard", "Gotta Board Fast", "Get a sno
 adv("structure", f"{NS}:root", f"{NS}:shrine_bricks", "Zone Explorer", "Find any of ChaosSuper's zones.",
     {s: {"trigger": "minecraft:location", "conditions": {"player": [{"condition": "minecraft:entity_properties", "entity": "this",
                                                                       "predicate": {"location": {"structures": f"{NS}:{s}"}}}]}}
-     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth")})
+     for s in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth", "sky_islands", "badnik_factory", "ring_cave")})
 w(f"{D}/advancement/structure.json", {**json.load(open(f"{D}/advancement/structure.json")),
-                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth"))]})
+                                       "requirements": [list(("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_altar", "emerald_geode", "emerald_tower", "master_emerald_altar", "sky_sanctuary", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth", "sky_islands", "badnik_factory", "ring_cave"))]})
 
 # ------------------------------------------------------------------ structures (the .nbt templates come from tools/gen_structures.py)
 WG = f"{D}/worldgen"
@@ -167,6 +167,12 @@ MORE = {
                   56, 22, 52525252, "beard_thin", [("fan_tower", 1)], {}),
     "spike_labyrinth": (["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_jungle", "minecraft:plains", "minecraft:swamp"],
                         48, 20, 37373737, "beard_thin", [("spike_labyrinth", 1)], {}),
+    "sky_islands": (["minecraft:plains", "minecraft:meadow", "minecraft:windswept_hills", "minecraft:cherry_grove", "minecraft:sunflower_plains"],
+                    60, 24, 90909090, "beard_thin", [("sky_islands", 1)], {}),
+    "badnik_factory": (["minecraft:plains", "#minecraft:is_savanna", "minecraft:desert", "#minecraft:is_badlands", "minecraft:windswept_gravelly_hills"],
+                       64, 26, 66606660, "beard_thin", [("badnik_factory", 1)], {}),
+    "ring_cave": (["#minecraft:is_forest", "#minecraft:is_taiga", "minecraft:plains", "minecraft:meadow", "#minecraft:is_hill"],
+                  44, 18, 41414141, "beard_thin", [("ring_cave", 1)], {}),
     "coastal_ruins": (["minecraft:beach", "minecraft:snowy_beach", "minecraft:stony_shore"], 36, 14, 27272727, "beard_thin",
                       [("coastal_ruins", 1)], {}),
 }
@@ -203,6 +209,9 @@ L.update({
     "zone.chaossuper.speed_track": "Speed Track",
     "zone.chaossuper.loop_arch": "Loop Arch",
     "zone.chaossuper.coastal_ruins": "Coastal Ruins",
+    "zone.chaossuper.sky_islands": "Sky Islands",
+    "zone.chaossuper.badnik_factory": "Badnik Factory",
+    "zone.chaossuper.ring_cave": "Ring Cave",
     "zone.chaossuper.rail_course": "Rail Course",
     "zone.chaossuper.fan_tower": "Fan Tower",
     "zone.chaossuper.spike_labyrinth": "Spike Labyrinth",
@@ -224,7 +233,12 @@ w(f"{D}/loot_table/chests/emerald_shrine.json", {"type": "minecraft:chest", "poo
         entry(f"{NS}:chaos_shard", 6, 1, 4), entry(f"{NS}:ring", 10, 5, 20), entry("minecraft:gold_ingot", 6, 1, 5),
         entry("minecraft:emerald", 5, 1, 4), entry(f"{NS}:personality_quiz", 1), entry(f"{NS}:warp_linker", 1),
         entry(f"{NS}:emerald_radar", 2)]}]})
-for _n, _extra in (("loop_arch", []), ("rail_course", [entry(f"{NS}:rail_post", 4, 4, 12), entry(f"{NS}:rail_wrench", 2), entry(f"{NS}:dash_ring", 2)]),
+for _n, _extra in (("sky_islands", [entry(f"{NS}:rail_post", 3, 2, 6), entry(f"{NS}:updraft_fan", 2), entry(f"{NS}:prison_capsule", 1)]),
+                   ("badnik_factory", [entry(f"{NS}:badnik_kit", 5, 1, 3), entry(f"{NS}:animal_capsule", 3, 1, 2), entry(f"{NS}:base_alarm", 2),
+                                       entry(f"{NS}:emerald_vault", 1), entry("minecraft:iron_ingot", 8, 3, 9), entry("minecraft:redstone", 6, 4, 12)]),
+                   ("ring_cave", [entry(f"{NS}:ring", 20, 20, 64), entry(f"{NS}:ring_monitor", 3), entry(f"{NS}:time_stone_shard", 0)
+                                  if False else entry(f"{NS}:chaos_shard", 4, 2, 5)]),
+                   ("loop_arch", []), ("rail_course", [entry(f"{NS}:rail_post", 4, 4, 12), entry(f"{NS}:rail_wrench", 2), entry(f"{NS}:dash_ring", 2)]),
                    ("fan_tower", [entry(f"{NS}:updraft_fan", 3), entry(f"{NS}:rainbow_ring", 2)]),
                    ("spike_labyrinth", [entry(f"{NS}:spikes", 3, 2, 8), entry(f"{NS}:shield_monitor", 2), entry(f"{NS}:invincibility_monitor", 1)]), ("speed_track", [entry(f"{NS}:dash_ring", 3, 1, 2), entry(f"{NS}:rainbow_ring", 2), entry(f"{NS}:speed_monitor", 2)]),
                    ("coastal_ruins", [entry("minecraft:prismarine_shard", 6, 2, 6), entry("minecraft:nautilus_shell", 1),
@@ -668,7 +682,7 @@ L.update({
 })
 
 # put one in each zone's chest, so finding one zone leads you to the next
-for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth"):
+for z in ("emerald_shrine", "green_hill_outpost", "snowy_lodge", "emerald_geode", "eggman_base", "giant_ring", "mirror_shrine", "badnik_scrapyard", "clockwork_ruin", "speed_track", "loop_arch", "coastal_ruins", "rail_course", "fan_tower", "spike_labyrinth", "sky_islands", "badnik_factory", "ring_cave"):
     path = f"{D}/loot_table/chests/{z}.json"
     t = json.load(open(path))
     t["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:zone_compass", "weight": 1},
@@ -817,6 +831,16 @@ shaped("rail_post", [" I ", " I ", "ISI"], {"I": "minecraft:iron_ingot", "S": "m
 item_flat("rail_wrench")
 shaped("rail_wrench", [" I ", " GI", "I  "], {"I": "minecraft:iron_ingot", "G": "minecraft:gold_ingot"}, f"{NS}:rail_wrench")
 PICK += ["rail_post"]
+model("prison_capsule", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": f"{NS}:block/prison_capsule_top",
+    "side": f"{NS}:block/prison_capsule_side", "bottom": f"{NS}:block/rail_post"}})
+model("prison_capsule_open", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": f"{NS}:block/prison_capsule_open",
+    "side": f"{NS}:block/prison_capsule_side", "bottom": f"{NS}:block/rail_post"}})
+bs("prison_capsule", {"open=false": {"model": f"{NS}:block/prison_capsule"}, "open=true": {"model": f"{NS}:block/prison_capsule_open"}})
+item_block("prison_capsule")
+loot_self("prison_capsule")
+shaped("prison_capsule", ["RRR", "IBI", "III"], {"R": "minecraft:red_concrete", "I": "minecraft:iron_ingot", "B": "minecraft:iron_bars"},
+       f"{NS}:prison_capsule")
+PICK += ["prison_capsule"]
 item_flat("coal_engine")
 shaped("coal_engine", ["IFI", "ICI", "IPI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "C": "minecraft:coal_block", "P": "minecraft:piston"}, f"{NS}:coal_engine")
 item_flat("redstone_engine")
@@ -1095,6 +1119,9 @@ L.update({
     "message.chaossuper.rail.tilt": "Rail tilt: %s°",
     "message.chaossuper.time.strain": "Time strain! Your %s shattered from jumping again too soon. You had %s:%s left to wait.",
     "message.chaossuper.time.strain_next": "Time strain: wait %s minutes before your next jump, or a gem will shatter",
+    "message.chaossuper.act.record": "NEW RECORD for this goal!",
+    "message.chaossuper.act.best": "Record here: %s by %s",
+    "block.chaossuper.prison_capsule": "Prison Capsule",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

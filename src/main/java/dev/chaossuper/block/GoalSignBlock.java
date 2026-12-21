@@ -62,7 +62,7 @@ public class GoalSignBlock extends Block {
         if (!world.isClient) {
             world.setBlockState(pos, state.with(FACE, (state.get(FACE) + 1) % 3));
             world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.BLOCKS, 1f, 1.5f);
-            if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) dev.chaossuper.level.Acts.finish(sp);
+            if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) dev.chaossuper.level.Acts.finish(sp, pos);
         }
         return ActionResult.success(world.isClient);
     }

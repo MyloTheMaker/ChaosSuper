@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chaossuper:block/prison_capsule_top",
+    "side": "chaossuper:block/prison_capsule_side",
+    "bottom": "chaossuper:block/rail_post"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "chaossuper:block/prison_capsule"
+    },
+    "open=true": {
+      "model": "chaossuper:block/prison_capsule_open"
+    }
+  }
+}
