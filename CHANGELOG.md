@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.99]
+
+- **Players become Metaloids, not robots.** When the Metal Virus finishes with a player, they're no longer turned into a robot. They become a Metaloid: still themselves, with their own skin, but fully metal. They're heavy and slow, and they spread the virus to whoever they touch.
+  - A Super player's metal burn turns them back (stand close to them while Super), as does a Warp Topaz, going Super yourself, or time travel.
+  - Mobs still become Zombots.
+
 ## [1.9.98]
 
 - **The Metal Virus shows on your skin.** Once infected, your skin turns to metal pixel by pixel. It starts from a few spots and creeps outward, unevenly, over your skin and its outer layer, until there's nothing of you left showing when the virus finishes. It's brushed steel plates with the odd rivet and seam, and it works with both classic and slim skins and with custom form skins.

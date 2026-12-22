@@ -1302,6 +1302,7 @@ L.update({
     "block.chaossuper.metal_fluid": "Fluid Metal",
     "item.chaossuper.metal_fluid_bucket": "Bucket of Fluid Metal",
     "tooltip.chaossuper.metal_fluid_bucket": "Water the Metal Virus got into. Flows slowly,\ninfects whatever wades in, and spreads the virus to what it touches.",
+    "message.chaossuper.virus.metaloid": "You've become a Metaloid: all metal, through and through. Only a Super's burn or a Warp Topaz can bring you back.",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",

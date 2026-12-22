@@ -186,14 +186,17 @@ public final class MetalVirus {
                 if (stage < 0) { TRACK.remove(e.getUuid()); continue; }
                 if (!e.hasStatusEffect(VIRUS)) apply(e, stage); // milk can't wash it out
                 int secs = SECONDS.merge(e.getUuid(), 1, Integer::sum);
-                if (secs >= stepSecs) {
+                if (secs >= stepSecs && !(e instanceof ServerPlayerEntity && stage >= 4)) {
                     SECONDS.put(e.getUuid(), 0);
                     stage++;
-                    if (stage >= 4) { convert(e); continue; }
-                    apply(e, stage);
-                    if (e instanceof ServerPlayerEntity p) {
-                        p.setAttached(STAGE, stage);
-                        p.sendMessage(Text.translatable("message.chaossuper.virus.stage" + stage).formatted(Formatting.GRAY), false);
+                    if (stage >= 4 && e instanceof ServerPlayerEntity mp) metaloid(mp);
+                    else if (stage >= 4) { convert(e); continue; }
+                    else {
+                        apply(e, stage);
+                        if (e instanceof ServerPlayerEntity p) {
+                            p.setAttached(STAGE, stage);
+                            p.sendMessage(Text.translatable("message.chaossuper.virus.stage" + stage).formatted(Formatting.GRAY), false);
+                        }
                     }
                 }
                 // the skin turning to metal, pixel by pixel, as the infection goes on
@@ -228,6 +231,21 @@ public final class MetalVirus {
     }
 
     /** The last stage: a player's body becomes a robot's; a mob becomes a Zombot. */
+    /**
+     * A player the virus finishes doesn't become a robot: they become a Metaloid, still themselves but all metal,
+     * heavy and spreading the virus by touch. A Super's burn (or a Warp Topaz) turns them back.
+     */
+    private static void metaloid(ServerPlayerEntity p) {
+        ServerWorld w = p.getServerWorld();
+        p.setAttached(STAGE, 4);
+        apply(p, 4);
+        sendSkin(p, 1f);
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_ANVIL_USE, SoundCategory.HOSTILE, 1f, 0.5f);
+        w.spawnParticles(new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.IRON_BLOCK)), p.getX(), p.getBodyY(0.5), p.getZ(), 40, 0.4, 0.6, 0.4, 0.1);
+        VirusEvolution.creature();
+        p.sendMessage(Text.translatable("message.chaossuper.virus.metaloid").formatted(Formatting.DARK_GRAY, Formatting.BOLD), false);
+    }
+
     private static void convert(LivingEntity e) {
         ServerWorld w = (ServerWorld) e.getWorld();
         if (e instanceof ServerPlayerEntity p) sendSkin(p, -1f);
