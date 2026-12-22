@@ -33,6 +33,7 @@ public class ThemePickerScreen extends Screen {
         all.add("");
         all.add("off");
         all.addAll(Themes.ALL);
+        for (String n : CustomThemes.list()) all.add(CustomThemes.PREFIX + n);
         String q = query.toLowerCase(Locale.ROOT).trim();
         if (q.isEmpty()) return all;
         List<String> out = new ArrayList<>();
@@ -41,7 +42,7 @@ public class ThemePickerScreen extends Screen {
     }
 
     private static String shown(String t) {
-        return t.isEmpty() ? "Default" : t.equals("off") ? "Off (no theme)" : t;
+        return t.isEmpty() ? "Default" : t.equals("off") ? "Off (no theme)" : CustomThemes.shown(t);
     }
 
     private int visible() {

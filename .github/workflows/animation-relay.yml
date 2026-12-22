@@ -1,6 +1,6 @@
 name: animation-relay
 # In-game uploads arrive on a free ntfy.sh topic (no accounts needed by players). Every 10 minutes this reads new
-# ones, checks them, and adds the good ones to the gallery on the "animations" branch.
+# animations and Super themes, checks them, and adds the good ones to the gallery on the "animations" branch.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -52,6 +52,33 @@ jobs:
                   continue
               last = ev["id"]
               try:
+                  if ev.get("message", "").startswith("theme:"):
+                      import base64
+                      meta = json.loads(base64.b64decode(ev["message"][6:]).decode("utf-8"))
+                      att = ev.get("attachment") or {}
+                      if not att.get("url") or int(att.get("size", 0)) > 9 * 1024 * 1024:
+                          raise ValueError("theme missing or too big")
+                      tname = re.sub(r"[^a-z0-9_]", "_", str(meta.get("name", "")).lower()).strip("_")[:40]
+                      author = re.sub(r"[^A-Za-z0-9_]", "", str(meta.get("author", "")))[:16] or "player"
+                      if not tname or not meta.get("rights"):
+                          raise ValueError("bad theme name or no rights tick")
+                      per_author[author] = per_author.get(author, 0) + 1
+                      if per_author[author] > 5:
+                          raise ValueError("too many at once")
+                      req = urllib.request.Request(att["url"], headers={"User-Agent": "chaossuper-gallery"})
+                      data = urllib.request.urlopen(req, timeout=60).read()
+                      if len(data) > 9 * 1024 * 1024 or data[:4] != b"OggS" or b"vorbis" not in data[:256]:
+                          raise ValueError("not an Ogg Vorbis file")
+                      fname = "themes/%s_by_%s.ogg" % (tname, author.lower())
+                      os.makedirs("themes", exist_ok=True)
+                      open(fname, "wb").write(data)
+                      tidx = json.load(open("themes.json")) if os.path.exists("themes.json") else {"themes": []}
+                      tidx["themes"] = [e for e in tidx["themes"] if e.get("file") != fname]
+                      tidx["themes"].append({"name": tname, "author": author, "tags": str(meta.get("tags", ""))[:120],
+                          "description": str(meta.get("description", ""))[:300], "file": fname, "size": len(data)})
+                      json.dump(tidx, open("themes.json", "w"), indent=1)
+                      added.append("theme " + tname + " by " + author)
+                      continue
                   text = ev.get("message", "")
                   if ev.get("attachment"):
                       text = get(ev["attachment"]["url"])

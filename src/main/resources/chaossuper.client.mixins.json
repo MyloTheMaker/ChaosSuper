@@ -4,6 +4,7 @@
   "package": "dev.chaossuper.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "SoundLoaderMixin",
     "BipedEntityModelMixin",
     "PlayerEntityRendererMixin",
     "ItemRendererMixin",

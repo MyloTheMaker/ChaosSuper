@@ -28,7 +28,7 @@ public class ThemesScreen extends Screen {
 
     private static Text label(int form) {
         String t = ClientConfig.v.formThemes.getOrDefault(SuperForms.name(form), "");
-        String shown = t.isEmpty() ? "Default" : t.equals("off") ? "Off" : t;
+        String shown = t.isEmpty() ? "Default" : t.equals("off") ? "Off" : CustomThemes.shown(t);
         return Text.literal(SuperForms.name(form) + ": " + shown);
     }
 
@@ -57,8 +57,8 @@ public class ThemesScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 16, 0xFFFFFF);
-        if (Themes.ALL.isEmpty()) {
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("No themes in this build: add music files to the repo's bundled_themes/ folder"),
+        if (Themes.ALL.isEmpty() && CustomThemes.list().isEmpty()) {
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("No themes yet: add .ogg files to your themes folder (Style menu > Music), or get some from Online"),
                 width / 2, height - 50, 0xFFAA55);
         }
     }

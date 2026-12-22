@@ -25,11 +25,20 @@ public final class ThemeClient {
     private static final class Track extends MovingSoundInstance {
         private final Entity e;
         final String theme;
+        private final String custom;
+
+        @Override
+        public net.minecraft.client.sound.WeightedSoundSet getSoundSet(net.minecraft.client.sound.SoundManager m) {
+            var s = super.getSoundSet(m);
+            if (custom != null) sound = CustomThemes.sound(custom);
+            return s;
+        }
 
         Track(Entity e, SoundEvent ev, String theme, boolean self) {
             super(ev, SoundCategory.RECORDS, SoundInstance.createRandom());
             this.e = e;
             this.theme = theme;
+            this.custom = theme.startsWith(CustomThemes.PREFIX) ? theme.substring(CustomThemes.PREFIX.length()) : null;
             repeat = true;
             repeatDelay = 0;
             volume = 1f;
@@ -61,10 +70,21 @@ public final class ThemeClient {
         stop(p.entityId());
         if (p.theme().isEmpty() || mc.world == null || !ClientConfig.v.superThemes) return;
         Entity e = mc.world.getEntityById(p.entityId());
-        SoundEvent ev = Themes.event(p.theme());
-        if (e == null || ev == null) return;
+        if (e == null) return;
         boolean self = e == mc.player;
         if (!self && !ClientConfig.v.othersThemes) return;
+        SoundEvent ev = Themes.event(p.theme());
+        if (p.theme().startsWith(CustomThemes.PREFIX)) {
+            String name = p.theme().substring(CustomThemes.PREFIX.length());
+            if (CustomThemes.has(name)) ev = Themes.CUSTOM;
+            else {
+                // someone's gallery theme you don't have yet: fetch it, then start it
+                CustomThemes.fetch(name, () -> receive(p));
+                return;
+            }
+        }
+        if (ev == null) return;
+        CustomThemes.stopPreview();
         if (self) mc.getMusicTracker().stop();
         Track t = new Track(e, ev, p.theme(), self);
         PLAYING.put(p.entityId(), t);

@@ -57,6 +57,8 @@ public final class ClientConfig {
         public String galleryIndexUrl = "";
         /** Optional: the web page Upload opens on such a host (empty = send it straight from the game, below). */
         public String galleryShareUrl = "";
+        /** Fetch other players' gallery themes automatically so you hear them. */
+        public boolean downloadThemes = true;
         /**
          * Where in-game uploads are sent: a free ntfy.sh topic the gallery's scheduled check reads from, so players
          * never need a GitHub account or to visit GitHub.

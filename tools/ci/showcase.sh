@@ -55,6 +55,12 @@ key Escape; sleep 0.5; key Escape; sleep 0.8
 # in-game upload test: press Upload, then run the gallery check and look for it
 ccmd "/chaosstyle gallery upload"; shot 02k6_upload_sending 0.3; shot 02k7_upload_sent 4
 key Escape; sleep 0.5; key Escape; sleep 0.8
+# Music tab, theme gallery (listen) and an in-game theme upload
+ccmd "/chaosstyle 4"; shot 02o_style_music_tab 1.5; key Escape; sleep 0.8
+ccmd "/chaosstyle themes listen"; shot 02o2_theme_gallery_listen 5
+key Escape; sleep 0.5; key Escape; sleep 0.8
+ccmd "/chaosstyle themes upload"; shot 02o3_theme_upload_sending 0.4; shot 02o4_theme_upload_sent 6
+key Escape; sleep 0.5; key Escape; sleep 0.8
 if [ -n "$GH_TOKEN" ]; then
   gh workflow run animation-relay.yml -R "$GITHUB_REPOSITORY" --ref main && echo "relay started"
   sleep 15
@@ -64,8 +70,11 @@ if [ -n "$GH_TOKEN" ]; then
   done
   echo "relay: $st"; sleep 8
   curl -s "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/animations/index.json?x=$RANDOM" | grep -o '"author": *"Tester"' && echo "UPLOAD LANDED"
+  curl -s "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/animations/themes.json?x=$RANDOM" | grep -o '"author": *"Tester"' && echo "THEME UPLOAD LANDED"
 fi
 ccmd "/chaosstyle gallery"; shot 02k8_gallery_after_upload 4
+key Escape; sleep 0.5; key Escape; sleep 0.8
+ccmd "/chaosstyle themes"; shot 02o5_theme_gallery_after_upload 4
 key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle 2"; shot 02l_style_super_forms_tab 1.5; key Escape; sleep 0.8
 ccmd "/chaosstyle 3"; shot 02m_style_abilities_tab 1.5; key Escape; sleep 0.8

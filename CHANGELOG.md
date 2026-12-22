@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.121]
+
+- **Music tab in the Style menu.** Turn Super themes on or off, hear other players' themes, and pick a theme for every Super form, each with a Listen button.
+- **Your own Super themes.** Drop .ogg music files into your themes folder (Music > Folder) and they show up in every form's list with a ♪. They stream straight from the folder, so long tracks are fine.
+- **Online theme gallery** (Music > Online). Search, listen and download themes other players shared, all in game. **Upload** sends one of yours straight from the game under your Minecraft name (8 MB max, Ogg Vorbis), after you tick "I made it / may share it". A check every 10 minutes adds good ones for everyone.
+- When someone is playing a gallery theme you don't have, it downloads by itself so you hear it too (client setting downloadThemes).
+- The gallery starts with an original example theme, "Emerald Rush" (an upbeat chiptune loop, made for the mod).
+- New client commands: /chaosstyle 4 (Music tab), /chaosstyle themes.
+
 ## [1.9.120]
 
 - Added an in-game upload test to the automatic client test: it presses Upload in the Online gallery, runs the gallery check, and confirms the animation shows up.

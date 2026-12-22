@@ -52,9 +52,13 @@ public final class Themes {
     public record ThemePayload(int entityId, String theme) implements CustomPayload {
         public static final Id<ThemePayload> ID = new Id<>(ChaosSuper.id("theme"));
         public static final PacketCodec<RegistryByteBuf, ThemePayload> CODEC = PacketCodec.of(
-            (p, b) -> { b.writeVarInt(p.entityId()); b.writeString(p.theme()); }, b -> new ThemePayload(b.readVarInt(), b.readString(64)));
+            (p, b) -> { b.writeVarInt(p.entityId()); b.writeString(p.theme()); }, b -> new ThemePayload(b.readVarInt(), b.readString(128)));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
+
+    /** The stand-in sound event custom themes (players' own .ogg files) play through. */
+    public static final Identifier CUSTOM_ID = ChaosSuper.id("theme_custom");
+    public static final SoundEvent CUSTOM = SoundEvent.of(CUSTOM_ID);
 
     public static SoundEvent event(String theme) {
         return EVENTS.get(theme);
@@ -71,6 +75,7 @@ public final class Themes {
             Identifier id = ChaosSuper.id("theme." + t);
             EVENTS.put(t, Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id)));
         }
+        Registry.register(Registries.SOUND_EVENT, CUSTOM_ID, CUSTOM);
         PayloadTypeRegistry.playC2S().register(ThemePrefsPayload.ID, ThemePrefsPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ThemePayload.ID, ThemePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ThemePrefsPayload.ID, (msg, ctx) -> {
@@ -89,13 +94,14 @@ public final class Themes {
     }
 
     private static String pick(ServerPlayerEntity p) {
-        if (!SuperForms.isActive(p) || ALL.isEmpty()) return "";
+        if (!SuperForms.isActive(p)) return "";
         NbtCompound mimicked = dev.chaossuper.personality.Mimic.themePrefs(p);
         NbtCompound prefs = mimicked != null ? mimicked : PREFS.get(p.getUuid());
         String form = SuperForms.name(SuperForms.formOf(p));
         String t = prefs != null && prefs.contains(form) ? prefs.getString(form) : "";
         if (t.equals("off")) return "";
-        return EVENTS.containsKey(t) ? t : ALL.get(0);
+        if (t.startsWith("custom:") && t.length() <= 100 && t.substring(7).matches("[a-z0-9_]+")) return t;
+        return EVENTS.containsKey(t) ? t : ALL.isEmpty() ? "" : ALL.get(0);
     }
 
     private static void tick(MinecraftServer server) {

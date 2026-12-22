@@ -42,6 +42,7 @@ jobs:
         run: |
           mkdir -p run-ci/config/chaossuper/animations
           cp tools/ci/sample_victory.animation.json run-ci/config/chaossuper/animations/
+          mkdir -p run-ci/config/chaossuper/themes && cp tools/ci/sample_theme.ogg run-ci/config/chaossuper/themes/my_first_theme.ogg
           printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:true\nrenderDistance:5\nsimulationDistance:5\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\n' > run-ci/options.txt
       - name: Run the showcase
         env:

@@ -214,6 +214,8 @@ tasks.register('bundledSounds') {
                 themes << name
             }
         }
+        // the stand-in sound players' own .ogg themes stream through (see SoundLoaderMixin)
+        json["theme_custom"] = [sounds: [[name: "chaossuper:custom_theme", stream: true]]]
         // a theme named "default" goes first: it's what plays when a player hasn't picked one
         if (themes.remove('default')) themes.add(0, 'default')
         new File(root, 'themes.txt').text = themes.join('\n')

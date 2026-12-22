@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  * and Super forms (form skins, themes and the form effects). Your choices are seen by everyone once saved.
  */
 public class StyleScreen extends Screen {
-    private static final String[] TABS = {"Look", "Animations", "Super forms", "Abilities"};
+    private static final String[] TABS = {"Look", "Animations", "Super forms", "Abilities", "Music"};
     private static int tab;
     private final Screen parent;
     private TextFieldWidget name;
@@ -101,6 +101,38 @@ public class StyleScreen extends Screen {
         }).dimensions(x + 204, y, 20, 20).tooltip(Tooltip.of(Text.literal("Preview it on yourself"))).build());
     }
 
+    /** Music: Super themes per form, your own .ogg files, and the online theme gallery. */
+    private void musicTab() {
+        ClientConfig.Values c = ClientConfig.v;
+        toggle(0, 0, "Super themes", "Music plays while you're Super.", () -> c.superThemes, b -> { c.superThemes = b; if (!b) ThemeClient.clear(); });
+        toggle(0, 1, "Hear others'", "Hear other Super players' themes (from where they are). Their gallery themes download by themselves.",
+            () -> c.othersThemes, b -> c.othersThemes = b);
+        int y1 = 58 + 22;
+        addDrawableChild(ButtonWidget.builder(Text.literal("Folder"), b -> {
+            try { java.nio.file.Files.createDirectories(CustomThemes.folder()); } catch (Exception ignored) {}
+            net.minecraft.util.Util.getOperatingSystem().open(CustomThemes.folder().toFile());
+        }).dimensions(left(), y1, 56, 20).tooltip(Tooltip.of(Text.literal(
+            "Your themes folder. Put .ogg music files here (Ogg Vorbis, like Minecraft's own music) and they show up in every form's list with a \u266A."))).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Reload"), b -> clearAndInit()).dimensions(left() + 60, y1, 56, 20)
+            .tooltip(Tooltip.of(Text.literal("Re-read your themes folder."))).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Online").formatted(Formatting.AQUA), b -> { keepName(); client.setScreen(new ThemeGalleryScreen(this)); })
+            .dimensions(left() + 120, y1, 124, 20).tooltip(Tooltip.of(Text.literal(
+                "Browse, listen to and download themes other players have shared, or share your own."))).build());
+        for (int i = 0; i < ThemeClient.FORMS.length; i++) {
+            int form = ThemeClient.FORMS[i];
+            String key = dev.chaossuper.power.SuperForms.name(form);
+            String t = c.formThemes.getOrDefault(key, "");
+            String shown = t.isEmpty() ? "Default" : t.equals("off") ? "Off" : CustomThemes.shown(t);
+            int col = i % 2, row = 2 + i / 2;
+            addDrawableChild(ButtonWidget.builder(Text.literal(key + ": " + shown), b -> { keepName(); client.setScreen(new ThemePickerScreen(this, form)); })
+                .dimensions(left() + col * 124, 58 + row * 22, 98, 20).tooltip(Tooltip.of(Text.literal(key + "'s theme: " + shown + " (click to change)"))).build());
+            String play = t.isEmpty() ? (dev.chaossuper.sonic.Themes.ALL.isEmpty() ? "" : dev.chaossuper.sonic.Themes.ALL.get(0)) : t.equals("off") ? "" : t;
+            boolean on = !play.isEmpty() && play.equals(CustomThemes.previewing);
+            addDrawableChild(ButtonWidget.builder(Text.literal(on ? "\u25A0" : "\u25B6"), b -> { CustomThemes.togglePreview(play); clearAndInit(); })
+                .dimensions(left() + col * 124 + 100, 58 + row * 22, 20, 20).tooltip(Tooltip.of(Text.literal("Listen"))).build());
+        }
+    }
+
     private void toggle(int row, int col, String label, String tip, BooleanSupplier get, Consumer<Boolean> set) {
         addDrawableChild(ButtonWidget.builder(Text.literal(label + ": " + (get.getAsBoolean() ? "ON" : "OFF")), b -> {
             set.accept(!get.getAsBoolean());
@@ -123,6 +155,7 @@ public class StyleScreen extends Screen {
         }
         ClientConfig.Values c = ClientConfig.v;
         switch (tab) {
+            case 4 -> musicTab();
             case 0 -> {
                 choice(0, "Aura colour", COLOR_NAMES, 0, 0, true, "The colour of your Super aura and glow.");
                 choice(1, "Speed trail", Style.TRAILS, 1, 0, false, "What you leave behind when you run fast (previewed below you).");
@@ -304,6 +337,7 @@ public class StyleScreen extends Screen {
         if (!savedPicks) { CustomAnims.PICKED.clear(); CustomAnims.PICKED.putAll(picksBefore); }
         StyleClient.previewAnim = 0;
         StyleClient.editing = null;
+        CustomThemes.stopPreview();
         client.setScreen(parent);
     }
 

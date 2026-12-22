@@ -268,6 +268,9 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("chaosstyle")
                 .executes(c -> { openStyle(0, 0, -1); return 1; })
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("themes").executes(c -> { openThemes(false, false); return 1; })
+                    .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("upload").executes(c -> { openThemes(true, false); return 1; }))
+                    .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("listen").executes(c -> { openThemes(false, true); return 1; })))
                 .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("gallery").executes(c -> {
                     MinecraftClient mc = MinecraftClient.getInstance();
                     mc.send(() -> { GalleryScreen.autoPreview = true; mc.setScreen(new GalleryScreen(new StyleScreen(null, 1))); });
@@ -286,7 +289,7 @@ public class ChaosSuperClient implements ClientModInitializer {
                     }
                     return 1;
                 }))
-                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("tab", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 3))
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("tab", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 4))
                     .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"), 0, -1); return 1; })
                     .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("preview", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 6))
                         .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"),
@@ -330,4 +333,14 @@ public class ChaosSuperClient implements ClientModInitializer {
             }
         });
     }
+
+    private static void openThemes(boolean upload, boolean listen) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        mc.send(() -> {
+            ThemeGalleryScreen.autoUpload = upload;
+            ThemeGalleryScreen.autoListen = listen;
+            mc.setScreen(new ThemeGalleryScreen(new StyleScreen(null, 4)));
+        });
+    }
+
 }
