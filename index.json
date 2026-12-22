@@ -3,10 +3,10 @@
   {
    "name": "victory.backflip",
    "slot": "victory",
-   "author": "MyloTheMaker",
+   "author": "ChaosSuper",
    "tags": "flip, arms up, example",
    "description": "An example: arms thrown up and a lean back.",
-   "file": "animations/victory/backflip_by_MyloTheMaker.animation.json"
+   "file": "animations/victory/backflip_by_ChaosSuper.animation.json"
   },
   {
    "name": "victory.jump_for_joy",
