@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.97]
+
+- **Fluid Metal: a real liquid.** When the Metal Virus reaches water, the water source blocks become Fluid Metal, a proper fluid. It flows (more slowly than water), fills and empties with buckets, and you swim in it like water. Leftover flowing water drains away.
+  - Wading in infects you, unless you're immune (Super, a machine, creative).
+  - It spreads the virus into the blocks it touches.
+  - Curing turns it back into water.
+  - Water cauldrons are emptied too.
+  - The Bucket of Fluid Metal is in the Robots & Villains tab.
+  - The thin layer of liquid metal that pours across tops of blocks is unchanged.
+
 ## [1.9.96]
 
 - **Fixed: opening the timeline (time jump page) crashed the game.** The new Metal Future era had no name or colour on that screen.

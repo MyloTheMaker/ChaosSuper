@@ -36,6 +36,7 @@ public class ChaosSuper implements ModInitializer {
         Config.init();
         ModEffects.init();
         ModParticles.init();
+        dev.chaossuper.artifact.MetalFluid.register();
         ModBlocks.init();
         dev.chaossuper.item.Charge.init();
         ModItems.init();

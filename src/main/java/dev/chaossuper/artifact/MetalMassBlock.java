@@ -54,7 +54,8 @@ public final class MetalMassBlock {
         if (s.isOf(Blocks.COBBLESTONE) || s.isOf(Blocks.MOSSY_COBBLESTONE) || s.isOf(Blocks.STONE_BRICKS) || s.isOf(Blocks.MOSSY_STONE_BRICKS)
             || s.isOf(Blocks.CRACKED_STONE_BRICKS) || s.isOf(Blocks.BRICKS) || s.isOf(Blocks.MUD_BRICKS)) return ModBlocks.METAL_BRICKS.getDefaultState();
         // and water turns to liquid metal
-        if (s.isOf(Blocks.WATER)) return ModBlocks.LIQUID_METAL.getDefaultState();
+        if (s.isOf(Blocks.WATER)) return s.getFluidState().isStill() ? MetalFluid.BLOCK.getDefaultState() : null; // sources only: the rest drains
+        if (s.isOf(Blocks.WATER_CAULDRON)) return Blocks.CAULDRON.getDefaultState();
         return null;
     }
 
@@ -67,6 +68,7 @@ public final class MetalMassBlock {
         if (s.isOf(ModBlocks.METAL_SPROUT)) return Blocks.SHORT_GRASS.getDefaultState();
         if (s.isOf(ModBlocks.LIQUID_METAL)) return Blocks.AIR.getDefaultState();
         if (s.isOf(ModBlocks.METAL_PLATING)) return Blocks.OAK_PLANKS.getDefaultState();
+        if (s.isOf(MetalFluid.BLOCK)) return s.getFluidState().isStill() ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState();
         if (s.isOf(ModBlocks.METAL_BRICKS)) return Blocks.COBBLESTONE.getDefaultState();
         return null;
     }

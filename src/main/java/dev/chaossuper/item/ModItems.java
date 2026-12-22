@@ -183,7 +183,10 @@ public final class ModItems {
         Registry.register(Registries.ITEM_GROUP, ChaosSuper.id(id), FabricItemGroup.builder()
             .icon(icon)
             .displayName(Text.translatable("itemGroup.chaossuper." + id))
-            .entries((ctx, entries) -> { for (Item i : ALL) if (tabOf(i) == which) entries.add(i); })
+            .entries((ctx, entries) -> {
+                for (Item i : ALL) if (tabOf(i) == which) entries.add(i);
+                if (which == Tab.TECH) entries.add(dev.chaossuper.artifact.MetalFluid.BUCKET);
+            })
             .build());
     }
 

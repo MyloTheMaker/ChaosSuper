@@ -85,6 +85,11 @@ public class ChaosSuperClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(MachineClient::hud);
 
         for (Block b : ModBlocks.CUTOUT) BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
+        // Fluid Metal: water's shapes, tinted steel
+        net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(dev.chaossuper.artifact.MetalFluid.STILL,
+            dev.chaossuper.artifact.MetalFluid.FLOWING, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(
+                net.minecraft.util.Identifier.ofVanilla("block/water_still"), net.minecraft.util.Identifier.ofVanilla("block/water_flow"), 0xFF8E98AC));
+        BlockRenderLayerMap.INSTANCE.putFluids(RenderLayer.getTranslucent(), dev.chaossuper.artifact.MetalFluid.STILL, dev.chaossuper.artifact.MetalFluid.FLOWING);
 
         ClientPlayNetworking.registerGlobalReceiver(Net.FormPayload.ID, (p, ctx) -> ClientState.onForm(p));
         ClientPlayNetworking.registerGlobalReceiver(Net.ActionPayload.ID, (p, ctx) -> {
