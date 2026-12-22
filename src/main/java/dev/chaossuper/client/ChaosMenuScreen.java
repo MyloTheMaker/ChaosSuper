@@ -69,45 +69,18 @@ public class ChaosMenuScreen extends Screen {
                 }).dimensions(col(1), y + 24, 150, 20).build());
             }
             case 2 -> {
-                toggle(0, y, "Sonic flight", "ON: fly where you look, build speed, glide, sprint to boost. OFF: plain creative flight.",
-                    () -> c.dynamicFlight, b -> c.dynamicFlight = b);
-                toggle(1, y, "Sonic running", "Speed builds up the longer you run and carries through jumps.", () -> c.dynamicRunning, b -> c.dynamicRunning = b);
-                toggle(0, y + 24, "Run on water", "Run across water when you're going fast enough.", () -> c.waterRunning, b -> c.waterRunning = b);
-                addDrawableChild(new FloatSlider(col(1), y + 24, 150, "Speed", 0.2f, 1f, c.speedScale, v -> c.speedScale = v));
-                toggle(0, y + 120, "Wall run & jump", "Outside Super: sprint-jump along a wall to run on it, and jump off walls in mid-air.",
-                    () -> c.wallMoves, b -> c.wallMoves = b);
-                toggle(0, y + 96, "Peel out dash", "Your spin dash revs up as a peel out (figure-8 legs) instead of a ball. Others see it too.",
-                    () -> c.peelOut, b -> c.peelOut = b);
-                toggle(1, y + 96, "Skydiving", "Long falls become a skydive: steer with WASD, W to dive, S to slow down.",
-                    () -> c.skydiving, b -> c.skydiving = b);
-                toggle(1, y + 48, "Momentum for all", "Ordinary running has momentum too: you skid to a stop and turn wide at speed.",
-                    () -> c.everyoneMomentum, b -> c.everyoneMomentum = b);
-                addDrawableChild(new FloatSlider(col(0), y + 48, 150, "Turn response", 0.04f, 0.4f, c.flightResponsiveness, v -> c.flightResponsiveness = v));
-                addDrawableChild(ButtonWidget.builder(Text.literal("Super themes..."), b -> client.setScreen(new ThemesScreen(this)))
-                    .dimensions(col(1), y + 72, 150, 20).build());
+                addDrawableChild(new FloatSlider(col(0), y, 150, "Speed", 0.2f, 1f, c.speedScale, v -> c.speedScale = v));
+                addDrawableChild(new FloatSlider(col(1), y, 150, "Turn response", 0.04f, 0.4f, c.flightResponsiveness, v -> c.flightResponsiveness = v));
                 addDrawableChild(ButtonWidget.builder(Text.literal("Edit keybinds..."), b -> client.setScreen(new KeybindsScreen(this, client.options)))
-                    .dimensions(col(0), y + 72, 150, 20).build());
+                    .dimensions(col(0), y + 24, 150, 20).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Timeline / time jump..."), b -> client.setScreen(new TimelineScreen(this)))
-                    .dimensions(col(1), y + 120, 150, 20).build());
+                    .dimensions(col(1), y + 24, 150, 20).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Abilities & moves...").formatted(Formatting.AQUA), b -> client.setScreen(new StyleScreen(this, 3)))
+                    .dimensions(col(0), y + 48, 304, 20).tooltip(Tooltip.of(Text.literal("Every ability and move toggle is in the Style menu's Abilities tab now."))).build());
             }
-            case 3 -> {
-                addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Control: " + modeName(c.chaosControlMode)), b -> {
-                    int[] order = {0, 1, 3, 4};
-                    int idx = 0;
-                    for (int i = 0; i < order.length; i++) if (order[i] == c.chaosControlMode) idx = i;
-                    c.chaosControlMode = order[(idx + 1) % order.length];
-                    ClientConfig.save();
-                    b.setMessage(Text.literal("Chaos Control: " + modeName(c.chaosControlMode)));
-                }).dimensions(col(0), y, 150, 20).tooltip(Tooltip.of(Text.literal(
-                    "What your Chaos Control key does. Time stop freezes everything nearby; Warp teleports you where you look; "
-                        + "Time Warp rewinds you five seconds (all seven Time Stones, or Omega); Phantom turns monsters on each other "
-                        + "and hides you (Phantom Ruby)."))).build());
-                addDrawableChild(ButtonWidget.builder(Text.literal("Use it now").formatted(Formatting.AQUA),
-                    b -> ClientPlayNetworking.send(new Net.ChaosControlPayload(c.chaosControlMode))).dimensions(col(1), y, 150, 20).build());
-                addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Blast").formatted(Formatting.RED),
-                    b -> ClientPlayNetworking.send(new Net.ChaosControlPayload(2))).dimensions(col(0), y + 24, 150, 20)
-                    .tooltip(Tooltip.of(Text.literal("Sneak + Chaos Control. A burst that hits everything around you. Super/Hyper only, costs rings."))).build());
-            }
+            case 3 -> addDrawableChild(ButtonWidget.builder(Text.literal("Open Abilities & moves...").formatted(Formatting.AQUA, Formatting.BOLD),
+                b -> client.setScreen(new StyleScreen(this, 3))).dimensions(col(0), y, 304, 24).tooltip(Tooltip.of(Text.literal(
+                    "Chaos Control mode, Chaos Blast, and every move: Sonic flight and running, water running, wall runs, drop dash, peel out, skydiving and more."))).build());
             case 4 -> {
                 toggle(0, y, "Wind", "Streaks of wind and kicked-up dust around fast players, and the rush of wind when you're fast.",
                     () -> c.windFx, b -> c.windFx = b);

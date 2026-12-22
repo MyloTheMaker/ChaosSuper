@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  * and Super forms (form skins, themes and the form effects). Your choices are seen by everyone once saved.
  */
 public class StyleScreen extends Screen {
-    private static final String[] TABS = {"Look", "Animations", "Super forms"};
+    private static final String[] TABS = {"Look", "Animations", "Super forms", "Abilities"};
     private static int tab;
     private final Screen parent;
     private TextFieldWidget name;
@@ -30,6 +30,11 @@ public class StyleScreen extends Screen {
     private static final int[] COLORS = {-1, 0x1E5BFF, 0xFFD21A, 0xE01B1B, 0x5AF0E6, 0xFF6FB5, 0xFF9A2A, 0xC4142F, 0x2BE36B, 0x8E3CFF, 0xFFFFFF, 0x30303C};
     private static final String[] COLOR_NAMES = {"Form's own", "Speed Blue", "Super Gold", "Rival Red", "Psychic Cyan", "Rose Pink", "Fox Orange",
         "Guardian Crimson", "Emerald Green", "Royal Purple", "White", "Shadow Black"};
+
+    public StyleScreen(Screen parent, int openTab) {
+        this(parent);
+        tab = openTab;
+    }
 
     public StyleScreen(Screen parent) {
         super(Text.literal("Style & Super forms"));
@@ -80,7 +85,7 @@ public class StyleScreen extends Screen {
 
     @Override
     protected void init() {
-        int tabW = 90, tx = width / 2 - (TABS.length * (tabW + 2)) / 2;
+        int tabW = 80, tx = width / 2 - (TABS.length * (tabW + 2)) / 2;
         for (int i = 0; i < TABS.length; i++) {
             final int t = i;
             addDrawableChild(ButtonWidget.builder(Text.literal(TABS[i]).formatted(i == tab ? Formatting.GOLD : Formatting.WHITE), b -> {
@@ -112,6 +117,28 @@ public class StyleScreen extends Screen {
                 choice(4, "Reverting", Style.REVERT_ANIMS, 10, 5, false, "What you do when the form wears off.");
                 choice(5, "Victory pose", Style.POSES, 5, 6, false, "Struck right after you transform, or any time with /chaossuper pose.");
             }
+            case 3 -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Control: " + chaosMode(c.chaosControlMode)), b -> {
+                    int[] order = {0, 1, 3, 4};
+                    int idx = 0;
+                    for (int i = 0; i < order.length; i++) if (order[i] == c.chaosControlMode) idx = i;
+                    c.chaosControlMode = order[(idx + 1) % order.length];
+                    ClientConfig.save();
+                    b.setMessage(Text.literal("Chaos Control: " + chaosMode(c.chaosControlMode)));
+                }).dimensions(left(), 62, 120, 20).tooltip(Tooltip.of(Text.literal(
+                    "What your Chaos Control key does: stop time, Warp where you look, Time Warp back five seconds (all seven Time Stones, or Omega), "
+                        + "or Phantom (Phantom Ruby). Sneak + Chaos Control is Chaos Blast."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Use it now").formatted(Formatting.AQUA),
+                    b -> ClientPlayNetworking.send(new dev.chaossuper.net.Net.ChaosControlPayload(c.chaosControlMode))).dimensions(left() + 124, 62, 120, 20).build());
+                toggle(1, 0, "Sonic flight", "Fly where you look, build speed, glide, sprint to boost (off: plain creative flight).", () -> c.dynamicFlight, b -> c.dynamicFlight = b);
+                toggle(1, 1, "Sonic running", "Speed builds the longer you run and carries through jumps.", () -> c.dynamicRunning, b -> c.dynamicRunning = b);
+                toggle(2, 0, "Run on water", "Run across water when you're fast enough.", () -> c.waterRunning, b -> c.waterRunning = b);
+                toggle(2, 1, "Momentum for all", "Ordinary running has momentum too: skid to a stop, turn wide at speed.", () -> c.everyoneMomentum, b -> c.everyoneMomentum = b);
+                toggle(3, 0, "Wall run & jump", "Outside Super: sprint-jump along a wall to run on it, and jump off walls.", () -> c.wallMoves, b -> c.wallMoves = b);
+                toggle(3, 1, "Drop Dash", "Jump, hold jump again in the air, land holding it to rocket off.", () -> c.dropDash, b -> c.dropDash = b);
+                toggle(4, 0, "Peel out dash", "Your spin dash revs as a peel out (figure-8 legs) instead of a ball.", () -> c.peelOut, b -> c.peelOut = b);
+                toggle(4, 1, "Skydiving", "Long falls become a skydive: WASD to steer, W to dive, S to slow.", () -> c.skydiving, b -> c.skydiving = b);
+            }
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Form skins...").formatted(Formatting.GOLD), b -> { keepName(); client.setScreen(new FormSkinsScreen(this)); })
                     .dimensions(left(), 62, 120, 20).tooltip(Tooltip.of(Text.literal("Give each Super form its own skin."))).build());
@@ -131,6 +158,10 @@ public class StyleScreen extends Screen {
             .dimensions(width / 2 - 102, height - 28, 100, 20).build());
         addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, b -> { StyleClient.editing = null; close(); })
             .dimensions(width / 2 + 2, height - 28, 100, 20).build());
+    }
+
+    private static String chaosMode(int m) {
+        return switch (m) { case 1 -> "Warp"; case 3 -> "Time Warp"; case 4 -> "Phantom"; default -> "Time stop"; };
     }
 
     private void keepName() {

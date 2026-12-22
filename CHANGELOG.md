@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.109]
+
+- **Abilities tab in the Style menu.** Every ability and move switch now lives in Style & Super forms > Abilities: Chaos Control mode (time stop, Warp, Time Warp, Phantom) with a "Use it now" button, Sonic flight, Sonic running, run on water, momentum for all, wall run & jump, Drop Dash, peel-out dash and skydiving. The Chaos menu's Abilities tab and Controls tab have buttons that open it. The Controls tab keeps the speed and turn sliders, keybinds and the timeline.
+- **Quick time-jump keys.** "[" jumps one era back and "]" one era forward along the natural timeline: Dawn of Time, Primordial, Past, Present, Future. From a side era you step from the era it branches off (Kingdom counts as the Past, the Futures as the Future, and so on). The usual time-travel rules and unlocks still apply. Rebind them under Options > Controls > ChaosSuper.
+
 ## [1.9.108]
 
 - **Style & Super forms: a proper menu.** The style screen is now a full menu with a live preview of you on the left, turning slowly and showing your choices as you make them. It has three tabs:

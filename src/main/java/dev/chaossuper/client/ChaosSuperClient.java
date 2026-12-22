@@ -12,6 +12,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.block.Block;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
@@ -19,10 +22,37 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class ChaosSuperClient implements ClientModInitializer {
-    private static KeyBinding superKey, chaosKey, homingKey, menuKey, sonicCamKey, abilityKey;
+    private static KeyBinding superKey, chaosKey, homingKey, menuKey, sonicCamKey, abilityKey, timeBackKey, timeForwardKey;
 
     public static List<KeyBinding> keys() {
         return List.of(superKey, chaosKey, homingKey, menuKey, MachineClient.key, MachineClient.menuKey, MachineClient.boostKey, MachineClient.timelineKey);
+    }
+
+    /** The natural line of time, oldest first. Side eras count as the step they branch from. */
+    private static final int[] NATURAL = {dev.chaossuper.time.TimeTravel.DAWN_ERA, dev.chaossuper.time.TimeTravel.PRIMORDIAL_ERA,
+        dev.chaossuper.time.TimeTravel.PAST_ERA, dev.chaossuper.time.TimeTravel.PRESENT_ERA, dev.chaossuper.time.TimeTravel.FUTURE_ERA};
+
+    private static int naturalStep(int era) {
+        for (int i = 0; i < NATURAL.length; i++) if (NATURAL[i] == era) return i;
+        return switch (era) {
+            case dev.chaossuper.time.TimeTravel.KINGDOM_ERA -> 2;
+            case dev.chaossuper.time.TimeTravel.VOLCANIC_ERA -> 1;
+            case dev.chaossuper.time.TimeTravel.SHATTERED_ERA, dev.chaossuper.time.TimeTravel.NIGHTFALL_ERA -> 3;
+            case -1 -> 3;
+            default -> 4; // the other Futures
+        };
+    }
+
+    /** Quick keys: one step along the natural timeline, back or forward (the usual time-travel rules apply). */
+    private static void timeStep(MinecraftClient mc, int dir) {
+        if (mc.world == null || mc.player == null) return;
+        int now = naturalStep(dev.chaossuper.time.TimeTravel.eraOf(mc.world.getRegistryKey()));
+        int to = now + dir;
+        if (to < 0 || to >= NATURAL.length) {
+            mc.player.sendMessage(Text.literal(dir < 0 ? "There's no further back to go." : "There's no further forward to go.").formatted(Formatting.GRAY), true);
+            return;
+        }
+        ClientPlayNetworking.send(new dev.chaossuper.time.TimeTravel.TimeJumpPayload(NATURAL[to]));
     }
 
     private static KeyBinding key(String name, int code) {
@@ -38,6 +68,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         menuKey = key("menu", GLFW.GLFW_KEY_J);
         sonicCamKey = key("sonic_camera", GLFW.GLFW_KEY_N);
         abilityKey = key("form_ability", GLFW.GLFW_KEY_GRAVE_ACCENT);
+        timeBackKey = key("time_back", GLFW.GLFW_KEY_LEFT_BRACKET);
+        timeForwardKey = key("time_forward", GLFW.GLFW_KEY_RIGHT_BRACKET);
         MachineClient.key = key("machine", GLFW.GLFW_KEY_G);
         MachineClient.menuKey = key("machine_menu", GLFW.GLFW_KEY_K);
         MachineClient.boostKey = key("machine_boost", GLFW.GLFW_KEY_R);
@@ -151,6 +183,8 @@ public class ChaosSuperClient implements ClientModInitializer {
             boolean connected = mc.player != null && ClientPlayNetworking.canSend(Net.TogglePayload.ID);
             while (menuKey.wasPressed()) mc.setScreen(new ChaosMenuScreen(mc.currentScreen));
             while (sonicCamKey.wasPressed()) SonicCam.toggle();
+            while (timeBackKey.wasPressed()) if (connected) timeStep(mc, -1);
+            while (timeForwardKey.wasPressed()) if (connected) timeStep(mc, 1);
             while (superKey.wasPressed()) if (connected) ClientPlayNetworking.send(new Net.TogglePayload());
             while (chaosKey.wasPressed()) {
                 if (!connected) continue;
