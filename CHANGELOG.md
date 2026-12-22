@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.113]
+
+- The animation folder buttons are no longer cut off: they now read "Open folder", "Template" and "Reload".
+- The template model is also in the GitHub repo as templates/chaossuper_template.bbmodel, so you can download it without opening the game. It has all 38 built-in animations.
+
 ## [1.9.112]
 
 - **Custom animations.** Make your own animations in Blockbench and use them in place of any built-in one.
@@ -11,7 +16,7 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   - Bones (rotation keyframes, linear between keys): head, body, rightArm, leftArm, rightLeg, leftLeg.
   - Preview them in the menu like any other animation. Once you save, the server stores them (up to 24 KB each) and everyone sees them, including after restarts.
   - Reload re-reads the folder, and its tooltip shows the last problem if a file couldn't be read.
-- **Template model.** "Export template" (or /chaosstyle template) saves chaossuper_template.bbmodel: the player model with the right bones and every built-in animation in it (all 37), sampled from the game, as a reference and starting point. Open it in Blockbench, copy one, change it, and rename it to your slot.
+- **Template model.** "Export template" (or /chaosstyle template) saves chaossuper_template.bbmodel: the player model with the right bones and every built-in animation in it (all 38), sampled from the game, as a reference and starting point. Open it in Blockbench, copy one, change it, and rename it to your slot.
 
 ## [1.9.111]
 

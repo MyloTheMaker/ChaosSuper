@@ -143,13 +143,13 @@ public class StyleScreen extends Screen {
                 choice(4, "Reverting", Style.REVERT_ANIMS, 10, 5, false, "What you do when the form wears off.");
                 choice(5, "Victory pose", Style.POSES, 5, 6, false, "Struck right after you transform, or any time with /chaossuper pose.");
                 int by = 58 + 6 * 22 + 2;
-                addDrawableChild(ButtonWidget.builder(Text.literal("Your animations folder"), b -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Open folder"), b -> {
                     try { java.nio.file.Files.createDirectories(CustomAnims.folder()); } catch (Exception ignored) {}
                     net.minecraft.util.Util.getOperatingSystem().open(CustomAnims.folder().toFile());
-                }).dimensions(left(), by, 110, 20).tooltip(Tooltip.of(Text.literal(
-                    "Put Blockbench projects (.bbmodel) or Bedrock animation files (.animation.json) here. Name each animation after its slot, "
+                }).dimensions(left(), by, 80, 20).tooltip(Tooltip.of(Text.literal(
+                    "Your animations folder. Put Blockbench projects (.bbmodel) or Bedrock animation files (.animation.json) here. Name each animation after its slot, "
                         + "like victory.backflip or fly.cool_glide, and it shows up in that list with a \u2605. Bones: head, body, rightArm, leftArm, rightLeg, leftLeg."))).build());
-                addDrawableChild(ButtonWidget.builder(Text.literal("Export template"), b -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Template"), b -> {
                     try {
                         var out = CustomAnims.exportTemplate();
                         b.setMessage(Text.literal("Saved!").formatted(Formatting.GREEN));
@@ -158,10 +158,10 @@ public class StyleScreen extends Screen {
                         b.setMessage(Text.literal("Failed").formatted(Formatting.RED));
                         dev.chaossuper.ChaosSuper.LOGGER.warn("Template export failed", e);
                     }
-                }).dimensions(left() + 114, by, 70, 20).tooltip(Tooltip.of(Text.literal(
+                }).dimensions(left() + 84, by, 80, 20).tooltip(Tooltip.of(Text.literal(
                     "Saves chaossuper_template.bbmodel: the player model with every built-in animation in it, to open in Blockbench and build from."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Reload"), b -> { CustomAnims.reload(); clearAndInit(); })
-                    .dimensions(left() + 188, by, 36, 20).tooltip(Tooltip.of(Text.literal(
+                    .dimensions(left() + 168, by, 56, 20).tooltip(Tooltip.of(Text.literal(
                         CustomAnims.lastError.isEmpty() ? "Re-read your animations folder." : "Last problem: " + CustomAnims.lastError))).build());
             }
             case 3 -> {
