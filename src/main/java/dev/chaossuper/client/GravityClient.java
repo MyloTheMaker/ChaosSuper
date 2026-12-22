@@ -40,24 +40,35 @@ public final class GravityClient {
         return new Vec3d(v.x, v.y, v.z);
     }
 
+    /** Last tick's down, so the field sticks with it at edges instead of flickering between faces. */
+    private static Vec3d lastDown;
+
+    /**
+     * Turns the frame toward the exact rotation for this "up" (worked out fresh each time, so nothing builds up),
+     * and snaps onto it once close: leaving a field always puts the view and controls back exactly to normal.
+     */
     private static void turnFrame(Vec3d targetUp) {
         PREV.set(FRAME);
-        org.joml.Vector3f cur = FRAME.transform(new org.joml.Vector3f(0, 1, 0));
-        org.joml.Vector3f want = new org.joml.Vector3f((float) targetUp.x, (float) targetUp.y, (float) targetUp.z).normalize();
-        if (cur.dot(want) > 0.99995f) return;
-        org.joml.Quaternionf step = new org.joml.Quaternionf().rotationTo(cur, want);
-        step = new org.joml.Quaternionf().slerp(step, 0.22f);
-        FRAME.premul(step).normalize();
+        org.joml.Quaternionf target = new org.joml.Quaternionf();
+        if (targetUp.y < 0.999) {
+            org.joml.Vector3f want = new org.joml.Vector3f((float) targetUp.x, (float) targetUp.y, (float) targetUp.z).normalize();
+            if (want.y < -0.999f) target.rotationX((float) Math.PI); // straight down: a clean half turn
+            else target.rotationTo(new org.joml.Vector3f(0, 1, 0), want);
+        }
+        if (Math.abs(FRAME.dot(target)) > 0.99995f) { FRAME.set(target); return; }
+        if (FRAME.dot(target) < 0) target.mul(-1);
+        FRAME.slerp(target, 0.25f).normalize();
     }
 
     public static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         down = null;
         inField = false;
-        if (p == null) { FRAME.identity(); PREV.identity(); return; }
+        if (p == null) { FRAME.identity(); PREV.identity(); lastDown = null; return; }
         if (mc.isPaused()) return;
         Vec3d center = p.getBoundingBox().getCenter();
-        GravityCore.Field f = p.isSpectator() || p.hasVehicle() ? null : GravityCore.fieldAt(p.getWorld(), center);
+        GravityCore.Field f = p.isSpectator() || p.hasVehicle() || p.getAbilities().flying ? null : GravityCore.fieldAt(p.getWorld(), center, lastDown);
+        lastDown = f == null || f.accel().lengthSquared() < 1e-8 ? null : f.accel().normalize();
         Vec3d acc = f == null ? null : f.accel();
         // the view follows your "up" (back to normal once you leave the field)
         turnFrame(acc != null && acc.lengthSquared() > 1e-8 ? acc.normalize().multiply(-1) : new Vec3d(0, 1, 0));

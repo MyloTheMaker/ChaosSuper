@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.89]
+
+- **Gravity is now axis-only.** Gravity Cores only ever pull straight down, up, north, south, east or west, never at an angle, so every surface is flat ground. A planet is walked face by face, like a cube. At edges, gravity sticks with your current direction until you're clearly over the next face, so it doesn't flicker.
+- **Fixed: Gravity Cores permanently messing up your movement.** The view's tilt could get left slightly twisted after leaving a field, which made your controls and camera disagree forever. The tilt is now worked out fresh every tick and snaps exactly back to normal when you leave. Flying also turns the tilt off.
+- **New Gravity Core mode: Auto.** It reads the blocks built round the core (everything connected to it) to work out the world's size and shape, and pulls you onto whichever surface is nearest along an axis. Build any shape, even an L, a tower or a bridge, and walk on every side of it. The field reaches (size setting) blocks past the build. It rereads the build every 10 seconds.
+- **Star Grass.** Grass that grows on whichever side is up: on a planet it faces away from the pull, and elsewhere it faces the side you placed it on. It spreads over nearby dirt the same way and dies back to dirt if covered. Grassy planets in space use it. Crafted from 4 grass blocks and a Chaos Shard (makes 4).
+- **Space lag fixes:**
+  - The gravity pass now goes over the world's entities once per tick, not once per planet per tick, which was the big slowdown with many planets loaded.
+  - Space no longer has sky light, which removes most of the lighting work when planets are built (it's lit evenly instead).
+  - Planet building takes at most 4 ms per tick (was 8).
+
 ## [1.9.88]
 
 - **1.9.87 rolled back for now.** Insta-Shield, the Super Peel Out dash, the Burst and Hover guns, Soul Parry, Excalibur, themed rifts and rift jumping are removed.

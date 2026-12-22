@@ -50,13 +50,16 @@ import java.util.WeakHashMap;
  *   <li>Plane: one fixed direction, any way up (walk on walls or ceilings).</li>
  *   <li>Repel: everything is pushed away.</li>
  *   <li>Zero-G: no gravity at all, just drift.</li>
+ *   <li>Auto: reads the blocks built round the core and pulls you onto whichever surface of them is nearest.</li>
  * </ul>
+ * Gravity only ever points straight along one axis (down, up, north, south, east or west), never at an angle,
+ * so every surface is flat ground: a planet is walked face by face, like a cube.
  */
 public final class GravityCore {
     private GravityCore() {}
 
-    public static final String[] MODES = {"planet", "cylinder", "ring", "cube", "plane", "repel", "zero"};
-    public static final int PLANET = 0, CYLINDER = 1, RING = 2, CUBE = 3, PLANE = 4, REPEL = 5, ZERO = 6;
+    public static final String[] MODES = {"planet", "cylinder", "ring", "cube", "plane", "repel", "zero", "auto"};
+    public static final int PLANET = 0, CYLINDER = 1, RING = 2, CUBE = 3, PLANE = 4, REPEL = 5, ZERO = 6, AUTO = 7;
     private static final int[] RADII = {8, 12, 16, 24, 32, 48, 64};
 
     /** A field at a point: the pull (blocks/tick^2), and whether vanilla gravity is switched off there. */
@@ -74,6 +77,11 @@ public final class GravityCore {
 
     /** The strongest field covering this point, or null if none. */
     public static Field fieldAt(World w, Vec3d at) {
+        return fieldAt(w, at, null);
+    }
+
+    /** As above, but sticking with {@code prefer} (the current down) unless another way is clearly better: no flicker at edges. */
+    public static Field fieldAt(World w, Vec3d at, Vec3d prefer) {
         Set<Core> set = (w.isClient ? CLIENT : SERVER).get(w);
         if (set == null || set.isEmpty()) return null;
         Core best = null;
@@ -81,10 +89,10 @@ public final class GravityCore {
         for (Core c : set) {
             if (c.isRemoved()) continue;
             double d = Vec3d.ofCenter(c.getPos()).squaredDistanceTo(at);
-            if (d <= (double) c.radius * c.radius && d < bd) { bd = d; best = c; }
+            if (d < bd && c.covers(at, d)) { bd = d; best = c; }
         }
         if (best == null) return null;
-        return new Field(best.pull(at), true);
+        return new Field(best.pull(at, prefer), true);
     }
 
     /**
@@ -109,21 +117,18 @@ public final class GravityCore {
     private static void tickWorld(ServerWorld w) {
         Set<Core> set = SERVER.get(w);
         if (set == null || set.isEmpty()) return;
-        for (Core c : new ArrayList<>(set)) {
-            if (c.isRemoved()) { set.remove(c); continue; }
-            Vec3d cc = Vec3d.ofCenter(c.getPos());
-            for (Entity e : w.getOtherEntities(null, new Box(c.getPos()).expand(c.radius), e -> !e.isSpectator() && !e.hasNoGravity() && !e.hasVehicle())) {
-                Vec3d at = e.getBoundingBox().getCenter();
-                if (at.squaredDistanceTo(cc) > (double) c.radius * c.radius) continue;
-                if (fieldAt(w, at) == null) continue;
-                Field f = fieldAt(w, at);
-                e.fallDistance = 0;
-                if (e instanceof PlayerEntity) continue; // players move themselves (GravityClient)
-                double vanilla = e instanceof LivingEntity ? 0.08 : 0.04;
-                Vec3d acc = f.accel();
-                e.setVelocity(e.getVelocity().add(acc.x, vanilla + acc.y, acc.z));
-                e.velocityModified = true;
-            }
+        set.removeIf(Core::isRemoved);
+        if (set.isEmpty()) return;
+        // one pass over the world's entities (not one search per core): cheap even with hundreds of planets
+        for (Entity e : w.iterateEntities()) {
+            if (e.isSpectator() || e.hasNoGravity() || e.hasVehicle() || e instanceof PlayerEntity) continue; // players move themselves
+            Field f = fieldAt(w, e.getBoundingBox().getCenter());
+            if (f == null) continue;
+            e.fallDistance = 0;
+            double vanilla = e instanceof LivingEntity ? 0.08 : 0.04;
+            Vec3d acc = f.accel();
+            e.setVelocity(e.getVelocity().add(acc.x, vanilla + acc.y, acc.z));
+            e.velocityModified = true;
         }
     }
 
@@ -163,8 +168,93 @@ public final class GravityCore {
                 facing.asString()).formatted(Formatting.AQUA);
         }
 
-        /** The pull at a point. */
+        private Box shape;
+        private long scanned = Long.MIN_VALUE;
+
+        /** Whether a point is inside this core's field (d2 = squared distance from the core). */
+        boolean covers(Vec3d at, double d2) {
+            if (mode != AUTO) return d2 <= (double) radius * radius;
+            Box b = shape();
+            return b != null && b.expand(radius).contains(at);
+        }
+
+        /** Auto mode: the box round every block connected to the core (rescanned every 10 seconds). */
+        Box shape() {
+            if (world == null) return null;
+            long now = world.getTime();
+            if (shape != null && now - scanned < 200) return shape;
+            scanned = now;
+            java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+            it.unimi.dsi.fastutil.longs.LongOpenHashSet seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+            todo.add(pos);
+            seen.add(pos.asLong());
+            int x0 = pos.getX(), y0 = pos.getY(), z0 = pos.getZ(), x1 = x0, y1 = y0, z1 = z0;
+            while (!todo.isEmpty() && seen.size() < 24000) {
+                BlockPos p = todo.poll();
+                for (Direction d : Direction.values()) {
+                    BlockPos q = p.offset(d);
+                    if (Math.abs(q.getX() - pos.getX()) > 64 || Math.abs(q.getY() - pos.getY()) > 64 || Math.abs(q.getZ() - pos.getZ()) > 64) continue;
+                    if (!seen.add(q.asLong()) || !world.isChunkLoaded(q) || world.getBlockState(q).isAir()) continue;
+                    todo.add(q);
+                    x0 = Math.min(x0, q.getX()); y0 = Math.min(y0, q.getY()); z0 = Math.min(z0, q.getZ());
+                    x1 = Math.max(x1, q.getX()); y1 = Math.max(y1, q.getY()); z1 = Math.max(z1, q.getZ());
+                }
+            }
+            shape = new Box(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1);
+            return shape;
+        }
+
+        private static final Vec3d[] AXES = {new Vec3d(0, -1, 0), new Vec3d(0, 1, 0), new Vec3d(0, 0, -1), new Vec3d(0, 0, 1), new Vec3d(-1, 0, 0), new Vec3d(1, 0, 0)};
+
+        /** Auto mode: the nearest built surface straight along an axis. */
+        private Vec3d autoDir(Vec3d at, Vec3d prefer) {
+            Box b = shape();
+            if (b == null) return Vec3d.ZERO;
+            BlockPos.Mutable m = new BlockPos.Mutable();
+            double best = Double.MAX_VALUE, preferDist = Double.MAX_VALUE;
+            Vec3d bestDir = null;
+            int reach = Math.max(4, radius);
+            for (Vec3d a : AXES) {
+                for (int i = 0; i <= reach; i++) {
+                    m.set(at.x + a.x * i, at.y + a.y * i, at.z + a.z * i);
+                    if (!b.contains(Vec3d.ofCenter(m))) { if (i > 0 && !b.expand(1).contains(Vec3d.ofCenter(m))) break; else continue; }
+                    if (world.getBlockState(m).isAir()) continue;
+                    if (i < best) { best = i; bestDir = a; }
+                    if (prefer != null && a.dotProduct(prefer) > 0.9) preferDist = i;
+                    break;
+                }
+            }
+            if (prefer != null && preferDist <= best + 1.5) return snap(prefer);
+            if (bestDir != null) return bestDir;
+            return snap(b.getCenter().subtract(at)); // nothing in line: fall toward the middle
+        }
+
+        /** The strongest single axis of a direction, keeping {@code prefer} if it's nearly as strong. */
+        static Vec3d snap(Vec3d d) {
+            return snap(d, null);
+        }
+
+        static Vec3d snap(Vec3d d, Vec3d prefer) {
+            if (d.lengthSquared() < 1e-8) return Vec3d.ZERO;
+            double ax = Math.abs(d.x), ay = Math.abs(d.y), az = Math.abs(d.z), max = Math.max(ax, Math.max(ay, az));
+            if (prefer != null) {
+                double along = d.dotProduct(prefer);
+                if (along > 0 && along >= max * 0.8) return snap(prefer);
+            }
+            return ay >= ax && ay >= az ? new Vec3d(0, Math.signum(d.y), 0) : ax >= az ? new Vec3d(Math.signum(d.x), 0, 0) : new Vec3d(0, 0, Math.signum(d.z));
+        }
+
         public Vec3d pull(Vec3d at) {
+            return pull(at, null);
+        }
+
+        /** The pull at a point: always straight along one axis. */
+        public Vec3d pull(Vec3d at, Vec3d prefer) {
+            Vec3d pref = prefer == null || prefer.lengthSquared() < 1e-6 ? null : prefer.normalize();
+            if (mode == AUTO) {
+                Vec3d d = autoDir(at, pref);
+                return d.multiply(strength * 0.02);
+            }
             double g = strength * 0.02;
             Vec3d c = Vec3d.ofCenter(pos), rel = at.subtract(c);
             Vec3d axis = Vec3d.of(facing.getVector());
@@ -184,7 +274,7 @@ public final class GravityCore {
                 case PLANE -> axis;
                 default -> Vec3d.ZERO;
             };
-            return dir.lengthSquared() < 1e-6 ? Vec3d.ZERO : dir.normalize().multiply(g);
+            return dir.lengthSquared() < 1e-6 ? Vec3d.ZERO : snap(dir, pref).multiply(g);
         }
 
         void changed() {

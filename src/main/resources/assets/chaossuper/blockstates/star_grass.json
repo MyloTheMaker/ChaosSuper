@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "chaossuper:block/star_grass"
+    },
+    "facing=down": {
+      "model": "chaossuper:block/star_grass",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "chaossuper:block/star_grass",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "chaossuper:block/star_grass",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chaossuper:block/star_grass",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chaossuper:block/star_grass",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

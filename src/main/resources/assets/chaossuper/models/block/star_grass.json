@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/dirt",
+    "down": "minecraft:block/dirt",
+    "up": "chaossuper:block/star_grass_top",
+    "north": "chaossuper:block/star_grass_side",
+    "south": "chaossuper:block/star_grass_side",
+    "east": "chaossuper:block/star_grass_side",
+    "west": "chaossuper:block/star_grass_side"
+  }
+}

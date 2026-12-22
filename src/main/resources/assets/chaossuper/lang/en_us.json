@@ -1032,7 +1032,7 @@
   "tooltip.chaossuper.bumper": "Bounces you away hard.",
   "tooltip.chaossuper.star_post": "A checkpoint. Touch it to set your respawn point.",
   "tooltip.chaossuper.goal_sign": "The end of an act. Pass it to finish and see your time.",
-  "tooltip.chaossuper.gravity_core": "Makes a gravity field you can walk around.\nUse: mode. Crouch + use: size. Redstone: strength. Compass: facing.",
+  "tooltip.chaossuper.gravity_core": "Makes a gravity field you can walk around (always straight along one axis).\nUse: mode (Auto reads the blocks built round it). Crouch + use: size. Redstone: strength. Compass: facing.",
   "tooltip.chaossuper.ring_monitor": "Break it for 10 rings.",
   "tooltip.chaossuper.speed_monitor": "Break it for a burst of speed.",
   "tooltip.chaossuper.invincibility_monitor": "Break it for a short spell of invincibility.",
@@ -1043,5 +1043,8 @@
   "tooltip.chaossuper.lightning_shield_monitor": "Break it for a lightning shield: double jump, pulls rings.",
   "tooltip.chaossuper.warp_ring": "Link two with the Warp Linker to step between them.",
   "tooltip.chaossuper.emerald_pedestal": "Display an emerald on it.",
-  "tooltip.chaossuper.prison_capsule": "Break it open to free the animals inside."
+  "tooltip.chaossuper.prison_capsule": "Break it open to free the animals inside.",
+  "block.chaossuper.star_grass": "Star Grass",
+  "gravity.chaossuper.auto": "Auto",
+  "tooltip.chaossuper.star_grass": "Grass that grows on whichever side is up.\nOn a planet it faces away from the core; elsewhere, the side you place it on.\nSpreads over nearby dirt."
 }

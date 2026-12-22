@@ -63,7 +63,7 @@ public final class Space {
         if (space == null) return;
         // build planets in freshly loaded chunks, a little each tick
         long start = System.nanoTime();
-        while (!PENDING.isEmpty() && System.nanoTime() - start < 8_000_000L) {
+        while (!PENDING.isEmpty() && System.nanoTime() - start < 4_000_000L) {
             long key = PENDING.removeFirstLong();
             int cx = ChunkPos.getPackedX(key), cz = ChunkPos.getPackedZ(key);
             if (!space.getChunkManager().isChunkLoaded(cx, cz)) continue;
@@ -124,7 +124,7 @@ public final class Space {
 
     private static List<Theme> themes() {
         if (THEMES.isEmpty()) {
-            THEMES.add(new Theme(Blocks.GRASS_BLOCK.getDefaultState(), Blocks.DIRT.getDefaultState(), Blocks.STONE.getDefaultState()));
+            THEMES.add(new Theme(ModBlocks.STAR_GRASS.getDefaultState(), Blocks.DIRT.getDefaultState(), Blocks.STONE.getDefaultState()));
             THEMES.add(new Theme(Blocks.SAND.getDefaultState(), Blocks.SANDSTONE.getDefaultState(), Blocks.TERRACOTTA.getDefaultState()));
             THEMES.add(new Theme(Blocks.SNOW_BLOCK.getDefaultState(), Blocks.PACKED_ICE.getDefaultState(), Blocks.BLUE_ICE.getDefaultState()));
             THEMES.add(new Theme(Blocks.MAGMA_BLOCK.getDefaultState(), Blocks.BLACKSTONE.getDefaultState(), Blocks.BASALT.getDefaultState()));
@@ -207,6 +207,10 @@ public final class Space {
                             double depth = -d;
                             BlockState st = depth < 1.2 ? pl.theme.top() : depth < 4 ? pl.theme.mid() : pl.theme.core();
                             if (depth >= 4 && ((x * 31 + y * 17 + z * 13 + pl.seed) & 63) == 0) st = ModBlocks.CHAOS_ORE.getDefaultState();
+                            if (st.isOf(ModBlocks.STAR_GRASS)) {
+                                Vec3d up = GravityCore.Core.snap(new Vec3d(x + 0.5 - pl.x, y + 0.5 - pl.y, z + 0.5 - pl.z));
+                                st = st.with(StarGrassBlock.FACING, net.minecraft.util.math.Direction.getFacing(up.x, up.y, up.z));
+                            }
                             w.setBlockState(m.set(x, y, z), st, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                         }
                     }
