@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.88]
+
+- **1.9.87 rolled back for now.** Insta-Shield, the Super Peel Out dash, the Burst and Hover guns, Soul Parry, Excalibur, themed rifts and rift jumping are removed.
+- **Quality of life:**
+  - **Item info:** hold Shift over ChaosSuper items and blocks (springs, dash panels, monitors, rail posts, the Gravity Core and more) to see what they do and how to use them.
+  - **Recipes:** every ChaosSuper recipe is unlocked in the recipe book when you join.
+  - **Ring magnet:** loose rings drift to you from 3 blocks away. Rings knocked loose by a hit still fly first, as before.
+  - **Low-ring warning:** while you're Super, a warning sound and message when you're down to 10 rings or fewer.
+  - **Safe revert:** dropping out of a form in mid-air gives you 6 seconds of slow falling, so running out of rings mid-flight no longer kills you.
+  - **Death point:** when you die, chat tells you where (click the coordinates to copy them).
+  - **Lives reminder:** your extra lives are shown when you join.
+  - **/chaossuper help:** lists the main commands. Click one to type it.
+  - Each can be turned off in the server config (sonic section): ringMagnet, lowRingWarning, safeRevert, deathPoint, unlockRecipes.
+
 ## [1.9.86]
 
 - **Drop Dash.** Jump, then press and hold jump again while you're in the air. Sparks mean it's revved. Land still holding jump and you rocket off the way you're facing, faster when Super, keeping any speed you already had. Toggle: dropDash in the client config.

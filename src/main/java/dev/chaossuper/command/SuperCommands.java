@@ -32,6 +32,10 @@ public final class SuperCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(CommandManager.literal("chaossuper")
             .then(CommandManager.literal("status").executes(SuperCommands::status))
+            .then(CommandManager.literal("help").executes(c -> {
+                dev.chaossuper.sonic.Comfort.help(c.getSource().getPlayerOrThrow(), c.getSource().hasPermissionLevel(2));
+                return 1;
+            }))
             .then(CommandManager.literal("lives").executes(c -> {
                 var pl = c.getSource().getPlayerOrThrow();
                 c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Extra lives: " + dev.chaossuper.sonic.Showcase.lives(pl)), false);

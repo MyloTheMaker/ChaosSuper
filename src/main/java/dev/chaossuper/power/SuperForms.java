@@ -559,6 +559,7 @@ public final class SuperForms {
     public static void revert(ServerPlayerEntity p, String messageKey) {
         State s = STATES.remove(p.getUuid());
         if (s == null) return;
+        dev.chaossuper.sonic.Comfort.onRevert(p);
         removeAttributes(p);
         p.removeStatusEffect(ModEffects.SUPER_FORM);
         p.removeStatusEffect(ModEffects.MERGED_FORM);

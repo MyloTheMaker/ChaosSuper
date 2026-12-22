@@ -65,6 +65,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackPayload.ID, (p, ctx) -> HackClient.onStart(p));
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.HackResultPayload.ID, (p, ctx) -> HackClient.onResult(p));
         ClientTickEvents.START_CLIENT_TICK.register(HackClient::tick);
+        Tooltips.init();
         HudRenderCallback.EVENT.register(HackClient::hud);
         HudRenderCallback.EVENT.register(TimeWarpClient::hud);
         HudRenderCallback.EVENT.register(RobotHud::hud);

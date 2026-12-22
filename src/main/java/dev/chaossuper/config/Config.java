@@ -111,6 +111,16 @@ public final class Config {
     public static final class Sonic {
         /** Every 100 rings you hold (counting up from your last life) earns an extra life that saves you from one death. */
         public boolean extraLives = true;
+        /** Loose rings drift to you from this many blocks away (0 = off). */
+        public double ringMagnet = 3.0;
+        /** While Super, warn (sound + text) when you're down to 10 rings or fewer. */
+        public boolean lowRingWarning = true;
+        /** Dropping out of a form in mid-air gives a few seconds of slow falling. */
+        public boolean safeRevert = true;
+        /** Tell players where they died (click to copy the coordinates). */
+        public boolean deathPoint = true;
+        /** Unlock every ChaosSuper recipe in the recipe book when a player joins. */
+        public boolean unlockRecipes = true;
         /** Most extra lives you can bank. */
         public int maxLives = 9;
         /** Homing attacks chained without touching the ground build a combo that pays out rings. */
