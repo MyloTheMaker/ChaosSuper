@@ -36,7 +36,7 @@ say "tp Tester 0.5 100.3 1.2 0 18"; shot 01b_pedestal_closeup 2
 say "tp Tester 0.5 100 -1.5 0 25"; sleep 1
 key e; shot 02_inventory_flat_sprites 2; key Escape; sleep 1
 # the Style & Super forms menu (client command /chaosstyle tab preview variant)
-ccmd() { key t; sleep 0.6; xdotool type --delay 30 "$1"; sleep 0.3; key Return; }
+ccmd() { key t; sleep 0.6; xdotool type --delay 30 "$1"; sleep 0.3; key Return; sleep 0.3; xdotool mousemove 2 2; }
 ccmd "/chaosstyle 0 0 2"; shot 02a_style_look_rainbow_trail 2.5; key Escape; sleep 0.8
 ccmd "/chaosstyle 0 0 4"; shot 02b_style_look_flame_trail 2.0; key Escape; sleep 0.8
 ccmd "/chaosstyle 1 1 1"; shot 02c_style_anim_transform_roar 1.6; key Escape; sleep 0.8

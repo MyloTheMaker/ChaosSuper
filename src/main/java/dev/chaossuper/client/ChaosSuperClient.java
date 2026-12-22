@@ -58,9 +58,10 @@ public class ChaosSuperClient implements ClientModInitializer {
     private static void openStyle(int tab, int preview, int variant) {
         MinecraftClient mc = MinecraftClient.getInstance();
         mc.send(() -> {
-            mc.setScreen(new StyleScreen(null, tab));
+            StyleScreen screen = new StyleScreen(null, tab);
             if (variant >= 0 && preview > 0) StyleScreen.set(new int[]{0, 6, 7, 8, 9, 10, 5}[preview], variant);
             if (variant >= 0 && preview == 0) StyleScreen.set(1, variant); // the Look tab: try a trail
+            mc.setScreen(screen);
             if (preview > 0) { StyleClient.previewAnim = preview; StyleClient.previewStart = StyleClient.ticks(); }
         });
     }

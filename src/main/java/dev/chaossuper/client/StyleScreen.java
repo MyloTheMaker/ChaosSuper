@@ -54,7 +54,7 @@ public class StyleScreen extends Screen {
 
     /** A cycling choice; {@code anim} (1..6) also plays that animation on the preview. */
     private void choice(int row, String label, String[] names, int field, int anim, boolean color, String tip) {
-        int x = left(), y = 62 + row * 24;
+        int x = left(), y = 58 + row * 22;
         java.util.function.IntSupplier get = () -> {
             var d = StyleClient.editing;
             int v = switch (field) {
@@ -80,7 +80,7 @@ public class StyleScreen extends Screen {
             set.accept(!get.getAsBoolean());
             ClientConfig.save();
             b.setMessage(Text.literal(label + ": " + (get.getAsBoolean() ? "ON" : "OFF")));
-        }).dimensions(left() + col * 124, 62 + row * 24, 120, 20).tooltip(Tooltip.of(Text.literal(tip))).build());
+        }).dimensions(left() + col * 124, 58 + row * 22, 120, 20).tooltip(Tooltip.of(Text.literal(tip))).build());
     }
 
     @Override
@@ -101,7 +101,7 @@ public class StyleScreen extends Screen {
                 choice(0, "Aura colour", COLOR_NAMES, 0, 0, true, "The colour of your Super aura and glow.");
                 choice(1, "Speed trail", Style.TRAILS, 1, 0, false, "What you leave behind when you run fast (previewed below you).");
                 choice(2, "Trail colour", COLOR_NAMES, 2, 0, true, "Form's own: blue, or your form's colour while Super.");
-                name = new TextFieldWidget(textRenderer, left(), 62 + 3 * 24 + 12, 200, 20, Text.literal("Form name"));
+                name = new TextFieldWidget(textRenderer, left(), 58 + 3 * 22 + 12, 200, 20, Text.literal("Form name"));
                 name.setMaxLength(32);
                 name.setText(StyleClient.editing.formName());
                 name.setPlaceholder(Text.literal("Name your Super form...").formatted(Formatting.DARK_GRAY));
@@ -118,18 +118,18 @@ public class StyleScreen extends Screen {
                 choice(5, "Victory pose", Style.POSES, 5, 6, false, "Struck right after you transform, or any time with /chaossuper pose.");
             }
             case 3 -> {
-                addDrawableChild(ButtonWidget.builder(Text.literal("Chaos Control: " + chaosMode(c.chaosControlMode)), b -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Chaos: " + chaosMode(c.chaosControlMode)), b -> {
                     int[] order = {0, 1, 3, 4};
                     int idx = 0;
                     for (int i = 0; i < order.length; i++) if (order[i] == c.chaosControlMode) idx = i;
                     c.chaosControlMode = order[(idx + 1) % order.length];
                     ClientConfig.save();
-                    b.setMessage(Text.literal("Chaos Control: " + chaosMode(c.chaosControlMode)));
-                }).dimensions(left(), 62, 120, 20).tooltip(Tooltip.of(Text.literal(
+                    b.setMessage(Text.literal("Chaos: " + chaosMode(c.chaosControlMode)));
+                }).dimensions(left(), 58, 120, 20).tooltip(Tooltip.of(Text.literal(
                     "What your Chaos Control key does: stop time, Warp where you look, Time Warp back five seconds (all seven Time Stones, or Omega), "
                         + "or Phantom (Phantom Ruby). Sneak + Chaos Control is Chaos Blast."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Use it now").formatted(Formatting.AQUA),
-                    b -> ClientPlayNetworking.send(new dev.chaossuper.net.Net.ChaosControlPayload(c.chaosControlMode))).dimensions(left() + 124, 62, 120, 20).build());
+                    b -> ClientPlayNetworking.send(new dev.chaossuper.net.Net.ChaosControlPayload(c.chaosControlMode))).dimensions(left() + 124, 58, 120, 20).build());
                 toggle(1, 0, "Sonic flight", "Fly where you look, build speed, glide, sprint to boost (off: plain creative flight).", () -> c.dynamicFlight, b -> c.dynamicFlight = b);
                 toggle(1, 1, "Sonic running", "Speed builds the longer you run and carries through jumps.", () -> c.dynamicRunning, b -> c.dynamicRunning = b);
                 toggle(2, 0, "Run on water", "Run across water when you're fast enough.", () -> c.waterRunning, b -> c.waterRunning = b);
@@ -141,9 +141,9 @@ public class StyleScreen extends Screen {
             }
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Form skins...").formatted(Formatting.GOLD), b -> { keepName(); client.setScreen(new FormSkinsScreen(this)); })
-                    .dimensions(left(), 62, 120, 20).tooltip(Tooltip.of(Text.literal("Give each Super form its own skin."))).build());
+                    .dimensions(left(), 58, 120, 20).tooltip(Tooltip.of(Text.literal("Give each Super form its own skin."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Super themes..."), b -> { keepName(); client.setScreen(new ThemesScreen(this)); })
-                    .dimensions(left() + 124, 62, 120, 20).tooltip(Tooltip.of(Text.literal("The music that plays while you're Super."))).build());
+                    .dimensions(left() + 124, 58, 120, 20).tooltip(Tooltip.of(Text.literal("The music that plays while you're Super."))).build());
                 toggle(1, 0, "Energy aura", "The crackling aura around Super players.", () -> c.aura, b -> c.aura = b);
                 toggle(1, 1, "Golden skin", "Tint Super players gold (Hyper shimmers).", () -> c.goldTint, b -> c.goldTint = b);
                 toggle(2, 0, "Hyper rainbow", "Hyper cycles through the emeralds' colours.", () -> c.hyperRainbow, b -> c.hyperRainbow = b);
@@ -151,7 +151,7 @@ public class StyleScreen extends Screen {
                 toggle(3, 0, "Orbit while Super", "Keep the emeralds circling you the whole time.", () -> c.orbitWhileActive, b -> c.orbitWhileActive = b);
                 toggle(3, 1, "Show form skins", "Show players' custom form skins.", () -> c.formSkins, b -> c.formSkins = b);
                 toggle(4, 0, "Tint form skins", "Tint custom form skins gold as well.", () -> c.tintCustomSkins, b -> c.tintCustomSkins = b);
-                addDrawableChild(new ChaosMenuScreen.FloatSlider(left() + 124, 62 + 4 * 24, 120, "Aura opacity", 0f, 1f, c.auraOpacity, v -> { c.auraOpacity = v; ClientConfig.save(); }));
+                addDrawableChild(new ChaosMenuScreen.FloatSlider(left() + 124, 58 + 4 * 22, 120, "Aura opacity", 0f, 1f, c.auraOpacity, v -> { c.auraOpacity = v; ClientConfig.save(); }));
             }
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Save").formatted(Formatting.GOLD), b -> { save(); close(); })
@@ -181,7 +181,7 @@ public class StyleScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 16, 0xFFD21A);
         // the preview: you, turning slowly, doing whatever's being previewed
-        int px = left() - 90, top = 60, bottom = height - 60;
+        int px = left() - 90, top = 58, bottom = height - 36;
         ctx.fill(px - 60, top, px + 60, bottom, 0x66000000);
         var me = client.player;
         if (me != null) {
@@ -192,14 +192,14 @@ public class StyleScreen extends Screen {
         trailPreview(ctx, px - 56, bottom - 22, 112, delta);
         var d = StyleClient.editing;
         if (tab == 0) {
-            if (d.aura() >= 0) ctx.fill(left() + 204, 66, left() + 216, 78, 0xFF000000 | d.aura());
-            if (d.trailColor() >= 0) ctx.fill(left() + 204, 66 + 48, left() + 216, 78 + 48, 0xFF000000 | d.trailColor());
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Super form name").formatted(Formatting.GRAY), left(), 62 + 3 * 24 + 1, 0xAAAAAA);
+            if (d.aura() >= 0) ctx.fill(left() + 204, 62, left() + 216, 74, 0xFF000000 | d.aura());
+            if (d.trailColor() >= 0) ctx.fill(left() + 204, 62 + 44, left() + 216, 74 + 44, 0xFF000000 | d.trailColor());
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Super form name").formatted(Formatting.GRAY), left(), 58 + 3 * 22 + 1, 0xAAAAAA);
         }
         if (StyleClient.previewAnim != 0)
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("preview").formatted(Formatting.ITALIC), px, top + 4, 0x88FFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Others see your style once you save.").formatted(Formatting.DARK_GRAY),
-            width / 2, height - 42, 0x777777);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Others see it once you save").formatted(Formatting.DARK_GRAY),
+            width / 2 + 106, height - 22, 0x777777);
     }
 
     /** A little animated sample of the trail, under the preview. */

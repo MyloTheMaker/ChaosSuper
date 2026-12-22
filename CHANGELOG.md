@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.111]
+
+- **Style menu tidied up after looking at test screenshots.** Rows are tighter, so the animation list and victory pose no longer collide with Save and Cancel. The preview panel is taller, the Chaos Control button is no longer cut off ("Chaos: Time stop"), and the "Others see it once you save" note sits beside the buttons instead of on top of them.
+
 ## [1.9.110]
 
 - **More animations to pick from** (Style & Super forms > Animations, each with a preview):
