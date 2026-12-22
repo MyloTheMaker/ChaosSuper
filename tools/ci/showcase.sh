@@ -10,6 +10,7 @@ mkdir -p shots
 GEMS=(green_chaos_emerald red_chaos_emerald blue_chaos_emerald yellow_chaos_emerald dark_cyan_chaos_emerald
       dark_purple_chaos_emerald white_chaos_emerald chaos_fractured_emerald master_emerald)
 say "op Tester"; say "gamerule doDaylightCycle false"; say "time set noon"; say "weather clear"; say "gamerule doMobSpawning false"; say "kill @e[type=chaossuper:motobug]"
+say "effect give Tester resistance infinite 255 true"; say "effect give Tester regeneration infinite 255 true"
 say "gamemode survival Tester"
 say "fill -8 99 -8 8 99 12 chaossuper:checkered_soil"; say "fill -8 100 -8 8 110 12 air"; say "fill -8 99 6 8 99 12 chaossuper:shrine_tiles"
 x=-4
@@ -116,6 +117,7 @@ say "give Tester chaossuper:ring 99"; sleep 1
 key h; shot 15_form_wheel 1.5; key Escape; sleep 0.5
 # ---------------------------------------------------------------- Sonic world: warp rings, monitors, snowboard, speedy run, fakes
 say "clear Tester"; say "effect clear Tester"; say "gamemode survival Tester"; say "gamerule sendCommandFeedback false"
+say "effect give Tester resistance infinite 255 true"
 say "fill -8 99 -14 8 99 -1 chaossuper:checkered_soil"; say "fill -8 100 -14 8 106 -1 air"
 # the far ring's surroundings: something easy to recognise through the portal
 say "forceload add 30 -10 50 10"
