@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.91]
+
+- **No more sinking into walls.** In a sideways field, your hitbox now really turns with you. Standing on a wall, your body sticks out of it its full height instead of being an upright box half inside it. Your eyes, aim and reach turn too, and other players' bodies stand properly on their surface.
+- **Less slidey.** Walking on any face now grips the ground: you stop when you let go of the keys. Only real boosts (dash panels, springs, spin dash) carry momentum, and they ease off faster when you're not holding a direction.
+- **Going from a side back to upright works.** When you walk over an edge and have nothing under you for a moment, gravity lets go of the old direction so the next face can take over, instead of clinging to the wall. Changing faces swings you round the middle of your body rather than shoving you into the new surface.
+
 ## [1.9.90]
 
 - **Gravity Modifier.** A block that shapes a Gravity Core's pull. Build modifiers in a line or a platform touching the core (each touching the next, face to face, up to 255), and gravity comes from every block of it equally. You always fall toward the nearest one, straight along an axis.

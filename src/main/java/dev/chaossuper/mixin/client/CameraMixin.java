@@ -43,11 +43,11 @@ public abstract class CameraMixin {
         frame.transform(horizontalPlane);
         frame.transform(verticalPlane);
         frame.transform(diagonalPlane);
-        // the eye sits "above" the middle of you, by your own up
-        Vec3d center = focused.getLerpedPos(tickDelta).add(0, focused.getHeight() * 0.5, 0);
+        // the eye sits "above" your feet by your own up (your body stands up from your feet along it)
+        Vec3d feet = focused.getLerpedPos(tickDelta);
         org.joml.Vector3f up = frame.transform(new org.joml.Vector3f(0, 1, 0));
-        double eye = focused.getStandingEyeHeight() - focused.getHeight() * 0.5;
-        Vec3d at = center.add(up.x * eye, up.y * eye, up.z * eye);
+        double eye = focused.getStandingEyeHeight();
+        Vec3d at = feet.add(up.x * eye, up.y * eye, up.z * eye);
         if (thirdPerson) {
             org.joml.Vector3f back = rotation.transform(new org.joml.Vector3f(0, 0, inverseView ? -4 : 4));
             at = at.add(back.x, back.y, back.z);

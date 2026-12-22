@@ -68,19 +68,15 @@ public final class SuperPoses {
             if (!GravityClient.viewActive()) return;
             world = GravityClient.frame(tickDelta);
         } else {
-            var f = dev.chaossuper.space.GravityCore.fieldAt(e.getWorld(), e.getBoundingBox().getCenter());
-            if (f == null || f.accel().lengthSquared() < 1e-8) return;
-            Vec3d up = f.accel().normalize().multiply(-1);
+            Vec3d up = dev.chaossuper.space.GravityBody.up(e);
+            if (up == null) return;
             world = new org.joml.Quaternionf().rotationTo(0, 1, 0, (float) up.x, (float) up.y, (float) up.z);
         }
         // the matrices are already turned by the body's yaw: bring the world rotation into that space
         float yaw = (float) Math.toRadians(180f - MathHelper.lerpAngleDegrees(tickDelta, e.prevBodyYaw, e.bodyYaw));
         org.joml.Quaternionf ry = new org.joml.Quaternionf().rotationY(yaw);
         org.joml.Quaternionf local = new org.joml.Quaternionf(ry).conjugate().mul(world).mul(ry);
-        float h = e.getHeight() * 0.5f;
-        matrices.translate(0, h, 0);
-        matrices.multiply(local);
-        matrices.translate(0, -h, 0);
+        matrices.multiply(local); // turn about the feet: the body stands up from them, like the hitbox
     }
 
     public static boolean flying(LivingEntity e) {

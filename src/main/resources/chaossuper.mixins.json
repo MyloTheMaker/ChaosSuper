@@ -13,7 +13,8 @@
     "MerchantEntityMixin",
     "MimicNameMixin",
     "MimicListNameMixin",
-    "GlassHelmetMixin"
+    "GlassHelmetMixin",
+    "GravityBodyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

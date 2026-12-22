@@ -357,7 +357,7 @@ public final class GravityCore {
     /** Players in a field never take fall damage there (the server side of GravityClient). */
     public static void playerTick(MinecraftServer s) {
         for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) {
-            if (fieldAt(p.getWorld(), p.getBoundingBox().getCenter()) != null) p.fallDistance = 0;
+            if (GravityBody.update(p, false) != null) p.fallDistance = 0; // same up as the client: same hitbox
         }
     }
 }

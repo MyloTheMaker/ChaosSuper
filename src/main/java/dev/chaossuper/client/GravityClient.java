@@ -40,9 +40,6 @@ public final class GravityClient {
         return new Vec3d(v.x, v.y, v.z);
     }
 
-    /** Last tick's down, so the field sticks with it at edges instead of flickering between faces. */
-    private static Vec3d lastDown;
-
     /**
      * Turns the frame toward the exact rotation for this "up" (worked out fresh each time, so nothing builds up),
      * and snaps onto it once close: leaving a field always puts the view and controls back exactly to normal.
@@ -64,11 +61,13 @@ public final class GravityClient {
         ClientPlayerEntity p = mc.player;
         down = null;
         inField = false;
-        if (p == null) { FRAME.identity(); PREV.identity(); lastDown = null; return; }
+        if (p == null) { FRAME.identity(); PREV.identity(); return; }
         if (mc.isPaused()) return;
         Vec3d center = p.getBoundingBox().getCenter();
-        GravityCore.Field f = p.isSpectator() || p.hasVehicle() || p.getAbilities().flying ? null : GravityCore.fieldAt(p.getWorld(), center, lastDown);
-        lastDown = f == null || f.accel().lengthSquared() < 1e-8 ? null : f.accel().normalize();
+        GravityCore.Field f = dev.chaossuper.space.GravityBody.update(p, true); // also turns your hitbox
+        center = p.getBoundingBox().getCenter();
+        // everyone else's body turns too (their positions come from the server)
+        for (var o : mc.world.getPlayers()) if (o != p) dev.chaossuper.space.GravityBody.update(o, false);
         Vec3d acc = f == null ? null : f.accel();
         // the view follows your "up" (back to normal once you leave the field)
         turnFrame(acc != null && acc.lengthSquared() > 1e-8 ? acc.normalize().multiply(-1) : new Vec3d(0, 1, 0));
@@ -106,14 +105,16 @@ public final class GravityClient {
         Vec3d want = fwd.multiply(p.input.movementForward * sp).add(left.multiply(p.input.movementSideways * sp));
         Vec3d normalPart = up.multiply(v.dotProduct(up));
         Vec3d tangent = v.subtract(normalPart);
+        boolean input = p.input.movementForward != 0 || p.input.movementSideways != 0;
         if (grounded) {
             // spin dash: crouch to rev, let go to blast off along the ground
             if (p.input.sneaking) { charge = Math.min(40, charge + 1); want = Vec3d.ZERO; }
             else if (charge > 0) { tangent = fwd.multiply(0.9 + charge * 0.04 * (superForm ? 1.5 : 1)); charge = -12; }
             if (charge < 0) charge++;
-            // momentum: a dash panel, spring or spin dash that sends you faster than you run is kept, easing off slowly
-            if (tangent.length() > sp * 1.1 && charge <= 0) tangent = tangent.multiply(0.975).add(want.multiply(0.04));
-            else tangent = tangent.add(want.subtract(tangent).multiply(0.45));
+            // momentum only for real boosts (dash panel, spring, spin dash); normal walking grips the ground
+            if (tangent.length() > sp * 1.7 && charge <= 0) tangent = tangent.multiply(input ? 0.96 : 0.85).add(want.multiply(0.04));
+            else tangent = tangent.add(want.subtract(tangent).multiply(input ? 0.5 : 0.7));
+            if (!input && tangent.lengthSquared() < 0.002) tangent = Vec3d.ZERO;
             if (normalPart.dotProduct(up) < 0) normalPart = normalPart.multiply(0.2); // landed: stop sinking into it
             if (jumpPressed) normalPart = up.multiply(superForm ? 0.8 : 0.55);
         } else {
