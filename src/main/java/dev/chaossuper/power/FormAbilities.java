@@ -106,7 +106,7 @@ public final class FormAbilities {
         switch (form) {
             case SuperForms.SUPER -> {
                 // a burst of speed that bowls over whatever's in the way
-                Vec3d d = p.getRotationVector().multiply(2.8);
+                Vec3d d = dev.chaossuper.compat.Vivecraft.aim(p).multiply(2.8);
                 p.setVelocity(d.x, Math.max(0.1, d.y), d.z);
                 p.velocityModified = true;
                 for (LivingEntity e : targets(p, p.getBoundingBox().stretch(d.multiply(4)).expand(1))) hit(p, e, 6 * power, d.normalize().multiply(1.2));
@@ -275,14 +275,14 @@ public final class FormAbilities {
     }
 
     private static Vec3d lookPoint(ServerPlayerEntity p, double range) {
-        Vec3d eye = p.getEyePos(), end = eye.add(p.getRotationVector().multiply(range));
+        Vec3d eye = p.getEyePos(), end = eye.add(dev.chaossuper.compat.Vivecraft.aim(p).multiply(range));
         var hit = p.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
         Vec3d at = hit.getType() == HitResult.Type.MISS ? end : hit.getPos().subtract(p.getRotationVector().multiply(0.8));
         return at.subtract(0, p.getStandingEyeHeight() * 0.5, 0);
     }
 
     private static LivingEntity look(ServerPlayerEntity p, double range) {
-        Vec3d eye = p.getEyePos(), look = p.getRotationVector(), end = eye.add(look.multiply(range));
+        Vec3d eye = p.getEyePos(), look = dev.chaossuper.compat.Vivecraft.aim(p), end = eye.add(look.multiply(range));
         var bh = p.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
         double max = bh.getPos().squaredDistanceTo(eye);
         var hit = net.minecraft.entity.projectile.ProjectileUtil.raycast(p, eye, eye.add(look.multiply(Math.sqrt(max))), new Box(eye, end).expand(1),
@@ -292,7 +292,7 @@ public final class FormAbilities {
 
     /** A straight beam: everything along it (until a wall) takes the damage. */
     private static void beam(ServerPlayerEntity p, ServerWorld w, double range, float dmg, ParticleEffect particle, java.util.function.Consumer<LivingEntity> extra) {
-        Vec3d eye = p.getEyePos(), end = eye.add(p.getRotationVector().multiply(range));
+        Vec3d eye = p.getEyePos(), end = eye.add(dev.chaossuper.compat.Vivecraft.aim(p).multiply(range));
         var bh = p.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
         Vec3d stop = bh.getPos();
         int steps = (int) (stop.distanceTo(eye) * 2);

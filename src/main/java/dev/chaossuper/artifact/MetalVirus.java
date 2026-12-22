@@ -125,9 +125,7 @@ public final class MetalVirus {
         }
         int burned = 0;
         for (var bp : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-br, -br / 2 - 1, -br), p.getBlockPos().add(br, br / 2 + 1, br))) {
-            var back = MetalMassBlock.cured(w.getBlockState(bp));
-            if (back == null) continue;
-            w.setBlockState(bp, back);
+            if (!MetalMassBlock.cureAt(w, bp.toImmutable())) continue;
             if (burned++ % 3 == 0) w.spawnParticles(ParticleTypes.FLAME, bp.getX() + 0.5, bp.getY() + 1, bp.getZ() + 0.5, 3, 0.3, 0.2, 0.3, 0.01);
         }
     }

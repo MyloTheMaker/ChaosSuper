@@ -1064,5 +1064,6 @@
   "block.chaossuper.metal_fluid": "Fluid Metal",
   "item.chaossuper.metal_fluid_bucket": "Bucket of Fluid Metal",
   "tooltip.chaossuper.metal_fluid_bucket": "Water the Metal Virus got into. Flows slowly,\ninfects whatever wades in, and spreads the virus to what it touches.",
-  "message.chaossuper.virus.metaloid": "You've become a Metaloid: all metal, through and through. Only a Super's burn or a Warp Topaz can bring you back."
+  "message.chaossuper.virus.metaloid": "You've become a Metaloid: all metal, through and through. Only a Super's burn or a Warp Topaz can bring you back.",
+  "block.chaossuper.metal_shell": "Metal Shell"
 }

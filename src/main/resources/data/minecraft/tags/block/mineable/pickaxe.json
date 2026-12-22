@@ -54,6 +54,7 @@
     "chaossuper:gravity_core",
     "chaossuper:gravity_modifier",
     "chaossuper:metal_plating",
-    "chaossuper:metal_bricks"
+    "chaossuper:metal_bricks",
+    "chaossuper:metal_shell"
   ]
 }

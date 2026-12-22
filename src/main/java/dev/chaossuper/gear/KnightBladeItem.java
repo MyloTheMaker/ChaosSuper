@@ -72,7 +72,7 @@ public class KnightBladeItem extends SwordItem {
             return TypedActionResult.success(st);
         }
         // Soul Dash
-        Vec3d look = p.getRotationVec(1f);
+        Vec3d look = dev.chaossuper.compat.Vivecraft.aim(p);
         Vec3d flat = new Vec3d(look.x, 0, look.z).normalize();
         p.setVelocity(flat.multiply(soul > 0 ? 1.9 : 1.3).add(0, 0.15, 0));
         p.velocityModified = true;

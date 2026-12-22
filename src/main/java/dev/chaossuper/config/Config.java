@@ -369,6 +369,8 @@ public final class Config {
         public int timeStrainMinutes = 5;
         /** The Metal Virus: whether it can infect at all, and how many seconds each of its four stages takes. */
         public boolean metalVirus = true;
+        /** Blocks the virus has no metal version of slowly turn to monochrome steel shells (and back when cured). */
+        public boolean virusShells = true;
         public int virusStageSeconds = 60;
         /** The virus also turns living blocks (grass, dirt, logs, leaves...) to metal, and that metal keeps spreading. */
         public boolean virusBlockSpread = true;

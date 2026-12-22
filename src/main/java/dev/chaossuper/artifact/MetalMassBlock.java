@@ -109,6 +109,16 @@ public final class MetalMassBlock {
                 more = true;
             }
         }
+        // what it has no metal version of, it wraps in a slowly-draining shell (much slower than real metal)
+        int shells = 0;
+        for (Direction d : Direction.values()) {
+            BlockPos n = pos.offset(d);
+            BlockState ns = w.getBlockState(n);
+            if (metalOf(ns) == null && MetalShellBlock.canWrap(w, n, ns)) {
+                more = true;
+                if (r.nextInt(14) == 0 && shells++ == 0 && dev.chaossuper.config.Config.power().virusShells && MetalVirus.allowedIn(w)) MetalShellBlock.wrap(w, n);
+            }
+        }
         // over what it can't infect (stone, sand, planks...) it flows across the top as liquid metal
         for (Direction d : Direction.Type.HORIZONTAL) {
             BlockPos n = pos.offset(d);
@@ -125,6 +135,14 @@ public final class MetalMassBlock {
             if (z != null) w.spawnEntity(z);
         }
         if (more) w.scheduleBlockTick(pos, w.getBlockState(pos).getBlock(), delay(r));
+    }
+
+    /** Turns metal at {@code pos} back to what it was (shells remember their block). True if anything changed. */
+    public static boolean cureAt(ServerWorld w, BlockPos pos) {
+        BlockState s = w.getBlockState(pos);
+        if (s.isOf(ModBlocks.METAL_SHELL)) return w.setBlockState(pos, MetalShellBlock.original(w, pos));
+        BlockState back = cured(s);
+        return back != null && w.setBlockState(pos, back);
     }
 
     /** Puts a layer of liquid metal at `at` if there's room and solid, un-infectable ground under it. */

@@ -75,6 +75,11 @@ public final class ModBlocks {
     public static final Block METAL_GRASS = add("metal_grass_block", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
     public static final Block METAL_PLATING = add("metal_plating", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
     public static final Block METAL_BRICKS = add("metal_bricks", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
+    public static final Block METAL_SHELL = Registry.register(Registries.BLOCK, ChaosSuper.id("metal_shell"),
+        new dev.chaossuper.artifact.MetalShellBlock(metal().strength(1.5f, 6f).nonOpaque().dynamicBounds().ticksRandomly()));
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.artifact.MetalShellBlock.Shell> METAL_SHELL_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("metal_shell"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.artifact.MetalShellBlock.Shell::new, METAL_SHELL).build(null));
     public static final Block METAL_DIRT = add("metal_dirt", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
     public static final Block METAL_LOG = add("metal_log", new dev.chaossuper.artifact.MetalMassBlock.Log(metal().ticksRandomly()), false);
     public static final Block METAL_LEAVES = add("metal_leaves", new dev.chaossuper.artifact.MetalMassBlock.Leaves(metal().ticksRandomly().nonOpaque()

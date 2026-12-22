@@ -202,6 +202,10 @@ public class ChaosSuperClient implements ClientModInitializer {
         });
         dev.chaossuper.client.model.GemModels.register();
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.PEDESTAL_ENTITY, PedestalRenderer::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.METAL_SHELL_ENTITY, MetalShellRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback.EVENT.register(ctx ->
+            ctx.register(dev.chaossuper.ChaosSuper.id("metalized"), net.minecraft.client.render.VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,
+                prog -> MetalShellRenderer.SHADER = prog));
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.WARP_RING_ENTITY, WarpRingRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RAIL_POST_ENTITY, RailRenderer::new);
         GrindClient.init();

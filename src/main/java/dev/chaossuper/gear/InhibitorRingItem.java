@@ -50,7 +50,7 @@ public class InhibitorRingItem extends Item {
         }
         p.getItemCooldownManager().set(this, 12);
         Vec3d from = p.getEyePos();
-        Vec3d dir = p.getRotationVec(1f);
+        Vec3d dir = dev.chaossuper.compat.Vivecraft.aim(p);
         double range = 32;
         Vec3d to = from.add(dir.multiply(range));
         BlockHitResult block = w.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));

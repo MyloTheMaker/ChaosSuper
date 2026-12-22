@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.104]
+
+- **The Metal Virus takes everything else too, slowly.** Blocks it has no metal version of (stone, sand, ores, glass, wool colours and anything from other mods) now get wrapped in a Metal Shell: the block keeps its exact shape, but over about a minute its look drains to monochrome steel, its own light and dark kept but the colour gone.
+  - This is much slower than the virus's other spread, and shells keep spreading, just slowly.
+  - Breaking a shell gives the original block's drops. Curing (a Super's burn or a Warp Topaz) turns it straight back.
+  - Blocks with storage or machinery (chests, furnaces and so on), fluids and unbreakable blocks are left alone.
+  - Config: power.virusShells (on by default). Per-dimension switches still apply.
+- **Vivecraft (VR) support, first steps.** ChaosSuper detects Vivecraft and works with it without needing it.
+  - In VR, abilities aim where your main hand points, not just where your head looks: homing attack targeting, Chaos Spear and blasts, form abilities, the Knight's Blade, the Inhibitor Ring, and the Grapple Gun (its line now leaves from your hand).
+  - The 3D-Sonic chase camera and the switching camera turn themselves off in VR, so nothing moves your headset's view.
+  - Your keybinds (Chaos Control, transform, abilities) can be bound to controller buttons in Vivecraft's controls menu like any other key.
+
 ## [1.9.103]
 
 - **Metal Virus spread per dimension.** A new "virusDimensions" page in the server settings menu (and in the config file) has an on/off switch for every dimension the server has: the Overworld, the Nether, the End, every ChaosSuper era, space, player-made time branches, and any dimension from other mods, including ones created while the game is running (they're added the moment they load). Every dimension starts **off**. While a dimension is off, the virus can't spread there: no blocks turn to metal, no liquid metal, no structures, and no new infections. This replaces 1.9.100's single "metal virus in overworld" setting.

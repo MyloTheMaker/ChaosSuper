@@ -38,7 +38,8 @@
   },
   "suggests": {
     "deltaitems": "*",
-    "turnbattle": "*"
+    "turnbattle": "*",
+    "vivecraft": "*"
   },
   "icon": "assets/chaossuper/icon.png",
   "contact": {

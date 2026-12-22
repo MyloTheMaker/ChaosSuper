@@ -176,7 +176,7 @@ public final class Abilities {
     private static boolean warp(ServerPlayerEntity p, double range) {
         ServerWorld w = p.getServerWorld();
         HitResult hit = p.raycast(range, 1f, false);
-        Vec3d look = p.getRotationVec(1f);
+        Vec3d look = dev.chaossuper.compat.Vivecraft.aim(p);
         Vec3d dest = hit.getType() == HitResult.Type.MISS ? p.getEyePos().add(look.multiply(range)) : hit.getPos().subtract(look.multiply(0.9));
         dest = dest.subtract(0, p.getStandingEyeHeight() * 0.5, 0);
         // back off along the look line until the player fits
@@ -235,7 +235,7 @@ public final class Abilities {
         if (!active && !h.withoutSuper) return;
         if (!ready(p, 3)) return;
         double range = h.range * (active ? 1.0 : 0.6);
-        Vec3d eye = p.getEyePos(), look = p.getRotationVec(1f);
+        Vec3d eye = p.getEyePos(), look = dev.chaossuper.compat.Vivecraft.aim(p);
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
         for (LivingEntity e : p.getWorld().getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(range), e -> e != p && e.isAlive()

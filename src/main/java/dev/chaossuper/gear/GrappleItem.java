@@ -21,7 +21,11 @@ public class GrappleItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity p, Hand hand) {
         ItemStack st = p.getStackInHand(hand);
-        HitResult hit = p.raycast(40, 0, false);
+        // in VR, the line goes where your hand points
+        Vec3d from = dev.chaossuper.compat.Vivecraft.handPos(p);
+        HitResult hit = from == null ? p.raycast(40, 0, false) : world.raycast(new net.minecraft.world.RaycastContext(from,
+            from.add(dev.chaossuper.compat.Vivecraft.aim(p).multiply(40)), net.minecraft.world.RaycastContext.ShapeType.OUTLINE,
+            net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
         if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK) return TypedActionResult.fail(st);
         Vec3d to = bh.getPos().subtract(p.getEyePos());
         double d = to.length();
