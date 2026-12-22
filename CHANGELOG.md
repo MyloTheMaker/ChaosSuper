@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.106]
+
+- Another build fix for the automated in-game test (one more of Gravity Changer's libraries). The mod itself is unchanged from 1.9.104.
+
 ## [1.9.105]
 
 - Build fix for the automated in-game test, which couldn't start since Gravity Changer was bundled (its libraries weren't available in development runs). The mod itself is unchanged from 1.9.104.
