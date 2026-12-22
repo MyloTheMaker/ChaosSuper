@@ -80,6 +80,7 @@ public final class Shields {
         // a shield takes one hit, then pops
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
             if (!(e instanceof ServerPlayerEntity p) || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+            if (instaShielded(p) && !source.isIn(DamageTypeTags.IS_FALL)) return false;
             int k = of(p);
             if (k == 0) return true;
             if (k == FLAME && source.isIn(DamageTypeTags.IS_FIRE)) return false;
@@ -126,8 +127,32 @@ public final class Shields {
         };
     }
 
+    /** Insta-Shield: a split-second flash of invincibility that hits whatever's touching you (no shield needed). */
+    private static final java.util.Map<java.util.UUID, Long> INSTA = new java.util.HashMap<>();
+
+    public static boolean instaShielded(PlayerEntity p) {
+        Long t = INSTA.get(p.getUuid());
+        return t != null && p.getServer() != null && p.getServer().getTicks() - t <= 6;
+    }
+
+    private static void insta(ServerPlayerEntity p) {
+        long now = p.getServer().getTicks();
+        Long t = INSTA.get(p.getUuid());
+        if (of(p) != 0 || p.isOnGround() || (t != null && now - t < 14)) return;
+        INSTA.put(p.getUuid(), now);
+        ServerWorld w = p.getServerWorld();
+        for (var e : w.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, p.getBoundingBox().expand(1.4), e -> e != p && e.isAlive()))
+            e.damage(p.getDamageSources().playerAttack(p), 5);
+        for (int i = 0; i < 24; i++) {
+            double a = i * Math.PI / 12;
+            w.spawnParticles(new DustParticleEffect(new Vector3f(0.6f, 0.9f, 1f), 1f), p.getX() + Math.cos(a) * 1.2, p.getBodyY(0.5), p.getZ() + Math.sin(a) * 1.2, 1, 0, 0, 0, 0);
+        }
+        w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1f, 1.8f);
+    }
+
     private static void move(ServerPlayerEntity p, int k) {
-        if (k == 0 || of(p) != k || p.isOnGround()) return;
+        if (k == 0) { insta(p); return; }
+        if (of(p) != k || p.isOnGround()) return;
         ServerWorld w = p.getServerWorld();
         switch (k) {
             case FLAME -> {

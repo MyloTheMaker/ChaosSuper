@@ -1011,5 +1011,7 @@
   "message.chaossuper.time.ripple": "Your sapling took root: it has grown into a tree in the Present!",
   "message.chaossuper.time.ripple_blocked": "Your sapling can't take root in the Present here (something's in the way).",
   "item.chaossuper.grapple_gun": "Grapple Gun",
-  "item.chaossuper.knights_blade": "Knight's Blade"
+  "item.chaossuper.knights_blade": "Knight's Blade",
+  "item.chaossuper.burst_gun": "Burst Gun",
+  "item.chaossuper.hover_gun": "Hover Gun"
 }

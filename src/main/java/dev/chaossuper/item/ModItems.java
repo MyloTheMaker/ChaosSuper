@@ -158,6 +158,9 @@ public final class ModItems {
     public static final Item GRAPPLE_GUN = add("grapple_gun", new dev.chaossuper.gear.GrappleItem(new Item.Settings().maxDamage(250)));
     public static final Item KNIGHTS_BLADE = add("knights_blade", new dev.chaossuper.gear.KnightBladeItem(new Item.Settings().rarity(Rarity.RARE)));
 
+    public static final Item BURST_GUN = add("burst_gun", new dev.chaossuper.gear.WisponItems.Burst(new Item.Settings().maxDamage(300)));
+    public static final Item HOVER_GUN = add("hover_gun", new dev.chaossuper.gear.WisponItems.Hover(new Item.Settings().maxDamage(300)));
+
     private static Item add(String name, Item item) {
         Registry.register(Registries.ITEM, ChaosSuper.id(name), item);
         ALL.add(item);

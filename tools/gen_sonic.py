@@ -1243,6 +1243,8 @@ L.update({
     "message.chaossuper.space.no_air": "You can't breathe in space!",
     "item.chaossuper.grapple_gun": "Grapple Gun",
     "item.chaossuper.knights_blade": "Knight's Blade",
+    "item.chaossuper.burst_gun": "Burst Gun",
+    "item.chaossuper.hover_gun": "Hover Gun",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",
