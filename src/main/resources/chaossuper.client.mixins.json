@@ -13,11 +13,7 @@
     "MinecraftClientMixin",
     "CameraMixin",
     "ArmorFeatureRendererMixin",
-    "CapeFeatureRendererMixin",
-    "GravityLookMixin",
-    "GravityTravelMixin",
-    "GravityOverlayMixin",
-    "GravityMobRenderMixin"
+    "CapeFeatureRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

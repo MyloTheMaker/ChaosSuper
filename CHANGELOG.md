@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.93]
+
+- **Gravity rebuilt on Gravity Changer.** ChaosSuper's own planet-walking code is gone. Gravity Cores now drive the Gravity Changer mod (MIT licence, by Gaider10, Fusion Flux, qouteall and others), which is bundled inside ChaosSuper with what it needs (Cardinal Components, Cloth Config). There's nothing extra to install.
+  - Players and mobs turn properly in every field: hitbox, eyes, view, controls, rendering and collisions are all done by Gravity Changer, so no more sinking into walls, flashing views, slidey movement, broken sprinting or lost controls.
+  - Gravity is still one axis at a time. Changing direction plays Gravity Changer's smooth rotation.
+  - Walking off an edge still swings you round onto the next face.
+  - Core strength now scales gravity (strength 4 = normal), and Zero-G really switches gravity off.
+  - Springs, dash panels and rings already point the right way on any face.
+  - Orbit mode, Gravity Modifiers, Auto mode and every other core mode work as before.
+
 ## [1.9.92]
 
 - **Fixed: getting stuck on edges.** Walking off the edge of a face used to switch gravity to the next face while you were still hanging past the edge. The new gravity then pulled you back over the old face, which switched it back, so you flickered at the edge forever (the camera got stuck halfway too). Now when you walk off an edge you swing 90 degrees round it onto the next face, keeping your speed, and gravity stays with the face you're on. A planet can be run all the way round in any direction.

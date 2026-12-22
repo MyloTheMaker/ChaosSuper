@@ -52,8 +52,9 @@ public class SpringBlock extends Block {
 
     private void bounce(Entity entity) {
         Vec3d v = entity.getVelocity();
-        var field = dev.chaossuper.space.GravityCore.fieldAt(entity.getWorld(), entity.getBoundingBox().getCenter());
-        if (field != null && field.accel().lengthSquared() > 1e-8) {
+        // velocity is in the entity's own frame (Gravity Changer), so "up" is already away from the core
+        if (false) {
+            var field = dev.chaossuper.space.GravityCore.fieldAt(entity.getWorld(), entity.getBoundingBox().getCenter());
             // on a planet, "up" is away from the core
             Vec3d up = field.accel().normalize().multiply(-1);
             if (v.dotProduct(up) > power * 0.5) return;

@@ -15,6 +15,14 @@ repositories {
         filter { includeGroup 'xyz.nucleoid' }
     }
     exclusiveContent {
+        forRepository { maven { name = 'Shedaniel (Cloth Config)'; url = 'https://maven.shedaniel.me/' } }
+        filter { includeGroup 'me.shedaniel.cloth' }
+    }
+    exclusiveContent {
+        forRepository { maven { name = 'Ladysnake (Cardinal Components)'; url = 'https://maven.ladysnake.org/releases' } }
+        filter { includeGroup 'org.ladysnake.cardinal-components-api' }
+    }
+    exclusiveContent {
         forRepository { maven { name = 'BlameJared (JEI)'; url = 'https://maven.blamejared.com' } }
         filter { includeGroup 'mezz.jei' }
     }
@@ -26,6 +34,12 @@ dependencies {
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.6+1.21.1'
     // runtime worlds for player-made time branches (bundled inside the mod jar)
     modImplementation include('xyz.nucleoid:fantasy:0.6.4+1.21')
+    // Gravity Changer (MIT, by Gaider10, Fusion Flux, qouteall and others): does the real work of turning players
+    // and mobs for Gravity Cores. Bundled inside the mod jar, with its needs, so nothing extra to install.
+    modImplementation include(files('libs/gravity_changer-1.4.0-alpha_mc1.21.1.jar'))
+    modImplementation include('me.shedaniel.cloth:cloth-config-fabric:15.0.140') { exclude group: 'net.fabricmc.fabric-api' }
+    modCompileOnly 'org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.2'
+    modCompileOnly 'org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.2'
     // optional compat, never bundled
     modCompileOnly 'maven.modrinth:soulbound-turnbattle:2.1.13'
     modCompileOnly('mezz.jei:jei-1.21.1-fabric:[19.5,19.9)') { transitive = false }

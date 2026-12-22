@@ -4,20 +4,36 @@
   "version": "${version}",
   "name": "ChaosSuper",
   "description": "Super Sonic for Minecraft: collect the Chaos Emeralds and go Super, Hyper, Master, Dark, Omega, TRUE and more, with Sonic-style flight and running, Chaos Control, personalities, Sonic gear, gadgets from the Sonic movies, a rideable snowboard, Badniks, Warp Rings, emerald structures and a floating Sky Sanctuary to explore and speed effects. Fully configurable in-game.",
-  "authors": ["MyloTheMaker"],
+  "authors": [
+    "MyloTheMaker"
+  ],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.chaossuper.ChaosSuper"],
-    "client": ["dev.chaossuper.client.ChaosSuperClient"],
-    "jei_mod_plugin": ["dev.chaossuper.compat.jei.ChaosSuperJei"]
+    "main": [
+      "dev.chaossuper.ChaosSuper"
+    ],
+    "client": [
+      "dev.chaossuper.client.ChaosSuperClient"
+    ],
+    "jei_mod_plugin": [
+      "dev.chaossuper.compat.jei.ChaosSuperJei"
+    ]
   },
-  "mixins": ["chaossuper.mixins.json", "chaossuper.turnbattle.mixins.json", {"config": "chaossuper.client.mixins.json", "environment": "client"}],
+  "mixins": [
+    "chaossuper.mixins.json",
+    "chaossuper.turnbattle.mixins.json",
+    {
+      "config": "chaossuper.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "gravity_changer": "*"
   },
   "suggests": {
     "deltaitems": "*",

@@ -62,23 +62,6 @@ public final class SuperPoses {
     }
 
     /** Standing on the side of a Gravity Core planet: the whole body turns so its feet point "down" the field. */
-    private static void gravityBody(LivingEntity e, MatrixStack matrices, float tickDelta, boolean self) {
-        org.joml.Quaternionf world;
-        if (self) {
-            if (!GravityClient.viewActive()) return;
-            world = GravityClient.frame(tickDelta);
-        } else {
-            Vec3d up = dev.chaossuper.space.GravityBody.up(e);
-            if (up == null) return;
-            world = new org.joml.Quaternionf().rotationTo(0, 1, 0, (float) up.x, (float) up.y, (float) up.z);
-        }
-        // the matrices are already turned by the body's yaw: bring the world rotation into that space
-        float yaw = (float) Math.toRadians(180f - MathHelper.lerpAngleDegrees(tickDelta, e.prevBodyYaw, e.bodyYaw));
-        org.joml.Quaternionf ry = new org.joml.Quaternionf().rotationY(yaw);
-        org.joml.Quaternionf local = new org.joml.Quaternionf(ry).conjugate().mul(world).mul(ry);
-        matrices.multiply(local); // turn about the feet: the body stands up from them, like the hitbox
-    }
-
     public static boolean flying(LivingEntity e) {
         if (e instanceof PlayerEntity p && p == MinecraftClient.getInstance().player) return p.getAbilities().flying;
         return !e.isOnGround() && !e.isTouchingWater() && !e.hasVehicle() && !PoseTracker.onWater(e);
@@ -610,7 +593,6 @@ public final class SuperPoses {
 
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
         boolean self = e == net.minecraft.client.MinecraftClient.getInstance().player;
-        gravityBody(e, matrices, tickDelta, self); // always, even with poses turned off
         if (!ClientConfig.v.poses) return;
         if (self && !Float.isNaN(SuperMovement.loopAngle) || !self && GrindClient.mode(e) == dev.chaossuper.level.GrindNet.LOOP) {
             // running a wall or a loop: lean back with the surface, upside down at the top (others see it too)

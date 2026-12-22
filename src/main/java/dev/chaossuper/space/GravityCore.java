@@ -101,18 +101,8 @@ public final class GravityCore {
      * sideways runs along the ground, "y" points away from the core. Unchanged outside fields.
      */
     public static Vec3d onPlanet(net.minecraft.entity.Entity e, Vec3d v) {
-        Field f = fieldAt(e.getWorld(), e.getBoundingBox().getCenter());
-        if (f == null || f.accel().lengthSquared() < 1e-8) return v;
-        Vec3d up = f.accel().normalize().multiply(-1);
-        Vec3d h = new Vec3d(v.x, 0, v.z);
-        double hl = h.length();
-        Vec3d t = h.subtract(up.multiply(h.dotProduct(up)));
-        if (t.lengthSquared() < 1e-4 && hl > 1e-4) {
-            Vec3d cur = e.getVelocity();
-            t = cur.subtract(up.multiply(cur.dotProduct(up)));
-        }
-        t = t.lengthSquared() < 1e-4 ? Vec3d.ZERO : t.normalize().multiply(hl);
-        return t.add(up.multiply(v.y));
+        // Gravity Changer keeps velocity in the entity's own frame, so a flat-world launch already points the right way
+        return v;
     }
 
     private static void tickWorld(ServerWorld w) {
@@ -121,17 +111,7 @@ public final class GravityCore {
         set.removeIf(Core::isRemoved);
         if (set.isEmpty()) return;
         for (Core c : set) if (c.mode == ORBIT) orbit(w, c);
-        // one pass over the world's entities (not one search per core): cheap even with hundreds of planets
-        for (Entity e : w.iterateEntities()) {
-            if (e.isSpectator() || e.hasNoGravity() || e.hasVehicle() || e instanceof PlayerEntity) continue; // players move themselves
-            Field f = fieldAt(w, e.getBoundingBox().getCenter());
-            if (f == null) continue;
-            e.fallDistance = 0;
-            double vanilla = e instanceof LivingEntity ? 0.08 : 0.04;
-            Vec3d acc = f.accel();
-            e.setVelocity(e.getVelocity().add(acc.x, vanilla + acc.y, acc.z));
-            e.velocityModified = true;
-        }
+        // everything else is done by Gravity Changer through GravityLink (bodies, hitboxes, views, mobs)
     }
 
     /** Orbit mode: everything but players is pulled onto a ring (half the reach out, square to the facing) and swept round it. */
@@ -149,8 +129,7 @@ public final class GravityCore {
             Vec3d target = onRing.add(along.multiply(speed));
             Vec3d v = target.subtract(e.getPos()).multiply(0.25);
             if (v.length() > 2.5) v = v.normalize().multiply(2.5);
-            e.setVelocity(v.add(along.multiply(speed * 0.75)));
-            e.velocityModified = true;
+            GravityLink.setWorldVelocity(e, v.add(along.multiply(speed * 0.75)));
             e.fallDistance = 0;
         }
     }
@@ -377,7 +356,7 @@ public final class GravityCore {
     /** Players in a field never take fall damage there (the server side of GravityClient). */
     public static void playerTick(MinecraftServer s) {
         for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) {
-            if (GravityBody.update(p, false) != null) p.fallDistance = 0; // same up as the client: same hitbox
+            if (fieldAt(p.getWorld(), p.getBoundingBox().getCenter()) != null) p.fallDistance = 0;
         }
     }
 }
