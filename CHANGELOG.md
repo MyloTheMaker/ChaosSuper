@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.122]
+
+- The animation and theme galleries reload every time you open them, so new uploads show up without restarting the game.
+- The animation gallery's messages ("Sent!", "Downloaded!") no longer overlap its buttons.
+
 ## [1.9.121]
 
 - **Music tab in the Style menu.** Turn Super themes on or off, hear other players' themes, and pick a theme for every Super form, each with a Listen button.

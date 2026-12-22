@@ -41,7 +41,7 @@ public class ThemeGalleryScreen extends Screen {
 
     @Override
     protected void init() {
-        if (ThemeGallery.entries().isEmpty()) ThemeGallery.refresh().thenRun(() -> client.execute(this::rebuild));
+        ThemeGallery.refresh().thenRun(() -> client.execute(this::rebuild));
         rebuild();
     }
 

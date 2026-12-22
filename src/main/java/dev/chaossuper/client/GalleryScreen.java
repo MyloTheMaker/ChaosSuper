@@ -31,7 +31,7 @@ public class GalleryScreen extends Screen {
     public GalleryScreen(Screen parent) {
         super(Text.literal("Animation gallery"));
         this.parent = parent;
-        if (AnimGallery.entries.isEmpty() && !AnimGallery.loading)
+        if (!AnimGallery.loading)
             AnimGallery.refresh().thenRun(() -> net.minecraft.client.MinecraftClient.getInstance().execute(() -> { if (client != null) clearAndInit(); }));
     }
 
@@ -174,7 +174,7 @@ public class GalleryScreen extends Screen {
         List<AnimGallery.Entry> list = results();
         int pages = Math.max(1, (list.size() + ROWS - 1) / ROWS);
         ctx.drawTextWithShadow(textRenderer, Text.literal((page + 1) + "/" + pages).formatted(Formatting.GRAY), left() + 178, 60 + ROWS * 22 + 8, 0xAAAAAA);
-        if (!note.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(note), width / 2 + 40, height - 38, 0xFFFF80);
+        if (!note.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(note), width / 2, height - 12, 0xFFFF80);
         if (list.isEmpty() && !AnimGallery.loading)
             ctx.drawTextWithShadow(textRenderer, Text.literal("Nothing here yet.").formatted(Formatting.GRAY), left(), 64, 0xAAAAAA);
     }

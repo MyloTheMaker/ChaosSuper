@@ -58,7 +58,7 @@ public final class ThemeGallery {
     public static synchronized CompletableFuture<Void> refresh() {
         if (loading != null && !loading.isDone()) return loading;
         status = "Loading...";
-        String url = AnimGallery.base() + "themes.json?t=" + System.currentTimeMillis() / 60000;
+        String url = AnimGallery.base() + "themes.json?t=" + System.currentTimeMillis() / 30000;
         loading = HTTP.sendAsync(req(url).GET().build(), HttpResponse.BodyHandlers.ofString()).thenAccept(r -> {
             if (r.statusCode() == 404) { entries = List.of(); status = "No themes shared yet - be the first!"; return; }
             if (r.statusCode() / 100 != 2) { status = "Couldn't load the gallery (HTTP " + r.statusCode() + ")"; return; }

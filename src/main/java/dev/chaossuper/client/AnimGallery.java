@@ -87,7 +87,7 @@ public final class AnimGallery {
         status = "Loading...";
         return CompletableFuture.runAsync(() -> {
             try {
-                JsonObject root = JsonParser.parseString(get(indexUrl())).getAsJsonObject();
+                JsonObject root = JsonParser.parseString(get(indexUrl() + (indexUrl().contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis() / 30000)).getAsJsonObject();
                 List<Entry> out = new ArrayList<>();
                 for (var e : root.getAsJsonArray("animations")) {
                     JsonObject o = e.getAsJsonObject();
