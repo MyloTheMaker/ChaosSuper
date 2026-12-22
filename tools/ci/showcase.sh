@@ -76,6 +76,7 @@ ccmd "/chaosstyle gallery"; shot 02k8_gallery_after_upload 4
 key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle themes"; shot 02o5_theme_gallery_after_upload 4
 key Escape; sleep 0.5; key Escape; sleep 0.8
+[ -n "$GH_TOKEN" ] && bash tools/ci/clean_test_uploads.sh || true
 ccmd "/chaosstyle 2"; shot 02l_style_super_forms_tab 1.5; key Escape; sleep 0.8
 ccmd "/chaosstyle 3"; shot 02m_style_abilities_tab 1.5; key Escape; sleep 0.8
 key j; shot 02n_chaos_menu 1.5; key Escape; sleep 0.8
