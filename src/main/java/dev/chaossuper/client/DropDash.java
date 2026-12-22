@@ -18,7 +18,7 @@ public final class DropDash {
 
     /** Super Peel Out: stand still, look up and hold sprint to rev your legs into a blur; let go to tear off. */
     private static void peelOut(MinecraftClient mc, ClientPlayerEntity p) {
-        boolean rev = ClientConfig.v.peelOutDash && p.isOnGround() && p.getPitch() < -45 && mc.options.sprintKey.isPressed()
+        boolean rev = ClientConfig.v.peelOut && p.isOnGround() && p.getPitch() < -45 && mc.options.sprintKey.isPressed()
             && p.input.movementForward == 0 && p.input.movementSideways == 0 && !p.getAbilities().flying && !GravityClient.inField;
         if (rev) {
             peel = Math.min(30, peel + 1);

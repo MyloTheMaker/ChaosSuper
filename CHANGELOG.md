@@ -15,7 +15,7 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 - **Excalibur (Black Knight).** While Super, the Knight's Blade's Soul Dash becomes a golden wave that flies 24 blocks and hits everything in its path, with no soul cost.
 - **Themed Shatter Rifts (Prime).** Each rift now opens onto one of five other worlds, with its own colour and its own mobs: a drowned sea world, a robot city, an overgrown maze, a burning wasteland, and a place where nothing is.
 - **Rift Jumping (Prime).** Step into a rift's centre to fall through to another shard: a random place 1500 to 3000 blocks away, with Luck while you're there. After 90 seconds (with a countdown) the rift pulls you back to where you jumped in.
-- Client config: instaShield, peelOutDash.
+- Client config: instaShield, peelOut.
 
 ## [1.9.86]
 

@@ -45,7 +45,7 @@ public final class ClientConfig {
         /** Insta-Shield: tap jump again in the air (no shield) for a split-second invincible flash. */
         public boolean instaShield = true;
         /** Super Peel Out: stand still, look up, hold sprint to rev, let go to dash. */
-        public boolean peelOutDash = true;
+        public boolean peelOut = true;
         public boolean sonicBoom = true;
         public boolean impacts = true;
         public boolean waterFx = true;
