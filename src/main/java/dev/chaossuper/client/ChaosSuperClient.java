@@ -55,6 +55,16 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.send(new dev.chaossuper.time.TimeTravel.TimeJumpPayload(NATURAL[to]));
     }
 
+    private static void openStyle(int tab, int preview, int variant) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        mc.send(() -> {
+            mc.setScreen(new StyleScreen(null, tab));
+            if (variant >= 0 && preview > 0) StyleScreen.set(new int[]{0, 6, 7, 8, 9, 10, 5}[preview], variant);
+            if (variant >= 0 && preview == 0) StyleScreen.set(1, variant); // the Look tab: try a trail
+            if (preview > 0) { StyleClient.previewAnim = preview; StyleClient.previewStart = StyleClient.ticks(); }
+        });
+    }
+
     private static KeyBinding key(String name, int code) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding("key.chaossuper." + name, InputUtil.Type.KEYSYM, code, "key.categories.chaossuper"));
     }
@@ -248,6 +258,19 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DropDash::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(ParadoxTrail::tick);
         StyleClient.init();
+        // /chaosstyle [tab] [preview]: opens the Style menu (handy for testing and the CI screenshots)
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
+            net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("chaosstyle")
+                .executes(c -> { openStyle(0, 0, -1); return 1; })
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("tab", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 3))
+                    .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"), 0, -1); return 1; })
+                    .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("preview", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 6))
+                        .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"),
+                            com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "preview"), -1); return 1; })
+                        .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("variant", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 20))
+                            .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"),
+                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "preview"),
+                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "variant")); return 1; }))))));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(StyleClient::tick);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.boss.MirrorDouble.TYPE, MirrorDoubleRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);

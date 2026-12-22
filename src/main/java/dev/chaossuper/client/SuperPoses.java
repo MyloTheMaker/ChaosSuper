@@ -133,6 +133,26 @@ public final class SuperPoses {
                 set(m.leftArm, -0.4f, 0f, -2.3f, w);
                 set(m.head, -0.25f, 0f, 0f, w);
             }
+            case 6 -> { // salute
+                set(m.rightArm, -2.3f, -0.9f, 0f, w);
+                set(m.leftArm, 0.05f, 0f, -0.05f, w);
+                set(m.head, -0.1f, 0f, 0f, w);
+            }
+            case 7 -> { // peace sign held up by the face
+                set(m.rightArm, -2.1f, -0.4f, 0.2f, w);
+                set(m.leftArm, 0.3f, 0f, -0.3f, w);
+                set(m.head, 0f, 0.15f, 0.12f, w);
+            }
+            case 8 -> { // point ahead: "that way!"
+                set(m.rightArm, -1.6f, 0f, 0f, w);
+                set(m.leftArm, 0.2f, 0f, -0.5f, w);
+                set(m.rightLeg, -0.3f, 0f, 0.05f, w);
+                set(m.head, -0.05f, 0f, 0f, w);
+            }
+            case 9 -> { // wave
+                set(m.rightArm, -2.8f, 0f, 0.25f + MathHelper.sin(age * 0.6f) * 0.35f, w);
+                set(m.head, 0f, -0.15f, 0f, w);
+            }
             default -> {}
         }
     }
@@ -427,6 +447,22 @@ public final class SuperPoses {
                 set(m.head, -0.2f, 0f, 0f, 1f);
                 return;
             }
+            case 4 -> { // point to the sky: one finger raised high, the other fist at the hip, looking up
+                float up = smooth(0.15f, 0.6f, t);
+                set(m.rightArm, -3.05f, 0f, 0.1f, up);
+                set(m.leftArm, 0.2f, 0f, -0.45f, up);
+                set(m.head, -0.75f, 0f, 0f, up);
+                return;
+            }
+            case 5 -> { // meditate: legs folded, hands together, rising gently
+                float w = smooth(0.05f, 0.4f, t);
+                set(m.rightLeg, -1.45f, 0.45f, 0.15f, w);
+                set(m.leftLeg, -1.45f, -0.45f, -0.15f, w);
+                set(m.rightArm, -1.1f, -0.55f, 0f, w);
+                set(m.leftArm, -1.1f, 0.55f, 0f, w);
+                set(m.head, 0.2f, 0f, 0f, w);
+                return;
+            }
             default -> {}
         }
         float curl = 1f - smooth(0.62f, 0.82f, t);
@@ -501,6 +537,16 @@ public final class SuperPoses {
                 set(m.rightLeg, 0.15f + bob, 0f, 0.03f, 1f); set(m.leftLeg, 0.15f - bob, 0f, -0.03f, 1f);
                 set(m.head, -0.5f, m.head.yaw, 0f, 0.6f);
             }
+            case 4 -> { // dive bomb: arms pinned to the sides, legs together, head first
+                set(m.rightArm, 0.05f, 0f, 0.05f, 1f); set(m.leftArm, 0.05f, 0f, -0.05f, 1f);
+                set(m.rightLeg, 0.05f, 0f, -0.02f, 1f); set(m.leftLeg, 0.05f, 0f, 0.02f, 1f);
+                set(m.head, -0.6f, m.head.yaw, 0f, 0.7f);
+            }
+            case 5 -> { // swimming through the air: breaststroke arms and frog kicks
+                float st = MathHelper.sin(age * 0.18f);
+                set(m.rightArm, -2.4f + st * 0.5f, 0f, 0.6f + st * 0.6f, 1f); set(m.leftArm, -2.4f + st * 0.5f, 0f, -0.6f - st * 0.6f, 1f);
+                set(m.rightLeg, 0.3f - st * 0.3f, 0f, 0.2f + st * 0.2f, 1f); set(m.leftLeg, 0.3f - st * 0.3f, 0f, -0.2f - st * 0.2f, 1f);
+            }
             default -> { // relaxed: like sitting on the air, hands behind the head
                 set(m.rightArm, -2.6f, 0.6f, -0.4f, 1f); set(m.leftArm, -2.6f, -0.6f, 0.4f, 1f);
                 set(m.rightLeg, -1.0f, 0.15f, 0.1f, 1f); set(m.leftLeg, -0.3f + bob, -0.1f, -0.05f, 1f);
@@ -517,6 +563,15 @@ public final class SuperPoses {
             case 0 -> { set(m.rightArm, 1.0f, 0f, 0.28f, w); set(m.leftArm, 1.0f, 0f, -0.28f, w); }
             case 1 -> { set(m.rightArm, 1.35f, 0f, 0.12f, w); set(m.leftArm, 1.35f, 0f, -0.12f, w); set(m.head, 0.25f, m.head.yaw, 0f, w); }
             case 2 -> { set(m.rightArm, -swing * 0.9f, 0f, 0.1f, w); set(m.leftArm, swing * 0.9f, 0f, -0.1f, w); }
+            case 4 -> { // skating: long side-to-side glides, arms swinging wide
+                float g = MathHelper.cos(limbAngle * 0.6f);
+                set(m.rightLeg, g * 0.5f, 0f, 0.25f + Math.max(0, g) * 0.3f, w);
+                set(m.leftLeg, -g * 0.5f, 0f, -0.25f - Math.max(0, -g) * 0.3f, w);
+                set(m.rightArm, -g * 0.8f, 0f, 0.5f, w); set(m.leftArm, g * 0.8f, 0f, -0.5f, w);
+            }
+            case 5 -> { // hands behind the head, cool as anything
+                set(m.rightArm, -2.6f, 0.6f, -0.4f, w); set(m.leftArm, -2.6f, -0.6f, 0.4f, w);
+            }
             default -> {}
         }
     }
@@ -532,6 +587,16 @@ public final class SuperPoses {
                 set(m.rightArm, -1.6f, -0.1f, 0f, ww); set(m.leftArm, 0.6f, 0f, -0.2f, ww);
                 set(m.rightLeg, 0.3f, 0f, 0.05f, ww); set(m.leftLeg, 0.1f, 0f, -0.05f, ww);
                 set(m.head, -0.3f, m.head.yaw, 0f, ww);
+            }
+            case 3 -> { // axe kick: one leg swung high overhead, arms out for balance
+                set(m.rightLeg, -2.7f, 0f, 0.05f, ww); set(m.leftLeg, 0.3f, 0f, -0.05f, ww);
+                set(m.rightArm, -0.2f, 0f, 1.1f, ww); set(m.leftArm, -0.2f, 0f, -1.1f, ww);
+                set(m.head, 0.3f, m.head.yaw, 0f, ww);
+            }
+            case 4 -> { // drill: both arms forward together, legs straight and tight
+                set(m.rightArm, -3.0f, 0.18f, 0f, ww); set(m.leftArm, -3.0f, -0.18f, 0f, ww);
+                set(m.rightLeg, 0.1f, 0f, -0.04f, ww); set(m.leftLeg, 0.1f, 0f, 0.04f, ww);
+                set(m.head, -0.2f, 0f, 0f, ww);
             }
             default -> {
                 set(m.rightArm, -1.0f, 0f, -0.35f, ww); set(m.leftArm, -1.0f, 0f, 0.35f, ww);
@@ -554,6 +619,17 @@ public final class SuperPoses {
                 set(m.head, 0.2f, m.head.yaw, 0f, w);
             }
             case 3 -> {}
+            case 4 -> { // drop to one knee, catching your breath
+                float w = pulse(p);
+                set(m.rightLeg, -1.5f, 0f, 0.1f, w); set(m.leftLeg, 0.4f, 0f, -0.05f, w);
+                set(m.rightArm, -0.9f, 0f, 0.2f, w); set(m.leftArm, 0.1f, 0f, -0.15f, w);
+                set(m.head, 0.55f, m.head.yaw, 0f, w);
+            }
+            case 5 -> { // wave goodbye to the power
+                float w = pulse(p);
+                set(m.rightArm, -2.7f, 0f, 0.3f + MathHelper.sin(p * 30f) * 0.35f, w);
+                set(m.head, -0.2f, m.head.yaw, 0f, w);
+            }
             default -> {
                 float fling = pulse(Math.min(1f, p * 2.2f));
                 float slump = smooth(0.45f, 0.7f, p) * (1f - smooth(0.85f, 1f, p));

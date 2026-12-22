@@ -21,12 +21,12 @@ public final class Style {
     private Style() {}
 
     public static final String[] TRAILS = {"off", "classic streak", "rainbow", "sparkles", "flames", "lightning", "rings", "afterimages"};
-    public static final String[] POSES = {"none", "finger wag", "thumbs up", "arms crossed", "spin", "flex"};
-    public static final String[] TRANSFORM_ANIMS = {"curl and burst", "power-up roar", "calm rise", "spin up"};
-    public static final String[] HOMING_ANIMS = {"spin ball", "flying kick", "dive punch"};
-    public static final String[] FLY_ANIMS = {"one arm forward", "both arms forward", "arms back", "relaxed"};
-    public static final String[] RUN_ANIMS = {"arms out lean", "arms back", "pumping arms", "normal"};
-    public static final String[] REVERT_ANIMS = {"tired slump", "shrug", "dust off", "none"};
+    public static final String[] POSES = {"none", "finger wag", "thumbs up", "arms crossed", "spin", "flex", "salute", "peace sign", "point ahead", "wave"};
+    public static final String[] TRANSFORM_ANIMS = {"curl and burst", "power-up roar", "calm rise", "spin up", "point to the sky", "meditate"};
+    public static final String[] HOMING_ANIMS = {"spin ball", "flying kick", "dive punch", "axe kick", "drill"};
+    public static final String[] FLY_ANIMS = {"one arm forward", "both arms forward", "arms back", "relaxed", "dive bomb", "swimming"};
+    public static final String[] RUN_ANIMS = {"arms out lean", "arms back", "pumping arms", "normal", "skating", "hands behind head"};
+    public static final String[] REVERT_ANIMS = {"tired slump", "shrug", "dust off", "none", "drop to a knee", "wave goodbye"};
 
     /** aura/trailColor/spinColor: 0xRRGGBB, or -1 = the form's own colour. */
     public record Data(int aura, int trail, int trailColor, String formName, int spinColor, int pose,

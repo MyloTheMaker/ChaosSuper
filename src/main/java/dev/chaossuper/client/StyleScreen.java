@@ -240,4 +240,9 @@ public class StyleScreen extends Screen {
         StyleClient.editing = null;
         client.setScreen(parent);
     }
+
+    /** Test hook: change one choice (used by the CI screenshots via /chaosstyle). */
+    public static void set(int field, int value) {
+        if (StyleClient.editing != null) StyleClient.editing = StyleClient.editing.with(field, value);
+    }
 }

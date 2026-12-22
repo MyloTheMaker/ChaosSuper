@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.110]
+
+- **More animations to pick from** (Style & Super forms > Animations, each with a preview):
+  - Transform: point to the sky, meditate (legs folded, hands together, rising).
+  - Homing attack: axe kick, drill.
+  - Flying: dive bomb, swimming through the air.
+  - Running: skating, hands behind head.
+  - Reverting: drop to a knee, wave goodbye.
+  - Victory poses: salute, peace sign, point ahead, wave.
+- /chaosstyle [tab] [preview] [variant] opens the Style menu straight to a tab (used by the automated screenshots).
+
 ## [1.9.109]
 
 - **Abilities tab in the Style menu.** Every ability and move switch now lives in Style & Super forms > Abilities: Chaos Control mode (time stop, Warp, Time Warp, Phantom) with a "Use it now" button, Sonic flight, Sonic running, run on water, momentum for all, wall run & jump, Drop Dash, peel-out dash and skydiving. The Chaos menu's Abilities tab and Controls tab have buttons that open it. The Controls tab keeps the speed and turn sliders, keybinds and the timeline.

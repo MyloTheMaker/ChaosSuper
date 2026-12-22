@@ -35,6 +35,22 @@ shot 01_pedestals_and_hand 2
 say "tp Tester 0.5 100.3 1.2 0 18"; shot 01b_pedestal_closeup 2
 say "tp Tester 0.5 100 -1.5 0 25"; sleep 1
 key e; shot 02_inventory_flat_sprites 2; key Escape; sleep 1
+# the Style & Super forms menu (client command /chaosstyle tab preview variant)
+ccmd() { key t; sleep 0.6; xdotool type --delay 30 "$1"; sleep 0.3; key Return; }
+ccmd "/chaosstyle 0 0 2"; shot 02a_style_look_rainbow_trail 2.5; key Escape; sleep 0.8
+ccmd "/chaosstyle 0 0 4"; shot 02b_style_look_flame_trail 2.0; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 1 1"; shot 02c_style_anim_transform_roar 1.6; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 1 5"; shot 02d_style_anim_transform_meditate 1.8; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 2 1"; shot 02e_style_anim_homing_kick 0.9; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 3 3"; shot 02f_style_anim_fly_relaxed 1.5; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 3 5"; shot 02g_style_anim_fly_swimming 1.5; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 4 4"; shot 02h_style_anim_run_skating 1.5; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 5 4"; shot 02i_style_anim_revert_knee 1.6; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 6 6"; shot 02j_style_anim_victory_salute 1.6; key Escape; sleep 0.8
+ccmd "/chaosstyle 1 6 7"; shot 02k_style_anim_victory_peace 1.6; key Escape; sleep 0.8
+ccmd "/chaosstyle 2"; shot 02l_style_super_forms_tab 1.5; key Escape; sleep 0.8
+ccmd "/chaosstyle 3"; shot 02m_style_abilities_tab 1.5; key Escape; sleep 0.8
+key j; shot 02n_chaos_menu 1.5; key Escape; sleep 0.8
 # third-person front view
 key F5; sleep 0.5; key F5
 say "tp Tester 0.5 103 -1.5 180 10"; sleep 2
