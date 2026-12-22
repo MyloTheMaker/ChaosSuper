@@ -7,6 +7,14 @@
    "tags": "flip, arms up, example",
    "description": "An example: arms thrown up and a lean back.",
    "file": "animations/victory/backflip_by_MyloTheMaker.animation.json"
+  },
+  {
+   "name": "victory.jump_for_joy",
+   "slot": "victory",
+   "author": "ChaosSuper",
+   "tags": "jump, happy, example",
+   "description": "Arms up and a little hop: a second example.",
+   "file": "animations/victory/jump_for_joy_by_ChaosSuper.animation.json"
   }
  ]
 }
