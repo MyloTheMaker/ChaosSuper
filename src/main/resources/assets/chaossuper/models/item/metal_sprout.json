@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "chaossuper:chaossuper:block/metal_sprout"
+    "layer0": "chaossuper:block/metal_sprout"
   }
 }

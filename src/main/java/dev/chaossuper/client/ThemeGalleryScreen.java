@@ -13,7 +13,7 @@ import net.minecraft.util.Formatting;
 
 /** The online Super theme gallery: search, listen, download, and share your own (all in game). */
 public class ThemeGalleryScreen extends Screen {
-    private static final int ROWS = 6;
+    private int rows = 6;
     private final Screen parent;
     private TextFieldWidget search;
     private String query = "";
@@ -48,6 +48,7 @@ public class ThemeGalleryScreen extends Screen {
     private void rebuild() {
         clearChildren();
         rowButtons.clear();
+        rows = Math.max(2, Math.min(6, (height - 150) / 22));
         int x = left();
         search = new TextFieldWidget(textRenderer, x, 34, 196, 20, Text.literal("Search"));
         search.setText(query);
@@ -57,10 +58,10 @@ public class ThemeGalleryScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Refresh"), b -> { note = ""; ThemeGallery.refresh().thenRun(() -> client.execute(this::rebuild)); })
             .dimensions(x + 200, 34, 100, 20).build());
         List<ThemeGallery.Entry> list = results();
-        int pages = Math.max(1, (list.size() + ROWS - 1) / ROWS);
+        int pages = Math.max(1, (list.size() + rows - 1) / rows);
         page = Math.min(page, pages - 1);
-        for (int i = 0; i < ROWS; i++) {
-            int k = page * ROWS + i;
+        for (int i = 0; i < rows; i++) {
+            int k = page * rows + i;
             if (k >= list.size()) break;
             ThemeGallery.Entry e = list.get(k);
             String mark = ThemeGallery.downloaded(e) ? " \u2714" : "";
@@ -71,7 +72,7 @@ public class ThemeGalleryScreen extends Screen {
             rowButtons.add(b);
             addDrawableChild(b);
         }
-        int by = 60 + ROWS * 22 + 4;
+        int by = 60 + rows * 22 + 4;
         if (pages > 1) {
             addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> { page = (page + pages - 1) % pages; rebuild(); }).dimensions(x + 258, by, 20, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> { page = (page + 1) % pages; rebuild(); }).dimensions(x + 280, by, 20, 20).build());
@@ -95,15 +96,15 @@ public class ThemeGalleryScreen extends Screen {
             for (ThemeGallery.Entry e : ThemeGallery.entries()) if (e.stem().equals(n)) fromGallery = true;
             if (!fromGallery) mine.add(n);
         }
-        int sy = by + 30;
+        int sy = by + 24;
         mineEmpty = CustomThemes.list().isEmpty();
         if (!mine.isEmpty()) {
             shareIndex = Math.min(shareIndex, mine.size() - 1);
             String file = mine.get(shareIndex);
             addDrawableChild(ButtonWidget.builder(Text.literal("Share: " + file), b -> { shareIndex = (shareIndex + 1) % mine.size(); rebuild(); })
-                .dimensions(x, sy, 140, 20).tooltip(Tooltip.of(Text.literal("Which of your themes to share (click to change)."))).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal((rights ? "\u2611" : "\u2610") + " I made it / may share it"), b -> { rights = !rights; rebuild(); })
-                .dimensions(x + 144, sy, 102, 20).tooltip(Tooltip.of(Text.literal(
+                .dimensions(x, sy, 120, 20).tooltip(Tooltip.of(Text.literal("Which of your themes to share (click to change)."))).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal((rights ? "\u2611" : "\u2610") + " It's mine to share"), b -> { rights = !rights; rebuild(); })
+                .dimensions(x + 124, sy, 122, 20).tooltip(Tooltip.of(Text.literal(
                     "Only share music you made yourself or are allowed to share (no ripped game or film soundtracks). Shared themes are public."))).build());
             ButtonWidget up = addDrawableChild(ButtonWidget.builder(Text.literal("Upload").formatted(Formatting.AQUA), b -> {
                 if (!rights) { note = "Tick the box first: only share music you made or may share."; return; }
@@ -142,9 +143,10 @@ public class ThemeGalleryScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 12, 0xFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(ThemeGallery.status), width / 2, 22, 0xAAAAAA);
-        if (mineEmpty || results().isEmpty() && !ThemeGallery.entries().isEmpty())
-            ctx.drawTextWithShadow(textRenderer, Text.literal(results().isEmpty() && !ThemeGallery.entries().isEmpty() ? "No themes match." :
-                "Put .ogg files in your themes folder (Music tab) to share them."), left(), 60 + ROWS * 22 + 36, 0x888888);
+        boolean noMatch = results().isEmpty() && !ThemeGallery.entries().isEmpty();
+        if (noMatch) ctx.drawTextWithShadow(textRenderer, Text.literal("No themes match."), left(), 66, 0x888888);
+        if (mineEmpty) ctx.drawTextWithShadow(textRenderer, Text.literal("Put .ogg files in your themes folder (Music tab) to share them."),
+            left(), 60 + rows * 22 + 34, 0x888888);
         if (!note.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(note), width / 2, height - 22, 0xFFFF80);
     }
 

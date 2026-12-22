@@ -24,6 +24,8 @@ import java.util.function.Consumer;
 public class StyleScreen extends Screen {
     private static final String[] TABS = {"Look", "Animations", "Super forms", "Abilities", "Music"};
     private static int tab;
+    private static int musicPage;
+    private String pageLabel = "";
     private final Screen parent;
     private TextFieldWidget name;
 
@@ -118,12 +120,14 @@ public class StyleScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Online").formatted(Formatting.AQUA), b -> { keepName(); client.setScreen(new ThemeGalleryScreen(this)); })
             .dimensions(left() + 120, y1, 124, 20).tooltip(Tooltip.of(Text.literal(
                 "Browse, listen to and download themes other players have shared, or share your own."))).build());
-        for (int i = 0; i < ThemeClient.FORMS.length; i++) {
+        int per = 8, pages = (ThemeClient.FORMS.length + per - 1) / per;
+        musicPage = Math.min(musicPage, pages - 1);
+        for (int i = musicPage * per; i < Math.min(ThemeClient.FORMS.length, (musicPage + 1) * per); i++) {
             int form = ThemeClient.FORMS[i];
             String key = dev.chaossuper.power.SuperForms.name(form);
             String t = c.formThemes.getOrDefault(key, "");
             String shown = t.isEmpty() ? "Default" : t.equals("off") ? "Off" : CustomThemes.shown(t);
-            int col = i % 2, row = 2 + i / 2;
+            int col = i % 2, row = 2 + (i % per) / 2;
             addDrawableChild(ButtonWidget.builder(Text.literal(key + ": " + shown), b -> { keepName(); client.setScreen(new ThemePickerScreen(this, form)); })
                 .dimensions(left() + col * 124, 58 + row * 22, 98, 20).tooltip(Tooltip.of(Text.literal(key + "'s theme: " + shown + " (click to change)"))).build());
             String play = t.isEmpty() ? (dev.chaossuper.sonic.Themes.ALL.isEmpty() ? "" : dev.chaossuper.sonic.Themes.ALL.get(0)) : t.equals("off") ? "" : t;
@@ -131,6 +135,14 @@ public class StyleScreen extends Screen {
             addDrawableChild(ButtonWidget.builder(Text.literal(on ? "\u25A0" : "\u25B6"), b -> { CustomThemes.togglePreview(play); clearAndInit(); })
                 .dimensions(left() + col * 124 + 100, 58 + row * 22, 20, 20).tooltip(Tooltip.of(Text.literal("Listen"))).build());
         }
+        if (pages > 1) {
+            int py = 58 + 6 * 22;
+            addDrawableChild(ButtonWidget.builder(Text.literal("< Forms"), b -> { musicPage = (musicPage + pages - 1) % pages; clearAndInit(); })
+                .dimensions(left(), py, 60, 18).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("Forms >"), b -> { musicPage = (musicPage + 1) % pages; clearAndInit(); })
+                .dimensions(left() + 184, py, 60, 18).build());
+            pageLabel = "Page " + (musicPage + 1) + " of " + pages;
+        } else pageLabel = "";
     }
 
     private void toggle(int row, int col, String label, String tip, BooleanSupplier get, Consumer<Boolean> set) {
@@ -278,6 +290,7 @@ public class StyleScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 16, 0xFFD21A);
+        if (tab == 4 && !pageLabel.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(pageLabel), left() + 122, 58 + 6 * 22 + 5, 0xAAAAAA);
         // the preview: you, turning slowly, doing whatever's being previewed
         int px = left() - 90, top = 58, bottom = height - 36;
         ctx.fill(px - 60, top, px + 60, bottom, 0x66000000);

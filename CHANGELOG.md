@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.123]
+
+- Music tab: the forms are now paged, 8 at a time with < Forms / Forms >, so they no longer run into Save and Cancel on small windows.
+- The theme gallery fits small windows: fewer rows when there's less room, and the share row is no longer cut off. The rights box now reads "It's mine to share".
+- Fixed the Metal Sprout item model (it showed as a missing model).
+
 ## [1.9.122]
 
 - The animation and theme galleries reload every time you open them, so new uploads show up without restarting the game.
