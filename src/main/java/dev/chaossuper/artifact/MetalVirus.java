@@ -91,6 +91,11 @@ public final class MetalVirus {
             boolean carrier = a.hasStatusEffect(VIRUS) || a.getCommandTags().contains(ZOMBOT);
             if (carrier && entity.getRandom().nextFloat() < 0.65f) infect(entity);
         });
+        // death clears the infection, so clear the look as well (and again after respawning, to be sure)
+        ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> { if (e instanceof ServerPlayerEntity p) sendSkin(p, -1f); });
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((o, n, alive) -> {
+            if (!alive && !n.hasAttached(STAGE)) sendSkin(n, -1f);
+        });
         ServerPlayConnectionEvents.JOIN.register((h, s, server) -> {
             Integer st = h.player.getAttached(STAGE);
             if (st != null) { track(h.player); apply(h.player, st); }
@@ -112,6 +117,7 @@ public final class MetalVirus {
                 e.damage(p.getDamageSources().inFire(), 3f);
                 e.setOnFireFor(2);
             } else if (infected(e)) cure(e);
+            else if (e instanceof ServerPlayerEntity op) unrobot(op);
         }
         int burned = 0;
         for (var bp : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-br, -br / 2 - 1, -br), p.getBlockPos().add(br, br / 2 + 1, br))) {
@@ -120,6 +126,23 @@ public final class MetalVirus {
             w.setBlockState(bp, back);
             if (burned++ % 3 == 0) w.spawnParticles(ParticleTypes.FLAME, bp.getX() + 0.5, bp.getY() + 1, bp.getZ() + 0.5, 3, 0.3, 0.2, 0.3, 0.01);
         }
+    }
+
+    /**
+     * Before Metaloids, the virus's last stage turned players into plain robots, which nothing could undo. A Super's
+     * burn or a Warp Topaz now gives those players their bodies back. (Only plain, unnamed robot bodies, so robots
+     * people built on purpose are left alone.)
+     */
+    public static boolean unrobot(ServerPlayerEntity p) {
+        if (!dev.chaossuper.robot.MachineForm.isMachine(p)) return false;
+        var d = dev.chaossuper.robot.MachineForm.design(p);
+        if (d == null || !d.name.isEmpty() || !d.equals(new dev.chaossuper.robot.RobotDesign())) return false;
+        boolean ok = dev.chaossuper.robot.MachineForm.makeHuman(p);
+        if (ok) {
+            p.sendMessage(Text.translatable("message.chaossuper.virus.cured").formatted(Formatting.GREEN), false);
+            p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1f, 1.2f);
+        }
+        return ok;
     }
 
     public static boolean infected(LivingEntity e) {
@@ -181,7 +204,12 @@ public final class MetalVirus {
         zombotTick(server);
         for (LivingEntity e : new ArrayList<>(TRACK.values())) {
             try {
-                if (e.isRemoved() || !e.isAlive()) { TRACK.remove(e.getUuid()); SECONDS.remove(e.getUuid()); continue; }
+                if (e.isRemoved() || !e.isAlive()) {
+                    TRACK.remove(e.getUuid());
+                    SECONDS.remove(e.getUuid());
+                    if (e instanceof ServerPlayerEntity dp) sendSkin(dp, -1f); // dying clears the metal look too
+                    continue;
+                }
                 if (e instanceof ServerPlayerEntity p && dev.chaossuper.power.SuperForms.isActive(p)) {
                     cure(p);
                     p.sendMessage(Text.translatable("message.chaossuper.virus.super").formatted(Formatting.GOLD), true);

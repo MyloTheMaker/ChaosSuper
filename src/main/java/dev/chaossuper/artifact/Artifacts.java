@@ -55,6 +55,8 @@ public final class Artifacts {
                 MetalVirus.cure(e);
                 cured++;
             }
+            for (var op : w.getEntitiesByClass(net.minecraft.server.network.ServerPlayerEntity.class, user.getBoundingBox().expand(8), x -> true))
+                if (MetalVirus.unrobot(op)) cured++;
             // and the metal it left in the ground goes back to earth
             for (var bp : net.minecraft.util.math.BlockPos.iterate(user.getBlockPos().add(-8, -4, -8), user.getBlockPos().add(8, 4, 8))) {
                 var back = MetalMassBlock.cured(w.getBlockState(bp));

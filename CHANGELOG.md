@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.102]
+
+- **Fixed: fully infected players couldn't be cured.** Before 1.9.99, the virus's last stage turned players into plain robots, which nothing undid except an operator's /chaossuper human. A Super player's burn (stand close while Super) or a Warp Topaz now gives those players their bodies back. Only plain, unnamed robot bodies count, so robots people built on purpose are left alone.
+- **Fixed: dying cleared the infection but left you looking metal.** The metal skin now clears when you die, as the infection does.
+- Metaloids (1.9.99 and later) are cured the same way: by a Super's burn, a Warp Topaz, going Super themselves, or time travel.
+
 ## [1.9.101]
 
 - **The metal skin is made from your own skin.** Infection and Metaloids no longer cover you in generic steel plates. Your own skin is turned monochrome and tinted a slight colour of its own (each player's virus is a little different), with a brushed-metal sheen over it.
