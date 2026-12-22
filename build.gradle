@@ -7,6 +7,10 @@ base { archivesName = 'chaossuper' }
 repositories {
     mavenCentral()
     exclusiveContent {
+        forRepository { maven { name = 'Bundled jars'; url = file('libs/maven') } }
+        filter { includeGroup 'local.gravity_changer' }
+    }
+    exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
@@ -36,7 +40,7 @@ dependencies {
     modImplementation include('xyz.nucleoid:fantasy:0.6.4+1.21')
     // Gravity Changer (MIT, by Gaider10, Fusion Flux, qouteall and others): does the real work of turning players
     // and mobs for Gravity Cores. Bundled inside the mod jar, with its needs, so nothing extra to install.
-    modImplementation include(files('libs/gravity_changer-1.4.0-alpha_mc1.21.1.jar'))
+    modImplementation include('local.gravity_changer:gravity_changer:1.4.0')
     modImplementation include('me.shedaniel.cloth:cloth-config-fabric:15.0.140') { exclude group: 'net.fabricmc.fabric-api' }
     modCompileOnly 'org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.2'
     modCompileOnly 'org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.2'
