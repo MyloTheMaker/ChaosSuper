@@ -137,7 +137,7 @@ public class GalleryScreen extends Screen {
             }).dimensions(x + 174, by + 24, 50, 20).tooltip(Tooltip.of(Text.literal(
                 "Opens a pre-filled form on GitHub (free account needed). Once it's approved, everyone can find it here."))).build());
         }
-        addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width / 2 - 50, height - 26, 100, 20).build());
+        addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width - 58, 6, 52, 20).build());
     }
 
     private static int slotIndex(String slot) {

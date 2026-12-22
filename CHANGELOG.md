@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.117]
+
+- The animation gallery's Done button moved to the top right, so it no longer overlaps the Share row.
+
 ## [1.9.116]
 
 - **The animation gallery can live on GitLab.** Set galleryRepo to "gitlab:owner/project" (with galleryBranch "main") and Online reads from that GitLab project. Upload then opens a pre-filled GitLab issue.
