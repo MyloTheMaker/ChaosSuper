@@ -124,8 +124,13 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
             matrices.pop();
         }
 
-        if (cfg.aura) {
-            float pulse = (f.has(SuperForms.OMEGA) ? 1.16f : 1.08f) + 0.025f * MathHelper.sin(time * 0.6f);
+        var look = StyleClient.of(player);
+        int auraSize = look.opt(dev.chaossuper.sonic.Style.Data.AURA_SIZE);
+        if (cfg.aura && auraSize > 0) {
+            float size = switch (auraSize) { case 1 -> 0.5f; case 3 -> 2.2f; default -> 1f; };
+            int pk = look.opt(dev.chaossuper.sonic.Style.Data.PULSE);
+            float amp = pk == 0 ? 0.01f : pk == 2 ? 0.06f : 0.025f, spd = pk == 0 ? 0.3f : pk == 2 ? 1.2f : 0.6f;
+            float pulse = 1f + ((f.has(SuperForms.OMEGA) ? 0.16f : 0.08f) + amp * MathHelper.sin(time * spd)) * size;
             matrices.push();
             matrices.translate(0, 0.75, 0);
             matrices.scale(pulse, pulse, pulse);

@@ -70,17 +70,52 @@ public final class StyleClient {
             Style.Data s = of(p);
             Vec3d now = p.getPos();
             Vec3d prev = LAST.put(p.getId(), now);
-            if (s.trail() == 0 || prev == null || p.isInvisible()) continue;
+            if (prev == null || p.isInvisible() || p.isSpectator()) continue;
             double speed = now.distanceTo(prev);
             var f = ClientState.form(p.getId());
-            boolean sup = f != null && !f.transforming();
+            boolean sup = f != null && f.active() && !f.transforming();
+            if (sup) extras(mc, p, s, f, speed);
+            if (s.trail() == 0) continue;
             if (speed < (sup ? 0.35 : 0.55) || p.isSpectator()) continue;
             int col = s.trailColor() >= 0 ? s.trailColor() : sup ? SuperAuraFeature.formColor(f, ticks) : 0x3A7BFF;
-            int steps = (int) Math.min(10, Math.ceil(speed * 3));
+            double len = switch (s.opt(Style.Data.TRAIL_LEN)) { case 0 -> 0.5; case 2 -> 1.8; default -> 1.0; };
+            int steps = (int) Math.min(18, Math.ceil(speed * 3 * len));
             for (int i = 0; i < steps; i++) {
                 Vec3d at = prev.lerp(now, i / (double) steps).add(0, 0.9, 0);
                 trail(mc, s.trail(), col, at, i);
             }
+        }
+    }
+
+    public static final String[] TRAIL_LENGTHS = {"Short", "Normal", "Long"};
+    public static final String[] AURA_SIZES = {"Off", "Small", "Normal", "Big"};
+    public static final String[] FOOTSTEPS = {"None", "Sparks", "Rings", "Petals", "Embers", "Snow", "Bubbles"};
+    public static final String[] SPARKLES = {"Off", "Some", "Lots"};
+    public static final String[] PULSES = {"Calm", "Normal", "Wild"};
+
+    /** Footsteps and idle sparkles while Super. */
+    private static void extras(MinecraftClient mc, PlayerEntity p, Style.Data s, ClientState.FormInfo f, double speed) {
+        var w = mc.world;
+        var r = w.random;
+        int col = aura(p, f, ticks);
+        int steps = s.opt(Style.Data.FOOTSTEPS);
+        if (steps > 0 && p.isOnGround() && speed > 0.08 && ticks % 3 == 0) {
+            double x = p.getX(), y = p.getY() + 0.05, z = p.getZ();
+            switch (steps) {
+                case 1 -> { for (int k = 0; k < 2; k++) w.addParticle(ParticleTypes.ELECTRIC_SPARK, x + r.nextGaussian() * 0.2, y, z + r.nextGaussian() * 0.2, 0, 0.05, 0); }
+                case 2 -> w.addParticle(new DustParticleEffect(new Vector3f(1f, 0.85f, 0.2f), 1.2f), x, y + 0.1, z, 0, 0, 0);
+                case 3 -> w.addParticle(ParticleTypes.CHERRY_LEAVES, x + r.nextGaussian() * 0.2, y + 0.2, z + r.nextGaussian() * 0.2, 0, 0, 0);
+                case 4 -> w.addParticle(ParticleTypes.SMALL_FLAME, x + r.nextGaussian() * 0.15, y, z + r.nextGaussian() * 0.15, 0, 0.02, 0);
+                case 5 -> w.addParticle(ParticleTypes.SNOWFLAKE, x + r.nextGaussian() * 0.2, y + 0.1, z + r.nextGaussian() * 0.2, 0, 0.03, 0);
+                case 6 -> w.addParticle(ParticleTypes.BUBBLE_POP, x + r.nextGaussian() * 0.2, y + 0.1, z + r.nextGaussian() * 0.2, 0, 0.04, 0);
+                default -> {}
+            }
+        }
+        int sparkle = s.opt(Style.Data.SPARKLES);
+        if (sparkle > 0 && r.nextFloat() < (sparkle == 1 ? 0.15f : 0.55f)) {
+            double x = p.getX() + r.nextGaussian() * 0.5, y = p.getY() + r.nextDouble() * 2.0, z = p.getZ() + r.nextGaussian() * 0.5;
+            if (r.nextBoolean()) w.addParticle(ParticleTypes.END_ROD, x, y, z, 0, 0.005, 0);
+            else w.addParticle(new DustParticleEffect(rgb(col), 0.7f), x, y, z, 0, 0.02, 0);
         }
     }
 

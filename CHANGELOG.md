@@ -3,6 +3,19 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.124]
+
+- **More Look options** (Style menu > Look). Everyone sees them:
+  - **Trail:** short, normal or long speed trail.
+  - **Aura:** off, small, normal or big.
+  - **Pulse:** how the aura breathes (calm, normal or wild).
+  - **Steps:** footprints while Super (sparks, rings, petals, embers, snow or bubbles).
+  - **Sparkle:** sparkles drifting around you while Super (off, some or lots).
+- **Works with player-model mods:**
+  - **Emotecraft, Better Combat and other Player Animator mods:** their animations win while they play, so emotes and attack swings aren't overridden by Super poses.
+  - **Entity Model Features and Fresh Animations:** EMF pauses its own animations on a player while a Super pose plays (transforming, homing, flying, victory...), so the pose shows through.
+  - **Figura, 3D Skin Layers, First-person Model, Not Enough Animations:** poses go on the vanilla model parts these read from.
+
 ## [1.9.123]
 
 - Music tab: the forms are now paged, 8 at a time with < Forms / Forms >, so they no longer run into Save and Cancel on small windows.

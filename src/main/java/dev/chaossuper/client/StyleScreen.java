@@ -145,6 +145,16 @@ public class StyleScreen extends Screen {
         } else pageLabel = "";
     }
 
+    /** A small cycling option for one of the extras (half width). */
+    private void opt(int x, int y, String label, String[] names, int k, String tip) {
+        java.util.function.IntSupplier get = () -> Math.min(StyleClient.editing.opt(k), names.length - 1);
+        addDrawableChild(ButtonWidget.builder(Text.literal(label + ": " + names[get.getAsInt()]), b -> {
+            int i = (get.getAsInt() + (hasShiftDown() ? names.length - 1 : 1)) % names.length;
+            StyleClient.editing = StyleClient.editing.withOpt(k, i);
+            b.setMessage(Text.literal(label + ": " + names[i]));
+        }).dimensions(x, y, 80, 20).tooltip(Tooltip.of(Text.literal(tip + "\nShift-click goes back."))).build());
+    }
+
     private void toggle(int row, int col, String label, String tip, BooleanSupplier get, Consumer<Boolean> set) {
         addDrawableChild(ButtonWidget.builder(Text.literal(label + ": " + (get.getAsBoolean() ? "ON" : "OFF")), b -> {
             set.accept(!get.getAsBoolean());
@@ -179,6 +189,12 @@ public class StyleScreen extends Screen {
                 name.setTooltip(Tooltip.of(Text.literal("Shown when you transform instead of the form's usual name. Leave empty for the normal name.")));
                 name.setChangedListener(s -> StyleClient.editing = StyleClient.editing.named(s));
                 addDrawableChild(name);
+                int oy = 58 + 4 * 22 + 14;
+                opt(left(), oy, "Trail", StyleClient.TRAIL_LENGTHS, Style.Data.TRAIL_LEN, "How long your speed trail is.");
+                opt(left() + 82, oy, "Aura", StyleClient.AURA_SIZES, Style.Data.AURA_SIZE, "How big your Super aura is (or off).");
+                opt(left() + 164, oy, "Pulse", StyleClient.PULSES, Style.Data.PULSE, "How your aura breathes: calm, normal or wild.");
+                opt(left(), oy + 22, "Steps", StyleClient.FOOTSTEPS, Style.Data.FOOTSTEPS, "What your feet leave behind while you're Super.");
+                opt(left() + 82, oy + 22, "Sparkle", StyleClient.SPARKLES, Style.Data.SPARKLES, "Sparkles drifting around you while you're Super.");
             }
             case 1 -> {
                 choice(0, "Transform", Style.TRANSFORM_ANIMS, 6, 1, false, "How you power up.");

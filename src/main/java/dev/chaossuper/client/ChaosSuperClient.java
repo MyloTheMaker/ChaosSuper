@@ -77,6 +77,7 @@ public class ChaosSuperClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        dev.chaossuper.compat.ModelCompat.init();
         ClientConfig.load();
         superKey = key("transform", GLFW.GLFW_KEY_H);
         chaosKey = key("chaos_control", GLFW.GLFW_KEY_Z);

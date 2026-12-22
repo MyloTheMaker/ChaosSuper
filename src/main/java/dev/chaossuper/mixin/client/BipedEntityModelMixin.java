@@ -15,6 +15,6 @@ public abstract class BipedEntityModelMixin {
     @Inject(method = "setAngles(Lnet/minecraft/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void chaossuper$superPose(LivingEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw,
                                       float headPitch, CallbackInfo ci) {
-        if (entity instanceof PlayerEntity) SuperPoses.apply((BipedEntityModel<?>) (Object) this, entity, limbAngle, limbDistance, animationProgress);
+        if (entity instanceof PlayerEntity && !dev.chaossuper.compat.ModelCompat.emoting(entity)) SuperPoses.apply((BipedEntityModel<?>) (Object) this, entity, limbAngle, limbDistance, animationProgress);
     }
 }
