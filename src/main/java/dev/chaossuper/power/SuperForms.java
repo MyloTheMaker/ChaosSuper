@@ -1060,6 +1060,11 @@ public final class SuperForms {
      * the radius (mobs, other players, arrows, falling things, items) is slowed almost to a stop.
      */
     private static void paradoxTick(ServerPlayerEntity p, ServerWorld w) {
+        // a real time stop while the form lasts (everything frozen but you); else the slow bubble below
+        if (Config.forms().paradoxUsesTimeControl) {
+            TimeControlLink.holdForParadox(p);
+            if (TimeControlLink.holding(p)) return;
+        }
         double r = Config.forms().paradoxRadius;
         for (Entity e : w.getOtherEntities(p, p.getBoundingBox().expand(r), e -> e.isAlive() && !e.isSpectator())) {
             if (e.squaredDistanceTo(p) > r * r) continue;

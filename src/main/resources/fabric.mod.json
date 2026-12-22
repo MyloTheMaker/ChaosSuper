@@ -33,7 +33,8 @@
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "gravity_changer": "*"
+    "gravity_changer": "*",
+    "timecontrol": "*"
   },
   "suggests": {
     "deltaitems": "*",

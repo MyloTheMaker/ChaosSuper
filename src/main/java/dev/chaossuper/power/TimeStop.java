@@ -76,6 +76,12 @@ public final class TimeStop {
         ServerWorld w = user.getServerWorld();
         Vec3d center = user.getPos();
         dev.chaossuper.ChaosSuper.grant(user, "chaos_control");
+        // a real time stop: the whole world freezes, you move (falls back to the bubble below if time is already held)
+        if (c.useTimeControl && TimeControlLink.stop(user, ticks)) {
+            w.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 2f, 0.5f);
+            w.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 1.5f, 0.6f);
+            return;
+        }
         long until = now + ticks;
         for (Entity e : w.getOtherEntities(user, new Box(center, center).expand(radius), e -> e.isAlive() && !e.isSpectator())) {
             if (e.squaredDistanceTo(center) > radius * radius) continue;

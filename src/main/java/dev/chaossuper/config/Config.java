@@ -252,6 +252,8 @@ public final class Config {
         public double darkspinePower = 5.0, wispPower = 3.0, crystalPower = 3.0;
         /** Paradox: how far out everything slows almost to a stop while you walk at normal speed. */
         public double paradoxRadius = 14.0;
+        /** Paradox stops time for real (Time Control): the whole world freezes except you, while the form lasts. Off = the slow bubble. */
+        public boolean paradoxUsesTimeControl = true;
         /** Fleetway: all seven Chaos Emeralds plus all seven Dark Chaos Emeralds. Hugely strong, but every 20-45 s the
          * rage takes over for this many ticks: you lose control and attack everything nearby. */
         public boolean fleetwayEnabled = true;
@@ -421,6 +423,8 @@ public final class Config {
         public double timeStopRadius = 32.0;
         public boolean timeStopAffectsPlayers = true;
         public boolean timeStopFreezesProjectiles = true;
+        /** Chaos Control stops time for real (Time Control): the whole world freezes except you. Off = the old freeze bubble. */
+        public boolean useTimeControl = true;
         public int timeStopRingCost = 10;
         public int timeStopCooldown = 300;
         /** Warp (teleport where you look). */

@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.95]
+
+- **Real time stops, built on Time Control.** The Time Control mod (CC0, by xHyroM) is now bundled inside ChaosSuper, like Gravity Changer, so there's nothing extra to install.
+  - **Chaos Control:** the whole world truly freezes for its duration (mobs, projectiles, water, redstone, other players), and only you can move. The duration and ring cost are the same as before.
+  - **Paradox:** while you're in the form, time is stopped for everyone but you, and you move at walking speed through the frozen world.
+  - Only one person can hold time at once. If someone already is, Chaos Control and Paradox fall back to the old freeze bubble and slow bubble.
+  - Config: chaosControl.useTimeControl and forms.paradoxUsesTimeControl switch back to the old effects.
+  - Time Control's own items and commands come with it.
+
 ## [1.9.94]
 
 - **Creative inventory split into six tabs:** Emeralds & Gems, Gear & Items, Zones & Level Blocks, Space & Gravity, Robots & Villains, and Time & More.
