@@ -41,9 +41,5 @@
     "turnbattle": "*",
     "vivecraft": "*"
   },
-  "icon": "assets/chaossuper/icon.png",
-  "contact": {
-    "homepage": "https://github.com/MyloTheMaker/ChaosSuper",
-    "sources": "https://github.com/MyloTheMaker/ChaosSuper"
-  }
+  "icon": "assets/chaossuper/icon.png"
 }

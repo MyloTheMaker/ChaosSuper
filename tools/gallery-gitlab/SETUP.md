@@ -1,16 +1,10 @@
 # Hosting the animation gallery on GitLab (free)
 
-1. Make a free account at gitlab.com, then **New project > Create blank project**.
-   Name it `chaossuper-animations`, set **Visibility: Public**, tick **Initialize with a README**, and create it.
-2. Upload this folder's files into the project (the **+** button > **Upload file**, or the Web IDE):
-   `.gitlab-ci.yml`, `gallery_import.py`, `index.json` and the `animations` folder.
-3. **Settings > Access tokens > Add new token**: name `gallery`, role **Maintainer**, scopes **api** and
-   **write_repository**. Create it and copy the token.
-4. **Settings > CI/CD > Variables > Add variable**: key `GALLERY_TOKEN`, value the token, tick **Mask variable**.
-   (Optional: `ANIMATIONS_MANUAL` = `true` if you want to approve uploads by adding an `approved` label.)
-5. **Build > Pipeline schedules > New schedule**: every 15 minutes (`*/15 * * * *`) or hourly, target branch `main`.
-6. In the game's config/chaossuper-client.json set `"galleryRepo": "gitlab:YOURNAME/chaossuper-animations"` and
-   `"galleryBranch": "main"` (or tell Claude the name and it becomes the default for everyone).
-
-That's it: Online in the Style menu reads from your project, and Upload opens a pre-filled GitLab issue that the
-schedule picks up and adds.
+1. Sign up at gitlab.com (a username of its own keeps your GitHub name out of it). **New project > Create blank project**,
+   name it `chaossuper-animations`, **Public**, create.
+2. **+ > New file**, name it `.gitlab-ci.yml`, paste in this folder's `.gitlab-ci.yml`, commit. (That's the only file needed:
+   it starts the gallery itself.)
+3. **Settings > Access tokens > Add new token**: `gallery`, role **Maintainer**, scopes **api** + **write_repository**; copy it.
+   **Settings > CI/CD > Variables > Add variable**: key `GALLERY_TOKEN`, value the token, **Mask** on, **Protect** off.
+4. **Build > Pipeline schedules > New schedule**: `*/15 * * * *` on `main`; save, then press play once.
+5. In the client config set `"galleryRepo": "gitlab:USERNAME/chaossuper-animations"` and `"galleryBranch": "main"`.

@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.118]
+
+- The mod no longer links to its GitHub repo (the homepage and source links in Mod Menu are gone).
+- The GitLab gallery kit is now a single file to paste in (tools/gallery-gitlab/.gitlab-ci.yml): it sets up the gallery itself on its first run.
+
 ## [1.9.117]
 
 - The animation gallery's Done button moved to the top right, so it no longer overlaps the Share row.
