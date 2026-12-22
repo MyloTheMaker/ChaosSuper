@@ -272,7 +272,11 @@ public class ChaosSuperClient implements ClientModInitializer {
                     MinecraftClient mc = MinecraftClient.getInstance();
                     mc.send(() -> { GalleryScreen.autoPreview = true; mc.setScreen(new GalleryScreen(new StyleScreen(null, 1))); });
                     return 1;
-                }))
+                }).then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("upload").executes(c -> {
+                    MinecraftClient mc = MinecraftClient.getInstance();
+                    mc.send(() -> { GalleryScreen.autoUpload = true; mc.setScreen(new GalleryScreen(new StyleScreen(null, 1))); });
+                    return 1;
+                })))
                 .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("template").executes(c -> {
                     try {
                         var out = CustomAnims.exportTemplate();

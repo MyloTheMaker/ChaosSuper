@@ -25,6 +25,8 @@ public class GalleryScreen extends Screen {
     private int shareIndex;
     /** Test hook: preview the first result as soon as the list arrives. */
     public static boolean autoPreview;
+    /** Test hook: presses Upload once the screen opens. */
+    public static boolean autoUpload;
 
     public GalleryScreen(Screen parent) {
         super(Text.literal("Animation gallery"));
@@ -129,13 +131,14 @@ public class GalleryScreen extends Screen {
                 shareIndex = (shareIndex + 1) % mine.size();
                 rebuildList();
             }).dimensions(x, by + 24, 170, 20).tooltip(Tooltip.of(Text.literal("Which of your animations to share (click to change)."))).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("Upload").formatted(Formatting.AQUA), b -> {
+            ButtonWidget up = addDrawableChild(ButtonWidget.builder(Text.literal("Upload").formatted(Formatting.AQUA), b -> {
                 CustomAnims.Clip c = mine.get(shareIndex);
                 String slot = c.name.contains(".") ? c.name.substring(0, c.name.indexOf('.')) : "victory";
                 note = "Sending...";
                 AnimGallery.share(c, slot, "", "").thenAccept(msg -> client.execute(() -> note = msg));
             }).dimensions(x + 174, by + 24, 50, 20).tooltip(Tooltip.of(Text.literal(
                 "Sends it to the gallery, under your Minecraft name. It's checked automatically and shows up for everyone in about 15 minutes."))).build());
+            if (autoUpload) { autoUpload = false; up.onPress(); }
         }
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width - 58, 6, 52, 20).build());
     }

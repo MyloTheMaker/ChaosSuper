@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.120]
+
+- Added an in-game upload test to the automatic client test: it presses Upload in the Online gallery, runs the gallery check, and confirms the animation shows up.
+- New client command /chaosstyle gallery upload (opens the gallery and uploads your selected animation).
+
 ## [1.9.119]
 
 - **Sharing animations happens entirely in game.** Press Upload in the Online gallery and your animation is sent straight from the game, under your Minecraft name. There's no browser, no account, and you never need to visit GitHub. It goes through a free relay (ntfy.sh), and a check that runs every 10 minutes validates it (slot, name, bones, length, size, at most 5 per person per check) and adds it to the gallery. It shows up for everyone in about 10-15 minutes; press Refresh to see it.

@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 jobs:
   client:
     runs-on: ubuntu-latest
@@ -43,6 +44,8 @@ jobs:
           cp tools/ci/sample_victory.animation.json run-ci/config/chaossuper/animations/
           printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:true\nrenderDistance:5\nsimulationDistance:5\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\n' > run-ci/options.txt
       - name: Run the showcase
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           export LIBGL_ALWAYS_SOFTWARE=1
           Xvfb :99 -screen 0 1280x720x24 & export DISPLAY=:99
