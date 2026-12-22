@@ -62,7 +62,23 @@ public final class MetalVirus {
         Effect() { super(StatusEffectCategory.HARMFUL, 0x8A9099); }
     }
 
+    /** How far a player's skin has turned to metal (0..1; below 0 = clean again), for everyone to see. */
+    public record SkinPayload(int entityId, float progress) implements net.minecraft.network.packet.CustomPayload {
+        public static final Id<SkinPayload> ID = new Id<>(ChaosSuper.id("metal_skin"));
+        public static final net.minecraft.network.codec.PacketCodec<net.minecraft.network.RegistryByteBuf, SkinPayload> CODEC =
+            net.minecraft.network.codec.PacketCodec.of((p, b) -> { b.writeVarInt(p.entityId()); b.writeFloat(p.progress()); },
+                b -> new SkinPayload(b.readVarInt(), b.readFloat()));
+        @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
+    }
+
+    private static void sendSkin(ServerPlayerEntity p, float progress) {
+        SkinPayload pl = new SkinPayload(p.getId(), progress);
+        for (ServerPlayerEntity o : p.getServerWorld().getPlayers())
+            if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(o, SkinPayload.ID)) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(o, pl);
+    }
+
     public static void init() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(SkinPayload.ID, SkinPayload.CODEC);
         VIRUS = Registry.registerReference(Registries.STATUS_EFFECT, ChaosSuper.id("metal_virus"), new Effect());
         ServerTickEvents.END_SERVER_TICK.register(MetalVirus::tick);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
@@ -131,6 +147,7 @@ public final class MetalVirus {
         e.removeStatusEffect(VIRUS);
         TRACK.remove(e.getUuid());
         SECONDS.remove(e.getUuid());
+        if (e instanceof ServerPlayerEntity p) sendSkin(p, -1f);
         if (e instanceof ServerPlayerEntity p && p.hasAttached(STAGE)) {
             p.removeAttached(STAGE);
             p.sendMessage(Text.translatable("message.chaossuper.virus.cured").formatted(Formatting.GREEN), false);
@@ -179,6 +196,8 @@ public final class MetalVirus {
                         p.sendMessage(Text.translatable("message.chaossuper.virus.stage" + stage).formatted(Formatting.GRAY), false);
                     }
                 }
+                // the skin turning to metal, pixel by pixel, as the infection goes on
+                if (e instanceof ServerPlayerEntity p) sendSkin(p, Math.min(1f, (stage + Math.min(1f, secs / (float) stepSecs)) / 4f));
                 symptoms(e, stage);
                 // living ground under an infected creature turns to metal
                 if (e.getWorld() instanceof ServerWorld sw) {
@@ -211,6 +230,7 @@ public final class MetalVirus {
     /** The last stage: a player's body becomes a robot's; a mob becomes a Zombot. */
     private static void convert(LivingEntity e) {
         ServerWorld w = (ServerWorld) e.getWorld();
+        if (e instanceof ServerPlayerEntity p) sendSkin(p, -1f);
         w.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.BLOCK_ANVIL_USE, SoundCategory.HOSTILE, 1f, 0.5f);
         w.spawnParticles(new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.IRON_BLOCK)), e.getX(), e.getBodyY(0.5), e.getZ(), 40, 0.4, 0.6, 0.4, 0.1);
         VirusEvolution.creature();

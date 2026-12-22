@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.98]
+
+- **The Metal Virus shows on your skin.** Once infected, your skin turns to metal pixel by pixel. It starts from a few spots and creeps outward, unevenly, over your skin and its outer layer, until there's nothing of you left showing when the virus finishes. It's brushed steel plates with the odd rivet and seam, and it works with both classic and slim skins and with custom form skins.
+  - Everyone sees it on everyone, updated every second.
+  - It stays as you are when you log back in, and clears the moment you're cured (Super, a Warp Topaz, or burned off by time travel).
+
 ## [1.9.97]
 
 - **Fluid Metal: a real liquid.** When the Metal Virus reaches water, the water source blocks become Fluid Metal, a proper fluid. It flows (more slowly than water), fills and empties with buckets, and you swim in it like water. Leftover flowing water drains away.

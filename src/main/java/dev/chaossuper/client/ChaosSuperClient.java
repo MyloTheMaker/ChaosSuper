@@ -229,8 +229,14 @@ public class ChaosSuperClient implements ClientModInitializer {
             net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.gear.Gear.RING_BOMB,
             net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.artifact.MetalVirus.SkinPayload.ID, (p, ctx) -> {
+            if (p.progress() < 0) MetalSkinFeature.PROGRESS.remove(p.entityId());
+            else MetalSkinFeature.PROGRESS.put(p.entityId(), p.progress());
+        });
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> MetalSkinFeature.PROGRESS.clear());
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer pr) {
+                helper.register(new MetalSkinFeature(pr));
                 helper.register(new RobotBodyFeature(pr));
                 helper.register(new SuperAuraFeature(pr));
                 helper.register(new SnowboardFeature(pr));
