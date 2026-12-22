@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.90]
+
+- **Gravity Modifier.** A block that shapes a Gravity Core's pull. Build modifiers in a line or a platform touching the core (each touching the next, face to face, up to 255), and gravity comes from every block of it equally. You always fall toward the nearest one, straight along an axis.
+  - A line makes a beam you can walk along any side of.
+  - A platform makes a flat world with gravity on both faces.
+  - Any shape works: rings, crosses, letters.
+  - The field reaches the core's size setting from every modifier, not just from the core.
+  - Works with the Planet, Repel, Cube, Cylinder and Ring modes. (Plane and Zero-G ignore it, and Auto reads the whole build anyway.)
+  - Crafted from iron, Chaos Shards and an ender pearl (makes 8).
+
 ## [1.9.89]
 
 - **Gravity is now axis-only.** Gravity Cores only ever pull straight down, up, north, south, east or west, never at an angle, so every surface is flat ground. A planet is walked face by face, like a cube. At edges, gravity sticks with your current direction until you're clearly over the next face, so it doesn't flicker.

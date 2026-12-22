@@ -88,7 +88,7 @@ public final class GravityCore {
         double bd = Double.MAX_VALUE;
         for (Core c : set) {
             if (c.isRemoved()) continue;
-            double d = Vec3d.ofCenter(c.getPos()).squaredDistanceTo(at);
+            double d = c.nearestSource(at).squaredDistanceTo(at);
             if (d < bd && c.covers(at, d)) { bd = d; best = c; }
         }
         if (best == null) return null;
@@ -172,6 +172,49 @@ public final class GravityCore {
         private long scanned = Long.MIN_VALUE;
 
         /** Whether a point is inside this core's field (d2 = squared distance from the core). */
+        private List<Vec3d> sources = List.of();
+        private long sourcesAt = Long.MIN_VALUE;
+
+        /**
+         * The points gravity comes from: the core itself plus every Gravity Modifier joined to it in a chain
+         * (touching face to face). Build them in a line or a platform and gravity comes from all of them equally.
+         */
+        List<Vec3d> sources() {
+            if (world == null) return List.of(Vec3d.ofCenter(pos));
+            long now = world.getTime();
+            if (now - sourcesAt < 40 && !sources.isEmpty()) return sources;
+            sourcesAt = now;
+            List<Vec3d> out = new ArrayList<>();
+            out.add(Vec3d.ofCenter(pos));
+            java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+            it.unimi.dsi.fastutil.longs.LongOpenHashSet seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+            todo.add(pos);
+            seen.add(pos.asLong());
+            while (!todo.isEmpty() && out.size() < 256) {
+                BlockPos p = todo.poll();
+                for (Direction d : Direction.values()) {
+                    BlockPos q = p.offset(d);
+                    if (!seen.add(q.asLong()) || !world.isChunkLoaded(q) || !world.getBlockState(q).isOf(ModBlocks.GRAVITY_MODIFIER)) continue;
+                    out.add(Vec3d.ofCenter(q));
+                    todo.add(q);
+                }
+            }
+            sources = out;
+            return out;
+        }
+
+        /** The closest point gravity comes from. */
+        Vec3d nearestSource(Vec3d at) {
+            List<Vec3d> src = sources();
+            Vec3d best = src.get(0);
+            double bd = best.squaredDistanceTo(at);
+            for (int i = 1; i < src.size(); i++) {
+                double d = src.get(i).squaredDistanceTo(at);
+                if (d < bd) { bd = d; best = src.get(i); }
+            }
+            return best;
+        }
+
         boolean covers(Vec3d at, double d2) {
             if (mode != AUTO) return d2 <= (double) radius * radius;
             Box b = shape();
@@ -256,7 +299,7 @@ public final class GravityCore {
                 return d.multiply(strength * 0.02);
             }
             double g = strength * 0.02;
-            Vec3d c = Vec3d.ofCenter(pos), rel = at.subtract(c);
+            Vec3d c = mode == PLANE || mode == ZERO ? Vec3d.ofCenter(pos) : nearestSource(at), rel = at.subtract(c);
             Vec3d axis = Vec3d.of(facing.getVector());
             Vec3d dir = switch (mode) {
                 case PLANET -> rel.multiply(-1);

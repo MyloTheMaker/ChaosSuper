@@ -83,6 +83,7 @@ public final class ModBlocks {
         .breakInstantly()), true);
     public static final Block STAR_GRASS = add("star_grass", new dev.chaossuper.space.StarGrassBlock(
         net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.GRASS_BLOCK).ticksRandomly()), false);
+    public static final Block GRAVITY_MODIFIER = add("gravity_modifier", new Block(metal().luminance(s -> 6)), false);
     public static final Block GRAVITY_CORE = add("gravity_core", new dev.chaossuper.space.GravityCore.CoreBlock(metal().luminance(s -> 10)), false);
     public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.space.GravityCore.Core> GRAVITY_CORE_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("gravity_core"),
