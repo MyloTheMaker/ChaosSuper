@@ -15,14 +15,6 @@
    "tags": "jump, happy, example",
    "description": "Arms up and a little hop: a second example.",
    "file": "animations/victory/jump_for_joy_by_ChaosSuper.animation.json"
-  },
-  {
-   "name": "victory.backflip",
-   "slot": "victory",
-   "author": "Tester",
-   "tags": "",
-   "description": "",
-   "file": "animations/victory/backflip_by_Tester.animation.json"
   }
  ]
 }
