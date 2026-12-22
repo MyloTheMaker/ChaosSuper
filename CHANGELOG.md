@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.92]
+
+- **Fixed: getting stuck on edges.** Walking off the edge of a face used to switch gravity to the next face while you were still hanging past the edge. The new gravity then pulled you back over the old face, which switched it back, so you flickered at the edge forever (the camera got stuck halfway too). Now when you walk off an edge you swing 90 degrees round it onto the next face, keeping your speed, and gravity stays with the face you're on. A planet can be run all the way round in any direction.
+- **Fixed: vision flashing with the block you're standing on** in first person. Vanilla checks "is your head in a block" straight up from your feet, and on a wall that's the wall itself. It now checks along your own up.
+- **Mobs and other entities turn with gravity too**: they stand up from whatever face they're on.
+- Your body now turns with gravity even if Super poses are turned off.
+- **New Gravity Core mode: Orbit.** Mobs, items and other entities (not players) are drawn onto a ring round the core, at half its reach and square to its facing, and swept round it. Use redstone to set the speed (strength 1 to 8), the compass to tilt the ring, and crouch-use for the size.
+
 ## [1.9.91]
 
 - **No more sinking into walls.** In a sideways field, your hitbox now really turns with you. Standing on a wall, your body sticks out of it its full height instead of being an upright box half inside it. Your eyes, aim and reach turn too, and other players' bodies stand properly on their surface.

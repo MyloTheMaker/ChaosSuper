@@ -609,9 +609,9 @@ public final class SuperPoses {
     }
 
     public static void body(LivingEntity e, MatrixStack matrices, float tickDelta) {
-        if (!ClientConfig.v.poses) return;
         boolean self = e == net.minecraft.client.MinecraftClient.getInstance().player;
-        gravityBody(e, matrices, tickDelta, self);
+        gravityBody(e, matrices, tickDelta, self); // always, even with poses turned off
+        if (!ClientConfig.v.poses) return;
         if (self && !Float.isNaN(SuperMovement.loopAngle) || !self && GrindClient.mode(e) == dev.chaossuper.level.GrindNet.LOOP) {
             // running a wall or a loop: lean back with the surface, upside down at the top (others see it too)
             float h = e.getHeight() * 0.5f;

@@ -50,6 +50,7 @@ import java.util.WeakHashMap;
  *   <li>Plane: one fixed direction, any way up (walk on walls or ceilings).</li>
  *   <li>Repel: everything is pushed away.</li>
  *   <li>Zero-G: no gravity at all, just drift.</li>
+ *   <li>Orbit: mobs and items (not players) are drawn into a ring round the core and carried round it; strength sets the speed.</li>
  *   <li>Auto: reads the blocks built round the core and pulls you onto whichever surface of them is nearest.</li>
  * </ul>
  * Gravity only ever points straight along one axis (down, up, north, south, east or west), never at an angle,
@@ -58,8 +59,8 @@ import java.util.WeakHashMap;
 public final class GravityCore {
     private GravityCore() {}
 
-    public static final String[] MODES = {"planet", "cylinder", "ring", "cube", "plane", "repel", "zero", "auto"};
-    public static final int PLANET = 0, CYLINDER = 1, RING = 2, CUBE = 3, PLANE = 4, REPEL = 5, ZERO = 6, AUTO = 7;
+    public static final String[] MODES = {"planet", "cylinder", "ring", "cube", "plane", "repel", "zero", "auto", "orbit"};
+    public static final int PLANET = 0, CYLINDER = 1, RING = 2, CUBE = 3, PLANE = 4, REPEL = 5, ZERO = 6, AUTO = 7, ORBIT = 8;
     private static final int[] RADII = {8, 12, 16, 24, 32, 48, 64};
 
     /** A field at a point: the pull (blocks/tick^2), and whether vanilla gravity is switched off there. */
@@ -87,7 +88,7 @@ public final class GravityCore {
         Core best = null;
         double bd = Double.MAX_VALUE;
         for (Core c : set) {
-            if (c.isRemoved()) continue;
+            if (c.isRemoved() || c.mode == ORBIT) continue; // orbits carry things round; they're not gravity to stand in
             double d = c.nearestSource(at).squaredDistanceTo(at);
             if (d < bd && c.covers(at, d)) { bd = d; best = c; }
         }
@@ -119,6 +120,7 @@ public final class GravityCore {
         if (set == null || set.isEmpty()) return;
         set.removeIf(Core::isRemoved);
         if (set.isEmpty()) return;
+        for (Core c : set) if (c.mode == ORBIT) orbit(w, c);
         // one pass over the world's entities (not one search per core): cheap even with hundreds of planets
         for (Entity e : w.iterateEntities()) {
             if (e.isSpectator() || e.hasNoGravity() || e.hasVehicle() || e instanceof PlayerEntity) continue; // players move themselves
@@ -129,6 +131,27 @@ public final class GravityCore {
             Vec3d acc = f.accel();
             e.setVelocity(e.getVelocity().add(acc.x, vanilla + acc.y, acc.z));
             e.velocityModified = true;
+        }
+    }
+
+    /** Orbit mode: everything but players is pulled onto a ring (half the reach out, square to the facing) and swept round it. */
+    private static void orbit(ServerWorld w, Core c) {
+        Vec3d cc = Vec3d.ofCenter(c.getPos()), axis = Vec3d.of(c.facing.getVector());
+        double ring = Math.max(2, c.radius * 0.5), speed = c.strength * 0.08; // blocks per tick along the ring
+        for (Entity e : w.getOtherEntities(null, new Box(c.getPos()).expand(c.radius), e -> !(e instanceof PlayerEntity) && !e.isSpectator() && !e.hasVehicle())) {
+            Vec3d rel = e.getPos().subtract(cc);
+            if (rel.lengthSquared() > (double) c.radius * c.radius) continue;
+            Vec3d flat = rel.subtract(axis.multiply(rel.dotProduct(axis)));
+            if (flat.lengthSquared() < 1e-4) flat = Math.abs(axis.y) > 0.5 ? new Vec3d(1, 0, 0) : new Vec3d(0, 1, 0);
+            Vec3d out = flat.normalize();
+            Vec3d along = axis.crossProduct(out).normalize();
+            Vec3d onRing = cc.add(out.multiply(ring));
+            Vec3d target = onRing.add(along.multiply(speed));
+            Vec3d v = target.subtract(e.getPos()).multiply(0.25);
+            if (v.length() > 2.5) v = v.normalize().multiply(2.5);
+            e.setVelocity(v.add(along.multiply(speed * 0.75)));
+            e.velocityModified = true;
+            e.fallDistance = 0;
         }
     }
 
@@ -282,7 +305,7 @@ public final class GravityCore {
             double ax = Math.abs(d.x), ay = Math.abs(d.y), az = Math.abs(d.z), max = Math.max(ax, Math.max(ay, az));
             if (prefer != null) {
                 double along = d.dotProduct(prefer);
-                if (along > 0 && along >= max * 0.8) return snap(prefer);
+                if (along > 0 && along >= max * 0.5) return snap(prefer);
             }
             return ay >= ax && ay >= az ? new Vec3d(0, Math.signum(d.y), 0) : ax >= az ? new Vec3d(Math.signum(d.x), 0, 0) : new Vec3d(0, 0, Math.signum(d.z));
         }
@@ -310,10 +333,7 @@ public final class GravityCore {
                     Vec3d onRing = flat.lengthSquared() < 1e-4 ? new Vec3d(radius * 0.5, 0, 0) : flat.normalize().multiply(radius * 0.5);
                     yield onRing.subtract(rel);
                 }
-                case CUBE -> {
-                    double ax = Math.abs(rel.x), ay = Math.abs(rel.y), az = Math.abs(rel.z);
-                    yield ax >= ay && ax >= az ? new Vec3d(-Math.signum(rel.x), 0, 0) : ay >= az ? new Vec3d(0, -Math.signum(rel.y), 0) : new Vec3d(0, 0, -Math.signum(rel.z));
-                }
+                case CUBE -> rel.multiply(-1); // snapped to a face below (sticking with the current one)
                 case PLANE -> axis;
                 default -> Vec3d.ZERO;
             };

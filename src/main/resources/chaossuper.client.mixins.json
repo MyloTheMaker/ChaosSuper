@@ -15,7 +15,9 @@
     "ArmorFeatureRendererMixin",
     "CapeFeatureRendererMixin",
     "GravityLookMixin",
-    "GravityTravelMixin"
+    "GravityTravelMixin",
+    "GravityOverlayMixin",
+    "GravityMobRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

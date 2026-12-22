@@ -1287,6 +1287,7 @@ L.update({
     "tooltip.chaossuper.star_grass": "Grass that grows on whichever side is up.\nOn a planet it faces away from the core; elsewhere, the side you place it on.\nSpreads over nearby dirt.",
     "block.chaossuper.gravity_modifier": "Gravity Modifier",
     "tooltip.chaossuper.gravity_modifier": "Shapes a Gravity Core's pull. Build a line or platform of them touching the core,\nand gravity comes from every block of it equally (walk along a beam or over a flat world).",
+    "gravity.chaossuper.orbit": "Orbit",
     "message.chaossuper.time.one_step": "%s is too far: you can only jump one step along the timeline (see the Timeline page, Y)",
     "message.chaossuper.time.arrived.flooded": "The Flooded Future: the ice melted and the seas rose",
     "message.chaossuper.time.arrived.crystal": "The Crystal Future: Chaos energy crystallised over everything",
