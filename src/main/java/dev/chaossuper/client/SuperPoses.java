@@ -117,6 +117,12 @@ public final class SuperPoses {
         if (StyleClient.editing == null || StyleClient.previewAnim == 0 || p != net.minecraft.client.MinecraftClient.getInstance().player) return false;
         var s = StyleClient.editing;
         float t = ((StyleClient.ticks() - StyleClient.previewStart + (age - (float) Math.floor(age))) % 60f) / 60f;
+        if (CustomAnims.previewClip != null) { // from the online gallery
+            var c = CustomAnims.previewClip;
+            float secs = (StyleClient.ticks() - StyleClient.previewStart + (age - (float) Math.floor(age))) / 20f;
+            c.apply(m, c.loop ? secs : secs % (c.length + 0.6f), 1f);
+            return true;
+        }
         switch (StyleClient.previewAnim) {
             case 1 -> transform(m, t, age, s.transformAnim());
             case 2 -> homing(m, t, s.homingAnim());

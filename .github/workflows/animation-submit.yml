@@ -1,0 +1,83 @@
+name: animation-submit
+# Turns "Share an animation" issues into gallery entries on the animations branch.
+# Valid submissions go live automatically. To approve by hand instead, set the repository variable
+# ANIMATIONS_MANUAL=true; then only issues labelled "approved" are added.
+on:
+  issues:
+    types: [opened, edited, labeled]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: animations
+  cancel-in-progress: false
+jobs:
+  add:
+    if: contains(github.event.issue.labels.*.name, 'animation') || startsWith(github.event.issue.title, '[Animation]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for approval (if manual)
+        if: vars.ANIMATIONS_MANUAL == 'true' && !contains(github.event.issue.labels.*.name, 'approved')
+        run: echo "Waiting for the approved label." && exit 0
+      - uses: actions/checkout@v4
+        if: vars.ANIMATIONS_MANUAL != 'true' || contains(github.event.issue.labels.*.name, 'approved')
+        with:
+          ref: animations
+      - name: Check and add
+        if: vars.ANIMATIONS_MANUAL != 'true' || contains(github.event.issue.labels.*.name, 'approved')
+        env:
+          BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          NUMBER: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+          body = os.environ["BODY"] or ""
+          def field(title):
+              m = re.search(r"### " + re.escape(title) + r"\s*\n(.*?)(?=\n### |\Z)", body, re.S)
+              v = (m.group(1).strip() if m else "")
+              return "" if v == "_No response_" else v
+          name = field("Animation name"); slot = field("Slot").lower().strip(); tags = field("Tags"); desc = field("Description")
+          anim = field("Animation")
+          anim = re.sub(r"^```(json)?\s*|\s*```$", "", anim.strip())
+          slots = ["transform", "homing", "fly", "run", "revert", "victory"]
+          bones = {"head", "body", "rightarm", "leftarm", "rightleg", "leftleg"}
+          problems = []
+          if slot not in slots: problems.append("Slot must be one of: " + ", ".join(slots))
+          if not re.fullmatch(r"[a-z]+\.[a-z0-9_]{1,40}", name or ""): problems.append("Name must look like victory.backflip (lowercase, letters, numbers, _).")
+          elif name.split(".")[0] != slot: problems.append("The name should start with the slot (" + slot + ".).")
+          if len(anim) > 24000: problems.append("The animation is too big (24 KB max).")
+          try:
+              a = json.loads(anim)
+              if "animations" in a:  # a whole Bedrock file: take the first
+                  a = next(iter(a["animations"].values()))
+              assert isinstance(a.get("bones"), dict) and a["bones"], "no bones"
+              for b, v in a["bones"].items():
+                  if b.lower().replace("_", "") not in bones: raise ValueError("unknown bone " + b)
+                  assert isinstance(v, dict) and "rotation" in v, "bone without rotation"
+              length = float(a.get("animation_length", 1))
+              assert 0 < length <= 30, "length must be 0-30 seconds"
+          except Exception as e:
+              problems.append("The animation isn't valid: " + str(e)); a = None
+          def comment(text, close=False):
+              subprocess.run(["gh", "issue", "comment", os.environ["NUMBER"], "-R", os.environ["REPO"], "-b", text], check=False)
+              if close: subprocess.run(["gh", "issue", "close", os.environ["NUMBER"], "-R", os.environ["REPO"]], check=False)
+          if problems:
+              comment("Couldn't add this yet:\n- " + "\n- ".join(problems) + "\n\nEdit the issue to fix it and it'll be checked again.")
+              sys.exit(0)
+          author = os.environ["AUTHOR"]
+          a["name"] = name
+          fname = "animations/%s/%s_by_%s.animation.json" % (slot, name.split(".", 1)[1], re.sub(r"[^A-Za-z0-9_-]", "_", author))
+          os.makedirs(os.path.dirname(fname), exist_ok=True)
+          with open(fname, "w") as f: json.dump({"format_version": "1.8.0", "animations": {"animation.chaossuper." + name: a}}, f, indent=1)
+          idx = json.load(open("index.json")) if os.path.exists("index.json") else {"animations": []}
+          idx["animations"] = [e for e in idx["animations"] if e.get("file") != fname]
+          idx["animations"].append({"name": name, "slot": slot, "author": author, "tags": tags[:120], "description": desc[:300], "file": fname, "issue": int(os.environ["NUMBER"])})
+          json.dump(idx, open("index.json", "w"), indent=1)
+          subprocess.run(["git", "-c", "user.name=ChaosSuper gallery", "-c", "user.email=gallery@users.noreply.github.com", "add", "-A"], check=True)
+          r = subprocess.run(["git", "-c", "user.name=ChaosSuper gallery", "-c", "user.email=gallery@users.noreply.github.com", "commit", "-qm", "Add " + name + " by " + author], check=False)
+          subprocess.run(["git", "push", "-q", "origin", "HEAD:animations"], check=True)
+          comment("Added to the gallery! Find it in game under Style & Super forms > Animations > Online (press Refresh).", close=True)
+          PY

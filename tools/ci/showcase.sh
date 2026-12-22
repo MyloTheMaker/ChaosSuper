@@ -50,6 +50,7 @@ ccmd "/chaosstyle 1 6 6"; shot 02j_style_anim_victory_salute 1.6; key Escape; sl
 ccmd "/chaosstyle 1 6 7"; shot 02k_style_anim_victory_peace 1.6; key Escape; sleep 0.8
 ccmd "/chaosstyle 1 6 99"; shot 02k2_style_custom_backflip_a 1.0; shot 02k3_style_custom_backflip_b 0.6; key Escape; sleep 0.8
 ccmd "/chaosstyle template"; sleep 1.5
+ccmd "/chaosstyle gallery"; shot 02k4_style_online_gallery 5
 ccmd "/chaosstyle 2"; shot 02l_style_super_forms_tab 1.5; key Escape; sleep 0.8
 ccmd "/chaosstyle 3"; shot 02m_style_abilities_tab 1.5; key Escape; sleep 0.8
 key j; shot 02n_chaos_menu 1.5; key Escape; sleep 0.8

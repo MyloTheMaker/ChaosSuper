@@ -116,6 +116,8 @@ public final class CustomAnims {
     /** Which local clip is picked for each slot (by name). */
     public static final Map<String, String> PICKED = new HashMap<>();
     public static String lastError = "";
+    /** An animation being previewed from the online gallery (not downloaded yet). */
+    public static Clip previewClip;
 
     public static Path folder() {
         return FabricLoader.getInstance().getConfigDir().resolve(ChaosSuper.MOD_ID).resolve("animations");

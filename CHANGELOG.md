@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.114]
+
+- **Online animation gallery.** Style & Super forms > Animations > **Online** lets you browse animations other players have shared.
+  - Search by name, tag or author, filter by slot, and click one to preview it on yourself.
+  - **Download** saves it to your animations folder, ready to pick, star and all.
+  - **Share** your own: pick one of your animations and press **Upload**. It opens a pre-filled "Share an animation" form on GitHub in your browser (a free account is needed to post). The animation is also copied to your clipboard. An automated check validates it (slot name, bones, size, that it really is an animation) and adds it to the gallery within a minute or two, then closes the form with a note. If something's wrong, it says what, and checks again when you edit the form.
+  - The gallery is the "animations" branch of the ChaosSuper GitHub repo. Browsing and downloading need no account and cost nothing. To switch to approving uploads by hand, set the repository variable ANIMATIONS_MANUAL=true and label submissions "approved".
+- The animations row is now: Folder, Template, Reload, Online.
+
 ## [1.9.113]
 
 - The animation folder buttons are no longer cut off: they now read "Open folder", "Template" and "Reload".

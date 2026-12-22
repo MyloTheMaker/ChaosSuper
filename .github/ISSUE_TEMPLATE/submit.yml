@@ -1,0 +1,41 @@
+name: Share an animation
+description: Add your custom animation to the in-game gallery (Style & Super forms > Animations > Online).
+title: "[Animation] "
+labels: ["animation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing! The in-game Upload button fills this in for you (the animation is also on your clipboard; paste it below if the box is empty).
+        Once it passes the automatic checks it's added to the gallery and this issue is closed.
+  - type: input
+    id: anim_name
+    attributes:
+      label: Animation name
+      description: "Starts with the move it's for: transform., homing., fly., run., revert. or victory. (e.g. victory.backflip)"
+    validations:
+      required: true
+  - type: input
+    id: slot
+    attributes:
+      label: Slot
+      description: "transform, homing, fly, run, revert or victory"
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: "A few words to help people find it (comma separated)"
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+  - type: textarea
+    id: animation
+    attributes:
+      label: Animation
+      description: The animation JSON (Bedrock-style, as the mod exports it)
+      render: json
+    validations:
+      required: true
