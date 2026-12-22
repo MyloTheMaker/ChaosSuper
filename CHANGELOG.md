@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.108]
+
+- **Style & Super forms: a proper menu.** The style screen is now a full menu with a live preview of you on the left, turning slowly and showing your choices as you make them. It has three tabs:
+  - **Look:** aura colour, speed trail and trail colour (with an animated sample of the trail under the preview), and your Super form's name.
+  - **Animations:** alternate animations for every big action, each with a play button that runs it on your preview:
+    - Transform: curl and burst, power-up roar, calm rise, or spin up.
+    - Homing attack: spin ball, flying kick, or dive punch.
+    - Flying: one arm forward, both arms forward, arms back, or relaxed.
+    - Running: arms-out lean, arms back, pumping arms, or normal.
+    - Reverting: tired slump, shrug, dust off, or none.
+    - Victory pose.
+  - **Super forms:** everything about the forms moved here from the Chaos menu: form skins, Super themes, the energy aura, golden skin, Hyper rainbow, emerald orbit, orbit while Super, showing and tinting form skins, and aura opacity.
+- Nothing changes for anyone else until you press Save, and everyone sees your animations too.
+- The Chaos menu's first tab now opens this with one big "Style & Super forms..." button.
+
 ## [1.9.107]
 
 - **Your Style.** A new "Your style..." screen in the Chaos menu lets you make your Sonic your own. Everyone on the server sees it, and it's saved with your character.

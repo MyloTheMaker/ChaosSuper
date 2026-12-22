@@ -44,28 +44,17 @@ public class ChaosMenuScreen extends Screen {
         int y = 92;
         switch (tab) {
             case 0 -> {
-                toggle(0, y, "Energy aura", "The crackling aura around Super players.", () -> c.aura, b -> c.aura = b);
-                toggle(1, y, "Golden skin", "Tint Super players gold (Hyper shimmers).", () -> c.goldTint, b -> c.goldTint = b);
-                toggle(0, y + 24, "Hyper rainbow", "Hyper cycles through the emeralds' colours instead of shining white.", () -> c.hyperRainbow, b -> c.hyperRainbow = b);
-                toggle(1, y + 24, "Emerald orbit", "The Chaos Emeralds spin around you while you transform.", () -> c.transformOrbit, b -> c.transformOrbit = b);
-                toggle(0, y + 48, "Orbit while Super", "Keep the emeralds circling you the whole time.", () -> c.orbitWhileActive, b -> c.orbitWhileActive = b);
-                toggle(1, y + 48, "Screen flash", "The white flash when the transformation finishes.", () -> c.screenFlash, b -> c.screenFlash = b);
-                toggle(0, y + 72, "Time-stop tint", "Grey-blue screen while Chaos Control stops time.", () -> c.timeStopOverlay, b -> c.timeStopOverlay = b);
-                addDrawableChild(new FloatSlider(col(1), y + 72, 150, "Aura opacity", 0f, 1f, c.auraOpacity, v -> c.auraOpacity = v));
-                toggle(0, y + 96, "Super poses", "Flying, boosting, running, homing, Chaos Control and transformation animations.", () -> c.poses, b -> c.poses = b);
-                toggle(1, y + 96, "Flight lean", "Lean your whole body into the direction you fly.", () -> c.flightLean, b -> c.flightLean = b);
-                toggle(0, y + 120, "Brilliant gems", "Chaos Emeralds always use the brilliant-cut 3D gem; this uses it for Sol Emeralds, Time Stones, Fractured Emeralds and the Phantom Ruby too.",
+                addDrawableChild(ButtonWidget.builder(Text.literal("Style & Super forms...").formatted(Formatting.GOLD, Formatting.BOLD), b -> client.setScreen(new StyleScreen(this)))
+                    .dimensions(col(0), y, 304, 24).tooltip(Tooltip.of(Text.literal(
+                        "Your look with a live preview: aura and trail colours, animations for transforming, homing, flying, running and reverting, "
+                        + "victory pose, form name, form skins, themes and the Super form effects."))).build());
+                toggle(0, y + 32, "Screen flash", "The white flash when the transformation finishes.", () -> c.screenFlash, b -> c.screenFlash = b);
+                toggle(1, y + 32, "Time-stop tint", "Grey-blue screen while Chaos Control stops time.", () -> c.timeStopOverlay, b -> c.timeStopOverlay = b);
+                toggle(0, y + 56, "Super poses", "Flying, boosting, running, homing, Chaos Control and transformation animations.", () -> c.poses, b -> c.poses = b);
+                toggle(1, y + 56, "Flight lean", "Lean your whole body into the direction you fly.", () -> c.flightLean, b -> c.flightLean = b);
+                toggle(0, y + 80, "Brilliant gems", "Chaos Emeralds always use the brilliant-cut 3D gem; this uses it for Sol Emeralds, Time Stones, Fractured Emeralds and the Phantom Ruby too.",
                     () -> c.brilliantForAll, b -> c.brilliantForAll = b);
-                addDrawableChild(ButtonWidget.builder(Text.literal("Your style...").formatted(Formatting.AQUA), b -> client.setScreen(new StyleScreen(this)))
-                    .dimensions(col(0), y + 168, 150, 20).tooltip(Tooltip.of(Text.literal(
-                        "Aura colour, speed trail, victory pose and a name for your Super form. Everyone sees it."))).build());
-                addDrawableChild(ButtonWidget.builder(Text.literal("Form skins...").formatted(Formatting.GOLD), b -> client.setScreen(new FormSkinsScreen(this)))
-                    .dimensions(col(1), y + 120, 150, 20).tooltip(Tooltip.of(Text.literal(
-                        "Give each Super form its own skin: Super, Hyper, Master, Burning, Omega, Dark and Neo."))).build());
-                toggle(0, y + 144, "Show form skins", "Show players' custom form skins.", () -> c.formSkins, b -> c.formSkins = b);
-                toggle(1, y + 144, "Tint form skins", "Tint custom form skins gold as well (off: they show exactly as drawn).",
-                    () -> c.tintCustomSkins, b -> c.tintCustomSkins = b);
-                toggle(0, y + 168, "3D gems in inventory", "Show gems as their 3D models in inventories and the HUD (off: flat sprites).",
+                toggle(1, y + 80, "3D gems in inventory", "Show gems as their 3D models in inventories and the HUD (off: flat sprites).",
                     () -> c.gems3dInInventory, b -> c.gems3dInInventory = b);
             }
             case 1 -> {
@@ -238,7 +227,7 @@ public class ChaosMenuScreen extends Screen {
         if (client != null) client.setScreen(parent);
     }
 
-    private static final class FloatSlider extends SliderWidget {
+    static final class FloatSlider extends SliderWidget {
         private final String name;
         private final float min, max;
         private final Consumer<Float> set;

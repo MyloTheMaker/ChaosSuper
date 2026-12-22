@@ -29,9 +29,18 @@ public final class StyleClient {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { STYLES.clear(); POSING.clear(); });
     }
 
+    /** While the Style screen is open: the unsaved choices, shown on your own model so you can preview them. */
+    public static Style.Data editing;
+    /** Preview: which animation to show on your model (0 none, 1 transform, 2 homing, 3 fly, 4 run, 5 revert, 6 victory) and when it started. */
+    public static int previewAnim;
+    public static long previewStart;
+
     public static Style.Data of(PlayerEntity p) {
+        if (editing != null && p == MinecraftClient.getInstance().player) return editing;
         return STYLES.getOrDefault(p.getId(), Style.Data.DEFAULT);
     }
+
+    public static long ticks() { return ticks; }
 
     /** The aura colour for a player: their own pick, or the form's. */
     public static int aura(PlayerEntity p, ClientState.FormInfo f, float time) {

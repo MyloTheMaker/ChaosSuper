@@ -82,6 +82,27 @@ public final class SuperPoses {
         return MathHelper.sin(MathHelper.clamp(p, 0f, 1f) * PI);
     }
 
+    private static dev.chaossuper.sonic.Style.Data style(LivingEntity e) {
+        return e instanceof net.minecraft.entity.player.PlayerEntity p ? StyleClient.of(p) : dev.chaossuper.sonic.Style.Data.DEFAULT;
+    }
+
+    /** The Style screen's preview: play the chosen animation on your own model, on a loop. */
+    private static boolean preview(BipedEntityModel<?> m, net.minecraft.entity.player.PlayerEntity p, float age) {
+        if (StyleClient.editing == null || StyleClient.previewAnim == 0 || p != net.minecraft.client.MinecraftClient.getInstance().player) return false;
+        var s = StyleClient.editing;
+        float t = ((StyleClient.ticks() - StyleClient.previewStart + (age - (float) Math.floor(age))) % 60f) / 60f;
+        switch (StyleClient.previewAnim) {
+            case 1 -> transform(m, t, age, s.transformAnim());
+            case 2 -> homing(m, t, s.homingAnim());
+            case 3 -> fly(m, age, 0.8f, s.flyAnim());
+            case 4 -> run(m, age * 0.9f, 1f, 1f, s.runAnim());
+            case 5 -> revert(m, t, s.revertAnim());
+            case 6 -> victory(m, s.pose(), t, age);
+            default -> { return false; }
+        }
+        return true;
+    }
+
     /** Victory poses (a couple of seconds after transforming, or on /chaossuper pose). */
     private static void victory(BipedEntityModel<?> m, int pose, float t, float age) {
         float w = Math.min(1f, Math.min(t * 6f, (1f - t) * 6f)); // ease in and out
@@ -128,8 +149,9 @@ public final class SuperPoses {
     public static void apply(BipedEntityModel<?> m, LivingEntity e, float limbAngle, float limbDistance, float age) {
         if (!ClientConfig.v.poses) return;
         if (e instanceof net.minecraft.entity.player.PlayerEntity pl) {
+            if (preview(m, pl, age)) { m.hat.copyTransform(m.head); return; }
             float t = StyleClient.posing(pl, age - (float) Math.floor(age));
-            if (t >= 0) { victory(m, StyleClient.of(pl).pose(), t, age); return; }
+            if (t >= 0) { victory(m, StyleClient.of(pl).pose(), t, age); m.hat.copyTransform(m.head); return; }
         }
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
@@ -137,9 +159,11 @@ public final class SuperPoses {
         if (a != null && (a.action() == Net.ACTION_SPIN_CHARGE || a.action() == Net.ACTION_SPIN_DASH) && ClientState.peelOut(e)) {
             peelOut(m, age, a.action() == Net.ACTION_SPIN_CHARGE);
         } else if (a != null && a.action() != Net.ACTION_TRANSFORM) {
-            action(m, a.action(), a.progress(delta), age);
+            if (a.action() == Net.ACTION_HOMING) homing(m, a.progress(delta), style(e).homingAnim());
+            else if (a.action() == Net.ACTION_REVERT) revert(m, a.progress(delta), style(e).revertAnim());
+            else action(m, a.action(), a.progress(delta), age);
         } else if (f != null && f.transforming()) {
-            transform(m, f.progress(delta), age);
+            transform(m, f.progress(delta), age, style(e).transformAnim());
         } else if (GrindClient.mode(e) != 0 && GrindClient.mode(e) != dev.chaossuper.level.GrindNet.LOOP) {
             grind(m, e, age);
         } else if (ClientState.wallRun(e) != 0) {
@@ -373,7 +397,38 @@ public final class SuperPoses {
         set(m.leftArm, 0.25f - wob, 0f, -1.0f - carve, 1f);
     }
 
-    private static void transform(BipedEntityModel<?> m, float t, float age) {
+    private static void transform(BipedEntityModel<?> m, float t, float age, int style) {
+        switch (style) {
+            case 1 -> { // power-up roar: fists clenched low, crouched and shaking, then arms thrown up
+                float charge = 1f - smooth(0.62f, 0.8f, t), roar = smooth(0.68f, 0.85f, t);
+                float shake = charge * 0.06f * MathHelper.sin(age * 4.3f);
+                set(m.rightArm, 0.35f + shake, 0f, 0.55f, charge);
+                set(m.leftArm, 0.35f - shake, 0f, -0.55f, charge);
+                set(m.rightLeg, -0.35f, 0f, 0.25f, charge);
+                set(m.leftLeg, -0.35f, 0f, -0.25f, charge);
+                set(m.head, 0.25f, 0f, 0f, charge);
+                set(m.rightArm, -2.8f, 0f, 0.35f, roar);
+                set(m.leftArm, -2.8f, 0f, -0.35f, roar);
+                set(m.head, -0.6f, 0f, 0f, roar);
+                return;
+            }
+            case 2 -> { // calm rise: arms slowly open out at the sides, head lifting
+                float open = smooth(0.1f, 0.8f, t);
+                set(m.rightArm, -0.2f, 0f, 1.25f * open, 1f);
+                set(m.leftArm, -0.2f, 0f, -1.25f * open, 1f);
+                set(m.rightLeg, 0.15f, 0f, 0.08f, open);
+                set(m.leftLeg, 0.15f, 0f, -0.08f, open);
+                set(m.head, -0.35f * open, 0f, 0f, 1f);
+                return;
+            }
+            case 3 -> { // spin up: arms out straight while the whole body spins faster (the spin itself is the renderer's)
+                set(m.rightArm, 0f, 0f, 1.5f, 1f);
+                set(m.leftArm, 0f, 0f, -1.5f, 1f);
+                set(m.head, -0.2f, 0f, 0f, 1f);
+                return;
+            }
+            default -> {}
+        }
         float curl = 1f - smooth(0.62f, 0.82f, t);
         float burst = smooth(0.7f, 0.9f, t);
         float shake = curl * 0.04f * MathHelper.sin(age * 3.1f);
@@ -394,7 +449,12 @@ public final class SuperPoses {
     private static void movement(BipedEntityModel<?> m, LivingEntity e, float limbAngle, float limbDistance, float age) {
         Vec3d v = motion(e);
         float speed = (float) v.length();
-        if (flying(e)) {
+        int flyStyle = style(e).flyAnim(), runStyle = style(e).runAnim();
+        if (flying(e) && flyStyle != 0 && speed > 0.12f) {
+            fly(m, age, speed, flyStyle);
+        } else if (grounded(e) && runStyle != 0 && speed > 0.35f) {
+            run(m, limbAngle, limbDistance, smooth(0.35f, 0.75f, speed), runStyle);
+        } else if (flying(e)) {
             float hover = 1f - smooth(0.12f, 0.45f, speed);
             float cruise = smooth(0.12f, 0.45f, speed) * (1f - smooth(1.1f, 1.7f, speed));
             float boost = smooth(1.1f, 1.7f, speed);
@@ -424,6 +484,84 @@ public final class SuperPoses {
             set(m.leftArm, 1.0f, 0f, -0.28f, run);
             set(m.rightLeg, swing, 0f, 0f, run);
             set(m.leftLeg, -swing, 0f, 0f, run);
+        }
+    }
+
+    /** Flight variants (the classic one-arm flight is in movement()). */
+    private static void fly(BipedEntityModel<?> m, float age, float speed, int style) {
+        float bob = MathHelper.sin(age * 0.11f) * 0.04f;
+        switch (style) {
+            case 0 -> { set(m.rightArm, -2.95f, 0f, 0.12f, 1f); set(m.leftArm, 0.3f, 0f, -0.12f, 1f); set(m.rightLeg, 0.18f, 0f, 0.02f, 1f); set(m.leftLeg, 0.05f, 0f, -0.02f, 1f); }
+            case 1 -> { // both fists forward
+                set(m.rightArm, -2.95f, -0.12f, 0f, 1f); set(m.leftArm, -2.95f, 0.12f, 0f, 1f);
+                set(m.rightLeg, 0.1f + bob, 0f, 0.03f, 1f); set(m.leftLeg, 0.1f - bob, 0f, -0.03f, 1f);
+            }
+            case 2 -> { // arms swept back
+                set(m.rightArm, 0.75f, 0f, 0.3f, 1f); set(m.leftArm, 0.75f, 0f, -0.3f, 1f);
+                set(m.rightLeg, 0.15f + bob, 0f, 0.03f, 1f); set(m.leftLeg, 0.15f - bob, 0f, -0.03f, 1f);
+                set(m.head, -0.5f, m.head.yaw, 0f, 0.6f);
+            }
+            default -> { // relaxed: like sitting on the air, hands behind the head
+                set(m.rightArm, -2.6f, 0.6f, -0.4f, 1f); set(m.leftArm, -2.6f, -0.6f, 0.4f, 1f);
+                set(m.rightLeg, -1.0f, 0.15f, 0.1f, 1f); set(m.leftLeg, -0.3f + bob, -0.1f, -0.05f, 1f);
+            }
+        }
+    }
+
+    /** Running variants (0, arms-out lean, is the default in movement()). */
+    private static void run(BipedEntityModel<?> m, float limbAngle, float limbDistance, float w, int style) {
+        float swing = MathHelper.cos(limbAngle * 1.25f) * 1.5f * Math.min(1f, limbDistance * 1.3f);
+        set(m.rightLeg, swing, 0f, 0f, w);
+        set(m.leftLeg, -swing, 0f, 0f, w);
+        switch (style) {
+            case 0 -> { set(m.rightArm, 1.0f, 0f, 0.28f, w); set(m.leftArm, 1.0f, 0f, -0.28f, w); }
+            case 1 -> { set(m.rightArm, 1.35f, 0f, 0.12f, w); set(m.leftArm, 1.35f, 0f, -0.12f, w); set(m.head, 0.25f, m.head.yaw, 0f, w); }
+            case 2 -> { set(m.rightArm, -swing * 0.9f, 0f, 0.1f, w); set(m.leftArm, swing * 0.9f, 0f, -0.1f, w); }
+            default -> {}
+        }
+    }
+
+    private static void homing(BipedEntityModel<?> m, float p, int style) {
+        float ww = Math.min(1f, p * 6f) * (1f - smooth(0.85f, 1f, p));
+        switch (style) {
+            case 1 -> { // flying kick: one leg out straight, arms back
+                set(m.rightLeg, -1.55f, 0f, 0.05f, ww); set(m.leftLeg, 0.6f, 0f, -0.05f, ww);
+                set(m.rightArm, 0.7f, 0f, 0.4f, ww); set(m.leftArm, 0.7f, 0f, -0.4f, ww);
+            }
+            case 2 -> { // dive punch: one fist forward, the other drawn back
+                set(m.rightArm, -1.6f, -0.1f, 0f, ww); set(m.leftArm, 0.6f, 0f, -0.2f, ww);
+                set(m.rightLeg, 0.3f, 0f, 0.05f, ww); set(m.leftLeg, 0.1f, 0f, -0.05f, ww);
+                set(m.head, -0.3f, m.head.yaw, 0f, ww);
+            }
+            default -> {
+                set(m.rightArm, -1.0f, 0f, -0.35f, ww); set(m.leftArm, -1.0f, 0f, 0.35f, ww);
+                set(m.rightLeg, -1.65f, 0f, 0.1f, ww); set(m.leftLeg, -1.65f, 0f, -0.1f, ww);
+                set(m.head, 0.6f, 0f, 0f, ww);
+            }
+        }
+    }
+
+    private static void revert(BipedEntityModel<?> m, float p, int style) {
+        switch (style) {
+            case 1 -> { // shrug
+                float w = pulse(p);
+                set(m.rightArm, -0.3f, 0f, 0.9f, w); set(m.leftArm, -0.3f, 0f, -0.9f, w);
+                set(m.head, 0f, m.head.yaw, 0.25f, w);
+            }
+            case 2 -> { // dusting off: brushing one shoulder, then the other
+                float w = pulse(p), side = MathHelper.sin(p * 18f);
+                set(m.rightArm, -1.3f, 0.9f, 0f, w * Math.max(0, side)); set(m.leftArm, -1.3f, -0.9f, 0f, w * Math.max(0, -side));
+                set(m.head, 0.2f, m.head.yaw, 0f, w);
+            }
+            case 3 -> {}
+            default -> {
+                float fling = pulse(Math.min(1f, p * 2.2f));
+                float slump = smooth(0.45f, 0.7f, p) * (1f - smooth(0.85f, 1f, p));
+                set(m.rightArm, -2.6f, 0f, 0.5f, fling); set(m.leftArm, -2.6f, 0f, -0.5f, fling);
+                set(m.head, -0.7f, m.head.yaw, 0f, fling);
+                set(m.rightArm, 0.15f, 0f, 0.08f, slump); set(m.leftArm, 0.15f, 0f, -0.08f, slump);
+                set(m.head, 0.6f, m.head.yaw, 0f, slump);
+            }
         }
     }
 
@@ -679,7 +817,7 @@ public final class SuperPoses {
             matrices.translate(0, -height, 0);
             return;
         }
-        if (a != null && a.action() == Net.ACTION_HOMING) {
+        if (a != null && a.action() == Net.ACTION_HOMING && style(e).homingAnim() == 0) {
             float p = a.progress(tickDelta);
             matrices.translate(0, height, 0);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-p * 900f));
@@ -694,7 +832,7 @@ public final class SuperPoses {
         if (f != null && f.transforming()) {
             float t = f.progress(tickDelta);
             // spin up while charging, settle after the burst
-            float spin = t < 0.75f ? t * t * 900f : 0f;
+            float spin = style(e).transformAnim() == 3 ? t * t * 2600f : style(e).transformAnim() == 2 ? 0f : t < 0.75f ? t * t * 900f : 0f;
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spin));
             return;
         }
