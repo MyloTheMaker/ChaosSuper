@@ -25,8 +25,8 @@ public class TimelineScreen extends Screen {
     private final int[] nx = new int[TimeTravel.ERAS], ny = new int[TimeTravel.ERAS];
 
     static final String[] NAMES = {"Present", "Past", "Ruined Future", "Overgrown Future", "Primordial Era", "Machine Future", "Frozen Future",
-        "Flooded Future", "Crystal Future", "Volcanic Past", "Golden Age Past", "Dawn of Time", "Shattered Present", "Nightfall Present"};
-    static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF, 0x3A78FF, 0xC066FF, 0xFF4020, 0xFFD933, 0x8C26E6, 0xF2F299, 0x404D99};
+        "Flooded Future", "Crystal Future", "Volcanic Past", "Golden Age Past", "Dawn of Time", "Shattered Present", "Nightfall Present", "Metal Future"};
+    static final int[] COLORS = {0xFFE680, 0xFFAE4C, 0x72D8FF, 0x66FF70, 0xFF7A2A, 0xB8BCC8, 0xE0F4FF, 0x3A78FF, 0xC066FF, 0xFF4020, 0xFFD933, 0x8C26E6, 0xF2F299, 0x404D99, 0x8C99B3};
     private static final String[] UNLOCK = {"", "", "", "Grow trees from Past saplings and breed animals in the Past",
         "Let creatures fall in the Past (fossils build the record)", "Build robot bodies", "Seal ice and snow into Present Time Capsules",
         "Visit the Frozen Future: then the ice melts", "Transform into Super forms (Chaos energy builds up)",

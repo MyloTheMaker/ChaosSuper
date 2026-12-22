@@ -203,6 +203,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         MimicClient.init();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(GravityClient::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DropDash::tick);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(ParadoxTrail::tick);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.boss.MirrorDouble.TYPE, MirrorDoubleRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.HOLOMAP_ENTITY, HoloMapRenderer::new);

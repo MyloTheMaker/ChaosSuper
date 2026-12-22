@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.96]
+
+- **Fixed: opening the timeline (time jump page) crashed the game.** The new Metal Future era had no name or colour on that screen.
+- **Paradox aftertrail.** A Paradox Super leaves a ribbon of shifting prism colours hanging in the air behind them wherever they move. Everyone sees it, and while time is stopped it stays frozen in place.
+
 ## [1.9.95]
 
 - **Real time stops, built on Time Control.** The Time Control mod (CC0, by xHyroM) is now bundled inside ChaosSuper, like Gravity Changer, so there's nothing extra to install.

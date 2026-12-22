@@ -44,6 +44,7 @@ public class BodiesScreen extends Screen {
             case "chaossuper:dawn_of_time" -> "Dawn of Time";
             case "chaossuper:shattered_present" -> "Shattered Present";
             case "chaossuper:nightfall_present" -> "Nightfall Present";
+            case "chaossuper:metal_future" -> "Metal Future";
             default -> dim.substring(dim.indexOf(':') + 1);
         };
     }
