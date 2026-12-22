@@ -132,10 +132,10 @@ public class GalleryScreen extends Screen {
             addDrawableChild(ButtonWidget.builder(Text.literal("Upload").formatted(Formatting.AQUA), b -> {
                 CustomAnims.Clip c = mine.get(shareIndex);
                 String slot = c.name.contains(".") ? c.name.substring(0, c.name.indexOf('.')) : "victory";
-                AnimGallery.share(c, slot);
-                note = "Opened the submission form in your browser (the animation is on your clipboard too).";
+                note = "Sending...";
+                AnimGallery.share(c, slot, "", "").thenAccept(msg -> client.execute(() -> note = msg));
             }).dimensions(x + 174, by + 24, 50, 20).tooltip(Tooltip.of(Text.literal(
-                "Opens a pre-filled form on GitHub (free account needed). Once it's approved, everyone can find it here."))).build());
+                "Sends it to the gallery, under your Minecraft name. It's checked automatically and shows up for everyone in about 15 minutes."))).build());
         }
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width - 58, 6, 52, 20).build());
     }

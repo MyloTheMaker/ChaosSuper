@@ -55,8 +55,13 @@ public final class ClientConfig {
          * Pages, a CDN like jsDelivr...). File paths in the index are relative to it. Empty = use galleryRepo/galleryBranch.
          */
         public String galleryIndexUrl = "";
-        /** Optional: the web page Upload opens on such a host (empty = the GitHub issue form, or nothing). */
+        /** Optional: the web page Upload opens on such a host (empty = send it straight from the game, below). */
         public String galleryShareUrl = "";
+        /**
+         * Where in-game uploads are sent: a free ntfy.sh topic the gallery's scheduled check reads from, so players
+         * never need a GitHub account or to visit GitHub.
+         */
+        public String galleryUploadUrl = "https://ntfy.sh/chaossuper-gallery-39f953f0ff18";
         public boolean sonicBoom = true;
         public boolean impacts = true;
         public boolean waterFx = true;

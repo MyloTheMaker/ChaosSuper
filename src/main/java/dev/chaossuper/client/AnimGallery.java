@@ -131,30 +131,40 @@ public final class AnimGallery {
     }
 
     /**
-     * Sharing: copies the animation to the clipboard and opens the gallery's submission form in the browser
-     * (name and slot filled in; the animation too, if it's short enough to fit in a link).
+     * Sharing, straight from the game: sends the animation (with your name, slot, tags and description) to the
+     * gallery's upload relay. The gallery checks it and adds it within about 10-15 minutes. No account, no browser.
+     * (If galleryShareUrl is set, that page is opened instead.)
      */
-    public static void share(CustomAnims.Clip clip, String slot) {
-        String json = clip.toJson();
-        var mc = net.minecraft.client.MinecraftClient.getInstance();
-        mc.keyboard.setClipboard(json);
+    public static CompletableFuture<String> share(CustomAnims.Clip clip, String slot, String tags, String description) {
         String custom = ClientConfig.v.galleryShareUrl;
-        if (custom != null && !custom.isBlank()) { net.minecraft.util.Util.getOperatingSystem().open(custom.trim()); return; }
-        if (gitlab()) { // a GitLab issue with the details filled in, in the layout the gallery's import job reads
-            String desc = "Name: " + clip.name + "\nSlot: " + slot + "\nTags: \nDescription: \n\n```json\n" + json + "\n```\n";
-            String gl = "https://gitlab.com/" + project() + "/-/issues/new?issue[title]=" + enc("[Animation] " + clip.name)
-                + "&issue[description]=" + enc(desc);
-            if (gl.length() > 7000) gl = "https://gitlab.com/" + project() + "/-/issues/new?issue[title]=" + enc("[Animation] " + clip.name)
-                + "&issue[description]=" + enc("Name: " + clip.name + "\nSlot: " + slot + "\nTags: \nDescription: \n\n(paste the animation from your clipboard here, inside ```json ... ```)\n");
-            net.minecraft.util.Util.getOperatingSystem().open(gl);
-            return;
+        if (custom != null && !custom.isBlank()) {
+            net.minecraft.util.Util.getOperatingSystem().open(custom.trim());
+            return CompletableFuture.completedFuture("Opened the share page in your browser.");
         }
-        String base = "https://github.com/" + repo() + "/issues/new?template=submit.yml"
-            + "&title=" + enc("[Animation] " + clip.name)
-            + "&anim_name=" + enc(clip.name) + "&slot=" + enc(slot);
-        String url = base + "&animation=" + enc(json);
-        if (url.length() > 7000) url = base; // too long for a link: it's on the clipboard to paste
-        net.minecraft.util.Util.getOperatingSystem().open(url);
+        var mc = net.minecraft.client.MinecraftClient.getInstance();
+        String author = mc.getSession() != null ? mc.getSession().getUsername() : "player";
+        JsonObject o = new JsonObject();
+        o.addProperty("name", clip.name);
+        o.addProperty("slot", slot);
+        o.addProperty("author", author);
+        o.addProperty("tags", tags == null ? "" : tags);
+        o.addProperty("description", description == null ? "" : description);
+        o.add("animation", JsonParser.parseString(clip.toJson()));
+        String body = o.toString();
+        String url = ClientConfig.v.galleryUploadUrl;
+        return CompletableFuture.supplyAsync(() -> {
+            if (body.length() > 24000) return "That animation is too big to share (24 KB max).";
+            try {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20))
+                    .header("User-Agent", "ChaosSuper-mod").header("Title", "animation " + clip.name)
+                    .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build();
+                HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+                if (r.statusCode() / 100 != 2) return "Upload failed (HTTP " + r.statusCode() + "). Try again later.";
+                return "Sent! If it passes the checks it'll be in the gallery in about 15 minutes.";
+            } catch (Exception e) {
+                return "Upload failed: " + e.getMessage();
+            }
+        });
     }
 
     private static String enc(String s) {
