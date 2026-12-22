@@ -7,6 +7,7 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
 - **No more sinking into walls.** In a sideways field, your hitbox now really turns with you. Standing on a wall, your body sticks out of it its full height instead of being an upright box half inside it. Your eyes, aim and reach turn too, and other players' bodies stand properly on their surface.
 - **Less slidey.** Walking on any face now grips the ground: you stop when you let go of the keys. Only real boosts (dash panels, springs, spin dash) carry momentum, and they ease off faster when you're not holding a direction.
+- **Sprinting works in gravity fields.** Vanilla kept cancelling it on walls because it thought you were walking into them. Sprint now follows the sprint key (or double-tap) inside a field.
 - **Going from a side back to upright works.** When you walk over an edge and have nothing under you for a moment, gravity lets go of the old direction so the next face can take over, instead of clinging to the wall. Changing faces swings you round the middle of your body rather than shoving you into the new surface.
 
 ## [1.9.90]

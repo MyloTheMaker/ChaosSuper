@@ -100,7 +100,11 @@ public final class GravityClient {
         // Sonic speed works here too: Super forms and the speedy run much faster, and boosting goes faster still
         var form = ClientState.form(p.getId());
         boolean superForm = form != null && form.active();
-        double sp = (p.isSprinting() ? 0.34 : 0.22) * (superForm ? 1.6 + Math.min(1.5, form.power() * 0.15) : 1.0)
+        // vanilla cancels sprinting on walls (it thinks you're bumping into them), so sprint is read from the key here
+        boolean sprint = (p.isSprinting() || mc.options.sprintKey.isPressed()) && p.input.movementForward > 0 && !p.isSneaking()
+            && (p.getHungerManager().getFoodLevel() > 6 || p.getAbilities().allowFlying);
+        if (sprint && !p.isSprinting()) p.setSprinting(true);
+        double sp = (sprint ? 0.34 : 0.22) * (superForm ? 1.6 + Math.min(1.5, form.power() * 0.15) : 1.0)
             * (ClientState.chosenPersonality == dev.chaossuper.personality.Personality.SPEEDY ? 1.2 : 1.0);
         Vec3d want = fwd.multiply(p.input.movementForward * sp).add(left.multiply(p.input.movementSideways * sp));
         Vec3d normalPart = up.multiply(v.dotProduct(up));
