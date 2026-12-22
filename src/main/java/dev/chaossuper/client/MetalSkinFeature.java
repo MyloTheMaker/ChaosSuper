@@ -29,7 +29,6 @@ public class MetalSkinFeature extends FeatureRenderer<AbstractClientPlayerEntity
     /** How far along each infected player is (entity id -> 0..1). */
     public static final Map<Integer, Float> PROGRESS = new HashMap<>();
     private static final int LEVELS = 48;
-    private static Identifier[] masks;
     private PlayerEntityModel<AbstractClientPlayerEntity> wide, slim;
 
     public MetalSkinFeature(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> ctx) {
@@ -44,37 +43,99 @@ public class MetalSkinFeature extends FeatureRenderer<AbstractClientPlayerEntity
         return isSlim ? slim : wide;
     }
 
-    /** One texture per step of the infection: the same pixels go first every time, so it creeps rather than flickers. */
-    private static Identifier mask(float progress) {
-        if (masks == null) {
-            masks = new Identifier[LEVELS + 1];
-            Random r = Random.create(0x3E7A1L);
-            int[] rank = new int[64 * 64];
-            // the metal starts at a few points (a scratch, a bite) and creeps outward from them, unevenly
-            int[][] seeds = {{44, 22}, {20, 26}, {10, 10}, {36, 52}};
-            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
-                double best = Double.MAX_VALUE;
-                for (int[] s : seeds) best = Math.min(best, Math.hypot(x - s[0], y - s[1]));
-                rank[y * 64 + x] = (int) (best * 40 + r.nextInt(900));
-            }
-            int max = 0;
-            for (int v : rank) max = Math.max(max, v);
-            for (int l = 0; l <= LEVELS; l++) {
-                NativeImage img = new NativeImage(64, 64, true);
-                double cut = max * (l / (double) LEVELS);
-                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
-                    if (rank[y * 64 + x] > cut || l == 0) { img.setColor(x, y, 0); continue; }
-                    // brushed steel: light, mid and dark plates, with the odd rivet and seam
-                    int v = ((x * 7 + y * 13) % 11 == 0) ? 205 : ((x + y) % 9 == 0) ? 92 : 128 + ((x * 31 + y * 17) % 5) * 9;
-                    int b = Math.min(255, v + 14);
-                    img.setColor(x, y, 0xFF000000 | (b << 16) | (v << 8) | Math.max(0, v - 4)); // ABGR
-                }
-                Identifier id = ChaosSuper.id("metal_skin/" + l);
-                MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(img));
-                masks[l] = id;
-            }
+    private static int[] rank;
+    private static int maxRank;
+
+    /** The order the pixels go in (on a 64x64 grid): from a few starting spots, creeping outward, unevenly. */
+    private static void ranks() {
+        if (rank != null) return;
+        Random r = Random.create(0x3E7A1L);
+        rank = new int[64 * 64];
+        int[][] seeds = {{44, 22}, {20, 26}, {10, 10}, {36, 52}};
+        for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
+            double best = Double.MAX_VALUE;
+            for (int[] sd : seeds) best = Math.min(best, Math.hypot(x - sd[0], y - sd[1]));
+            rank[y * 64 + x] = (int) (best * 40 + r.nextInt(900));
+            maxRank = Math.max(maxRank, rank[y * 64 + x]);
         }
-        return masks[Math.max(0, Math.min(LEVELS, Math.round(progress * LEVELS)))];
+    }
+
+    /** A copy of someone's skin read back from the GPU (skins are only kept there). */
+    private static final Map<Identifier, NativeImage> SOURCES = new HashMap<>();
+
+    private static NativeImage source(Identifier skin) {
+        return SOURCES.computeIfAbsent(skin, id -> {
+            try {
+                var tex = MinecraftClient.getInstance().getTextureManager().getTexture(id);
+                com.mojang.blaze3d.systems.RenderSystem.bindTexture(tex.getGlId());
+                int w = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11.GL_TEXTURE_WIDTH);
+                int h = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11.GL_TEXTURE_HEIGHT);
+                if (w <= 0 || h <= 0) return null;
+                NativeImage img = new NativeImage(w, h, false);
+                img.loadFromTextureImage(0, false);
+                return img;
+            } catch (Exception e) {
+                ChaosSuper.LOGGER.warn("Couldn't read skin {} for the metal skin", id, e);
+                return null;
+            }
+        });
+    }
+
+    /** Each infected player's own metal skin, rebuilt as the infection moves on. */
+    private static final class Metal {
+        Identifier id, skin;
+        NativeImageBackedTexture tex;
+        int level = -1;
+    }
+
+    private static final Map<java.util.UUID, Metal> METAL = new HashMap<>();
+
+    /**
+     * Their own skin, turned monochrome, tinted a slight colour of its own (each player's virus is a little
+     * different), with a brushed-metal sheen over it, showing only where the virus has reached.
+     */
+    private static Identifier metalSkin(AbstractClientPlayerEntity p, float progress) {
+        Identifier skin = p.getSkinTextures().texture();
+        NativeImage src = source(skin);
+        if (src == null) return null;
+        ranks();
+        int level = Math.max(1, Math.min(LEVELS, Math.round(progress * LEVELS)));
+        Metal m = METAL.computeIfAbsent(p.getUuid(), k -> new Metal());
+        if (m.tex == null || m.skin == null || !m.skin.equals(skin) || m.tex.getImage() == null
+            || m.tex.getImage().getWidth() != src.getWidth() || m.tex.getImage().getHeight() != src.getHeight()) {
+            if (m.tex != null) m.tex.close();
+            m.tex = new NativeImageBackedTexture(new NativeImage(src.getWidth(), src.getHeight(), true));
+            m.id = ChaosSuper.id("metal_skin/" + p.getUuid());
+            MinecraftClient.getInstance().getTextureManager().registerTexture(m.id, m.tex);
+            m.skin = skin;
+            m.level = -1;
+        }
+        if (m.level == level) return m.id;
+        m.level = level;
+        // a slight tint of its own for each player
+        Random tr = Random.create(p.getUuid().getMostSignificantBits() ^ p.getUuid().getLeastSignificantBits());
+        float hue = tr.nextFloat();
+        int tint = java.awt.Color.HSBtoRGB(hue, 0.22f, 1f);
+        float tR = ((tint >> 16) & 255) / 255f, tG = ((tint >> 8) & 255) / 255f, tB = (tint & 255) / 255f;
+        NativeImage out = m.tex.getImage();
+        int w = src.getWidth(), h = src.getHeight();
+        double cut = maxRank * (level / (double) LEVELS);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int gx = x * 64 / w, gy = y * 64 / h;
+            int c = src.getColor(x, y); // ABGR
+            int a = (c >>> 24) & 255;
+            if (a == 0 || rank[gy * 64 + gx] > cut) { out.setColor(x, y, 0); continue; }
+            int r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255;
+            double lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            // metal: pull toward a steel mid-grey, add contrast, and a brushed sheen in diagonal streaks
+            lum = 70 + lum * 0.62;
+            double sheen = ((gx + gy * 2) % 7 == 0 ? 26 : 0) + ((gx * 3 + gy) % 13 == 0 ? -18 : 0) + Math.sin((gx + gy) * 0.45) * 8;
+            lum = Math.max(0, Math.min(255, lum + sheen));
+            int nr = (int) Math.min(255, lum * tR), ng = (int) Math.min(255, lum * tG), nb = (int) Math.min(255, lum * tB);
+            out.setColor(x, y, (a << 24) | (nb << 16) | (ng << 8) | nr);
+        }
+        m.tex.upload();
+        return m.id;
     }
 
     @Override
@@ -96,7 +157,9 @@ public class MetalSkinFeature extends FeatureRenderer<AbstractClientPlayerEntity
         m.rightSleeve.visible = getContextModel().rightSleeve.visible;
         m.leftPants.visible = getContextModel().leftPants.visible;
         m.rightPants.visible = getContextModel().rightPants.visible;
-        var vc = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(mask(prog)));
+        Identifier tex = metalSkin(p, prog);
+        if (tex == null) return;
+        var vc = vcp.getBuffer(RenderLayer.getEntityTranslucent(tex));
         m.render(matrices, vc, light, OverlayTexture.DEFAULT_UV);
     }
 }

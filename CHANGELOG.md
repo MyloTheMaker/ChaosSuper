@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.101]
+
+- **The metal skin is made from your own skin.** Infection and Metaloids no longer cover you in generic steel plates. Your own skin is turned monochrome and tinted a slight colour of its own (each player's virus is a little different), with a brushed-metal sheen over it.
+  - It still spreads pixel by pixel from a few spots until all of you is metal.
+  - It works with HD skins and custom form skins, and updates if your skin changes.
+
 ## [1.9.100]
 
 - **New config: "metal virus in overworld"** (power.metalVirusInOverworld, default **false**). While it's off, the Metal Virus can't spread in the Overworld: no blocks turn to metal, no liquid metal pours, no structures rise, and nothing new gets infected there. The virus still works everywhere else (the Past, the Futures, space and so on). Turn it on to let the Overworld be infected too.
