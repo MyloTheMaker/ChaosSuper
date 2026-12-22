@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.116]
+
+- **The animation gallery can live on GitLab.** Set galleryRepo to "gitlab:owner/project" (with galleryBranch "main") and Online reads from that GitLab project. Upload then opens a pre-filled GitLab issue.
+- A starter kit for hosting it there is in the repo under tools/gallery-gitlab: the gallery files, a scheduled import job that checks uploaded animations and adds them, and SETUP.md with the steps.
+
 ## [1.9.115]
 
 - **Switching the gallery** is one setting in the client config (config/chaossuper-client.json):

@@ -32,12 +32,25 @@ public final class AnimGallery {
         return r == null || r.isBlank() ? "MyloTheMaker/ChaosSuper" : r.trim();
     }
 
+    /** "gitlab:owner/project" means a GitLab project; anything else is a GitHub repo. */
+    static boolean gitlab() {
+        return repo().startsWith("gitlab:");
+    }
+
+    static String project() {
+        return gitlab() ? repo().substring("gitlab:".length()) : repo();
+    }
+
+    static String branch() {
+        return ClientConfig.v.galleryBranch == null || ClientConfig.v.galleryBranch.isBlank() ? "animations" : ClientConfig.v.galleryBranch.trim();
+    }
+
     /** The folder the index and files are read from (ends with /). */
     static String base() {
         String u = ClientConfig.v.galleryIndexUrl;
         if (u != null && !u.isBlank()) return u.trim().substring(0, u.trim().lastIndexOf('/') + 1);
-        String b = ClientConfig.v.galleryBranch == null || ClientConfig.v.galleryBranch.isBlank() ? "animations" : ClientConfig.v.galleryBranch.trim();
-        return "https://raw.githubusercontent.com/" + repo() + "/" + b + "/";
+        if (gitlab()) return "https://gitlab.com/" + project() + "/-/raw/" + branch() + "/";
+        return "https://raw.githubusercontent.com/" + project() + "/" + branch() + "/";
     }
 
     static String indexUrl() {
@@ -127,6 +140,15 @@ public final class AnimGallery {
         mc.keyboard.setClipboard(json);
         String custom = ClientConfig.v.galleryShareUrl;
         if (custom != null && !custom.isBlank()) { net.minecraft.util.Util.getOperatingSystem().open(custom.trim()); return; }
+        if (gitlab()) { // a GitLab issue with the details filled in, in the layout the gallery's import job reads
+            String desc = "Name: " + clip.name + "\nSlot: " + slot + "\nTags: \nDescription: \n\n```json\n" + json + "\n```\n";
+            String gl = "https://gitlab.com/" + project() + "/-/issues/new?issue[title]=" + enc("[Animation] " + clip.name)
+                + "&issue[description]=" + enc(desc);
+            if (gl.length() > 7000) gl = "https://gitlab.com/" + project() + "/-/issues/new?issue[title]=" + enc("[Animation] " + clip.name)
+                + "&issue[description]=" + enc("Name: " + clip.name + "\nSlot: " + slot + "\nTags: \nDescription: \n\n(paste the animation from your clipboard here, inside ```json ... ```)\n");
+            net.minecraft.util.Util.getOperatingSystem().open(gl);
+            return;
+        }
         String base = "https://github.com/" + repo() + "/issues/new?template=submit.yml"
             + "&title=" + enc("[Animation] " + clip.name)
             + "&anim_name=" + enc(clip.name) + "&slot=" + enc(slot);

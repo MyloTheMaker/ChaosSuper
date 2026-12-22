@@ -1,0 +1,12 @@
+# ChaosSuper animation gallery on GitLab.
+# A scheduled pipeline (Build > Pipeline schedules) runs this every so often: it reads open issues titled
+# "[Animation] ...", checks each one, adds the good ones to the gallery, and comments + closes them.
+# Needs a CI/CD variable GALLERY_TOKEN: a project access token (role Maintainer, scopes api + write_repository).
+import-animations:
+  image: python:3.12-alpine
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+  script:
+    - apk add --no-cache git >/dev/null
+    - python3 gallery_import.py

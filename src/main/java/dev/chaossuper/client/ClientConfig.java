@@ -47,6 +47,7 @@ public final class ClientConfig {
          * an index.json (see the "animations" branch of MyloTheMaker/ChaosSuper for the layout). Sharing opens that
          * repo's "Share an animation" issue form.
          */
+        /** GitHub: "owner/repo". GitLab: "gitlab:owner/project". */
         public String galleryRepo = "MyloTheMaker/ChaosSuper";
         public String galleryBranch = "animations";
         /**
