@@ -50,20 +50,10 @@ public final class Showcase {
     private record Combo(int count, long last) {}
     private static final Map<UUID, Combo> COMBOS = new HashMap<>();
     private static final Map<UUID, Long> STORMS = new HashMap<>(); // player -> storm end tick
-    private record Rift(BlockPos at, long end, int spawned, int theme) {}
+    private record Rift(BlockPos at, long end, int spawned) {}
     private static final Map<UUID, Rift> RIFTS = new HashMap<>();
-    /** Worlds a rift can crack open onto: name, colour, who comes through. */
-    private record Shard(String name, org.joml.Vector3f color, EntityType<?>[] mobs) {}
-    private static final Shard[] SHARDS = {
-        new Shard("a drowned sea world", new org.joml.Vector3f(0.2f, 0.6f, 0.9f), new EntityType<?>[]{EntityType.DROWNED, EntityType.STRAY, EntityType.GUARDIAN}),
-        new Shard("a robot city", new org.joml.Vector3f(0.9f, 0.2f, 0.3f), new EntityType<?>[]{EntityType.VEX, EntityType.BREEZE, EntityType.SILVERFISH}),
-        new Shard("an overgrown maze", new org.joml.Vector3f(0.3f, 0.9f, 0.3f), new EntityType<?>[]{EntityType.BOGGED, EntityType.CAVE_SPIDER, EntityType.SPIDER}),
-        new Shard("a burning wasteland", new org.joml.Vector3f(1f, 0.5f, 0.1f), new EntityType<?>[]{EntityType.BLAZE, EntityType.PIGLIN_BRUTE, EntityType.WITHER_SKELETON}),
-        new Shard("a place where nothing is", new org.joml.Vector3f(0.5f, 0.2f, 0.8f), new EntityType<?>[]{EntityType.ENDERMAN, EntityType.ENDERMITE, EntityType.PHANTOM}),
-    };
-    /** Players who jumped into a rift: where to pull them back to, and when. */
-    private record Away(net.minecraft.util.math.Vec3d back, long until) {}
-    private static final Map<UUID, Away> AWAY = new HashMap<>();
+    private static final EntityType<?>[] FROM_OTHER_SHARDS = {EntityType.BLAZE, EntityType.ENDERMAN, EntityType.WITHER_SKELETON,
+        EntityType.HUSK, EntityType.STRAY, EntityType.PIGLIN_BRUTE, EntityType.VEX, EntityType.BOGGED};
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Showcase::tick);
@@ -131,7 +121,6 @@ public final class Showcase {
 
     private static void tick(MinecraftServer server) {
         long now = server.getTicks();
-        if (!AWAY.isEmpty()) pullBack(server, now);
         COMBOS.entrySet().removeIf(en -> {
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(en.getKey());
             if (p == null) return true;
@@ -231,19 +220,12 @@ public final class Showcase {
             return;
         }
         double cx = r.at().getX() + 0.5, cy = r.at().getY() + 3.5, cz = r.at().getZ() + 0.5;
-        Shard shard = SHARDS[r.theme()];
-        // step into the rift and you fall through into another world for a while
-        if (Math.abs(p.getX() - cx) < 0.9 && Math.abs(p.getZ() - cz) < 0.9 && p.getY() > r.at().getY() - 1 && p.getY() < r.at().getY() + 6 && !AWAY.containsKey(p.getUuid())) {
-            RIFTS.remove(p.getUuid());
-            jumpThrough(p, shard);
-            return;
-        }
         if (now % 2 == 0) {
             for (int i = 0; i < 6; i++) {
                 double a = rnd.nextDouble() * Math.PI * 2, h = (rnd.nextDouble() - 0.5) * 5;
                 w.spawnParticles(ParticleTypes.REVERSE_PORTAL, cx + Math.cos(a) * 0.6, cy + h, cz + Math.sin(a) * 0.6, 1, 0, 0, 0, 0.02);
             }
-            w.spawnParticles(new net.minecraft.particle.DustParticleEffect(shard.color(), 1.6f),
+            w.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(rnd.nextFloat(), 0.4f, 1f), 1.6f),
                 cx, cy + (rnd.nextDouble() - 0.5) * 5, cz, 2, 0.15, 0.1, 0.15, 0);
         }
         if (now >= r.end()) {
@@ -257,50 +239,14 @@ public final class Showcase {
             return;
         }
         if (now % 100 == 0 && r.spawned() < 6) {
-            EntityType<?> t = shard.mobs()[rnd.nextInt(shard.mobs().length)];
+            EntityType<?> t = FROM_OTHER_SHARDS[rnd.nextInt(FROM_OTHER_SHARDS.length)];
             var e = t.spawn(w, r.at(), net.minecraft.entity.SpawnReason.EVENT);
             if (e != null) {
                 e.addCommandTag("chaossuper_rift");
                 w.playSound(null, r.at(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 1f, 0.5f);
             }
-            RIFTS.put(p.getUuid(), new Rift(r.at(), r.end(), r.spawned() + 1, r.theme()));
+            RIFTS.put(p.getUuid(), new Rift(r.at(), r.end(), r.spawned() + 1));
         }
-    }
-
-    private static void jumpThrough(ServerPlayerEntity p, Shard shard) {
-        ServerWorld w = p.getServerWorld();
-        double a = w.random.nextDouble() * Math.PI * 2, d = 1500 + w.random.nextDouble() * 1500;
-        BlockPos dest = BlockPos.ofFloored(p.getX() + Math.cos(a) * d, 200, p.getZ() + Math.sin(a) * d);
-        var back = p.getPos();
-        boolean ok = SafeWarp.queue(p, w, dest, e -> {
-            int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, dest.getX(), dest.getZ());
-            e.teleportTo(new net.minecraft.world.TeleportTarget(w, new net.minecraft.util.math.Vec3d(dest.getX() + 0.5, y + 1, dest.getZ() + 0.5),
-                net.minecraft.util.math.Vec3d.ZERO, e.getYaw(), e.getPitch(), net.minecraft.world.TeleportTarget.NO_OP));
-            if (e instanceof ServerPlayerEntity sp) {
-                AWAY.put(sp.getUuid(), new Away(back, sp.getServer().getTicks() + 1800L));
-                title(sp, Text.literal("Another Shard").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), Text.literal("The rift pulls you back in 90 seconds").formatted(Formatting.WHITE));
-                sp.addStatusEffect(new StatusEffectInstance(StatusEffects.LUCK, 1800, 1));
-            }
-        });
-        if (!ok) p.sendMessage(Text.literal("The rift flickers shut before you get through.").formatted(Formatting.GRAY), true);
-        w.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_PORTAL_TRAVEL, SoundCategory.PLAYERS, 0.4f, 1.6f);
-    }
-
-    private static void pullBack(MinecraftServer server, long now) {
-        AWAY.entrySet().removeIf(en -> {
-            ServerPlayerEntity p = server.getPlayerManager().getPlayer(en.getKey());
-            if (p == null) return true;
-            Away a = en.getValue();
-            long left = a.until() - now;
-            if (left > 0) {
-                if (left % 20 == 0 && left <= 200) p.sendMessage(Text.literal("The rift pulls you back in " + left / 20 + "...").formatted(Formatting.LIGHT_PURPLE), true);
-                return false;
-            }
-            ServerWorld ow = server.getOverworld();
-            SafeWarp.queue(p, ow, BlockPos.ofFloored(a.back()), e -> e.teleportTo(new net.minecraft.world.TeleportTarget(ow, a.back(),
-                net.minecraft.util.math.Vec3d.ZERO, e.getYaw(), e.getPitch(), net.minecraft.world.TeleportTarget.NO_OP)));
-            return true;
-        });
     }
 
     /** Opens a Shatter Rift 10-18 blocks from the player (ops: /chaossuper rift). */
@@ -309,10 +255,9 @@ public final class Showcase {
         double a = w.random.nextDouble() * Math.PI * 2, d = 10 + w.random.nextDouble() * 8;
         int x = (int) Math.floor(p.getX() + Math.cos(a) * d), z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
         BlockPos at = new BlockPos(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-        int theme = w.random.nextInt(SHARDS.length);
-        RIFTS.put(p.getUuid(), new Rift(at, (long) p.getServer().getTicks() + 900, 0, theme));
+        RIFTS.put(p.getUuid(), new Rift(at, (long) p.getServer().getTicks() + 900, 0));
         for (ServerPlayerEntity o : w.getPlayers(o -> o.squaredDistanceTo(p) < 64 * 64))
-            title(o, Text.literal("Shatter Rift").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), Text.literal("It opens onto " + SHARDS[theme].name() + ". Step in, if you dare").formatted(Formatting.WHITE));
+            title(o, Text.literal("Shatter Rift").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), Text.literal("Something is coming through from another world").formatted(Formatting.WHITE));
         w.playSound(null, at, SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 2f, 0.5f);
     }
 

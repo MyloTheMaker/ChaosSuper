@@ -34,33 +34,7 @@ public class KnightBladeItem extends SwordItem {
         super(GearMaterials.CHAOS_TOOLS, s.attributeModifiers(SwordItem.createAttributeModifiers(GearMaterials.CHAOS_TOOLS, 4, -2.3f)));
     }
 
-    private static final java.util.Map<java.util.UUID, Long> GUARD = new java.util.HashMap<>();
-
     public static void init() {
-        // Soul Parry: start crouching with the blade drawn just before a hit lands and you turn it back on the attacker
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                if (p.isSneaking() && p.getMainHandStack().getItem() instanceof KnightBladeItem) GUARD.putIfAbsent(p.getUuid(), (long) server.getTicks());
-                else GUARD.remove(p.getUuid());
-            }
-        });
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
-            if (!(e instanceof ServerPlayerEntity p) || !(source.getAttacker() instanceof LivingEntity att) || att == p) return true;
-            Long t = GUARD.get(p.getUuid());
-            if (t == null || p.getServer().getTicks() - t > 8) return true;
-            GUARD.put(p.getUuid(), -1000L); // one parry per crouch
-            att.damage(p.getDamageSources().playerAttack(p), Math.max(6, amount));
-            Vec3d k = att.getPos().subtract(p.getPos()).normalize().multiply(1.2);
-            att.addVelocity(k.x, 0.4, k.z);
-            att.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 40, 4));
-            p.setAttached(SOUL, Math.min(10, soul(p) + 1));
-            ServerWorld w = p.getServerWorld();
-            w.spawnParticles(ParticleTypes.CRIT, p.getX(), p.getBodyY(0.6), p.getZ(), 25, 0.4, 0.4, 0.4, 0.4);
-            w.playSound(null, p.getBlockPos(), SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.PLAYERS, 1f, 1.7f);
-            w.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.4f, 2f);
-            p.sendMessage(Text.literal("Parry!").formatted(Formatting.GOLD, Formatting.BOLD), true);
-            return false;
-        });
         ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
             if (source.getAttacker() instanceof ServerPlayerEntity p && p.getMainHandStack().getItem() instanceof KnightBladeItem) {
                 int s = Math.min(10, soul(p) + 1);
@@ -99,21 +73,6 @@ public class KnightBladeItem extends SwordItem {
         }
         // Soul Dash
         Vec3d look = p.getRotationVec(1f);
-        if (dev.chaossuper.power.SuperForms.isActive(p)) {
-            // Excalibur: a Super knight's slash flies on as a golden wave, and costs no soul
-            java.util.Set<LivingEntity> hit = new java.util.HashSet<>();
-            for (int i = 2; i <= 24; i++) {
-                Vec3d at = p.getEyePos().add(look.multiply(i));
-                sw.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(1f, 0.85f, 0.3f), 1.8f), at.x, at.y, at.z, 3, 0.4, 0.4, 0.4, 0);
-                if (i % 3 == 0) sw.spawnParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-                for (LivingEntity e : sw.getEntitiesByClass(LivingEntity.class, new Box(at, at).expand(1.6), e -> e != p && e.isAlive()))
-                    if (hit.add(e)) e.damage(p.getDamageSources().playerAttack(p), 16);
-                if (!sw.getBlockState(net.minecraft.util.math.BlockPos.ofFloored(at)).getCollisionShape(sw, net.minecraft.util.math.BlockPos.ofFloored(at)).isEmpty()) break;
-            }
-            sw.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.9f, 1.5f);
-            p.getItemCooldownManager().set(this, 14);
-            return TypedActionResult.success(st);
-        }
         Vec3d flat = new Vec3d(look.x, 0, look.z).normalize();
         p.setVelocity(flat.multiply(soul > 0 ? 1.9 : 1.3).add(0, 0.15, 0));
         p.velocityModified = true;

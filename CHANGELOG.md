@@ -3,20 +3,6 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
-## [1.9.87]
-
-**Two more ideas from each of Mania, Forces, Black Knight and Prime.**
-
-- **Insta-Shield (Mania).** With no shield and not Super, tap jump again in mid-air for a split-second flash of invincibility that also hits anything touching you. Tap for the Insta-Shield; hold for the Drop Dash.
-- **Super Peel Out (Mania).** Stand still, look up and hold sprint to rev your legs into a blur (longer revs go faster), then let go to tear off.
-- **Burst Gun (Forces).** Fires a cone of fire that burns what's in front of you. Crouch + use in mid-air for a fiery burst jump. Crafted from blaze powder, iron and a Chaos Shard.
-- **Hover Gun (Forces).** Hold use in the air to hover and glide forward on a cushion of air (up to 10 seconds). Crafted from phantom membrane, iron and a Chaos Shard.
-- **Soul Parry (Black Knight).** Crouch with the Knight's Blade just before a hit lands and you cancel it, turn the hit back on the attacker, stagger them and gain a soul. One parry per crouch.
-- **Excalibur (Black Knight).** While Super, the Knight's Blade's Soul Dash becomes a golden wave that flies 24 blocks and hits everything in its path, with no soul cost.
-- **Themed Shatter Rifts (Prime).** Each rift now opens onto one of five other worlds, with its own colour and its own mobs: a drowned sea world, a robot city, an overgrown maze, a burning wasteland, and a place where nothing is.
-- **Rift Jumping (Prime).** Step into a rift's centre to fall through to another shard: a random place 1500 to 3000 blocks away, with Luck while you're there. After 90 seconds (with a countdown) the rift pulls you back to where you jumped in.
-- Client config: instaShield, peelOut.
-
 ## [1.9.86]
 
 - **Drop Dash.** Jump, then press and hold jump again while you're in the air. Sparks mean it's revved. Land still holding jump and you rocket off the way you're facing, faster when Super, keeping any speed you already had. Toggle: dropDash in the client config.
