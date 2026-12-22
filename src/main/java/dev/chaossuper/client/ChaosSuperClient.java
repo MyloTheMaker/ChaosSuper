@@ -59,7 +59,12 @@ public class ChaosSuperClient implements ClientModInitializer {
         MinecraftClient mc = MinecraftClient.getInstance();
         mc.send(() -> {
             StyleScreen screen = new StyleScreen(null, tab);
-            if (variant >= 0 && preview > 0) StyleScreen.set(new int[]{0, 6, 7, 8, 9, 10, 5}[preview], variant);
+            if (variant == dev.chaossuper.sonic.Style.CUSTOM && preview > 0) { // your first custom animation for that slot
+                String slot = CustomAnims.SLOTS[preview - 1];
+                var list = CustomAnims.LOCAL.getOrDefault(slot, java.util.List.of());
+                if (!list.isEmpty()) CustomAnims.PICKED.put(slot, list.get(0).name);
+                StyleScreen.set(new int[]{0, 6, 7, 8, 9, 10, 5}[preview], variant);
+            } else if (variant >= 0 && preview > 0) StyleScreen.set(new int[]{0, 6, 7, 8, 9, 10, 5}[preview], variant);
             if (variant >= 0 && preview == 0) StyleScreen.set(1, variant); // the Look tab: try a trail
             mc.setScreen(screen);
             if (preview > 0) { StyleClient.previewAnim = preview; StyleClient.previewStart = StyleClient.ticks(); }
@@ -263,12 +268,21 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("chaosstyle")
                 .executes(c -> { openStyle(0, 0, -1); return 1; })
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("template").executes(c -> {
+                    try {
+                        var out = CustomAnims.exportTemplate();
+                        c.getSource().sendFeedback(Text.literal("Template saved: " + out));
+                    } catch (Exception e) {
+                        c.getSource().sendError(Text.literal("Couldn't save the template: " + e.getMessage()));
+                    }
+                    return 1;
+                }))
                 .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("tab", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 3))
                     .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"), 0, -1); return 1; })
                     .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("preview", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 6))
                         .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"),
                             com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "preview"), -1); return 1; })
-                        .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("variant", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 20))
+                        .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument("variant", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 99))
                             .executes(c -> { openStyle(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tab"),
                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "preview"),
                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "variant")); return 1; }))))));

@@ -20,6 +20,12 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class Style {
     private Style() {}
 
+    /** An animation choice meaning "my own custom animation for this slot" (sent separately, see AnimPayload). */
+    public static final int CUSTOM = 99;
+    public static final String[] SLOTS = {"transform", "homing", "fly", "run", "revert", "victory"};
+
+    private static int pick(int v, int n) { return v == CUSTOM ? CUSTOM : Math.floorMod(v, n); }
+
     public static final String[] TRAILS = {"off", "classic streak", "rainbow", "sparkles", "flames", "lightning", "rings", "afterimages"};
     public static final String[] POSES = {"none", "finger wag", "thumbs up", "arms crossed", "spin", "flex", "salute", "peace sign", "point ahead", "wave"};
     public static final String[] TRANSFORM_ANIMS = {"curl and burst", "power-up roar", "calm rise", "spin up", "point to the sky", "meditate"};
@@ -60,9 +66,9 @@ public final class Style {
             String name = formName == null ? "" : formName.replaceAll("[\\p{Cntrl}§]", "").trim();
             if (name.length() > 32) name = name.substring(0, 32);
             return new Data(Math.max(-1, Math.min(0xFFFFFF, aura)), Math.floorMod(trail, TRAILS.length), Math.max(-1, Math.min(0xFFFFFF, trailColor)),
-                name, Math.max(-1, Math.min(0xFFFFFF, spinColor)), Math.floorMod(pose, POSES.length),
-                Math.floorMod(transformAnim, TRANSFORM_ANIMS.length), Math.floorMod(homingAnim, HOMING_ANIMS.length), Math.floorMod(flyAnim, FLY_ANIMS.length),
-                Math.floorMod(runAnim, RUN_ANIMS.length), Math.floorMod(revertAnim, REVERT_ANIMS.length));
+                name, Math.max(-1, Math.min(0xFFFFFF, spinColor)), pick(pose, POSES.length),
+                pick(transformAnim, TRANSFORM_ANIMS.length), pick(homingAnim, HOMING_ANIMS.length), pick(flyAnim, FLY_ANIMS.length),
+                pick(runAnim, RUN_ANIMS.length), pick(revertAnim, REVERT_ANIMS.length));
         }
 
         static final PacketCodec<RegistryByteBuf, Data> CODEC = PacketCodec.of((d, b) -> {
@@ -97,6 +103,25 @@ public final class Style {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** A custom animation for one slot (JSON, Bedrock-style, at most 24 KB). Client to server, and server to everyone. */
+    public record AnimPayload(int entityId, String slot, String json) implements CustomPayload {
+        public static final Id<AnimPayload> ID = new Id<>(ChaosSuper.id("style_anim"));
+        public static final PacketCodec<RegistryByteBuf, AnimPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.entityId); b.writeString(p.slot, 16); b.writeString(p.json, 24576); },
+            b -> new AnimPayload(b.readVarInt(), b.readString(16), b.readString(24576)));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Each player's uploaded custom animations: slot -> JSON. */
+    public static final AttachmentType<NbtCompound> ANIMS = AttachmentRegistry.<NbtCompound>builder()
+        .persistent(NbtCompound.CODEC).copyOnDeath().buildAndRegister(ChaosSuper.id("style_anims"));
+
+    private static void sendAnims(ServerPlayerEntity of, ServerPlayerEntity to) {
+        NbtCompound n = of.getAttached(ANIMS);
+        if (n == null || !ServerPlayNetworking.canSend(to, AnimPayload.ID)) return;
+        for (String k : n.getKeys()) ServerPlayNetworking.send(to, new AnimPayload(of.getId(), k, n.getString(k)));
+    }
+
     public static Data of(ServerPlayerEntity p) {
         NbtCompound n = p.getAttached(STYLE);
         return n == null ? Data.DEFAULT : Data.fromNbt(n);
@@ -106,6 +131,19 @@ public final class Style {
         PayloadTypeRegistry.playC2S().register(SetPayload.ID, SetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(PosePayload.ID, PosePayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(AnimPayload.ID, AnimPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AnimPayload.ID, AnimPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AnimPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
+            ServerPlayerEntity p = ctx.player();
+            if (!java.util.Arrays.asList(SLOTS).contains(pl.slot()) || pl.json().length() > 24576) return;
+            NbtCompound n = p.getAttached(ANIMS);
+            n = n == null ? new NbtCompound() : n.copy();
+            if (pl.json().isEmpty()) n.remove(pl.slot()); else n.putString(pl.slot(), pl.json());
+            p.setAttached(ANIMS, n);
+            AnimPayload out = new AnimPayload(p.getId(), pl.slot(), pl.json());
+            for (ServerPlayerEntity o : p.getServer().getPlayerManager().getPlayerList())
+                if (o != p && ServerPlayNetworking.canSend(o, AnimPayload.ID)) ServerPlayNetworking.send(o, out);
+        }));
         ServerPlayNetworking.registerGlobalReceiver(SetPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
             ServerPlayerEntity p = ctx.player();
             Data d = pl.data().clean();
@@ -114,8 +152,11 @@ public final class Style {
         }));
         ServerPlayConnectionEvents.JOIN.register((h, s, server) -> server.execute(() -> {
             broadcast(h.player);
-            for (ServerPlayerEntity o : server.getPlayerManager().getPlayerList())
+            for (ServerPlayerEntity o : server.getPlayerManager().getPlayerList()) {
                 if (o != h.player && ServerPlayNetworking.canSend(h.player, SyncPayload.ID)) ServerPlayNetworking.send(h.player, new SyncPayload(o.getId(), of(o)));
+                if (o != h.player) { sendAnims(o, h.player); sendAnims(h.player, o); }
+            }
+            sendAnims(h.player, h.player); // your own custom animations, back after a restart
         }));
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((o, n, alive) -> broadcast(n));
     }

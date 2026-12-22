@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.112]
+
+- **Custom animations.** Make your own animations in Blockbench and use them in place of any built-in one.
+  - Put a Blockbench project (.bbmodel) or a Bedrock animation file (.animation.json) in config/chaossuper/animations. The "Your animations folder" button in Style > Animations opens it.
+  - Name each animation after the slot it's for: transform.*, homing.*, fly.*, run.*, revert.* or victory.* (for example victory.backflip). It then shows up in that list with a star. Animations without a slot name show up in every list.
+  - Bones (rotation keyframes, linear between keys): head, body, rightArm, leftArm, rightLeg, leftLeg.
+  - Preview them in the menu like any other animation. Once you save, the server stores them (up to 24 KB each) and everyone sees them, including after restarts.
+  - Reload re-reads the folder, and its tooltip shows the last problem if a file couldn't be read.
+- **Template model.** "Export template" (or /chaosstyle template) saves chaossuper_template.bbmodel: the player model with the right bones and every built-in animation in it (all 37), sampled from the game, as a reference and starting point. Open it in Blockbench, copy one, change it, and rename it to your slot.
+
 ## [1.9.111]
 
 - **Style menu tidied up after looking at test screenshots.** Rows are tighter, so the animation list and victory pose no longer collide with Save and Cancel. The preview panel is taller, the Chaos Control button is no longer cut off ("Chaos: Time stop"), and the "Others see it once you save" note sits beside the buttons instead of on top of them.

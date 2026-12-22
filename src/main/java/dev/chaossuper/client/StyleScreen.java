@@ -36,9 +36,13 @@ public class StyleScreen extends Screen {
         tab = openTab;
     }
 
+    private final java.util.Map<String, String> picksBefore = new java.util.HashMap<>(CustomAnims.PICKED);
+    private boolean savedPicks;
+
     public StyleScreen(Screen parent) {
         super(Text.literal("Style & Super forms"));
         this.parent = parent;
+        CustomAnims.reload();
         if (StyleClient.editing == null) {
             var me = net.minecraft.client.MinecraftClient.getInstance().player;
             StyleClient.editing = me == null ? Style.Data.DEFAULT : StyleClient.STYLES.getOrDefault(me.getId(), Style.Data.DEFAULT);
@@ -52,23 +56,45 @@ public class StyleScreen extends Screen {
 
     private int left() { return width / 2 - 40; }
 
-    /** A cycling choice; {@code anim} (1..6) also plays that animation on the preview. */
-    private void choice(int row, String label, String[] names, int field, int anim, boolean color, String tip) {
-        int x = left(), y = 58 + row * 22;
-        java.util.function.IntSupplier get = () -> {
-            var d = StyleClient.editing;
-            int v = switch (field) {
-                case 0 -> d.aura(); case 1 -> d.trail(); case 2 -> d.trailColor(); case 5 -> d.pose();
-                case 6 -> d.transformAnim(); case 7 -> d.homingAnim(); case 8 -> d.flyAnim(); case 9 -> d.runAnim(); default -> d.revertAnim();
-            };
-            return color ? colorIndex(v) : v;
+    private static int fieldValue(int field) {
+        var d = StyleClient.editing;
+        return switch (field) {
+            case 0 -> d.aura(); case 1 -> d.trail(); case 2 -> d.trailColor(); case 5 -> d.pose();
+            case 6 -> d.transformAnim(); case 7 -> d.homingAnim(); case 8 -> d.flyAnim(); case 9 -> d.runAnim(); default -> d.revertAnim();
         };
-        addDrawableChild(ButtonWidget.builder(Text.literal(label + ": " + names[get.getAsInt()]), b -> {
-            int i = (get.getAsInt() + (hasShiftDown() ? names.length - 1 : 1)) % names.length;
-            StyleClient.editing = StyleClient.editing.with(field, color ? COLORS[i] : i);
-            b.setMessage(Text.literal(label + ": " + names[i]));
+    }
+
+    /** The animation slot a field belongs to (null for non-animation fields). */
+    private static String slotOf(int field) {
+        return switch (field) { case 6 -> "transform"; case 7 -> "homing"; case 8 -> "fly"; case 9 -> "run"; case 10 -> "revert"; case 5 -> "victory"; default -> null; };
+    }
+
+    /** A cycling choice; {@code anim} (1..6) also plays that animation on the preview. Animation slots also list your custom animations. */
+    private void choice(int row, String label, String[] builtIn, int field, int anim, boolean color, String tip) {
+        int x = left(), y = 58 + row * 22;
+        String slot = slotOf(field);
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of(builtIn));
+        java.util.List<CustomAnims.Clip> customs = slot == null ? java.util.List.of() : CustomAnims.LOCAL.getOrDefault(slot, java.util.List.of());
+        for (CustomAnims.Clip c : customs) names.add("\u2605 " + c.name);
+        java.util.function.IntSupplier get = () -> {
+            int v = fieldValue(field);
+            if (color) return colorIndex(v);
+            if (v == Style.CUSTOM) {
+                String picked = CustomAnims.PICKED.get(slot);
+                for (int i = 0; i < customs.size(); i++) if (customs.get(i).name.equals(picked)) return builtIn.length + i;
+                return 0;
+            }
+            return Math.min(v, builtIn.length - 1);
+        };
+        int n = names.size();
+        addDrawableChild(ButtonWidget.builder(Text.literal(label + ": " + names.get(get.getAsInt())), b -> {
+            int i = (get.getAsInt() + (hasShiftDown() ? n - 1 : 1)) % n;
+            if (color) StyleClient.editing = StyleClient.editing.with(field, COLORS[i]);
+            else if (i < builtIn.length) { StyleClient.editing = StyleClient.editing.with(field, i); if (slot != null) CustomAnims.PICKED.remove(slot); }
+            else { StyleClient.editing = StyleClient.editing.with(field, Style.CUSTOM); CustomAnims.PICKED.put(slot, customs.get(i - builtIn.length).name); }
+            b.setMessage(Text.literal(label + ": " + names.get(i)));
             if (anim > 0) { StyleClient.previewAnim = anim; StyleClient.previewStart = StyleClient.ticks(); }
-        }).dimensions(x, y, 200, 20).tooltip(Tooltip.of(Text.literal(tip + "\nShift-click goes back."))).build());
+        }).dimensions(x, y, 200, 20).tooltip(Tooltip.of(Text.literal(tip + (customs.isEmpty() ? "" : "\n\u2605 = your own animations.") + "\nShift-click goes back."))).build());
         if (anim > 0) addDrawableChild(ButtonWidget.builder(Text.literal("\u25B6"), b -> {
             StyleClient.previewAnim = anim;
             StyleClient.previewStart = StyleClient.ticks();
@@ -116,6 +142,27 @@ public class StyleScreen extends Screen {
                 choice(3, "Running", Style.RUN_ANIMS, 9, 4, false, "How you run at speed.");
                 choice(4, "Reverting", Style.REVERT_ANIMS, 10, 5, false, "What you do when the form wears off.");
                 choice(5, "Victory pose", Style.POSES, 5, 6, false, "Struck right after you transform, or any time with /chaossuper pose.");
+                int by = 58 + 6 * 22 + 2;
+                addDrawableChild(ButtonWidget.builder(Text.literal("Your animations folder"), b -> {
+                    try { java.nio.file.Files.createDirectories(CustomAnims.folder()); } catch (Exception ignored) {}
+                    net.minecraft.util.Util.getOperatingSystem().open(CustomAnims.folder().toFile());
+                }).dimensions(left(), by, 110, 20).tooltip(Tooltip.of(Text.literal(
+                    "Put Blockbench projects (.bbmodel) or Bedrock animation files (.animation.json) here. Name each animation after its slot, "
+                        + "like victory.backflip or fly.cool_glide, and it shows up in that list with a \u2605. Bones: head, body, rightArm, leftArm, rightLeg, leftLeg."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Export template"), b -> {
+                    try {
+                        var out = CustomAnims.exportTemplate();
+                        b.setMessage(Text.literal("Saved!").formatted(Formatting.GREEN));
+                        net.minecraft.util.Util.getOperatingSystem().open(out.getParent().toFile());
+                    } catch (Exception e) {
+                        b.setMessage(Text.literal("Failed").formatted(Formatting.RED));
+                        dev.chaossuper.ChaosSuper.LOGGER.warn("Template export failed", e);
+                    }
+                }).dimensions(left() + 114, by, 70, 20).tooltip(Tooltip.of(Text.literal(
+                    "Saves chaossuper_template.bbmodel: the player model with every built-in animation in it, to open in Blockbench and build from."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Reload"), b -> { CustomAnims.reload(); clearAndInit(); })
+                    .dimensions(left() + 188, by, 36, 20).tooltip(Tooltip.of(Text.literal(
+                        CustomAnims.lastError.isEmpty() ? "Re-read your animations folder." : "Last problem: " + CustomAnims.lastError))).build());
             }
             case 3 -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Chaos: " + chaosMode(c.chaosControlMode)), b -> {
@@ -171,6 +218,21 @@ public class StyleScreen extends Screen {
     private void save() {
         keepName();
         ClientPlayNetworking.send(new Style.SetPayload(StyleClient.editing.clean()));
+        // send the custom animations you picked (and clear the slots you didn't)
+        int[] fields = {6, 7, 8, 9, 10, 5};
+        for (int f : fields) {
+            String slot = slotOf(f);
+            CustomAnims.Clip c = fieldValue(f) == Style.CUSTOM ? CustomAnims.local(slot, CustomAnims.PICKED.getOrDefault(slot, "")) : null;
+            String json = c == null ? "" : c.toJson();
+            if (json.length() > 24000) json = "";
+            ClientPlayNetworking.send(new Style.AnimPayload(0, slot, json));
+            var me0 = client.player;
+            if (me0 != null) {
+                var map = CustomAnims.REMOTE.computeIfAbsent(me0.getId(), k -> new java.util.HashMap<>());
+                if (c == null) map.remove(slot); else map.put(slot, c);
+            }
+        }
+        savedPicks = true;
         var me = client.player;
         if (me != null) StyleClient.STYLES.put(me.getId(), StyleClient.editing.clean());
         StyleClient.editing = null;
@@ -236,6 +298,7 @@ public class StyleScreen extends Screen {
     }
 
     @Override public void close() {
+        if (!savedPicks) { CustomAnims.PICKED.clear(); CustomAnims.PICKED.putAll(picksBefore); }
         StyleClient.previewAnim = 0;
         StyleClient.editing = null;
         client.setScreen(parent);

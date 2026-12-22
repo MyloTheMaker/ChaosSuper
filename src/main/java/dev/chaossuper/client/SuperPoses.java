@@ -82,6 +82,32 @@ public final class SuperPoses {
         return MathHelper.sin(MathHelper.clamp(p, 0f, 1f) * PI);
     }
 
+    /**
+     * A custom (Blockbench) animation picked for this slot: plays it and returns true. Slots: 0 transform, 1 homing,
+     * 2 fly, 3 run, 4 revert, 5 victory. {@code t} is 0..1 for one-shot moves; looping ones run on the clock.
+     */
+    private static boolean custom(BipedEntityModel<?> m, int slot, int style, float t) {
+        if (style != dev.chaossuper.sonic.Style.CUSTOM || current == null) return false;
+        var clip = CustomAnims.forPlayer(current, CustomAnims.SLOTS[slot]);
+        if (clip == null) return false;
+        float w = slot == 2 || slot == 3 ? 1f : Math.min(1f, Math.min(t * 8f, (1f - t) * 8f + (slot == 0 ? 1f : 0f)));
+        clip.apply(m, slot == 2 || slot == 3 ? currentAge / 20f : t * clip.length, w);
+        return true;
+    }
+
+    /** For the template: pose the model as built-in animation {@code variant} of {@code kind} (1..6) at progress t. */
+    public static void sample(BipedEntityModel<?> m, int kind, int variant, float t, float age) {
+        current = null;
+        switch (kind) {
+            case 1 -> transform(m, t, age, variant);
+            case 2 -> homing(m, t, variant);
+            case 3 -> fly(m, age, 0.8f, variant);
+            case 4 -> run(m, age * 0.9f, 1f, 1f, variant);
+            case 5 -> revert(m, t, variant);
+            default -> victory(m, variant, t, age);
+        }
+    }
+
     private static dev.chaossuper.sonic.Style.Data style(LivingEntity e) {
         return e instanceof net.minecraft.entity.player.PlayerEntity p ? StyleClient.of(p) : dev.chaossuper.sonic.Style.Data.DEFAULT;
     }
@@ -105,6 +131,7 @@ public final class SuperPoses {
 
     /** Victory poses (a couple of seconds after transforming, or on /chaossuper pose). */
     private static void victory(BipedEntityModel<?> m, int pose, float t, float age) {
+        if (custom(m, 5, pose, t)) return;
         float w = Math.min(1f, Math.min(t * 6f, (1f - t) * 6f)); // ease in and out
         switch (pose) {
             case 1 -> { // finger wag: one arm up and forward, wagging
@@ -166,8 +193,14 @@ public final class SuperPoses {
 
     // ------------------------------------------------------------------ limbs (from the model's setAngles)
 
+    /** The player being posed right now (custom animations are per player). */
+    private static PlayerEntity current;
+    private static float currentAge;
+
     public static void apply(BipedEntityModel<?> m, LivingEntity e, float limbAngle, float limbDistance, float age) {
         if (!ClientConfig.v.poses) return;
+        current = e instanceof PlayerEntity pl ? pl : null;
+        currentAge = age;
         if (e instanceof net.minecraft.entity.player.PlayerEntity pl) {
             if (preview(m, pl, age)) { m.hat.copyTransform(m.head); return; }
             float t = StyleClient.posing(pl, age - (float) Math.floor(age));
@@ -418,6 +451,7 @@ public final class SuperPoses {
     }
 
     private static void transform(BipedEntityModel<?> m, float t, float age, int style) {
+        if (custom(m, 0, style, t)) return;
         switch (style) {
             case 1 -> { // power-up roar: fists clenched low, crouched and shaking, then arms thrown up
                 float charge = 1f - smooth(0.62f, 0.8f, t), roar = smooth(0.68f, 0.85f, t);
@@ -525,6 +559,7 @@ public final class SuperPoses {
 
     /** Flight variants (the classic one-arm flight is in movement()). */
     private static void fly(BipedEntityModel<?> m, float age, float speed, int style) {
+        if (custom(m, 2, style, 0)) return;
         float bob = MathHelper.sin(age * 0.11f) * 0.04f;
         switch (style) {
             case 0 -> { set(m.rightArm, -2.95f, 0f, 0.12f, 1f); set(m.leftArm, 0.3f, 0f, -0.12f, 1f); set(m.rightLeg, 0.18f, 0f, 0.02f, 1f); set(m.leftLeg, 0.05f, 0f, -0.02f, 1f); }
@@ -556,6 +591,7 @@ public final class SuperPoses {
 
     /** Running variants (0, arms-out lean, is the default in movement()). */
     private static void run(BipedEntityModel<?> m, float limbAngle, float limbDistance, float w, int style) {
+        if (custom(m, 3, style, 0)) return;
         float swing = MathHelper.cos(limbAngle * 1.25f) * 1.5f * Math.min(1f, limbDistance * 1.3f);
         set(m.rightLeg, swing, 0f, 0f, w);
         set(m.leftLeg, -swing, 0f, 0f, w);
@@ -577,6 +613,7 @@ public final class SuperPoses {
     }
 
     private static void homing(BipedEntityModel<?> m, float p, int style) {
+        if (custom(m, 1, style, p)) return;
         float ww = Math.min(1f, p * 6f) * (1f - smooth(0.85f, 1f, p));
         switch (style) {
             case 1 -> { // flying kick: one leg out straight, arms back
@@ -607,6 +644,7 @@ public final class SuperPoses {
     }
 
     private static void revert(BipedEntityModel<?> m, float p, int style) {
+        if (custom(m, 4, style, p)) return;
         switch (style) {
             case 1 -> { // shrug
                 float w = pulse(p);

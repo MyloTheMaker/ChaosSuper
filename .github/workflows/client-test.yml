@@ -39,7 +39,8 @@ jobs:
           cp ../tools/ci/test_form_skin.png world/chaossuper_skins/f3d28cb0-7225-3cb1-baeb-2dadd2be89ae_7.png
       - name: Client options
         run: |
-          mkdir -p run-ci
+          mkdir -p run-ci/config/chaossuper/animations
+          cp tools/ci/sample_victory.animation.json run-ci/config/chaossuper/animations/
           printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:true\nrenderDistance:5\nsimulationDistance:5\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\n' > run-ci/options.txt
       - name: Run the showcase
         run: |
@@ -66,6 +67,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out && cp -r shots /tmp/out/ 2>/dev/null; cp client.log srv/server.log /tmp/out/ 2>/dev/null || true
+          cp run-ci/config/chaossuper/animations/chaossuper_template.bbmodel /tmp/out/ 2>/dev/null || true
           cd /tmp/out && git init -q && git checkout -q -b ci-screens && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "screens ${GITHUB_SHA}" && \
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screens

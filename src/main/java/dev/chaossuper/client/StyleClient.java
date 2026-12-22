@@ -26,7 +26,13 @@ public final class StyleClient {
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(Style.SyncPayload.ID, (p, ctx) -> STYLES.put(p.entityId(), p.data()));
         ClientPlayNetworking.registerGlobalReceiver(Style.PosePayload.ID, (p, ctx) -> POSING.put(p.entityId(), ticks));
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { STYLES.clear(); POSING.clear(); });
+        ClientPlayNetworking.registerGlobalReceiver(Style.AnimPayload.ID, (p, ctx) -> {
+            var map = CustomAnims.REMOTE.computeIfAbsent(p.entityId(), k -> new HashMap<>());
+            if (p.json().isEmpty()) { map.remove(p.slot()); return; }
+            try { map.put(p.slot(), CustomAnims.parseOne(p.json())); } catch (Exception ignored) {}
+        });
+        CustomAnims.reload();
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { STYLES.clear(); POSING.clear(); CustomAnims.REMOTE.clear(); });
     }
 
     /** While the Style screen is open: the unsaved choices, shown on your own model so you can preview them. */
