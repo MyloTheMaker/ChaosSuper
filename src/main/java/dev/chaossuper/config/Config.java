@@ -348,6 +348,8 @@ public final class Config {
         public int timeStrainMinutes = 5;
         /** The Metal Virus: whether it can infect at all, and how many seconds each of its four stages takes. */
         public boolean metalVirus = true;
+        /** "Metal virus in overworld": off by default, so the virus can't spread in the Overworld (blocks or creatures). Other dimensions are unaffected. */
+        public boolean metalVirusInOverworld = false;
         public int virusStageSeconds = 60;
         /** The virus also turns living blocks (grass, dirt, logs, leaves...) to metal, and that metal keeps spreading. */
         public boolean virusBlockSpread = true;

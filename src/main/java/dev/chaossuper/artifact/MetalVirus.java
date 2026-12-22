@@ -71,6 +71,11 @@ public final class MetalVirus {
         @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
     }
 
+    /** The "metal virus in overworld" setting: false keeps the Overworld clean. */
+    public static boolean allowedIn(net.minecraft.world.World w) {
+        return w.getRegistryKey() != net.minecraft.world.World.OVERWORLD || dev.chaossuper.config.Config.power().metalVirusInOverworld;
+    }
+
     private static void sendSkin(ServerPlayerEntity p, float progress) {
         SkinPayload pl = new SkinPayload(p.getId(), progress);
         for (ServerPlayerEntity o : p.getServerWorld().getPlayers())
@@ -132,7 +137,7 @@ public final class MetalVirus {
     }
 
     public static boolean infect(LivingEntity e) {
-        if (e.getWorld().isClient || immune(e) || infected(e) || !dev.chaossuper.config.Config.power().metalVirus) return false;
+        if (e.getWorld().isClient || immune(e) || infected(e) || !dev.chaossuper.config.Config.power().metalVirus || !allowedIn(e.getWorld())) return false;
         apply(e, 0);
         track(e);
         if (e instanceof ServerPlayerEntity p) {

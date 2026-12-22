@@ -79,7 +79,7 @@ public final class MetalMassBlock {
 
     /** Spreads into one block. Returns true if something changed. */
     public static boolean infectBlock(ServerWorld w, BlockPos pos) {
-        if (!dev.chaossuper.config.Config.power().metalVirus || !dev.chaossuper.config.Config.power().virusBlockSpread) return false;
+        if (!dev.chaossuper.config.Config.power().metalVirus || !dev.chaossuper.config.Config.power().virusBlockSpread || !MetalVirus.allowedIn(w)) return false;
         BlockState to = metalOf(w.getBlockState(pos));
         if (to == null) return false;
         VirusEvolution.block();
@@ -129,7 +129,7 @@ public final class MetalMassBlock {
 
     /** Puts a layer of liquid metal at `at` if there's room and solid, un-infectable ground under it. */
     public static boolean pour(ServerWorld w, BlockPos at, int reach) {
-        if (reach <= 0 || !dev.chaossuper.config.Config.power().virusBlockSpread || !dev.chaossuper.config.Config.power().metalVirus) return false;
+        if (reach <= 0 || !dev.chaossuper.config.Config.power().virusBlockSpread || !dev.chaossuper.config.Config.power().metalVirus || !MetalVirus.allowedIn(w)) return false;
         BlockState here = w.getBlockState(at), below = w.getBlockState(at.down());
         if (!here.isAir() || !below.isSideSolidFullSquare(w, at.down(), Direction.UP) || metalOf(below) != null || isMetal(below)) return false;
         return w.setBlockState(at, ModBlocks.LIQUID_METAL.getDefaultState().with(Liquid.REACH, reach));

@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.100]
+
+- **New config: "metal virus in overworld"** (power.metalVirusInOverworld, default **false**). While it's off, the Metal Virus can't spread in the Overworld: no blocks turn to metal, no liquid metal pours, no structures rise, and nothing new gets infected there. The virus still works everywhere else (the Past, the Futures, space and so on). Turn it on to let the Overworld be infected too.
+
 ## [1.9.99]
 
 - **Players become Metaloids, not robots.** When the Metal Virus finishes with a player, they're no longer turned into a robot. They become a Metaloid: still themselves, with their own skin, but fully metal. They're heavy and slow, and they spread the virus to whoever they touch.
