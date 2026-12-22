@@ -42,6 +42,27 @@ public final class Config {
         public Skins skins = new Skins();
         public Gear gear = new Gear();
         public Robots robots = new Robots();
+        public VirusDimensions virusDimensions = new VirusDimensions();
+    }
+
+    /**
+     * Where the Metal Virus may spread, dimension by dimension. Every dimension the server has is added here
+     * automatically (off), including ones mods create while the game runs; switch each on as you like.
+     */
+    public static final class VirusDimensions {
+        public java.util.Map<String, Boolean> enabled = new java.util.TreeMap<>();
+    }
+
+    public static VirusDimensions virusDimensions() { return values.virusDimensions; }
+
+    /** Adds a dimension to the virus list (off) if it isn't there yet. */
+    public static synchronized void knowDimension(String id) {
+        if (values.virusDimensions == null) values.virusDimensions = new VirusDimensions();
+        if (values.virusDimensions.enabled == null) values.virusDimensions.enabled = new java.util.TreeMap<>();
+        if (values.virusDimensions.enabled.putIfAbsent(id, false) == null) {
+            revision++;
+            save();
+        }
     }
 
     /** Comet Bots: robots you design at a Robot Workshop. */
@@ -348,8 +369,6 @@ public final class Config {
         public int timeStrainMinutes = 5;
         /** The Metal Virus: whether it can infect at all, and how many seconds each of its four stages takes. */
         public boolean metalVirus = true;
-        /** "Metal virus in overworld": off by default, so the virus can't spread in the Overworld (blocks or creatures). Other dimensions are unaffected. */
-        public boolean metalVirusInOverworld = false;
         public int virusStageSeconds = 60;
         /** The virus also turns living blocks (grass, dirt, logs, leaves...) to metal, and that metal keeps spreading. */
         public boolean virusBlockSpread = true;
@@ -574,6 +593,10 @@ public final class Config {
         for (Field section : Values.class.getFields()) {
             try {
                 Object o = section.get(values);
+                if (o instanceof VirusDimensions vd) { // one toggle per dimension
+                    if (vd.enabled != null) for (var e : vd.enabled.entrySet()) out.put(section.getName() + "." + e.getKey(), String.valueOf(e.getValue()));
+                    continue;
+                }
                 for (Field f : o.getClass().getFields()) out.put(section.getName() + "." + f.getName(), String.valueOf(f.get(o)));
             } catch (IllegalAccessException ignored) {
             }
@@ -583,8 +606,17 @@ public final class Config {
 
     /** Sets "section.name" from text. Returns an error message, or null when it worked. */
     public static synchronized String set(String path, String raw) {
-        String[] parts = path.split("\\.");
+        String[] parts = path.split("\\.", 2);
         if (parts.length != 2) return "No such setting: " + path;
+        if (parts[0].equals("virusDimensions")) {
+            if (values.virusDimensions == null || !values.virusDimensions.enabled.containsKey(parts[1])) return "No such dimension: " + parts[1];
+            String r = raw.trim();
+            if (!r.equalsIgnoreCase("true") && !r.equalsIgnoreCase("false")) return "'" + raw + "' isn't true or false.";
+            values.virusDimensions.enabled.put(parts[1], Boolean.parseBoolean(r));
+            revision++;
+            save();
+            return null;
+        }
         try {
             Object section = Values.class.getField(parts[0]).get(values);
             Field f = section.getClass().getField(parts[1]);

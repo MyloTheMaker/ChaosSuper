@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.103]
+
+- **Metal Virus spread per dimension.** A new "virusDimensions" page in the server settings menu (and in the config file) has an on/off switch for every dimension the server has: the Overworld, the Nether, the End, every ChaosSuper era, space, player-made time branches, and any dimension from other mods, including ones created while the game is running (they're added the moment they load). Every dimension starts **off**. While a dimension is off, the virus can't spread there: no blocks turn to metal, no liquid metal, no structures, and no new infections. This replaces 1.9.100's single "metal virus in overworld" setting.
+
 ## [1.9.102]
 
 - **Fixed: fully infected players couldn't be cured.** Before 1.9.99, the virus's last stage turned players into plain robots, which nothing undid except an operator's /chaossuper human. A Super player's burn (stand close while Super) or a Warp Topaz now gives those players their bodies back. Only plain, unnamed robot bodies count, so robots people built on purpose are left alone.

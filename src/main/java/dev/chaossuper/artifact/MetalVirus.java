@@ -71,9 +71,10 @@ public final class MetalVirus {
         @Override public Id<? extends net.minecraft.network.packet.CustomPayload> getId() { return ID; }
     }
 
-    /** The "metal virus in overworld" setting: false keeps the Overworld clean. */
+    /** Whether the virus may spread in this dimension (the virusDimensions settings; every dimension starts off). */
     public static boolean allowedIn(net.minecraft.world.World w) {
-        return w.getRegistryKey() != net.minecraft.world.World.OVERWORLD || dev.chaossuper.config.Config.power().metalVirusInOverworld;
+        var m = dev.chaossuper.config.Config.virusDimensions();
+        return m != null && m.enabled != null && Boolean.TRUE.equals(m.enabled.get(w.getRegistryKey().getValue().toString()));
     }
 
     private static void sendSkin(ServerPlayerEntity p, float progress) {
@@ -96,6 +97,9 @@ public final class MetalVirus {
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((o, n, alive) -> {
             if (!alive && !n.hasAttached(STAGE)) sendSkin(n, -1f);
         });
+        // every dimension, including ones mods add while the game runs, gets a toggle (off) in the settings
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register((server, world) ->
+            dev.chaossuper.config.Config.knowDimension(world.getRegistryKey().getValue().toString()));
         ServerPlayConnectionEvents.JOIN.register((h, s, server) -> {
             Integer st = h.player.getAttached(STAGE);
             if (st != null) { track(h.player); apply(h.player, st); }
