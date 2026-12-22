@@ -26,9 +26,24 @@ import java.util.concurrent.CompletableFuture;
 public final class AnimGallery {
     private AnimGallery() {}
 
-    /** The gallery lives on the "animations" branch of the mod's own public repo; submissions are its issues. */
-    public static final String REPO = "MyloTheMaker/ChaosSuper";
-    private static final String RAW = "https://raw.githubusercontent.com/" + REPO + "/animations/";
+    /** Where the gallery is: set in the client config (galleryRepo / galleryBranch, or galleryIndexUrl for any other host). */
+    static String repo() {
+        String r = ClientConfig.v.galleryRepo;
+        return r == null || r.isBlank() ? "MyloTheMaker/ChaosSuper" : r.trim();
+    }
+
+    /** The folder the index and files are read from (ends with /). */
+    static String base() {
+        String u = ClientConfig.v.galleryIndexUrl;
+        if (u != null && !u.isBlank()) return u.trim().substring(0, u.trim().lastIndexOf('/') + 1);
+        String b = ClientConfig.v.galleryBranch == null || ClientConfig.v.galleryBranch.isBlank() ? "animations" : ClientConfig.v.galleryBranch.trim();
+        return "https://raw.githubusercontent.com/" + repo() + "/" + b + "/";
+    }
+
+    static String indexUrl() {
+        String u = ClientConfig.v.galleryIndexUrl;
+        return u != null && !u.isBlank() ? u.trim() : base() + "index.json";
+    }
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8))
         .followRedirects(HttpClient.Redirect.NORMAL).build();
 
@@ -59,7 +74,7 @@ public final class AnimGallery {
         status = "Loading...";
         return CompletableFuture.runAsync(() -> {
             try {
-                JsonObject root = JsonParser.parseString(get(RAW + "index.json")).getAsJsonObject();
+                JsonObject root = JsonParser.parseString(get(indexUrl())).getAsJsonObject();
                 List<Entry> out = new ArrayList<>();
                 for (var e : root.getAsJsonArray("animations")) {
                     JsonObject o = e.getAsJsonObject();
@@ -84,7 +99,7 @@ public final class AnimGallery {
     public static CompletableFuture<String> fetch(Entry e) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                String path = e.file().startsWith("http") ? e.file() : RAW + e.file();
+                String path = e.file().startsWith("http") ? e.file() : base() + e.file();
                 return get(path);
             } catch (Exception x) {
                 throw new RuntimeException(x);
@@ -110,7 +125,9 @@ public final class AnimGallery {
         String json = clip.toJson();
         var mc = net.minecraft.client.MinecraftClient.getInstance();
         mc.keyboard.setClipboard(json);
-        String base = "https://github.com/" + REPO + "/issues/new?template=submit.yml"
+        String custom = ClientConfig.v.galleryShareUrl;
+        if (custom != null && !custom.isBlank()) { net.minecraft.util.Util.getOperatingSystem().open(custom.trim()); return; }
+        String base = "https://github.com/" + repo() + "/issues/new?template=submit.yml"
             + "&title=" + enc("[Animation] " + clip.name)
             + "&anim_name=" + enc(clip.name) + "&slot=" + enc(slot);
         String url = base + "&animation=" + enc(json);

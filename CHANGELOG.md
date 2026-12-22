@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.115]
+
+- **Switching the gallery** is one setting in the client config (config/chaossuper-client.json):
+  - galleryRepo and galleryBranch point it at any public GitHub repo and branch with the same layout.
+  - galleryIndexUrl points it at an index.json on any other free host instead (GitLab, Codeberg, GitHub Pages, jsDelivr and so on).
+  - galleryShareUrl sets the page Upload opens on such a host.
+
 ## [1.9.114]
 
 - **Online animation gallery.** Style & Super forms > Animations > **Online** lets you browse animations other players have shared.

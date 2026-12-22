@@ -42,6 +42,20 @@ public final class ClientConfig {
         public boolean speedLines = true;
         /** Drop Dash: jump, hold jump again in the air, land holding it to rocket off. */
         public boolean dropDash = true;
+        /**
+         * Where the online animation gallery lives. Point it at any public GitHub repo ("owner/name") and branch that has
+         * an index.json (see the "animations" branch of MyloTheMaker/ChaosSuper for the layout). Sharing opens that
+         * repo's "Share an animation" issue form.
+         */
+        public String galleryRepo = "MyloTheMaker/ChaosSuper";
+        public String galleryBranch = "animations";
+        /**
+         * Optional: a full web address for the gallery's index.json on any other free host (GitLab, Codeberg, GitHub
+         * Pages, a CDN like jsDelivr...). File paths in the index are relative to it. Empty = use galleryRepo/galleryBranch.
+         */
+        public String galleryIndexUrl = "";
+        /** Optional: the web page Upload opens on such a host (empty = the GitHub issue form, or nothing). */
+        public String galleryShareUrl = "";
         public boolean sonicBoom = true;
         public boolean impacts = true;
         public boolean waterFx = true;
