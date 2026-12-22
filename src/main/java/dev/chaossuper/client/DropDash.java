@@ -18,7 +18,7 @@ public final class DropDash {
         if (p == null || mc.isPaused()) return;
         boolean down = p.input.jumping, ground = p.isOnGround();
         if (!ClientConfig.v.dropDash || p.getAbilities().flying || p.isTouchingWater() || p.hasVehicle()
-            || GravityClient.inField || GrindClient.grinding() || SuperMovement.locked()) {
+            || GrindClient.grinding() || SuperMovement.locked()) {
             armed = false; charge = 0; wasDown = down; wasGround = ground;
             return;
         }

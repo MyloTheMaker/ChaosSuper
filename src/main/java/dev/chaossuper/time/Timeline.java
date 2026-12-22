@@ -31,7 +31,7 @@ public final class Timeline extends PersistentState {
     public static final int DAWN_GOAL = 3;
     /** Nights that pass in the Present before the Nightfall Present appears. */
     public static final int NIGHTFALL_GOAL = 10;
-    int points, pastDeaths, bots, ice, frozenVisits, transforms, lava, trades, primordialVisits, crystalVisits, nights;
+    int points, pastDeaths, bots, ice, frozenVisits, transforms, lava, trades, primordialVisits, crystalVisits, nights, metalBurns;
 
     private static final Type<Timeline> TYPE = new Type<>(Timeline::new, Timeline::read, DataFixTypes.LEVEL);
 
@@ -51,6 +51,7 @@ public final class Timeline extends PersistentState {
         t.trades = nbt.getInt("Trades");
         t.primordialVisits = nbt.getInt("PrimordialVisits");
         t.crystalVisits = nbt.getInt("CrystalVisits");
+        t.metalBurns = nbt.getInt("MetalBurns");
         t.nights = nbt.getInt("Nights");
         return t;
     }
@@ -67,6 +68,7 @@ public final class Timeline extends PersistentState {
         nbt.putInt("Trades", trades);
         nbt.putInt("PrimordialVisits", primordialVisits);
         nbt.putInt("CrystalVisits", crystalVisits);
+        nbt.putInt("MetalBurns", metalBurns);
         nbt.putInt("Nights", nights);
         return nbt;
     }
@@ -112,6 +114,7 @@ public final class Timeline extends PersistentState {
             case TimeTravel.KINGDOM_ERA -> t.trades >= KINGDOM_GOAL;
             case TimeTravel.DAWN_ERA -> t.primordialVisits >= DAWN_GOAL;
             case TimeTravel.SHATTERED_ERA -> t.crystalVisits >= 1;
+            case TimeTravel.METAL_ERA -> t.metalBurns >= 1;
             case TimeTravel.NIGHTFALL_ERA -> t.nights >= NIGHTFALL_GOAL;
             default -> true;
         };
@@ -129,6 +132,7 @@ public final class Timeline extends PersistentState {
             case TimeTravel.KINGDOM_ERA -> Text.translatable("message.chaossuper.era.locked.kingdom", t.trades, KINGDOM_GOAL);
             case TimeTravel.DAWN_ERA -> Text.translatable("message.chaossuper.era.locked.dawn", t.primordialVisits, DAWN_GOAL);
             case TimeTravel.SHATTERED_ERA -> Text.translatable("message.chaossuper.era.locked.shattered");
+            case TimeTravel.METAL_ERA -> Text.translatable("message.chaossuper.era.locked.metal");
             case TimeTravel.NIGHTFALL_ERA -> Text.translatable("message.chaossuper.era.locked.nightfall", t.nights, NIGHTFALL_GOAL);
             default -> Text.translatable("message.chaossuper.timeline.locked", t.points, GOAL);
         };
@@ -147,6 +151,7 @@ public final class Timeline extends PersistentState {
             + "Golden Age Past: " + Math.min(t.trades, KINGDOM_GOAL) + "/" + KINGDOM_GOAL + " (villager trades in the Past)\n"
             + "Dawn of Time: " + Math.min(t.primordialVisits, DAWN_GOAL) + "/" + DAWN_GOAL + " (visits to the Primordial Era)\n"
             + "Shattered Present: " + (t.crystalVisits > 0 ? "open" : "locked") + " (someone has to visit the Crystal Future)\n"
+            + "Metal Future: " + (t.metalBurns > 0 ? "open" : "locked") + " (someone has to time-travel while infected with the Metal Virus)\n"
             + "Nightfall Present: " + Math.min(t.nights, NIGHTFALL_GOAL) + "/" + NIGHTFALL_GOAL + " (nights passed in the Present)";
     }
 
@@ -164,6 +169,7 @@ public final class Timeline extends PersistentState {
             case TimeTravel.KINGDOM_ERA -> t.trades = Math.max(t.trades, KINGDOM_GOAL);
             case TimeTravel.DAWN_ERA -> t.primordialVisits = Math.max(t.primordialVisits, DAWN_GOAL);
             case TimeTravel.SHATTERED_ERA -> t.crystalVisits = Math.max(t.crystalVisits, 1);
+            case TimeTravel.METAL_ERA -> t.metalBurns = Math.max(t.metalBurns, 1);
             case TimeTravel.NIGHTFALL_ERA -> t.nights = Math.max(t.nights, NIGHTFALL_GOAL);
             default -> { }
         }
@@ -176,6 +182,11 @@ public final class Timeline extends PersistentState {
     }
 
     /** Counts toward an unlock; announces when it opens. */
+    /** Someone time-travelled while infected: the Metal Future opens. */
+    public static void metalBurn(MinecraftServer s) {
+        bump(s, TimeTravel.METAL_ERA, t -> t.metalBurns, (t, v) -> t.metalBurns = v, 1);
+    }
+
     private static void bump(MinecraftServer s, int era, java.util.function.ToIntFunction<Timeline> get, java.util.function.ObjIntConsumer<Timeline> put, int goal) {
         Timeline t = of(s);
         int v = get.applyAsInt(t);
@@ -288,6 +299,8 @@ public final class Timeline extends PersistentState {
         have[TimeTravel.DAWN_ERA] = Math.min(t.primordialVisits, DAWN_GOAL);
         need[TimeTravel.DAWN_ERA] = DAWN_GOAL;
         have[TimeTravel.SHATTERED_ERA] = Math.min(t.crystalVisits, 1);
+        have[TimeTravel.METAL_ERA] = Math.min(t.metalBurns, 1);
+        need[TimeTravel.METAL_ERA] = 1;
         need[TimeTravel.SHATTERED_ERA] = 1;
         have[TimeTravel.NIGHTFALL_ERA] = Math.min(t.nights, NIGHTFALL_GOAL);
         need[TimeTravel.NIGHTFALL_ERA] = NIGHTFALL_GOAL;

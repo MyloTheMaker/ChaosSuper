@@ -79,6 +79,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.space.Space.init();
         dev.chaossuper.story.Story.init();
         dev.chaossuper.space.GravityLink.init();
+        dev.chaossuper.artifact.VirusBuilds.init();
         dev.chaossuper.level.GrindNet.init();
         dev.chaossuper.gear.Gear.init();
         LOGGER.info("[ChaosSuper] The servers are the seven Chaos. Ready.");

@@ -114,6 +114,33 @@ public final class GravityCore {
         // everything else is done by Gravity Changer through GravityLink (bodies, hitboxes, views, mobs)
     }
 
+    /** A quick outline of a core's reach in particles (shown when you change its settings). */
+    static void showField(ServerWorld w, Core c) {
+        Vec3d cc = Vec3d.ofCenter(c.getPos());
+        var dust = new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.5f, 0.8f, 1f), 1.5f);
+        if (c.mode == AUTO) {
+            Box b = c.shape();
+            if (b == null) return;
+            b = b.expand(c.radius);
+            for (int i = 0; i <= 24; i++) {
+                double t = i / 24.0;
+                double x = b.minX + (b.maxX - b.minX) * t, y = b.minY + (b.maxY - b.minY) * t, z = b.minZ + (b.maxZ - b.minZ) * t;
+                for (double[] p : new double[][]{{x, b.minY, b.minZ}, {x, b.maxY, b.maxZ}, {b.minX, y, b.minZ}, {b.maxX, y, b.maxZ}, {b.minX, b.minY, z}, {b.maxX, b.maxY, z}})
+                    w.spawnParticles(dust, p[0], p[1], p[2], 1, 0, 0, 0, 0);
+            }
+            return;
+        }
+        double r = c.mode == ORBIT ? Math.max(2, c.radius * 0.5) : c.radius;
+        for (int i = 0; i < 72; i++) {
+            double a = i * Math.PI / 36, cs = Math.cos(a) * r, sn = Math.sin(a) * r;
+            w.spawnParticles(dust, cc.x + cs, cc.y, cc.z + sn, 1, 0, 0, 0, 0);
+            if (c.mode != ORBIT) {
+                w.spawnParticles(dust, cc.x + cs, cc.y + sn, cc.z, 1, 0, 0, 0, 0);
+                w.spawnParticles(dust, cc.x, cc.y + cs, cc.z + sn, 1, 0, 0, 0, 0);
+            }
+        }
+    }
+
     /** Orbit mode: everything but players is pulled onto a ring (half the reach out, square to the facing) and swept round it. */
     private static void orbit(ServerWorld w, Core c) {
         Vec3d cc = Vec3d.ofCenter(c.getPos()), axis = Vec3d.of(c.facing.getVector());
@@ -154,6 +181,7 @@ public final class GravityCore {
             } else c.mode = (c.mode + 1) % MODES.length;
             c.changed();
             player.sendMessage(c.describe(), true);
+            if (world instanceof ServerWorld sw) showField(sw, c);
             world.playSound(null, pos, SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.BLOCKS, 0.8f, 0.8f + c.mode * 0.1f);
             return ActionResult.SUCCESS;
         }

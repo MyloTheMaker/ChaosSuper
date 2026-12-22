@@ -31,9 +31,10 @@ public class TimelineScreen extends Screen {
         "Let creatures fall in the Past (fossils build the record)", "Build robot bodies", "Seal ice and snow into Present Time Capsules",
         "Visit the Frozen Future: then the ice melts", "Transform into Super forms (Chaos energy builds up)",
         "Pour lava in the Primordial Era or the Past", "Trade with villagers in the Past (bring some along!)",
-        "Visit the Primordial Era three times", "Visit the Crystal Future: then Chaos energy shatters the Present", "Let ten nights pass in the Present"};
+        "Visit the Primordial Era three times", "Visit the Crystal Future: then Chaos energy shatters the Present", "Let ten nights pass in the Present",
+        "Time-travel while infected with the Metal Virus (the warp burns it out of you, but a trace gets through)"};
     private static final int[] PASTS = {TimeTravel.VOLCANIC_ERA, TimeTravel.PAST_ERA, TimeTravel.KINGDOM_ERA};
-    private static final int[] FUTURES = {TimeTravel.FUTURE_ERA, TimeTravel.JUNGLE_ERA, TimeTravel.MACHINE_ERA, TimeTravel.FROZEN_ERA, TimeTravel.CRYSTAL_ERA};
+    private static final int[] FUTURES = {TimeTravel.FUTURE_ERA, TimeTravel.JUNGLE_ERA, TimeTravel.MACHINE_ERA, TimeTravel.FROZEN_ERA, TimeTravel.CRYSTAL_ERA, TimeTravel.METAL_ERA};
 
     public TimelineScreen(Screen parent) {
         super(Text.literal("Timeline"));
@@ -107,7 +108,7 @@ public class TimelineScreen extends Screen {
         nx[TimeTravel.NIGHTFALL_ERA] = colX(3); ny[TimeTravel.NIGHTFALL_ERA] = cy + 62;
         for (int i = 0; i < FUTURES.length; i++) {
             nx[FUTURES[i]] = colX(4);
-            ny[FUTURES[i]] = cy + (i - 2) * 46;
+            ny[FUTURES[i]] = cy + (int) Math.round((i - (FUTURES.length - 1) / 2.0) * 40);
         }
         // the Flooded Future branches off the Frozen one (the ice melts)
         nx[TimeTravel.FLOODED_ERA] = colX(5); ny[TimeTravel.FLOODED_ERA] = ny[TimeTravel.FROZEN_ERA] + 20;
@@ -270,6 +271,7 @@ public class TimelineScreen extends Screen {
             case TimeTravel.CRYSTAL_ERA -> "go Super";
             case TimeTravel.VOLCANIC_ERA -> "pour lava in the Past";
             case TimeTravel.KINGDOM_ERA -> "trade in the Past";
+            case TimeTravel.METAL_ERA -> "travel while infected";
             default -> "";
         };
     }

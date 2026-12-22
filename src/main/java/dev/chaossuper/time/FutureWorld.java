@@ -211,6 +211,7 @@ public final class FutureWorld {
             else if (k == TimeTravel.FROZEN) Frost.grow(w, chunk, !lived);
             else if (k == TimeTravel.FLOODED) Flood.grow(w, chunk);
             else if (k == TimeTravel.CRYSTAL) Crystal.grow(w, chunk);
+            else if (k == TimeTravel.METAL) MetalFuture.grow(w, chunk);
             else if (k == TimeTravel.SHATTERED) Shatter.grow(w, chunk);
             else if (k == TimeTravel.NIGHTFALL) { } // the same land, only dark
             else age(w, chunk, !lived);
@@ -412,6 +413,7 @@ public final class FutureWorld {
                 BlockState s = fk == TimeTravel.JUNGLE ? Overgrowth.weather(e.getValue(), r) : fk == TimeTravel.MACHINE ? Mechanize.weather(e.getValue(), r)
                     : fk == TimeTravel.FROZEN ? Frost.weather(e.getValue(), r) : fk == TimeTravel.FLOODED ? Flood.weather(e.getValue(), r)
                     : fk == TimeTravel.CRYSTAL ? Crystal.weather(e.getValue(), r)
+                    : fk == TimeTravel.METAL ? MetalFuture.weather(e.getValue())
                     : fk == TimeTravel.SHATTERED || fk == TimeTravel.NIGHTFALL ? Overgrowth.travels(e.getValue()) : weather(e.getValue(), r);
                 if (s == null) continue;
                 m.set(e.getLongKey());

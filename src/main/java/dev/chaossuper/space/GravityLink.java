@@ -56,7 +56,10 @@ public final class GravityLink {
             s.grounded = grounded;
         }
         GravityCore.Field f = GravityCore.fieldAt(e.getWorld(), center, cur == Direction.DOWN ? null : down);
-        if (f == null) return;
+        if (f == null) {
+            if (e.getWorld().getRegistryKey() == Space.SPACE) comp.applyGravityStrengthEffect(0.35); // floaty between planets
+            return;
+        }
         Vec3d a = f.accel();
         if (a.lengthSquared() < 1e-10) {
             comp.applyGravityStrengthEffect(0.0); // zero-G

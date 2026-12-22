@@ -73,6 +73,8 @@ public final class ModBlocks {
     public static final Block PRISON_CAPSULE = add("prison_capsule", new dev.chaossuper.level.PrisonCapsule(metal().nonOpaque()), true);
     public static final Block METAL_VIRUS_MASS = add("metal_virus_mass", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
     public static final Block METAL_GRASS = add("metal_grass_block", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
+    public static final Block METAL_PLATING = add("metal_plating", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
+    public static final Block METAL_BRICKS = add("metal_bricks", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
     public static final Block METAL_DIRT = add("metal_dirt", new dev.chaossuper.artifact.MetalMassBlock.Solid(metal().ticksRandomly()), false);
     public static final Block METAL_LOG = add("metal_log", new dev.chaossuper.artifact.MetalMassBlock.Log(metal().ticksRandomly()), false);
     public static final Block METAL_LEAVES = add("metal_leaves", new dev.chaossuper.artifact.MetalMassBlock.Leaves(metal().ticksRandomly().nonOpaque()

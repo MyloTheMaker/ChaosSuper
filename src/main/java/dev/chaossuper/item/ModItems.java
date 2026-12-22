@@ -168,11 +168,41 @@ public final class ModItems {
         for (Block b : ModBlocks.WITH_ITEM) {
             add(Registries.BLOCK.getId(b).getPath(), new BlockItem(b, new Item.Settings()));
         }
-        Registry.register(Registries.ITEM_GROUP, ChaosSuper.id("main"), FabricItemGroup.builder()
-            .icon(() -> new ItemStack(EMERALDS.get(EmeraldColor.GREEN)))
-            .displayName(Text.translatable("itemGroup.chaossuper.main"))
-            .entries((ctx, entries) -> { for (Item i : ALL) entries.add(i); })
+        // several creative tabs, so things are easy to find
+        tab("main", () -> new ItemStack(EMERALDS.get(EmeraldColor.GREEN)), Tab.GEMS);
+        tab("gear", () -> new ItemStack(RING), Tab.GEAR);
+        tab("zones", () -> new ItemStack(Registries.ITEM.get(ChaosSuper.id("dash_panel"))), Tab.ZONES);
+        tab("space", () -> new ItemStack(Registries.ITEM.get(ChaosSuper.id("gravity_core"))), Tab.SPACE);
+        tab("tech", () -> new ItemStack(Registries.ITEM.get(ChaosSuper.id("robot_workshop"))), Tab.TECH);
+        tab("more", () -> new ItemStack(Registries.ITEM.get(ChaosSuper.id("time_core"))), Tab.MORE);
+    }
+
+    enum Tab { GEMS, GEAR, ZONES, SPACE, TECH, MORE }
+
+    private static void tab(String id, java.util.function.Supplier<ItemStack> icon, Tab which) {
+        Registry.register(Registries.ITEM_GROUP, ChaosSuper.id(id), FabricItemGroup.builder()
+            .icon(icon)
+            .displayName(Text.translatable("itemGroup.chaossuper." + id))
+            .entries((ctx, entries) -> { for (Item i : ALL) if (tabOf(i) == which) entries.add(i); })
             .build());
+    }
+
+    private static final java.util.Set<String> ZONE_ITEMS = java.util.Set.of("yellow_spring", "red_spring", "dash_panel", "dash_ring",
+        "grind_rail", "spikes", "updraft_fan", "rail_post", "prison_capsule", "rainbow_ring", "goal_sign", "bumper", "star_post",
+        "ring_pickup", "warp_ring", "rail_wrench", "warp_linker", "zone_compass", "animal_capsule");
+
+    /** Which creative tab an item goes in. */
+    static Tab tabOf(Item i) {
+        String p = Registries.ITEM.getId(i).getPath();
+        if (i instanceof GemItem || i == MASTER_EMERALD || p.contains("emerald") || p.equals("phantom_ruby") || p.equals("warp_topaz") || p.equals("heart_crystal"))
+            return Tab.GEMS;
+        if (ZONE_ITEMS.contains(p) || p.endsWith("_monitor") || p.contains("checkered") || p.contains("shrine")) return Tab.ZONES;
+        if (p.contains("gravity") || p.equals("star_grass")) return Tab.SPACE;
+        if (p.contains("spawn_egg") || p.startsWith("bot_") || p.contains("eggman") || p.contains("badnik") || p.contains("robot")
+            || p.contains("metal") || p.contains("plating") || p.equals("data_core") || p.equals("satellite_uplink") || p.equals("holomap")
+            || p.equals("base_alarm") || p.equals("emp_grenade") || p.equals("dummy_ring_bomb")) return Tab.TECH;
+        if (p.startsWith("time_") || p.contains("guide") || p.contains("quiz") || p.equals("sonic_quill")) return Tab.MORE;
+        return Tab.GEAR;
     }
 
     /** A Chaos Emerald's colour (any set), or null. */

@@ -82,14 +82,18 @@ public final class MetalVirus {
      */
     public static void burnAround(ServerPlayerEntity p, ServerWorld w) {
         if (!dev.chaossuper.config.Config.power().metalVirus) return;
-        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(6), x -> x != p && x.isAlive())) {
+        // the stronger the form, the further the burn reaches
+        float power = Math.max(1f, dev.chaossuper.power.SuperForms.power(p));
+        int br = (int) Math.min(10, 2 + power * 1.5);
+        double er = Math.min(24, 4 + power * 3);
+        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(er), x -> x != p && x.isAlive())) {
             if (e.getCommandTags().contains(ZOMBOT)) {
                 e.damage(p.getDamageSources().inFire(), 3f);
                 e.setOnFireFor(2);
             } else if (infected(e)) cure(e);
         }
         int burned = 0;
-        for (var bp : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-3, -2, -3), p.getBlockPos().add(3, 2, 3))) {
+        for (var bp : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-br, -br / 2 - 1, -br), p.getBlockPos().add(br, br / 2 + 1, br))) {
             var back = MetalMassBlock.cured(w.getBlockState(bp));
             if (back == null) continue;
             w.setBlockState(bp, back);

@@ -58,13 +58,15 @@ public final class TimeTravel {
     public static final RegistryKey<World> SHATTERED = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("shattered_present"));
     /** An alternate Present where the sun never came back up. */
     public static final RegistryKey<World> NIGHTFALL = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("nightfall_present"));
+    /** A Future the Metal Virus took: everything turned to metal. Opens once someone time-travels while infected. */
+    public static final RegistryKey<World> METAL = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id("metal_future"));
     public static final int PRESENT_ERA = 0, PAST_ERA = 1, FUTURE_ERA = 2, JUNGLE_ERA = 3, PRIMORDIAL_ERA = 4, MACHINE_ERA = 5, FROZEN_ERA = 6,
-        FLOODED_ERA = 7, CRYSTAL_ERA = 8, VOLCANIC_ERA = 9, KINGDOM_ERA = 10, DAWN_ERA = 11, SHATTERED_ERA = 12, NIGHTFALL_ERA = 13;
-    public static final int ERAS = 14;
+        FLOODED_ERA = 7, CRYSTAL_ERA = 8, VOLCANIC_ERA = 9, KINGDOM_ERA = 10, DAWN_ERA = 11, SHATTERED_ERA = 12, NIGHTFALL_ERA = 13, METAL_ERA = 14;
+    public static final int ERAS = 15;
     /** Era numbers from here up are player-made branches (branch N = BRANCH_BASE + N). */
     public static final int BRANCH_BASE = 100;
     private static final String[] NAMES = {"present", "past", "future", "jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic",
-        "kingdom", "dawn", "shattered", "nightfall"};
+        "kingdom", "dawn", "shattered", "nightfall", "metal"};
 
     public static RegistryKey<World> keyOf(int era) {
         if (era >= BRANCH_BASE) return Branches.key(era - BRANCH_BASE);
@@ -82,6 +84,7 @@ public final class TimeTravel {
             case DAWN_ERA -> DAWN;
             case SHATTERED_ERA -> SHATTERED;
             case NIGHTFALL_ERA -> NIGHTFALL;
+            case METAL_ERA -> METAL;
             default -> World.OVERWORLD;
         };
     }
@@ -99,7 +102,7 @@ public final class TimeTravel {
 
     /** Any Future (copied from the Present, then changed). */
     public static boolean isFuture(RegistryKey<World> k) {
-        return k == FUTURE || k == JUNGLE || k == MACHINE || k == FROZEN || k == FLOODED || k == CRYSTAL;
+        return k == FUTURE || k == JUNGLE || k == MACHINE || k == FROZEN || k == FLOODED || k == CRYSTAL || k == METAL;
     }
 
     /** Any time before the Present. */
@@ -141,7 +144,7 @@ public final class TimeTravel {
         if (a == PRESENT_ERA && (b == SHATTERED_ERA || b == NIGHTFALL_ERA)) return true; // sideways, into another Present
         if (a == PRIMORDIAL_ERA && (b == PAST_ERA || b == VOLCANIC_ERA || b == KINGDOM_ERA)) return true;
         if (pastA && b == PRESENT_ERA) return true;
-        if (a == PRESENT_ERA && (b == FUTURE_ERA || b == JUNGLE_ERA || b == MACHINE_ERA || b == FROZEN_ERA || b == CRYSTAL_ERA)) return true;
+        if (a == PRESENT_ERA && (b == FUTURE_ERA || b == JUNGLE_ERA || b == MACHINE_ERA || b == FROZEN_ERA || b == CRYSTAL_ERA || b == METAL_ERA)) return true;
         return a == FROZEN_ERA && b == FLOODED_ERA;
     }
 
@@ -194,6 +197,12 @@ public final class TimeTravel {
         if (GemInventory.of(p).time.isEmpty() && !p.isCreative()) {
             p.sendMessage(Text.translatable("message.chaossuper.time.need_stones").formatted(Formatting.RED), true);
             return;
+        }
+        // the warp's heat burns a Metal Virus infection clean out of you... but a trace of it slips through time
+        if (dev.chaossuper.artifact.MetalVirus.infected(p)) {
+            dev.chaossuper.artifact.MetalVirus.cure(p);
+            p.sendMessage(Text.translatable("message.chaossuper.time.virus_burned").formatted(Formatting.GOLD), false);
+            Timeline.metalBurn(p.getServer());
         }
         int now = p.getServer().getTicks();
         Integer ready = COOLDOWN.get(p.getUuid());
@@ -355,6 +364,7 @@ public final class TimeTravel {
             : era == VOLCANIC_ERA ? new org.joml.Vector3f(1f, 0.25f, 0.1f) : era == KINGDOM_ERA ? new org.joml.Vector3f(1f, 0.85f, 0.2f)
             : era == DAWN_ERA ? new org.joml.Vector3f(0.55f, 0.15f, 0.9f) : era == SHATTERED_ERA ? new org.joml.Vector3f(0.95f, 0.95f, 0.6f)
             : era == NIGHTFALL_ERA ? new org.joml.Vector3f(0.25f, 0.3f, 0.6f)
+            : era == METAL_ERA ? new org.joml.Vector3f(0.55f, 0.6f, 0.7f)
             : new org.joml.Vector3f(1f, 0.9f, 0.5f);
     }
 

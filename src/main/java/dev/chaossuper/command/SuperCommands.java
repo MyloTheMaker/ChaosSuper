@@ -41,6 +41,14 @@ public final class SuperCommands {
                 c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Extra lives: " + dev.chaossuper.sonic.Showcase.lives(pl)), false);
                 return 1;
             }))
+            .then(CommandManager.literal("space").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
+                var pl = c.getSource().getPlayerOrThrow();
+                var sp = c.getSource().getServer().getWorld(dev.chaossuper.space.Space.SPACE);
+                if (sp == null) return 0;
+                pl.teleportTo(new net.minecraft.world.TeleportTarget(sp, new net.minecraft.util.math.Vec3d(pl.getX(), 300, pl.getZ()),
+                    net.minecraft.util.math.Vec3d.ZERO, pl.getYaw(), pl.getPitch(), net.minecraft.world.TeleportTarget.NO_OP));
+                return 1;
+            }))
             .then(CommandManager.literal("rift").requires(s -> s.hasPermissionLevel(2))
                 .executes(c -> { dev.chaossuper.sonic.Showcase.openRift(c.getSource().getPlayerOrThrow()); return 1; }))
             .then(CommandManager.literal("storm").requires(s -> s.hasPermissionLevel(2))
@@ -224,10 +232,10 @@ public final class SuperCommands {
                 })
                 .then(CommandManager.literal("unlock").requires(s -> s.hasPermissionLevel(2))
                     .then(CommandManager.argument("era", StringArgumentType.word())
-                        .suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic", "kingdom", "dawn", "shattered", "nightfall"), b))
+                        .suggests((c, b) -> CommandSource.suggestMatching(java.util.List.of("jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic", "kingdom", "dawn", "shattered", "nightfall", "metal"), b))
                         .executes(c -> {
                             String e = StringArgumentType.getString(c, "era");
-                            int era = java.util.List.of("present", "past", "future", "jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic", "kingdom", "dawn", "shattered", "nightfall").indexOf(e);
+                            int era = java.util.List.of("present", "past", "future", "jungle", "primordial", "machine", "frozen", "flooded", "crystal", "volcanic", "kingdom", "dawn", "shattered", "nightfall", "metal").indexOf(e);
                             if (era < 3) {
                                 c.getSource().sendError(Text.literal("Unknown or always-open era: " + e));
                                 return 0;

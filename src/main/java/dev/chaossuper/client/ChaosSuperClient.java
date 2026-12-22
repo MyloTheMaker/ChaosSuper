@@ -45,6 +45,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.Bodies.BodyListPayload.ID, (p, ctx) -> ctx.client().setScreen(new BodiesScreen(p)));
         // robot bodies and remote piloting
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.robot.RobotNet.MachinePayload.ID, (p, ctx) -> MachineClient.receive(p));
+        net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerCloudRenderer(dev.chaossuper.space.Space.SPACE, ctx -> {}); // no clouds in space
         net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry.registerDimensionEffects(
             dev.chaossuper.ChaosSuper.id("future"), new FutureEffects());
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.sonic.Themes.ThemePayload.ID, (p, ctx) -> ThemeClient.receive(p));

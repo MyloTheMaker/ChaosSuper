@@ -48,6 +48,13 @@ public final class MetalMassBlock {
             || s.isOf(Blocks.BROWN_MUSHROOM_BLOCK) || s.isOf(Blocks.RED_MUSHROOM_BLOCK) || s.isOf(Blocks.CACTUS) || s.isOf(Blocks.SPONGE)
             || s.isOf(Blocks.MOSS_CARPET) || s.isOf(Blocks.AZALEA) || s.isOf(Blocks.FLOWERING_AZALEA))
             return ModBlocks.METAL_VIRUS_MASS.getDefaultState();
+        // things people build with
+        if (s.isIn(BlockTags.PLANKS) || s.isIn(BlockTags.WOOL) || s.isOf(Blocks.BOOKSHELF) || s.isOf(Blocks.CRAFTING_TABLE)
+            || s.isOf(Blocks.BARREL) || s.isOf(Blocks.HAY_BLOCK)) return ModBlocks.METAL_PLATING.getDefaultState();
+        if (s.isOf(Blocks.COBBLESTONE) || s.isOf(Blocks.MOSSY_COBBLESTONE) || s.isOf(Blocks.STONE_BRICKS) || s.isOf(Blocks.MOSSY_STONE_BRICKS)
+            || s.isOf(Blocks.CRACKED_STONE_BRICKS) || s.isOf(Blocks.BRICKS) || s.isOf(Blocks.MUD_BRICKS)) return ModBlocks.METAL_BRICKS.getDefaultState();
+        // and water turns to liquid metal
+        if (s.isOf(Blocks.WATER)) return ModBlocks.LIQUID_METAL.getDefaultState();
         return null;
     }
 
@@ -59,6 +66,8 @@ public final class MetalMassBlock {
         if (s.isOf(ModBlocks.METAL_LEAVES)) return Blocks.OAK_LEAVES.getDefaultState().with(Properties.PERSISTENT, true);
         if (s.isOf(ModBlocks.METAL_SPROUT)) return Blocks.SHORT_GRASS.getDefaultState();
         if (s.isOf(ModBlocks.LIQUID_METAL)) return Blocks.AIR.getDefaultState();
+        if (s.isOf(ModBlocks.METAL_PLATING)) return Blocks.OAK_PLANKS.getDefaultState();
+        if (s.isOf(ModBlocks.METAL_BRICKS)) return Blocks.COBBLESTONE.getDefaultState();
         return null;
     }
 
@@ -103,6 +112,9 @@ public final class MetalMassBlock {
             BlockPos n = pos.offset(d);
             if (r.nextInt(3) == 0 && pour(w, n.up(), Liquid.MAX)) more = true;
         }
+        // late stages: the metal starts raising structures of its own (walls, pillars, spires, houses)
+        if (VirusEvolution.gen() >= 2 && r.nextInt(VirusEvolution.gen() >= 3 ? 400 : 1200) == 0 && w.getBlockState(pos.up()).isAir()
+            && !w.getBlockState(pos).isOf(ModBlocks.LIQUID_METAL)) VirusBuilds.start(w, pos.up(), r);
         // Overlord: the metal starts building Zombots of its own
         if (VirusEvolution.gen() >= 3 && r.nextInt(600) == 0 && w.getBlockState(pos.up()).isAir() && w.getBlockState(pos.up(2)).isAir()
             && w.getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, new net.minecraft.util.math.Box(pos).expand(16),

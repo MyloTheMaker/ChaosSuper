@@ -3,6 +3,27 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.94]
+
+- **Creative inventory split into six tabs:** Emeralds & Gems, Gear & Items, Zones & Level Blocks, Space & Gravity, Robots & Villains, and Time & More.
+- **All Sonic abilities work in any gravity again:** boost, wall runs, loops, Drop Dash and the rest. (Gravity Changer keeps movement in your own frame, so they work on any face.)
+- **Space:**
+  - It now starts 15 blocks above the Overworld's build limit (y 335 normally), not y 5000. Falling back out drops you just under the build limit with slow falling.
+  - No clouds in space.
+  - Low gravity between planets: floaty jumps and slow falls (planets still pull normally).
+  - Drifting asteroids between the planets: small rocks of stone, cobblestone, andesite, tuff or ice, studded with iron, copper, gold, diamond and Chaos Ore.
+  - Rare abandoned stations: small iron rooms with windows, a light, their own gravity (a Gravity Core in the floor), and a supply chest with rings, Chaos Shards, glass, food, Gravity Modifiers, iron and Star Grass.
+  - Arriving in space with nothing under you puts a small glass landing pad under your feet.
+- **Metal Virus:**
+  - It now infects things people build with: planks, wool, bookshelves, crafting tables, barrels and hay become Metal Plating; cobblestone, stone bricks, bricks and mud bricks become Metal Bricks. Water turns to liquid metal.
+  - At high stages (generation 2+, faster at 3) it slowly raises structures of its own, a block at a time: pillars, walls, spires, arches and little houses with doorways and windows.
+  - A Super's metal burn reaches further the stronger the form (up to 10 blocks for blocks, 24 for infected creatures).
+  - Time travel burns the virus out of you, but a trace slips on ahead in time.
+- **New era: the Metal Future.** It opens once someone time-travels while infected. Everything living there, and most of what was built, has turned to metal, with metal towers and pillars rising everywhere. Reach it from the Present like the other Futures.
+- **Quality of life:**
+  - Changing a Gravity Core's settings shows its reach as an outline of particles (rings, or a box for Auto, or the ring path for Orbit).
+  - Ops: /chaossuper space takes you straight to space.
+
 ## [1.9.93]
 
 - **Gravity rebuilt on Gravity Changer.** ChaosSuper's own planet-walking code is gone. Gravity Cores now drive the Gravity Changer mod (MIT licence, by Gaider10, Fusion Flux, qouteall and others), which is bundled inside ChaosSuper with what it needs (Cardinal Components, Cloth Config). There's nothing extra to install.

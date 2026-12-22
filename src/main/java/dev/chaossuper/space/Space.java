@@ -36,7 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Space: fly above y 5000 in the Overworld and you're out of the atmosphere. It's a starry void full of little
+ * Space: fly 15 blocks above the build limit in the Overworld and you're out of the atmosphere. It's a starry void full of little
  * planets of every shape (spheres, hollow shells, cubes, donuts, columns, capsules, crescents and ringed worlds), each
  * with a Gravity Core at its heart so you can walk all the way round. There's no air: you suffocate unless you're
  * Super, a machine, or wearing a glass block on your head. Fall out of the bottom and you drop back to the Overworld.
@@ -75,17 +75,18 @@ public final class Space {
         }
         for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) {
             World w = p.getWorld();
-            if (w.getRegistryKey() == World.OVERWORLD && p.getY() > 5000 && s.getTicks() % 5 == 0) {
+            if (w.getRegistryKey() == World.OVERWORLD && p.getY() > w.getTopY() + ENTRY_ABOVE && p.getY() >= p.prevY && s.getTicks() % 5 == 0) {
                 ServerWorld to = space;
                 Vec3d at = new Vec3d(p.getX(), 300, p.getZ());
                 dev.chaossuper.sonic.SafeWarp.queue(p, to, BlockPos.ofFloored(at), e -> {
                     e.teleportTo(new TeleportTarget(to, at, e.getVelocity(), e.getYaw(), e.getPitch(), TeleportTarget.NO_OP));
+                    landingPad(to, BlockPos.ofFloored(at));
                     if (e instanceof ServerPlayerEntity sp) sp.sendMessage(Text.translatable("message.chaossuper.space.enter").formatted(Formatting.AQUA), true);
                 });
             } else if (w == space) {
                 if (p.getY() < space.getBottomY() + 2) {
                     ServerWorld over = s.getOverworld();
-                    Vec3d at = new Vec3d(p.getX(), 330, p.getZ());
+                    Vec3d at = new Vec3d(p.getX(), over.getTopY() - 20, p.getZ());
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 60 * 20, 0));
                     dev.chaossuper.sonic.SafeWarp.queue(p, over, BlockPos.ofFloored(at),
                         e -> e.teleportTo(new TeleportTarget(over, at, Vec3d.ZERO, e.getYaw(), e.getPitch(), TeleportTarget.NO_OP)));
@@ -93,6 +94,16 @@ public final class Space {
                 breathe(p);
             }
         }
+    }
+
+    /** How far above the Overworld's build limit space begins. */
+    public static final int ENTRY_ABOVE = 15;
+
+    /** Arriving with nothing underfoot: a small glass pad catches you. */
+    private static void landingPad(ServerWorld w, BlockPos at) {
+        for (int dy = 1; dy <= 6; dy++) if (!w.getBlockState(at.down(dy)).isAir()) return;
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
+            w.setBlockState(at.add(x, -1, z), Blocks.GLASS.getDefaultState());
     }
 
     /** No air in space: lose breath like underwater, unless Super, a machine, or in a glass helmet. */
@@ -228,6 +239,73 @@ public final class Space {
                     }
                 }
             }
+        }
+        extras(w, chunk, seed);
+    }
+
+    /** Between the planets: drifting asteroids, and now and then an abandoned station with supplies. */
+    private static void extras(ServerWorld w, WorldChunk chunk, long seed) {
+        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
+        Random r = Random.create(seed ^ chunk.getPos().toLong() * 0x9E3779B97F4A7C15L ^ 0xA57E7L);
+        List<Planet> near = new ArrayList<>();
+        for (int cx = Math.floorDiv(x0 - 48, CELL); cx <= Math.floorDiv(x0 + 63, CELL); cx++)
+            for (int cz = Math.floorDiv(z0 - 48, CELL); cz <= Math.floorDiv(z0 + 63, CELL); cz++) near.addAll(planets(seed, cx, cz));
+        java.util.function.Predicate<Vec3d> clear = at -> {
+            for (Planet pl : near) if (at.squaredDistanceTo(pl.x, pl.y, pl.z) < Math.pow(pl.reach() + 8, 2)) return false;
+            return true;
+        };
+        BlockPos.Mutable m = new BlockPos.Mutable();
+        int flags = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
+        // asteroids
+        BlockState[] rock = {Blocks.STONE.getDefaultState(), Blocks.COBBLESTONE.getDefaultState(), Blocks.ANDESITE.getDefaultState(), Blocks.TUFF.getDefaultState(), Blocks.PACKED_ICE.getDefaultState()};
+        BlockState[] ore = {Blocks.IRON_ORE.getDefaultState(), Blocks.COPPER_ORE.getDefaultState(), Blocks.GOLD_ORE.getDefaultState(), ModBlocks.CHAOS_ORE.getDefaultState(), Blocks.DIAMOND_ORE.getDefaultState()};
+        int n = r.nextInt(3);
+        for (int i = 0; i < n; i++) {
+            double rad = 1.2 + r.nextDouble() * 2;
+            double ax = x0 + 3 + r.nextInt(10) + 0.5, az = z0 + 3 + r.nextInt(10) + 0.5, ay = 30 + r.nextInt(230) + 0.5;
+            if (!clear.test(new Vec3d(ax, ay, az))) continue;
+            BlockState base = rock[r.nextInt(rock.length)];
+            for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) for (int z = -3; z <= 3; z++) {
+                double d = Math.sqrt(x * x + y * y * 1.4 + z * z) + r.nextDouble() * 0.6;
+                if (d > rad) continue;
+                BlockState st = r.nextInt(9) == 0 ? ore[Math.min(ore.length - 1, r.nextInt(ore.length + 2) / 2)] : base;
+                w.setBlockState(m.set(ax + x, ay + y, az + z), st, flags);
+            }
+        }
+        // a rare abandoned station: a small room with its own gravity and a supply chest
+        if (r.nextInt(70) != 0) return;
+        int sx = x0 + 4, sz = z0 + 4, sy = 60 + r.nextInt(180);
+        if (!clear.test(new Vec3d(sx + 3, sy + 2, sz + 3))) return;
+        for (int x = 0; x < 7; x++) for (int y = 0; y < 5; y++) for (int z = 0; z < 7; z++) {
+            boolean shell = x == 0 || x == 6 || y == 0 || y == 4 || z == 0 || z == 6;
+            boolean window = shell && y == 2 && (x == 3 || z == 3) && y != 0;
+            BlockState st = !shell ? Blocks.AIR.getDefaultState() : window ? Blocks.GLASS.getDefaultState()
+                : (y == 0 ? Blocks.POLISHED_DEEPSLATE.getDefaultState() : Blocks.IRON_BLOCK.getDefaultState());
+            w.setBlockState(m.set(sx + x, sy + y, sz + z), st, flags);
+        }
+        w.setBlockState(m.set(sx + 3, sy + 4, sz + 3), Blocks.SEA_LANTERN.getDefaultState(), flags);
+        BlockPos core = new BlockPos(sx + 3, sy, sz + 3);
+        w.setBlockState(core, ModBlocks.GRAVITY_CORE.getDefaultState(), flags);
+        if (w.getBlockEntity(core) instanceof GravityCore.Core c) {
+            c.mode = GravityCore.PLANE;
+            c.radius = 8;
+            c.strength = 4;
+            c.facing = net.minecraft.util.math.Direction.UP;
+            c.markDirty();
+        }
+        BlockPos chest = new BlockPos(sx + 1, sy + 1, sz + 1);
+        w.setBlockState(chest, Blocks.CHEST.getDefaultState(), flags);
+        if (w.getBlockEntity(chest) instanceof net.minecraft.block.entity.ChestBlockEntity cb) {
+            net.minecraft.item.ItemStack[] loot = {
+                new net.minecraft.item.ItemStack(dev.chaossuper.item.ModItems.RING, 10 + r.nextInt(30)),
+                new net.minecraft.item.ItemStack(dev.chaossuper.item.ModItems.CHAOS_SHARD, 1 + r.nextInt(4)),
+                new net.minecraft.item.ItemStack(Blocks.GLASS, 2),
+                new net.minecraft.item.ItemStack(net.minecraft.item.Items.BREAD, 3 + r.nextInt(5)),
+                new net.minecraft.item.ItemStack(ModBlocks.GRAVITY_MODIFIER, 2 + r.nextInt(6)),
+                new net.minecraft.item.ItemStack(net.minecraft.item.Items.IRON_INGOT, 2 + r.nextInt(6)),
+                new net.minecraft.item.ItemStack(ModBlocks.STAR_GRASS, 4 + r.nextInt(8)),
+            };
+            for (int i = 0; i < loot.length; i++) if (r.nextInt(4) != 0 || i < 2) cb.setStack(r.nextInt(27), loot[i]);
         }
     }
 
