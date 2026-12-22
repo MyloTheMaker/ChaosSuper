@@ -1,0 +1,113 @@
+package dev.chaossuper.client;
+
+import dev.chaossuper.sonic.Style;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3f;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Everyone's Sonic style on this client: aura colours, speed trails and victory poses. */
+public final class StyleClient {
+    private StyleClient() {}
+
+    public static final Map<Integer, Style.Data> STYLES = new HashMap<>();
+    /** entity id -> client tick the victory pose started. */
+    public static final Map<Integer, Long> POSING = new HashMap<>();
+    private static final Map<Integer, Vec3d> LAST = new HashMap<>();
+    private static long ticks;
+
+    public static void init() {
+        ClientPlayNetworking.registerGlobalReceiver(Style.SyncPayload.ID, (p, ctx) -> STYLES.put(p.entityId(), p.data()));
+        ClientPlayNetworking.registerGlobalReceiver(Style.PosePayload.ID, (p, ctx) -> POSING.put(p.entityId(), ticks));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { STYLES.clear(); POSING.clear(); });
+    }
+
+    public static Style.Data of(PlayerEntity p) {
+        return STYLES.getOrDefault(p.getId(), Style.Data.DEFAULT);
+    }
+
+    /** The aura colour for a player: their own pick, or the form's. */
+    public static int aura(PlayerEntity p, ClientState.FormInfo f, float time) {
+        int c = of(p).aura();
+        return c >= 0 ? c : SuperAuraFeature.formColor(f, time);
+    }
+
+    /** How far into their victory pose a player is (0..1), or -1 if not posing. */
+    public static float posing(PlayerEntity p, float tickDelta) {
+        Long t = POSING.get(p.getId());
+        if (t == null) return -1;
+        float age = (ticks - t + tickDelta) / 50f;
+        if (age > 1) { POSING.remove(p.getId()); return -1; }
+        return age;
+    }
+
+    public static void tick(MinecraftClient mc) {
+        ticks++;
+        if (mc.world == null || mc.isPaused()) return;
+        for (PlayerEntity p : mc.world.getPlayers()) {
+            Style.Data s = of(p);
+            Vec3d now = p.getPos();
+            Vec3d prev = LAST.put(p.getId(), now);
+            if (s.trail() == 0 || prev == null || p.isInvisible()) continue;
+            double speed = now.distanceTo(prev);
+            var f = ClientState.form(p.getId());
+            boolean sup = f != null && !f.transforming();
+            if (speed < (sup ? 0.35 : 0.55) || p.isSpectator()) continue;
+            int col = s.trailColor() >= 0 ? s.trailColor() : sup ? SuperAuraFeature.formColor(f, ticks) : 0x3A7BFF;
+            int steps = (int) Math.min(10, Math.ceil(speed * 3));
+            for (int i = 0; i < steps; i++) {
+                Vec3d at = prev.lerp(now, i / (double) steps).add(0, 0.9, 0);
+                trail(mc, s.trail(), col, at, i);
+            }
+        }
+    }
+
+    private static Vector3f rgb(int c) {
+        return new Vector3f(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+    }
+
+    private static void trail(MinecraftClient mc, int style, int col, Vec3d at, int i) {
+        var w = mc.world;
+        var r = w.random;
+        switch (style) {
+            case 1 -> { // classic streak
+                w.addParticle(new DustParticleEffect(rgb(col), 1.4f), at.x, at.y - 0.3 + r.nextGaussian() * 0.15, at.z, 0, 0, 0);
+                w.addParticle(new DustParticleEffect(rgb(col), 1.1f), at.x, at.y + 0.2 + r.nextGaussian() * 0.15, at.z, 0, 0, 0);
+            }
+            case 2 -> { // rainbow
+                for (int k = 0; k < 3; k++) {
+                    int c = MathHelper.hsvToRgb(((ticks + i * 3 + k * 20) % 120) / 120f, 0.8f, 1f);
+                    w.addParticle(new DustParticleEffect(rgb(c), 1.2f), at.x, at.y - 0.5 + k * 0.45, at.z, 0, 0, 0);
+                }
+            }
+            case 3 -> { // sparkles
+                w.addParticle(ParticleTypes.END_ROD, at.x + r.nextGaussian() * 0.25, at.y + r.nextGaussian() * 0.3, at.z + r.nextGaussian() * 0.25, 0, 0.01, 0);
+                w.addParticle(new DustParticleEffect(rgb(col), 0.8f), at.x, at.y, at.z, 0, 0, 0);
+            }
+            case 4 -> { // flames
+                w.addParticle(ParticleTypes.FLAME, at.x + r.nextGaussian() * 0.2, at.y - 0.6 + r.nextDouble() * 0.9, at.z + r.nextGaussian() * 0.2, 0, 0.02, 0);
+                if (i % 2 == 0) w.addParticle(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 0, 0.01, 0);
+            }
+            case 5 -> { // lightning
+                w.addParticle(ParticleTypes.ELECTRIC_SPARK, at.x + r.nextGaussian() * 0.3, at.y + r.nextGaussian() * 0.4, at.z + r.nextGaussian() * 0.3, 0, 0, 0);
+                w.addParticle(new DustParticleEffect(rgb(col), 1f), at.x, at.y, at.z, 0, 0, 0);
+            }
+            case 6 -> { // rings
+                if (i % 3 == 0) w.addParticle(ParticleTypes.WAX_ON, at.x, at.y, at.z, 0, 0, 0);
+                w.addParticle(new DustParticleEffect(new Vector3f(1f, 0.85f, 0.2f), 0.9f), at.x, at.y + 0.3, at.z, 0, 0, 0);
+            }
+            case 7 -> { // afterimages: a column of faded colour the height of a body
+                for (int k = 0; k < 5; k++)
+                    w.addParticle(new DustParticleEffect(rgb(col), 0.7f), at.x, at.y - 0.85 + k * 0.42, at.z, 0, 0, 0);
+            }
+            default -> {}
+        }
+    }
+}

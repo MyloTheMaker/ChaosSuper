@@ -86,7 +86,7 @@ public class SuperAuraFeature extends FeatureRenderer<AbstractClientPlayerEntity
         if (f == null || player.isInvisible()) return;
         ClientConfig.Values cfg = ClientConfig.v;
         float time = player.age + tickDelta;
-        int rgb = formColor(f, time);
+        int rgb = StyleClient.aura(player, f, time); // their own aura colour, if they picked one
         PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
         float build = f.progress(tickDelta);
         // a player in a robot body: the tint and aura wrap the robot instead of the (hidden) player model

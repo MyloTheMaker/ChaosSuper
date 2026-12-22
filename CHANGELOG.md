@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.107]
+
+- **Your Style.** A new "Your style..." screen in the Chaos menu lets you make your Sonic your own. Everyone on the server sees it, and it's saved with your character.
+  - **Aura colour:** pick your Super aura and glow colour (Speed Blue, Super Gold, Rival Red, Psychic Cyan, Rose Pink, Fox Orange, Guardian Crimson, Emerald Green, Royal Purple, White, Shadow Black) or keep each form's own.
+  - **Speed trail:** what you leave behind when you run fast. Choose a classic streak, rainbow, sparkles, flames, lightning, rings or afterimages, or turn it off. It has its own colour, or follows your form's colour while Super.
+  - **Super form name:** name your transformation, and it shows instead of the usual "Super" when you transform.
+  - **Victory pose:** finger wag, thumbs up, arms crossed, a spin, or a flex, struck right after you transform. Use /chaossuper pose any time.
+
 ## [1.9.106]
 
 - Another build fix for the automated in-game test (one more of Gravity Changer's libraries). The mod itself is unchanged from 1.9.104.

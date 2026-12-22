@@ -56,6 +56,9 @@ public class ChaosMenuScreen extends Screen {
                 toggle(1, y + 96, "Flight lean", "Lean your whole body into the direction you fly.", () -> c.flightLean, b -> c.flightLean = b);
                 toggle(0, y + 120, "Brilliant gems", "Chaos Emeralds always use the brilliant-cut 3D gem; this uses it for Sol Emeralds, Time Stones, Fractured Emeralds and the Phantom Ruby too.",
                     () -> c.brilliantForAll, b -> c.brilliantForAll = b);
+                addDrawableChild(ButtonWidget.builder(Text.literal("Your style...").formatted(Formatting.AQUA), b -> client.setScreen(new StyleScreen(this)))
+                    .dimensions(col(0), y + 168, 150, 20).tooltip(Tooltip.of(Text.literal(
+                        "Aura colour, speed trail, victory pose and a name for your Super form. Everyone sees it."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Form skins...").formatted(Formatting.GOLD), b -> client.setScreen(new FormSkinsScreen(this)))
                     .dimensions(col(1), y + 120, 150, 20).tooltip(Tooltip.of(Text.literal(
                         "Give each Super form its own skin: Super, Hyper, Master, Burning, Omega, Dark and Neo."))).build());

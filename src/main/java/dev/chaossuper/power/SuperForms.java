@@ -536,7 +536,10 @@ public final class SuperForms {
             ? Text.translatable("message.chaossuper.merged", Text.translatable("form.chaossuper." + name(s.form)), Text.translatable("form.chaossuper." + name(s.form2)))
             : Text.translatable(s.team >= 0 ? "message.chaossuper.team_super" : "message.chaossuper." + name(s.form), Math.round(s.power * 100));
         if (s.team >= 0 && s.form2 != NONE) title = Text.translatable("message.chaossuper.team_merged", title);
+        String own = dev.chaossuper.sonic.Style.of(p).formName();
+        if (!own.isEmpty()) title = Text.literal(own); // the name they gave their Super form
         p.sendMessage(title.copy().formatted(color(s.form), Formatting.BOLD), true);
+        dev.chaossuper.sonic.Style.victory(p);
         if (s.team >= 0) ChaosSuper.grant(p, "team");
         sync(p);
     }

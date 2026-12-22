@@ -32,6 +32,15 @@ public final class SuperCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(CommandManager.literal("chaossuper")
             .then(CommandManager.literal("status").executes(SuperCommands::status))
+            .then(CommandManager.literal("pose").executes(c -> {
+                var pl = c.getSource().getPlayerOrThrow();
+                if (dev.chaossuper.sonic.Style.of(pl).pose() == 0) {
+                    c.getSource().sendError(net.minecraft.text.Text.literal("Pick a victory pose first: Chaos menu > Your style."));
+                    return 0;
+                }
+                dev.chaossuper.sonic.Style.victory(pl);
+                return 1;
+            }))
             .then(CommandManager.literal("help").executes(c -> {
                 dev.chaossuper.sonic.Comfort.help(c.getSource().getPlayerOrThrow(), c.getSource().hasPermissionLevel(2));
                 return 1;

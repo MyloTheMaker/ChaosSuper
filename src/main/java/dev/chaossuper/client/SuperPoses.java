@@ -82,6 +82,40 @@ public final class SuperPoses {
         return MathHelper.sin(MathHelper.clamp(p, 0f, 1f) * PI);
     }
 
+    /** Victory poses (a couple of seconds after transforming, or on /chaossuper pose). */
+    private static void victory(BipedEntityModel<?> m, int pose, float t, float age) {
+        float w = Math.min(1f, Math.min(t * 6f, (1f - t) * 6f)); // ease in and out
+        switch (pose) {
+            case 1 -> { // finger wag: one arm up and forward, wagging
+                set(m.rightArm, -1.9f, -0.3f, 0.25f * MathHelper.sin(age * 1.6f), w);
+                set(m.leftArm, 0.1f, 0f, 0.35f, w);
+                set(m.head, -0.1f, 0.25f, 0f, w);
+            }
+            case 2 -> { // thumbs up
+                set(m.rightArm, -1.4f, -0.5f, 0.1f, w);
+                set(m.leftArm, 0.2f, 0f, 0.1f, w);
+                set(m.head, -0.05f, -0.2f, 0f, w);
+            }
+            case 3 -> { // arms crossed, looking away
+                set(m.rightArm, -0.95f, 0.75f, 0.05f, w);
+                set(m.leftArm, -0.95f, -0.75f, -0.05f, w);
+                set(m.head, -0.1f, 0.55f, 0f, w);
+            }
+            case 4 -> { // a quick spin with arms out
+                float spin = t * 12.6f;
+                set(m.rightArm, 0f, 0f, 1.45f, w);
+                set(m.leftArm, 0f, 0f, -1.45f, w);
+                set(m.head, 0f, MathHelper.sin(spin) * 0.6f, 0f, w);
+            }
+            case 5 -> { // flex
+                set(m.rightArm, -0.4f, 0f, 2.3f, w);
+                set(m.leftArm, -0.4f, 0f, -2.3f, w);
+                set(m.head, -0.25f, 0f, 0f, w);
+            }
+            default -> {}
+        }
+    }
+
     private static void set(ModelPart part, float pitch, float yaw, float roll, float w) {
         if (w <= 0f) return;
         part.pitch = MathHelper.lerp(w, part.pitch, pitch);
@@ -93,6 +127,10 @@ public final class SuperPoses {
 
     public static void apply(BipedEntityModel<?> m, LivingEntity e, float limbAngle, float limbDistance, float age) {
         if (!ClientConfig.v.poses) return;
+        if (e instanceof net.minecraft.entity.player.PlayerEntity pl) {
+            float t = StyleClient.posing(pl, age - (float) Math.floor(age));
+            if (t >= 0) { victory(m, StyleClient.of(pl).pose(), t, age); return; }
+        }
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
         float delta = age - (float) Math.floor(age);
