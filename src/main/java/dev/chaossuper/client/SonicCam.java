@@ -36,7 +36,8 @@ public final class SonicCam {
         if (VivecraftClient.localVR()) return false; // never move a VR headset's camera
         MinecraftClient mc = MinecraftClient.getInstance();
         return ClientConfig.v.sonicCamera && focused != null && focused == mc.player && mc.options.getPerspective() == Perspective.THIRD_PERSON_BACK
-            && !SwitchCam.active();
+            && !SwitchCam.active()
+            && !GravityClient.inField; // in a gravity field GravityEngine owns the camera (it turns with you)
     }
 
     /** {yaw, pitch, x, y, z} for the camera this frame. */

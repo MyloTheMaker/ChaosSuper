@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.141]
+
+- **Super movement works in any gravity.** GravityEngine keeps your velocity in world directions, but ChaosSuper's own movement (speed boosts, momentum, jumps, wall runs, spin dash, drop dash, shields, boards) assumed "up" was +Y. On walls, ceilings and round planets, moving one way wiped out speed the other way, and jumps shot off along world-up, which made them far too high. That movement now runs in your own gravity frame, so up is your up. Ordinary ground is unchanged.
+- **Camera in gravity fields:** the optional Sonic chase camera steps aside inside gravity fields, so it no longer fights the camera turning with you (the cause of the camera and controls drifting apart).
+
 ## [1.9.140]
 
 - Fixed another GravityEngine hook that stopped servers from starting (swimming expected NeoForge's version of Minecraft). The automatic check now confirms every server-side GravityEngine hook fits plain Minecraft.

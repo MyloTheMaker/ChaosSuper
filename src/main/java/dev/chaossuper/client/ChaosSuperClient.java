@@ -186,11 +186,11 @@ public class ChaosSuperClient implements ClientModInitializer {
             ThemeClient.clear();
         });
 
-        ClientTickEvents.START_CLIENT_TICK.register(SuperMovement::tick);
-        ClientTickEvents.START_CLIENT_TICK.register(SpinDashClient::tick);
-        ClientTickEvents.START_CLIENT_TICK.register(GearClient::tick);
-        ClientTickEvents.START_CLIENT_TICK.register(BoardClient::tick);
-        ClientTickEvents.START_CLIENT_TICK.register(ShieldClient::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(SuperMovement::tick)::accept);
+        ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(SpinDashClient::tick)::accept);
+        ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(GearClient::tick)::accept);
+        ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(BoardClient::tick)::accept);
+        ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(ShieldClient::tick)::accept);
         ClientTickEvents.END_CLIENT_TICK.register(BoardClient::track);
         ClientTickEvents.START_CLIENT_TICK.register(mc -> dev.chaossuper.sonic.SnowboardEntity.clientJump = mc.player != null
             && mc.player.getVehicle() instanceof dev.chaossuper.sonic.SnowboardEntity && mc.options.jumpKey.isPressed());
@@ -262,7 +262,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         GrindClient.init();
         MimicClient.init();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(GravityClient::tick);
-        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DropDash::tick);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(GravityFrames.local(DropDash::tick)::accept);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(ParadoxTrail::tick);
         StyleClient.init();
         // /chaosstyle [tab] [preview]: opens the Style menu (handy for testing and the CI screenshots)
