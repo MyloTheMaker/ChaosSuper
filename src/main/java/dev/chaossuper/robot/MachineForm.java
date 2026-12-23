@@ -450,7 +450,7 @@ public final class MachineForm {
         if (ready != null && now < ready && now > ready - 100) return;
         boolean over = d.has(RobotDesign.CORE, "overcharged") && !d.broken(RobotDesign.CORE);
         BLASTER_COOLDOWN.put(p.getUuid(), now + (over ? 8 : 12) / d.working(RobotDesign.ARMS, "blaster"));
-        Vec3d look = p.getRotationVec(1f);
+        Vec3d look = dev.chaossuper.space.GravityLink.look(p, 1f);
         Vec3d from = p.getEyePos().add(look.multiply(0.6)).add(Vec3d.fromPolar(0, p.getYaw() - 90).multiply(0.35)).add(0, -0.4, 0);
         Beam.fire(p.getServerWorld(), p, from, look, 24, over ? 9f : 6f, d.colors[RobotDesign.C_GLOW],
             e -> !(e instanceof CometBotEntity b && b.isOwner(p)));

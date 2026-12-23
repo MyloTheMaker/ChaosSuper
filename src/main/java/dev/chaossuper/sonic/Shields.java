@@ -131,7 +131,7 @@ public final class Shields {
         ServerWorld w = p.getServerWorld();
         switch (k) {
             case FLAME -> {
-                Vec3d look = p.getRotationVector().multiply(1, 0, 1).normalize().multiply(1.25);
+                Vec3d look = dev.chaossuper.space.GravityLink.look(p, 1f).multiply(1, 0, 1).normalize().multiply(1.25);
                 p.setVelocity(look.x, 0.1, look.z);
                 w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1f, 1.1f);
                 w.spawnParticles(ParticleTypes.FLAME, p.getX(), p.getBodyY(0.5), p.getZ(), 30, 0.3, 0.4, 0.3, 0.08);

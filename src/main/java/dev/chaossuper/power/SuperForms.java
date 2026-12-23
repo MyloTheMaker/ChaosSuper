@@ -1183,7 +1183,7 @@ public final class SuperForms {
     private static boolean extraHurt(ServerPlayerEntity p, State s, DamageSource source, float amount) {
         ServerWorld w = p.getServerWorld();
         if (s.has(CYBER) && source.getAttacker() != null && p.getRandom().nextFloat() < 0.3f) {
-            Vec3d side = p.getRotationVector().crossProduct(new Vec3d(0, 1, 0)).normalize().multiply(p.getRandom().nextBoolean() ? 1.5 : -1.5);
+            Vec3d side = dev.chaossuper.space.GravityLink.look(p, 1f).crossProduct(new Vec3d(0, 1, 0)).normalize().multiply(p.getRandom().nextBoolean() ? 1.5 : -1.5);
             w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.6, 0.3, 0.3);
             p.requestTeleport(p.getX() + side.x, p.getY(), p.getZ() + side.z);
             w.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_SCULK_SENSOR_CLICKING, SoundCategory.PLAYERS, 1f, 2f);

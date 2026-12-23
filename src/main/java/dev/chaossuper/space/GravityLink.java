@@ -50,6 +50,20 @@ public final class GravityLink {
             new cc.sighs.gravityengine.api.math.Vec3d(a.x, a.y, a.z), mode, 0);
     }
 
+    /**
+     * Where an entity is really looking, in world directions. GravityEngine keeps yaw and pitch relative to the
+     * entity's own gravity, so Minecraft's plain look vector is only right under normal gravity: on a wall, a
+     * ceiling or the far side of a planet it can point the wrong way entirely.
+     */
+    public static Vec3d look(Entity e, float tickDelta) {
+        Vec3d v = e.getRotationVec(tickDelta);
+        var f = GravityEngineApi.entityGravity(e).flatMap(g -> g.referenceFrame()).orElse(null);
+        if (f == null || f.up().y() > 0.99999) return v;
+        var l = f.left(); var u = f.up(); var fw = f.forward();
+        return new Vec3d(l.x() * v.x + u.x() * v.y + fw.x() * v.z, l.y() * v.x + u.y() * v.y + fw.y() * v.z,
+            l.z() * v.x + u.z() * v.y + fw.z() * v.z);
+    }
+
     /** Sets an entity's velocity in world directions. */
     public static void setWorldVelocity(Entity e, Vec3d v) {
         e.setVelocity(v);

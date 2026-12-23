@@ -96,7 +96,7 @@ public class MirrorDouble extends HostileEntity {
         if (last != null && now - last < 20 * 60 && now >= last) return;
         LAST_CHALLENGE.put(p.getUuid(), now);
         MirrorDouble d = new MirrorDouble(TYPE, w);
-        Vec3d look = p.getRotationVector().multiply(1, 0, 1).normalize();
+        Vec3d look = dev.chaossuper.space.GravityLink.look(p, 1f).multiply(1, 0, 1).normalize();
         Vec3d at = p.getPos().add(look.multiply(4));
         d.refreshPositionAndAngles(at.x, p.getY(), at.z, p.getYaw() + 180, 0);
         d.copy(p);

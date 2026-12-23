@@ -206,7 +206,7 @@ public final class GrindClient {
         seg = best;
         t = bestT;
         Vec3d tan = seg.tangent(t);
-        Vec3d push = new Vec3d(v.x, 0, v.z).lengthSquared() > 0.01 ? v : p.getRotationVector();
+        Vec3d push = new Vec3d(v.x, 0, v.z).lengthSquared() > 0.01 ? v : dev.chaossuper.space.GravityLink.look(p, 1f);
         dir = push.dotProduct(tan) >= 0 ? 1 : -1;
         speed = Math.max(0.45, Math.abs(v.dotProduct(tan)) * 1.1);
         p.getWorld().playSound(p, p.getX(), p.getY(), p.getZ(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.25f, 1.9f);

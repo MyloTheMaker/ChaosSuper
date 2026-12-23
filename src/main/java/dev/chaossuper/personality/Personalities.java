@@ -164,7 +164,7 @@ public final class Personalities {
             p.sendMessage(Text.translatable("message.chaossuper.ability_cooldown", (cd - now + 19) / 20).formatted(Formatting.GRAY), true);
             return;
         }
-        Vec3d eye = p.getEyePos(), look = p.getRotationVec(1f);
+        Vec3d eye = p.getEyePos(), look = dev.chaossuper.space.GravityLink.look(p, 1f);
         double range = cfg.scanRange;
         Vec3d end = eye.add(look.multiply(range));
         var blockHit = p.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
@@ -432,7 +432,7 @@ public final class Personalities {
                 // ride the wind: sprinting builds speed, and sprint-jumps carry you further
                 if (p.isSprinting() && p.age % 20 == 0) p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 30, 0, true, false, true));
                 if (p.isSprinting() && !p.isOnGround() && dy > 0.25) {
-                    Vec3d look = p.getRotationVector().multiply(1, 0, 1).normalize();
+                    Vec3d look = dev.chaossuper.space.GravityLink.look(p, 1f).multiply(1, 0, 1).normalize();
                     p.addVelocity(look.x * 0.08, 0, look.z * 0.08);
                     p.velocityModified = true;
                     if (p.age % 2 == 0) w.spawnParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.2, p.getZ(), 1, 0.2, 0, 0.2, 0.01);

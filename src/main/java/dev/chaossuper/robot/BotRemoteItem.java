@@ -65,7 +65,7 @@ public class BotRemoteItem extends Item {
         if (!(world instanceof ServerWorld w)) return TypedActionResult.success(stack, true);
         if (user.isSneaking()) {
             // attack what you're pointing at
-            Vec3d eye = user.getEyePos(), look = user.getRotationVec(1f).multiply(40);
+            Vec3d eye = user.getEyePos(), look = dev.chaossuper.space.GravityLink.look(user, 1f).multiply(40);
             EntityHitResult hit = ProjectileUtil.raycast(user, eye, eye.add(look), new Box(eye, eye.add(look)).expand(1),
                 e -> e instanceof LivingEntity && e != user && e.isAlive(), 40 * 40);
             if (hit != null && hit.getEntity() instanceof CometBotEntity own && own.isOwner(user)) {

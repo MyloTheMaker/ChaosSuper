@@ -693,7 +693,7 @@ public final class BotMining {
 
     /** What the player is looking at (a living thing within 32 blocks). */
     private static LivingEntity looked(ServerPlayerEntity p) {
-        Vec3d eye = p.getEyePos(), look = p.getRotationVector();
+        Vec3d eye = p.getEyePos(), look = dev.chaossuper.space.GravityLink.look(p, 1f);
         LivingEntity best = null;
         double bestDot = 0.97;
         for (LivingEntity e : p.getServerWorld().getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(32), e -> e != p && e.isAlive()

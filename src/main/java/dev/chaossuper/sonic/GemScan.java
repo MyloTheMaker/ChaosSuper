@@ -51,7 +51,7 @@ public final class GemScan {
 
     /** The player in your sights, if any: closest to the middle of your view, in line of sight. */
     private static ServerPlayerEntity target(ServerPlayerEntity p) {
-        Vec3d eye = p.getEyePos(), look = p.getRotationVector();
+        Vec3d eye = p.getEyePos(), look = dev.chaossuper.space.GravityLink.look(p, 1f);
         ServerPlayerEntity best = null;
         double bestDot = 0.985; // within about 10 degrees
         for (ServerPlayerEntity o : p.getServerWorld().getPlayers()) {

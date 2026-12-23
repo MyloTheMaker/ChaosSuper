@@ -62,7 +62,7 @@ public final class LevelBlocks {
             Vec3d v = e.getVelocity();
             double along = x ? v.x : v.z;
             if (Math.abs(along) < 0.25) {
-                Vec3d look = e.getRotationVector();
+                Vec3d look = dev.chaossuper.space.GravityLink.look(e, 1f);
                 along = (x ? look.x : look.z) >= 0 ? 0.25 : -0.25;
             }
             double speed = Math.min(2.4, Math.max(0.9, Math.abs(along) * 1.03));

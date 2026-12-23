@@ -83,7 +83,7 @@ public final class Vivecraft {
     /** Aim for abilities: the main hand in VR, otherwise where they look. */
     public static Vec3d aim(PlayerEntity p) {
         Vec3d h = handDir(p);
-        return h != null ? h : p.getRotationVec(1f);
+        return h != null ? h : dev.chaossuper.space.GravityLink.look(p, 1f);
     }
 
     /** Vivecraft's client "is VR active" method, for the client-only check in VivecraftClient (null if missing). */

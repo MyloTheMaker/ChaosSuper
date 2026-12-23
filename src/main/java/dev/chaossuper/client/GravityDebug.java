@@ -17,13 +17,14 @@ public final class GravityDebug {
         var cf = cam.getHorizontalPlane();
         Vec3d camF = new Vec3d(cf.x(), cf.y(), cf.z());
         Vec3d look = p.getRotationVec(1f);
+        Vec3d ours = dev.chaossuper.space.GravityLink.look(p, 1f);
         Vec3d ge = cc.sighs.gravityengine.client.GravityPresentationIntegration.viewVector(p, 1f);
         var g = cc.sighs.gravityengine.api.GravityEngineApi.entityGravity(p).orElse(null);
         String up = g == null ? "-" : g.referenceFrame().map(f -> String.format("(%.3f,%.3f,%.3f)", f.up().x(), f.up().y(), f.up().z())).orElse("none");
         dev.chaossuper.ChaosSuper.LOGGER.info(String.format(
-            "GRAVDEBUG pos=(%.2f,%.2f,%.2f) yaw=%.1f pitch=%.1f camYaw=%.1f camPitch=%.1f camF=%s look=%s geView=%s up=%s camVsGe=%.1fdeg camVsLook=%.1fdeg",
+            "GRAVDEBUG pos=(%.2f,%.2f,%.2f) yaw=%.1f pitch=%.1f camYaw=%.1f camPitch=%.1f camF=%s look=%s geView=%s up=%s camVsGe=%.1fdeg camVsLook=%.1fdeg camVsOurs=%.1fdeg",
             p.getX(), p.getY(), p.getZ(), p.getYaw(), p.getPitch(), cam.getYaw(), cam.getPitch(), v(camF), v(look), v(ge), up,
-            ang(camF, ge), ang(camF, look)));
+            ang(camF, ge), ang(camF, look), ang(camF, ours)));
     }
 
     private static String v(Vec3d a) {

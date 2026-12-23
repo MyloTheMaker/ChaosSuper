@@ -178,7 +178,7 @@ public final class MachineClient {
     private static int lookedAtBot(MinecraftClient mc) {
         if (mc.crosshairTarget instanceof EntityHitResult eh && eh.getEntity() instanceof CometBotEntity b) return b.getId();
         Entity me = mc.player;
-        Vec3d eye = me.getEyePos(), end = eye.add(me.getRotationVec(1f).multiply(64));
+        Vec3d eye = me.getEyePos(), end = eye.add(dev.chaossuper.space.GravityLink.look(me, 1f).multiply(64));
         HitResult block = mc.world.raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, me));
         if (block.getType() != HitResult.Type.MISS) end = block.getPos();
         EntityHitResult hit = ProjectileUtil.raycast(me, eye, end, new Box(eye, end).expand(1), e -> e instanceof CometBotEntity && e.isAlive(),

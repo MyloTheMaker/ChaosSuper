@@ -277,7 +277,7 @@ public final class FormAbilities {
     private static Vec3d lookPoint(ServerPlayerEntity p, double range) {
         Vec3d eye = p.getEyePos(), end = eye.add(dev.chaossuper.compat.Vivecraft.aim(p).multiply(range));
         var hit = p.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
-        Vec3d at = hit.getType() == HitResult.Type.MISS ? end : hit.getPos().subtract(p.getRotationVector().multiply(0.8));
+        Vec3d at = hit.getType() == HitResult.Type.MISS ? end : hit.getPos().subtract(dev.chaossuper.space.GravityLink.look(p, 1f).multiply(0.8));
         return at.subtract(0, p.getStandingEyeHeight() * 0.5, 0);
     }
 

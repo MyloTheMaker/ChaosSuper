@@ -182,7 +182,7 @@ public final class Mods {
         if (!p.isOnGround() && air >= 2) return;
         if (!p.isOnGround()) AIR_BOOSTS.put(p.getUuid(), air + 1);
         BOOST_CD.put(p.getUuid(), now + 16);
-        Vec3d look = p.getRotationVector();
+        Vec3d look = dev.chaossuper.space.GravityLink.look(p, 1f);
         Vec3d v = look.multiply(p.isOnGround() ? 1.9 : 1.5).add(0, p.isOnGround() ? 0.25 : 0.1, 0);
         p.setVelocity(v);
         p.velocityModified = true;

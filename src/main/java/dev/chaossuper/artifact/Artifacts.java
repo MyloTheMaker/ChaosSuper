@@ -40,9 +40,9 @@ public final class Artifacts {
             ItemStack st = user.getStackInHand(hand);
             if (!(world instanceof ServerWorld w)) return TypedActionResult.success(st, true);
             if (user.isSneaking()) {
-                Vec3d eye = user.getEyePos(), end = eye.add(user.getRotationVector().multiply(16));
+                Vec3d eye = user.getEyePos(), end = eye.add(dev.chaossuper.space.GravityLink.look(user, 1f).multiply(16));
                 var hit = world.raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, user));
-                Vec3d to = (hit.getType() == HitResult.Type.MISS ? end : hit.getPos().subtract(user.getRotationVector().multiply(0.8))).subtract(0, 1, 0);
+                Vec3d to = (hit.getType() == HitResult.Type.MISS ? end : hit.getPos().subtract(dev.chaossuper.space.GravityLink.look(user, 1f).multiply(0.8))).subtract(0, 1, 0);
                 w.spawnParticles(ParticleTypes.END_ROD, user.getX(), user.getY() + 1, user.getZ(), 30, 0.3, 0.6, 0.3, 0.05);
                 user.requestTeleport(to.x, to.y, to.z);
                 user.fallDistance = 0;

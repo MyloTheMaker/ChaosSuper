@@ -123,7 +123,7 @@ public final class Mimic {
             p.sendMessage(Text.translatable("message.chaossuper.mimic.drop").formatted(Formatting.GRAY), true);
             return;
         }
-        Vec3d eye = p.getEyePos(), look = p.getRotationVec(1f);
+        Vec3d eye = p.getEyePos(), look = dev.chaossuper.space.GravityLink.look(p, 1f);
         double range = dev.chaossuper.config.Config.get().personality.scanRange;
         Vec3d end = eye.add(look.multiply(range));
         var blockHit = p.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
