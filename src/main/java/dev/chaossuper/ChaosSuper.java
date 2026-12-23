@@ -77,6 +77,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.boss.MirrorDouble.init();
         dev.chaossuper.multiverse.Shatterverse.init();
         dev.chaossuper.hero.HeroMoments.init();
+        dev.chaossuper.artifact.NewGems.init();
         dev.chaossuper.power.FormAbilities.init();
         dev.chaossuper.artifact.MetalVirus.init();
         dev.chaossuper.artifact.VirusEvolution.init();

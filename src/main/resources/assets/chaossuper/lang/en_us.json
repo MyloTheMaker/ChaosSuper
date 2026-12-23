@@ -1115,5 +1115,22 @@
   "message.chaossuper.warden.released": "The Void spits you back out.",
   "message.chaossuper.bot.split": "Giga Comet splits apart!",
   "message.chaossuper.bot.merge_need": "You need 3 or more bots nearby to form a Giga Comet.",
-  "message.chaossuper.bot.rank_up": "%s ranked up! Now rank %s."
+  "message.chaossuper.bot.rank_up": "%s ranked up! Now rank %s.",
+  "item.chaossuper.red_chaos_drive": "Red Chaos Drive",
+  "item.chaossuper.green_chaos_drive": "Green Chaos Drive",
+  "item.chaossuper.yellow_chaos_drive": "Yellow Chaos Drive",
+  "item.chaossuper.purple_chaos_drive": "Purple Chaos Drive",
+  "tooltip.chaossuper.chaos_drive.red": "Use: power (Strength II)",
+  "tooltip.chaossuper.chaos_drive.green": "Use: speed (Speed III)",
+  "tooltip.chaossuper.chaos_drive.yellow": "Use: vitality (heals, extra hearts)",
+  "tooltip.chaossuper.chaos_drive.purple": "Use: flight (high jumps, slow falling)",
+  "tooltip.chaossuper.chaos_drive.bot": "Use on your Comet Bot: experience and a long boost",
+  "message.chaossuper.drive.bot": "%s absorbed the Chaos Drive (rank %s)",
+  "item.chaossuper.light_gaia_gem": "Light Gaia Gem",
+  "item.chaossuper.dark_gaia_gem": "Dark Gaia Gem",
+  "tooltip.chaossuper.light_gaia_gem": "Carried in daylight: regeneration and haste",
+  "tooltip.chaossuper.dark_gaia_gem": "Carried at night: strength and night vision",
+  "tooltip.chaossuper.gaia_gem.both": "Carry both: stronger effects, and resistance at all hours",
+  "item.chaossuper.hyper_go_on": "Hyper-go-on",
+  "tooltip.chaossuper.hyper_go_on": "Use: a random burst: Cyan Laser, Orange Rocket or Yellow Drill"
 }

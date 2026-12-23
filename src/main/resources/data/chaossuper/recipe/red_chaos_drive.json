@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "GSG",
+    " G "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    }
+  },
+  "result": {
+    "id": "chaossuper:red_chaos_drive",
+    "count": 2
+  }
+}

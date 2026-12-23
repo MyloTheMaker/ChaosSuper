@@ -3,6 +3,27 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.148]
+
+### Added
+- **Chaos Drives** (red, green, yellow and purple). Craft 2 from a Chaos Shard, 3 glass and a redstone, sugar, gold
+  nugget or chorus fruit.
+  - Use one for a 2-minute boost: red gives Strength II, green Speed III, yellow heals you and adds extra hearts, purple
+    gives high jumps and slow falling.
+  - Use one on your Comet Bot instead to give it 60 experience toward its next rank and a 5-minute boost.
+- **Gaia Gems.** These work while they're anywhere in your inventory.
+  - The **Light Gaia Gem** gives regeneration and haste in daylight. Craft it from gold blocks, sunflowers and a Chaos
+    Shard.
+  - The **Dark Gaia Gem** gives strength and night vision at night. Craft it from crying obsidian, echo shards and a
+    Chaos Shard.
+  - Carry both and the effects get stronger, plus you get Resistance at all hours.
+- **Hyper-go-ons**, capsules of alien energy. Use one for a random burst:
+  - **Cyan Laser:** blasts you forward through enemies.
+  - **Orange Rocket:** launches you straight up, then you float down.
+  - **Yellow Drill:** bores a tunnel ahead and gives a long Haste boost.
+
+  Craft 2 from light blue and orange dye, blaze powder, glowstone dust and a Chaos Shard.
+
 ## [1.9.147]
 
 ### Added

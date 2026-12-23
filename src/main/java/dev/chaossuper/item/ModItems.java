@@ -37,6 +37,15 @@ public final class ModItems {
     /** Shatterverse travel: a rift to the next shard (sneak-use to go home). */
     public static final Item PRISM_SHARD = add("prism_shard", new dev.chaossuper.multiverse.PrismShardItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
 
+    public static final java.util.Map<dev.chaossuper.artifact.NewGems.Drive, Item> CHAOS_DRIVES = new java.util.EnumMap<>(dev.chaossuper.artifact.NewGems.Drive.class);
+    static {
+        for (var d : dev.chaossuper.artifact.NewGems.Drive.values())
+            CHAOS_DRIVES.put(d, add(d.id + "_chaos_drive", new dev.chaossuper.artifact.NewGems.DriveItem(d, new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON))));
+    }
+    public static final Item LIGHT_GAIA_GEM = add("light_gaia_gem", new dev.chaossuper.artifact.NewGems.GaiaItem(true, gem(Rarity.EPIC)));
+    public static final Item DARK_GAIA_GEM = add("dark_gaia_gem", new dev.chaossuper.artifact.NewGems.GaiaItem(false, gem(Rarity.EPIC)));
+    public static final Item HYPER_GO_ON = add("hyper_go_on", new dev.chaossuper.artifact.NewGems.HyperGoOnItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
+
     /** The Sovereign power set: bolts, a charged decree, a barrier. */
     public static final Item SOVEREIGN_GAUNTLET = add("sovereign_gauntlet", new dev.chaossuper.hero.Sovereign.GauntletItem(new Item.Settings().maxCount(1)
         .rarity(Rarity.EPIC).fireproof()));

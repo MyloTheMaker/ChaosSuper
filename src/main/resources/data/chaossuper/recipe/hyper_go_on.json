@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LBL",
+    "GSG",
+    "LRL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:light_blue_dye"
+    },
+    "B": {
+      "item": "minecraft:blaze_powder"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    },
+    "R": {
+      "item": "minecraft:orange_dye"
+    }
+  },
+  "result": {
+    "id": "chaossuper:hyper_go_on",
+    "count": 2
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "GSG",
+    " G "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:chorus_fruit"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "item": "chaossuper:chaos_shard"
+    }
+  },
+  "result": {
+    "id": "chaossuper:purple_chaos_drive",
+    "count": 2
+  }
+}
