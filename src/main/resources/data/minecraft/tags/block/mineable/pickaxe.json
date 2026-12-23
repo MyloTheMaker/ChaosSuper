@@ -55,6 +55,8 @@
     "chaossuper:gravity_modifier",
     "chaossuper:metal_plating",
     "chaossuper:metal_bricks",
-    "chaossuper:metal_shell"
+    "chaossuper:metal_shell",
+    "chaossuper:virus_purifier",
+    "chaossuper:virus_core"
   ]
 }

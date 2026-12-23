@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.150]
+
+### Added
+The Metal Virus expansion: a way to fight back, and more for the virus to throw at you.
+- **Virus Purifier:** a block that cleans the metal out of the land within 12 blocks, a few blocks at a time. It also
+  cures infected creatures that come near, and the virus can't take hold anywhere in its field. Craft it from iron
+  blocks, amethyst blocks, a Chaos Shard and a diamond.
+- **Topaz Serum:** drink it to cure the Metal Virus at any stage short of turning, then stay immune for 10 minutes.
+  Craft 2 from a honey bottle, amethyst shards, a Chaos Shard and a glass bottle.
+- **Zombot hordes:** once the virus reaches the Hive generation, packs of Zombots set out across the dark at night and
+  come for players. They're bigger in later generations, and they won't start inside a Purifier's field.
+- **Virus Cores:** at the Overlord generation, the infection grows hearts. A Core keeps pouring the virus into
+  everything around it and is very hard to break. Destroy one and the metal burns back for 24 blocks, and the virus
+  drops back a generation. Cores drop a Chaos Shard and a Metal Virus sample.
+
 ## [1.9.149]
 
 ### Added

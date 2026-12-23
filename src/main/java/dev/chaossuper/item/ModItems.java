@@ -46,6 +46,8 @@ public final class ModItems {
     public static final Item DARK_GAIA_GEM = add("dark_gaia_gem", new dev.chaossuper.artifact.NewGems.GaiaItem(false, gem(Rarity.EPIC)));
     public static final Item HYPER_GO_ON = add("hyper_go_on", new dev.chaossuper.artifact.NewGems.HyperGoOnItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
 
+    public static final Item TOPAZ_SERUM = add("topaz_serum", new dev.chaossuper.artifact.VirusWar.SerumItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON)));
+
     /** The Sovereign power set: bolts, a charged decree, a barrier. */
     public static final Item SOVEREIGN_GAUNTLET = add("sovereign_gauntlet", new dev.chaossuper.hero.Sovereign.GauntletItem(new Item.Settings().maxCount(1)
         .rarity(Rarity.EPIC).fireproof()));

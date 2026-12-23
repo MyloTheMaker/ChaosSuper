@@ -81,7 +81,7 @@ public final class MetalMassBlock {
     public static boolean infectBlock(ServerWorld w, BlockPos pos) {
         if (!dev.chaossuper.config.Config.power().metalVirus || !dev.chaossuper.config.Config.power().virusBlockSpread || !MetalVirus.allowedIn(w)) return false;
         BlockState to = metalOf(w.getBlockState(pos));
-        if (to == null) return false;
+        if (to == null || VirusWar.purified(w, pos)) return false;
         VirusEvolution.block();
         if (to.isAir()) return w.removeBlock(pos, false);
         // a sprout needs ground under it; otherwise the plant just withers

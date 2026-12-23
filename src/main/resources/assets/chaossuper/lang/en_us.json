@@ -1132,5 +1132,12 @@
   "tooltip.chaossuper.dark_gaia_gem": "Carried at night: strength and night vision",
   "tooltip.chaossuper.gaia_gem.both": "Carry both: stronger effects, and resistance at all hours",
   "item.chaossuper.hyper_go_on": "Hyper-go-on",
-  "tooltip.chaossuper.hyper_go_on": "Use: a random burst: Cyan Laser, Orange Rocket or Yellow Drill"
+  "tooltip.chaossuper.hyper_go_on": "Use: a random burst: Cyan Laser, Orange Rocket or Yellow Drill",
+  "block.chaossuper.virus_purifier": "Virus Purifier",
+  "block.chaossuper.virus_core": "Virus Core",
+  "item.chaossuper.topaz_serum": "Topaz Serum",
+  "tooltip.chaossuper.topaz_serum": "Drink: cures the Metal Virus and makes you immune for 10 minutes",
+  "message.chaossuper.virus.serum": "The serum burns the virus out of you. Immune for 10 minutes.",
+  "message.chaossuper.virus.horde": "Metal footsteps in the dark... a Zombot horde is coming.",
+  "message.chaossuper.virus.core_down": "A Virus Core shatters! The virus falls back to %s."
 }

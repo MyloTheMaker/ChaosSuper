@@ -158,6 +158,7 @@ public final class MetalVirus {
         // the undead are safe until the virus evolves (generation 2)
         if (e.getType().isIn(EntityTypeTags.UNDEAD) && VirusEvolution.gen() < 1) return true;
         if (e instanceof IronGolemEntity || e.getCommandTags().contains(ZOMBOT)) return true;
+        if (VirusWar.serumImmune(e) || VirusWar.purified(e.getWorld(), e.getBlockPos())) return true;
         return e.getType() == dev.chaossuper.sonic.Sonic.MOTOBUG || e.getType() == dev.chaossuper.boss.MirrorDouble.TYPE;
     }
 

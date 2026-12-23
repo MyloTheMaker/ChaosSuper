@@ -46,6 +46,7 @@ public final class VirusBuilds {
     /** Maybe start a structure on the ground at {@code at} (the air block above a metal block). */
     public static void start(ServerWorld w, BlockPos at, Random r) {
         if (!MetalVirus.allowedIn(w)) return;
+        VirusWar.maybeCore(w, at, r);
         if (BUILDS.size() >= 6) return;
         ArrayDeque<BlockPos> blocks = new ArrayDeque<>();
         ArrayDeque<BlockState> states = new ArrayDeque<>();
