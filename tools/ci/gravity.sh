@@ -15,7 +15,7 @@ say "effect give Tester resistance infinite 255 true"; say "gamemode survival Te
 say "forceload add 0 0 48 48"; sleep 2
 say "fill 10 90 10 38 130 38 air"
 say "fill 20 100 20 28 108 28 stone"; say "fill 20 108 20 28 108 28 grass_block"
-say "setblock 24 104 24 chaossuper:gravity_core"
+say "setblock 24 104 24 chaossuper:gravity_core{Mode:${GRAVITY_MODE:-3}}"
 say "tp Tester 24.5 109.1 24.5 -90 20"
 sleep 8
 ccmd "/chaosgravdebug"; sleep 1; xdotool mousemove 640 360
