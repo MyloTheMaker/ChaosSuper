@@ -1165,5 +1165,6 @@
   "message.chaossuper.pad.linked": "Warp Pad linked to the one at %s %s %s.",
   "message.chaossuper.pad.placed": "Warp Pad placed. Place another to link them.",
   "message.chaossuper.pad.unpowered": "This Warp Pad has no Chaos Energy. Build a Chaos Generator nearby.",
-  "message.chaossuper.act.prize": "Prize: %s"
+  "message.chaossuper.act.prize": "Prize: %s",
+  "key.chaossuper.level_select": "Level Select"
 }

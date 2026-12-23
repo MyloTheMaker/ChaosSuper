@@ -51,7 +51,7 @@ public final class Visuals {
 
     /** Multiplies the field of view: wider the faster you go (eased so it never snaps). */
     public static float fovKick(float base) {
-        return ClientConfig.v.fovKick ? base * fov : base;
+        return (ClientConfig.v.fovKick ? base * fov : base) * dev.chaossuper.client.Cinematics.fovMul();
     }
 
     private static void tick(MinecraftClient mc) {

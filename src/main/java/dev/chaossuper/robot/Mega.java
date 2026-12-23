@@ -74,7 +74,7 @@ public final class Mega {
         w.playSound(null, host.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.NEUTRAL, 2f, 0.5f);
         w.playSound(null, host.getBlockPos(), SoundEvents.ENTITY_IRON_GOLEM_REPAIR, SoundCategory.NEUTRAL, 2f, 0.6f);
         if (p instanceof ServerPlayerEntity sp)
-            dev.chaossuper.hero.HeroMoments.send(sp, dev.chaossuper.hero.HeroMoments.CARD, "GIGA COMET", (host.merged.size() + 1) + " bots, one machine", 0x4FC3FF);
+            dev.chaossuper.hero.HeroMoments.send(sp, dev.chaossuper.hero.HeroMoments.MERGE, "GIGA COMET", (host.merged.size() + 1) + " bots, one machine", 0x4FC3FF, host.getPos());
         return true;
     }
 

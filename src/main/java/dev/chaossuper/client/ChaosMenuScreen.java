@@ -22,7 +22,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** The ChaosSuper menu (J): your emeralds and rings at a glance, your own settings, keybinds, and the op-only server settings. */
 public class ChaosMenuScreen extends Screen {
-    private static final String[] TABS = {"Look", "HUD", "Controls", "Abilities", "Effects", "Server"};
+    private static final String[] TABS = {"Look", "HUD", "Controls", "Abilities", "Effects", "Create", "Server"};
     private static int tab = 0;
     private final Screen parent;
 
@@ -98,14 +98,28 @@ public class ChaosMenuScreen extends Screen {
                     () -> c.superVignette, b -> c.superVignette = b);
                 toggle(0, y + 120, "Impact frames", "Big hits (Super, homing attacks, finishers) flash a dark frame with lines bursting out.",
                     () -> c.impactFrames, b -> c.impactFrames = b);
+                toggle(0, y + 144, "Cinematic camera", "Big moments (transforming, landings, finishers, the Decree, the Giga Comet, the Wardens) get real camera shots.",
+                    () -> c.cinematicCamera, b -> c.cinematicCamera = b);
                 toggle(1, y + 120, "Gem beams", "Dropped emeralds and gems shine a beam of light upward so you can spot them.",
                     () -> c.gemBeams, b -> c.gemBeams = b);
+            }
+            case 5 -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Level Select").formatted(Formatting.YELLOW, Formatting.BOLD), b -> client.setScreen(new LevelSelectScreen(this)))
+                    .dimensions(col(0), y, 150, 24).tooltip(Tooltip.of(Text.literal("Every level on the server: play one, see the records. (Key: L)"))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("2D Level Editor").formatted(Formatting.AQUA, Formatting.BOLD), b -> client.setScreen(new LevelEditorScreen(this)))
+                    .dimensions(col(1), y, 150, 24).tooltip(Tooltip.of(Text.literal("Paint a side-on level on a tile grid and build it into the world."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Trail Editor"), b -> client.setScreen(new TrailEditorScreen(this)))
+                    .dimensions(col(0), y + 30, 150, 20).tooltip(Tooltip.of(Text.literal("Design your own Super trail."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Presets"), b -> client.setScreen(new PresetScreen(this)))
+                    .dimensions(col(1), y + 30, 150, 20).tooltip(Tooltip.of(Text.literal("Save, share and load whole looks."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Animations & themes..."), b -> client.setScreen(new StyleScreen(this)))
+                    .dimensions(col(0), y + 54, 150, 20).tooltip(Tooltip.of(Text.literal("Custom animations, the animation and theme galleries."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Guide"), b -> client.setScreen(new GuideScreen()))
+                    .dimensions(col(1), y + 54, 150, 20).build());
             }
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Personality Quiz..."), b -> client.setScreen(new QuizScreen()))
                     .dimensions(cx - 100, y + 24, 200, 20).build());
-                addDrawableChild(ButtonWidget.builder(Text.literal("Level Select & 2D Editor...").formatted(Formatting.YELLOW), b -> client.setScreen(new LevelSelectScreen(this)))
-                    .dimensions(cx - 100, y + 48, 200, 20).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Open server settings (op)"), b -> client.setScreen(new ServerConfigScreen(this)))
                     .dimensions(cx - 100, y, 200, 20).tooltip(Tooltip.of(Text.literal(
                         "Every gameplay number: ring drain, power, speeds, Chaos Control, ore... Only server operators can change these."))).build());

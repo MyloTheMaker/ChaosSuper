@@ -44,6 +44,7 @@ public final class ClientConfig {
         public boolean superVignette = true;
         public boolean impactFrames = true;
         public boolean gemBeams = true;
+        public boolean cinematicCamera = true;
         /** Drop Dash: jump, hold jump again in the air, land holding it to rocket off. */
         public boolean dropDash = true;
         /**

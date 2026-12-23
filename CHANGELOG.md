@@ -3,6 +3,39 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.154]
+
+### Changed
+**Way more cinematic.** Big moments now get real camera work. The camera leaves your head, frames the shot, then eases
+back to where it was. It also keeps itself out of walls.
+- **Transformation:** the camera circles you low while the emeralds spin in. As the power bursts out, it snaps to a
+  low hero shot from the front with a coloured flash, a screen shake, burst lines and the title card. The camera
+  punches back, then slowly pushes in.
+- **Superhero landing:** a low-angle shot looking up at you as you hit the ground, slowly pushing in. It comes with a
+  flash, an impact frame and a heavy shake. The ground you hit now throws up a crater of its own blocks, and a
+  shockwave ring rolls out.
+- **Team Finisher:** a slow sweeping orbit around the target as everything goes off, with sonic-boom shockwave rings
+  rolling outward.
+- **Sovereign Decree:** starts over your shoulder, then cranes up high to look down on the ring of lightning.
+- **Giga Comet:** low on the ground, looking up at the giant as the camera pulls back.
+- **The Time Wardens:** a vertigo dolly-zoom, where the camera pulls back while the lens tightens, as they step out of
+  time. **Pruned:** a spinning drop from high above.
+- **Title cards** slam in big and settle, the line under them draws out, and the subtitle types itself out. Every shot
+  has letterbox bars and a soft vignette.
+
+### Added
+- **New poses that everyone nearby sees:**
+  - The superhero landing: you drop to one knee with a fist to the ground and your head bowed, then look up as you rise.
+  - The power-up after transforming: arms flung wide and chest up, with a slow float.
+  - The finisher strike: a straight punch.
+  - The Decree: both arms raised, brought down with the lightning.
+  - Getting pruned: flailing and spinning.
+- **Create tab** in the Chaos Menu. Level Select, the 2D Level Editor, the Trail Editor, Presets, Animations & themes
+  and the Guide are all in one place.
+- **L** opens Level Select directly. You can rebind it in Controls.
+- **Cinematic camera** toggle under Menu > Effects. Turning it off drops the camera shots but keeps the cards and
+  effects.
+
 ## [1.9.153]
 
 ### Changed

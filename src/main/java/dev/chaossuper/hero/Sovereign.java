@@ -139,7 +139,7 @@ public final class Sovereign {
             if (!(e instanceof PlayerEntity)) e.damage(w.getDamageSources().indirectMagic(p, p), 14);
         }
         w.spawnParticles(new DustParticleEffect(GREEN, 2f), p.getX(), p.getY() + 1, p.getZ(), 120, 4, 1, 4, 0);
-        HeroMoments.send(p, HeroMoments.CARD, "SOVEREIGN DECREE", "Kneel.", 0x5BFF73);
+        HeroMoments.broadcast(p, HeroMoments.DECREE, "SOVEREIGN DECREE", "Kneel.", 0x5BFF73, p.getPos());
     }
 
     /** A shimmering green barrier: resistance, and anything that comes close is pushed away. */

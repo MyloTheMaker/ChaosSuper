@@ -119,7 +119,7 @@ public final class Wardens {
                 w.spawnParticles(ParticleTypes.REVERSE_PORTAL, x + 0.5, y + 1, z + 0.5, 40, 0.3, 1, 0.3, 0.1);
             }
             w.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_RESPAWN_ANCHOR_DEPLETE.value(), SoundCategory.HOSTILE, 1.5f, 0.6f);
-            HeroMoments.send(p, HeroMoments.CARD, "VARIANCE DETECTED", "The Time Wardens have come for you.", 0xFF9A3C);
+            HeroMoments.send(p, HeroMoments.WARDENS, "VARIANCE DETECTED", "The Time Wardens have come for you.", 0xFF9A3C);
         }
     }
 
@@ -139,7 +139,7 @@ public final class Wardens {
             n.putDouble("Z", p.getZ());
             n.putInt("Left", 90 * 20);
             p.setAttached(PRUNED, n);
-            HeroMoments.send(p, HeroMoments.CARD, "PRUNED", "The Void at the End of Time", 0x7A3CFF);
+            HeroMoments.send(p, HeroMoments.PRUNED, "PRUNED", "The Void at the End of Time", 0x7A3CFF);
         }
         double a = e.getRandom().nextDouble() * Math.PI * 2, r = 3 + e.getRandom().nextDouble() * 10;
         e.teleportTo(new TeleportTarget(v, new Vec3d(Math.cos(a) * r * (e instanceof PlayerEntity ? 0 : 1) + 0.5, 101,
