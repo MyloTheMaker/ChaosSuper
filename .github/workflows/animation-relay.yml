@@ -1,9 +1,10 @@
 name: animation-relay
 # In-game uploads arrive on a free ntfy.sh topic (no accounts needed by players). Every 5 minutes this reads new
 # animations and Super themes, checks them, and adds the good ones to the gallery on the "animations" branch.
+# The offset avoids the top-of-hour schedule congestion GitHub Actions warns about.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2-57/5 * * * *"
   workflow_dispatch:
     inputs:
       sample:
