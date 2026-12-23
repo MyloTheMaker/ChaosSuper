@@ -34,8 +34,8 @@ public final class ModItems {
 
     public static final Item RING = add("ring", new Item(new Item.Settings().maxCount(99)));
     public static final Item CHAOS_SHARD = add("chaos_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
-    /** Shatterverse travel (work in progress: not hooked up yet). */
-    public static final Item PRISM_SHARD = add("prism_shard", new Item(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
+    /** Shatterverse travel: a rift to the next shard (sneak-use to go home). */
+    public static final Item PRISM_SHARD = add("prism_shard", new dev.chaossuper.multiverse.PrismShardItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
 
     private static Item.Settings gem(Rarity r) {
         return new Item.Settings().maxCount(1).fireproof().rarity(r).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);

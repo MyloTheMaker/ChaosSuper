@@ -77,7 +77,7 @@ public class BranchBlock extends BlockWithEntity {
                 return ActionResult.CONSUME;
             }
         }
-        if (!TimeTravel.isTimeWorld(w.getRegistryKey())) {
+        if (!TimeTravel.isTimeWorld(w.getRegistryKey()) || dev.chaossuper.multiverse.Shatterverse.of(w) != null) {
             p.sendMessage(Text.translatable("message.chaossuper.machine.wrong_world").formatted(Formatting.RED), true);
             return ActionResult.CONSUME;
         }

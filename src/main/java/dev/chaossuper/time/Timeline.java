@@ -101,6 +101,7 @@ public final class Timeline extends PersistentState {
 
     /** Whether this era can be reached yet. */
     public static boolean unlocked(MinecraftServer s, int era) {
+        if (dev.chaossuper.multiverse.Shatterverse.isShardEra(era)) return true;
         if (era >= TimeTravel.BRANCH_BASE) return Branches.get(s, era - TimeTravel.BRANCH_BASE) != null;
         Timeline t = of(s);
         return switch (era) {

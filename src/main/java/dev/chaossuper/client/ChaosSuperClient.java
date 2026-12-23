@@ -46,7 +46,14 @@ public class ChaosSuperClient implements ClientModInitializer {
     /** Quick keys: one step along the natural timeline, back or forward (the usual time-travel rules apply). */
     private static void timeStep(MinecraftClient mc, int dir) {
         if (mc.world == null || mc.player == null) return;
-        int now = naturalStep(dev.chaossuper.time.TimeTravel.eraOf(mc.world.getRegistryKey()));
+        int cur = dev.chaossuper.time.TimeTravel.eraOf(mc.world.getRegistryKey());
+        if (dev.chaossuper.multiverse.Shatterverse.isShardEra(cur)) { // a shard's own timeline
+            int t = dev.chaossuper.multiverse.Shatterverse.timeOfEra(cur) + dir;
+            if (t < 0 || t > 2) mc.player.sendMessage(Text.literal(dir < 0 ? "There's no further back to go." : "There's no further forward to go.").formatted(Formatting.GRAY), true);
+            else ClientPlayNetworking.send(new dev.chaossuper.time.TimeTravel.TimeJumpPayload(cur + dir));
+            return;
+        }
+        int now = naturalStep(cur);
         int to = now + dir;
         if (to < 0 || to >= NATURAL.length) {
             mc.player.sendMessage(Text.literal(dir < 0 ? "There's no further back to go." : "There's no further forward to go.").formatted(Formatting.GRAY), true);
@@ -323,6 +330,7 @@ public class ChaosSuperClient implements ClientModInitializer {
                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "variant")); return 1; }))))));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(StyleClient::tick);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.boss.MirrorDouble.TYPE, MirrorDoubleRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(dev.chaossuper.multiverse.ShardEcho.TYPE, ShardEchoRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.HOLOMAP_ENTITY, HoloMapRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.holo.HoloMap.DataPayload.ID, (p, ctx) -> HoloMapRenderer.receive(p));

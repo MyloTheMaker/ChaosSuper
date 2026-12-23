@@ -114,8 +114,36 @@ public class TimelineScreen extends Screen {
         nx[TimeTravel.FLOODED_ERA] = colX(5); ny[TimeTravel.FLOODED_ERA] = ny[TimeTravel.FROZEN_ERA] + 20;
     }
 
+    /** In a shard, the timeline is that shard's own: its Past, Present and Future. */
+    private int shard = -1;
+
+    private void initShard(int here) {
+        shard = (here - dev.chaossuper.multiverse.Shatterverse.ERA_BASE) / 3;
+        var sh = dev.chaossuper.multiverse.Shatterverse.Shard.values()[shard];
+        String[] names = {"Past", "Present", "Future"};
+        for (int t = 0; t < 3; t++) {
+            int era = sh.era(t);
+            boolean near = TimeTravel.adjacent(here, era, e -> -1);
+            ButtonWidget b = ButtonWidget.builder(Text.literal(names[t]).formatted(era == here ? Formatting.YELLOW : sh.color), btn -> {
+                ClientPlayNetworking.send(new TimeTravel.TimeJumpPayload(era));
+                client.setScreen(null);
+            }).dimensions(width / 2 + (t - 1) * (W + 40) - W / 2, height / 2 - H / 2, W, H).build();
+            b.active = near;
+            b.setTooltip(Tooltip.of(Text.literal(era == here ? "You are here" : near ? "This shard's " + names[t].toLowerCase()
+                : "Too far: you can only jump one step along the timeline")));
+            addDrawableChild(b);
+        }
+        addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close()).dimensions(width / 2 - 50, height - 26, 100, 20).build());
+    }
+
     @Override
     protected void init() {
+        int hereEra = here();
+        shard = -1;
+        if (dev.chaossuper.multiverse.Shatterverse.isShardEra(hereEra)) {
+            initShard(hereEra);
+            return;
+        }
         branchButtons.clear();
         bx.clear();
         by.clear();
@@ -192,6 +220,16 @@ public class TimelineScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        if (shard >= 0) {
+            var sh = dev.chaossuper.multiverse.Shatterverse.Shard.values()[shard];
+            Integer c = sh.color.getColorValue();
+            hLine(ctx, width / 2 - (W + 40) - W / 2, width / 2 + (W + 40) + W / 2, height / 2, 0xFF000000 | (c == null ? 0xAAAAAA : c));
+            super.render(ctx, mouseX, mouseY, delta);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Timeline of the ").append(sh.title()), width / 2, 8, 0xFFFFFF);
+            label(ctx, "Every shard has a timeline of its own. Jump one step at a time; a Prism Shard takes you to the next shard.",
+                width / 2, 19, 0xAAAAAA);
+            return;
+        }
         layout();
         int pr = TimeTravel.PRIMORDIAL_ERA, now = TimeTravel.PRESENT_ERA, dawn = TimeTravel.DAWN_ERA;
         hLine(ctx, nx[dawn] + W / 2, nx[pr] - W / 2, ny[dawn], dim(COLORS[dawn], open(dawn)));

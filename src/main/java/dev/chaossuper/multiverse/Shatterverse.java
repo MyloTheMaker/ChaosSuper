@@ -46,13 +46,23 @@ public final class Shatterverse {
         public final Formatting color;
         /** How likely an echo here is to be hostile. */
         public final float hostile;
+        /** The shard's present. */
         public final RegistryKey<World> key;
+        /** Each shard has a timeline of its own: {past, present, future}. */
+        public final RegistryKey<World>[] times;
 
+        @SuppressWarnings("unchecked")
         Shard(String id, Formatting color, float hostile) {
             this.id = id;
             this.color = color;
             this.hostile = hostile;
             this.key = RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id(id));
+            this.times = new RegistryKey[]{RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id(id + "_past")), key,
+                RegistryKey.of(RegistryKeys.WORLD, ChaosSuper.id(id + "_future"))};
+        }
+
+        public int era(int time) {
+            return ERA_BASE + ordinal() * 3 + time;
         }
 
         public Text title() {
@@ -60,9 +70,55 @@ public final class Shatterverse {
         }
     }
 
+    public static final int PAST = 0, PRESENT = 1, FUTURE = 2;
+    /** Era numbers for the shards' own timelines: ERA_BASE + shard * 3 + time. */
+    public static final int ERA_BASE = 1000;
+
     public static Shard of(World w) {
-        for (Shard s : Shard.values()) if (s.key == w.getRegistryKey()) return s;
+        return of(w.getRegistryKey());
+    }
+
+    public static Shard of(RegistryKey<World> k) {
+        for (Shard s : Shard.values()) for (var t : s.times) if (t == k) return s;
         return null;
+    }
+
+    /** 0 past, 1 present, 2 future of whichever shard this is (-1 if it isn't one). */
+    public static int timeOf(RegistryKey<World> k) {
+        for (Shard s : Shard.values()) for (int i = 0; i < 3; i++) if (s.times[i] == k) return i;
+        return -1;
+    }
+
+    public static boolean isShardEra(int era) {
+        return era >= ERA_BASE && era < ERA_BASE + Shard.values().length * 3;
+    }
+
+    public static Shard shardOfEra(int era) {
+        return Shard.values()[(era - ERA_BASE) / 3];
+    }
+
+    public static int timeOfEra(int era) {
+        return (era - ERA_BASE) % 3;
+    }
+
+    public static RegistryKey<World> keyOfEra(int era) {
+        return shardOfEra(era).times[timeOfEra(era)];
+    }
+
+    /** The era of a shard world, or -1. */
+    public static int eraOf(RegistryKey<World> k) {
+        Shard s = of(k);
+        return s == null ? -1 : s.era(timeOf(k));
+    }
+
+    /** Shapes a chunk right away (a landing spot), if it hasn't been yet. */
+    public static void prepare(ServerWorld w, net.minecraft.world.chunk.WorldChunk c) {
+        Shard sh = of(w);
+        if (sh == null) return;
+        Built b = Built.of(w);
+        if (!b.done.add(c.getPos().toLong())) return;
+        b.markDirty();
+        ShardBuilder.build(w, sh, timeOf(w.getRegistryKey()), c);
     }
 
     /** Where you were before you first stepped into the Shatterverse: {dimension, x, y, z}. */
@@ -100,7 +156,7 @@ public final class Shatterverse {
                 Built b = Built.of(w);
                 if (b.done.contains(key) || !w.getChunkManager().isChunkLoaded(cx, cz)) continue;
                 try {
-                    ShardBuilder.build(w, sh, w.getChunk(cx, cz));
+                    ShardBuilder.build(w, sh, timeOf(w.getRegistryKey()), w.getChunk(cx, cz));
                 } catch (RuntimeException ex) {
                     ChaosSuper.LOGGER.warn("Couldn't shape shard chunk {}, {}", cx, cz, ex);
                 }
@@ -125,7 +181,7 @@ public final class Shatterverse {
             p.setAttached(HOME, new Home(p.getWorld().getRegistryKey().getValue(), p.getX(), p.getY(), p.getZ()));
         rift(p);
         int x = (int) p.getX() + p.getRandom().nextInt(200) - 100, z = (int) p.getZ() + p.getRandom().nextInt(200) - 100;
-        w.getChunk(x >> 4, z >> 4);
+        prepare(w, w.getChunk(x >> 4, z >> 4));
         int y = Math.max(w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), w.getSeaLevel()) + 1;
         BlockPos at = new BlockPos(x, y, z);
         if (!w.getBlockState(at.down()).isSolidBlock(w, at.down()))

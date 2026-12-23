@@ -228,6 +228,23 @@ public final class SuperCommands {
                             c.getSource().sendFeedback(() -> Text.literal("Merging " + b.name() + " into " + a.name() + "... (it takes a few seconds)"), true);
                             return 1;
                         })))))
+            .then(CommandManager.literal("shatter").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("home").executes(c -> {
+                    dev.chaossuper.multiverse.Shatterverse.home(c.getSource().getPlayerOrThrow());
+                    return 1;
+                }))
+                .then(CommandManager.argument("shard", com.mojang.brigadier.arguments.StringArgumentType.word())
+                    .suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(dev.chaossuper.multiverse.Shatterverse.names(), b))
+                    .executes(c -> {
+                        String n = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "shard");
+                        for (var sh : dev.chaossuper.multiverse.Shatterverse.Shard.values())
+                            if (sh.id.equals(n + "_shard")) {
+                                dev.chaossuper.multiverse.Shatterverse.travel(c.getSource().getPlayerOrThrow(), sh);
+                                return 1;
+                            }
+                        c.getSource().sendError(Text.literal("No such shard: " + n));
+                        return 0;
+                    })))
             .then(CommandManager.literal("era").executes(c -> {
                 Text status = dev.chaossuper.time.TimeTravel.status(c.getSource().getPlayerOrThrow());
                 c.getSource().sendFeedback(() -> status, false);

@@ -69,6 +69,7 @@ public final class TimeTravel {
         "kingdom", "dawn", "shattered", "nightfall", "metal"};
 
     public static RegistryKey<World> keyOf(int era) {
+        if (dev.chaossuper.multiverse.Shatterverse.isShardEra(era)) return dev.chaossuper.multiverse.Shatterverse.keyOfEra(era);
         if (era >= BRANCH_BASE) return Branches.key(era - BRANCH_BASE);
         return switch (era) {
             case PAST_ERA -> PAST;
@@ -90,6 +91,8 @@ public final class TimeTravel {
     }
 
     public static int eraOf(RegistryKey<World> k) {
+        int sh = dev.chaossuper.multiverse.Shatterverse.eraOf(k);
+        if (sh >= 0) return sh;
         int b = Branches.idOf(k);
         if (b >= 0) return BRANCH_BASE + b;
         for (int e = 1; e < ERAS; e++) if (keyOf(e) == k) return e;
@@ -97,6 +100,7 @@ public final class TimeTravel {
     }
 
     public static String eraName(int era) {
+        if (dev.chaossuper.multiverse.Shatterverse.isShardEra(era)) return new String[]{"shard_past", "shard_present", "shard_future"}[dev.chaossuper.multiverse.Shatterverse.timeOfEra(era)];
         return era >= BRANCH_BASE ? "branch" : era >= 0 && era < ERAS ? NAMES[era] : "present";
     }
 
@@ -132,6 +136,9 @@ public final class TimeTravel {
      */
     public static boolean adjacent(int a, int b, java.util.function.IntUnaryOperator branchParent) {
         if (a == b) return false;
+        // a shard's own timeline: past, present, future, one step at a time, and never out into another
+        boolean sa = dev.chaossuper.multiverse.Shatterverse.isShardEra(a), sb = dev.chaossuper.multiverse.Shatterverse.isShardEra(b);
+        if (sa || sb) return sa && sb && (a - dev.chaossuper.multiverse.Shatterverse.ERA_BASE) / 3 == (b - dev.chaossuper.multiverse.Shatterverse.ERA_BASE) / 3 && Math.abs(a - b) == 1;
         if (a >= BRANCH_BASE && branchParent.applyAsInt(a) == b) return true;
         if (b >= BRANCH_BASE && branchParent.applyAsInt(b) == a) return true;
         if (a >= BRANCH_BASE || b >= BRANCH_BASE) return false;
@@ -174,7 +181,7 @@ public final class TimeTravel {
     }
 
     public static boolean isTimeWorld(RegistryKey<World> k) {
-        return k == World.OVERWORLD || isAway(k);
+        return k == World.OVERWORLD || isAway(k) || dev.chaossuper.multiverse.Shatterverse.of(k) != null;
     }
 
     public static void jump(ServerPlayerEntity p, int era) {
@@ -356,6 +363,11 @@ public final class TimeTravel {
     }
 
     private static org.joml.Vector3f eraColor(int era) {
+        if (dev.chaossuper.multiverse.Shatterverse.isShardEra(era)) {
+            Integer c = dev.chaossuper.multiverse.Shatterverse.shardOfEra(era).color.getColorValue();
+            int rgb = c == null ? 0xFF73D9 : c;
+            return new org.joml.Vector3f((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
+        }
         if (era >= BRANCH_BASE) return new org.joml.Vector3f(1f, 0.45f, 0.85f);
         return era == PAST_ERA ? new org.joml.Vector3f(1f, 0.68f, 0.3f) : era == FUTURE_ERA ? new org.joml.Vector3f(0.45f, 0.85f, 1f)
             : era == JUNGLE_ERA ? new org.joml.Vector3f(0.4f, 1f, 0.45f) : era == PRIMORDIAL_ERA ? new org.joml.Vector3f(0.9f, 0.4f, 0.1f)
@@ -435,6 +447,7 @@ public final class TimeTravel {
         // age the landing spot now (it's fully loaded at this point), so you don't land in a tree that's about to go
         if (processed(to)) FutureWorld.process(dest, landing);
         if (isBranch(to)) Branches.prepare(dest, landing);
+        dev.chaossuper.multiverse.Shatterverse.prepare(dest, landing);
         int y = Math.max(dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), dest.getBottomY() + 1);
         // never land in lava or fire: look a little way around for safe ground
         if (!safe(dest, x, y, z)) {
@@ -477,6 +490,8 @@ public final class TimeTravel {
 
     /** "The Past", or a branch's own name. */
     public static Text eraTitle(net.minecraft.server.MinecraftServer s, int era) {
+        if (dev.chaossuper.multiverse.Shatterverse.isShardEra(era))
+            return Text.translatable("title.chaossuper.era." + eraName(era), dev.chaossuper.multiverse.Shatterverse.shardOfEra(era).title());
         if (era >= BRANCH_BASE) {
             var b = Branches.get(s, era - BRANCH_BASE);
             return Text.literal(b == null ? "A Branch of Time" : b.name());

@@ -3,6 +3,24 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.145]
+
+### Added
+- **The Shatterverse is live.** A Prism Shard tears a rift to the next shard: the Neon, Maze, Sea or Barren Shard.
+  Sneak-use it inside the Shatterverse to go back to where you came in. Prism Shards drop from Shard Echoes and turn up
+  in shard loot.
+- **Every shard has its own timeline**: a Past, Present and Future, each its own world. Time Stones jump you along it
+  one step at a time, and the Timeline screen and quick time keys show only that shard's timeline while you're there.
+  - Neon Shard: in the past the city is still going up (brick, plain glass and scaffolding); in the future it's dark,
+    crumbling and overgrown. The Neon Shard is always night.
+  - Maze Shard: knee-high young hedges in the past, towering walls in the future.
+  - Sea Shard: bigger islands in the past; in the future the sea has risen over them, leaving sunken chests and coral.
+  - Barren Shard: still green in the past, with its towers whole; in the future it's dunes and stumps.
+- **Shard Echoes** walk every shard: copies of the players on the server, with their skins and names. Some are friendly
+  and some aren't, and they chat now and then. In a shard's past they're younger (and smaller); in its future they're
+  older.
+- `/chaossuper shatter <shard>` and `/chaossuper shatter home` (operators).
+
 ## [1.9.144]
 
 - **Cube planets turn smoothly round their edges** (Mario Galaxy style). Gravity used to flip a full 90 degrees the moment you crossed an edge, which left the camera a quarter-turn off from your controls. Faces are still flat, but gravity now sweeps round each edge and corner over about three blocks, the same smooth way it does on round planets.

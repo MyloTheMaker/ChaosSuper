@@ -180,7 +180,10 @@ public class ShardEcho extends PathAwareEntity {
         ShardEcho e = TYPE.create(w);
         if (e == null) return;
         e.refreshPositionAndAngles(at, r.nextFloat() * 360, 0);
-        e.setup(who.getUuid(), who.getGameProfile().getName(), sh, r.nextFloat() < sh.hostile);
+        // each shard's timeline has its own echoes: younger ones in its past, older ones in its future
+        int time = Shatterverse.timeOf(w.getRegistryKey());
+        String name = (time == Shatterverse.PAST ? "Young " : time == Shatterverse.FUTURE ? "Old " : "") + who.getGameProfile().getName();
+        e.setup(who.getUuid(), name, sh, r.nextFloat() < sh.hostile);
         w.spawnEntity(e);
     }
 }
