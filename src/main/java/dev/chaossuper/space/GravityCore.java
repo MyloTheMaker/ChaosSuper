@@ -96,6 +96,29 @@ public final class GravityCore {
         return new Field(best.pull(at, prefer), true);
     }
 
+    /** The pull at a point and the core it comes from (for GravityEngine). */
+    public record Placed(Vec3d accel, BlockPos pos) {}
+
+    /**
+     * The gravity at a point, for GravityEngine: curved for round cores (toward the centre or axis from any side,
+     * Mario Galaxy style), straight along one axis for cube, plane and zero cores. Null outside every field.
+     */
+    public static Placed fieldFor(World w, Vec3d at) {
+        Set<Core> set = (w.isClient ? CLIENT : SERVER).get(w);
+        if (set == null || set.isEmpty()) return null;
+        Core best = null;
+        double bd = Double.MAX_VALUE;
+        for (Core c : set) {
+            if (c.isRemoved() || c.mode == ORBIT || c.farFrom(at)) continue;
+            double d = c.nearestSource(at).squaredDistanceTo(at);
+            if (d < bd && c.covers(at, d)) { bd = d; best = c; }
+        }
+        if (best == null) return null;
+        Vec3d raw = best.rawPull(at);
+        Vec3d a = raw != null && raw.lengthSquared() > 1e-8 ? raw.normalize().multiply(best.strength * 0.02) : best.pull(at, null);
+        return new Placed(a, best.getPos());
+    }
+
     /**
      * The true "up" where curved gravity applies (planet, cylinder, ring, repel and auto-shaped cores), before it's
      * snapped to an axis: the camera follows this so walking round a round planet looks curved. Null elsewhere.

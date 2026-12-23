@@ -7,7 +7,7 @@
   "authors": [
     "MyloTheMaker"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -33,7 +33,7 @@
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "gravity_changer": "*",
+    "gravityengine": "*",
     "timecontrol": "*"
   },
   "suggests": {

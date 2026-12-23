@@ -15,6 +15,7 @@ public final class GravityClient {
 
     public static void tick(MinecraftClient mc) {
         var p = mc.player;
-        inField = p != null && !mc.isPaused() && gravity_changer.api.GravityChangerAPI.getGravityDirection(p) != Direction.DOWN;
+        inField = p != null && !mc.isPaused() && cc.sighs.gravityengine.api.GravityEngineApi.entityGravity(p)
+            .map(g -> g.appliedDirection().y() > -0.999 || Math.abs(g.appliedStrength() - 0.08) > 0.005).orElse(false);
     }
 }
