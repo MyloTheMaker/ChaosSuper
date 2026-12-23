@@ -71,6 +71,19 @@ public final class ModBlocks {
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("rail_post"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.RailPost.Entity::new, RAIL_POST).build(null));
     public static final Block PRISON_CAPSULE = add("prison_capsule", new dev.chaossuper.level.PrisonCapsule(metal().nonOpaque()), true);
+    public static final Block CHAOS_GENERATOR = add("chaos_generator", new dev.chaossuper.eggman.EggTech.GeneratorBlock(metal().strength(4f, 12f)
+        .luminance(s -> s.get(net.minecraft.state.property.Properties.LIT) ? 14 : 2)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.eggman.EggTech.GeneratorEntity> CHAOS_GENERATOR_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("chaos_generator"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.eggman.EggTech.GeneratorEntity::new, CHAOS_GENERATOR).build(null));
+    public static final Block EGG_TURRET = add("egg_turret", new dev.chaossuper.eggman.EggTech.TurretBlock(metal().strength(4f, 12f)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.eggman.EggTech.TurretEntity> EGG_TURRET_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("egg_turret"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.eggman.EggTech.TurretEntity::new, EGG_TURRET).build(null));
+    public static final Block EGG_PAD = add("egg_warp_pad", new dev.chaossuper.eggman.EggTech.PadBlock(metal().strength(3f, 9f).luminance(s -> 6)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.eggman.EggTech.PadEntity> EGG_PAD_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("egg_warp_pad"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.eggman.EggTech.PadEntity::new, EGG_PAD).build(null));
     public static final Block TRACK = add("track", new dev.chaossuper.level.Track.TrackBlock(
         AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(1.5f, 6f).sounds(BlockSoundGroup.STONE).slipperiness(0.98f)), false);
     public static final Block TRACK_KERB = add("track_kerb", new Block(AbstractBlock.Settings.create().mapColor(MapColor.RED).strength(1.5f, 6f)

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "EEE",
+    "ICI"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "chaossuper:chaos_shard"
+    }
+  },
+  "result": {
+    "id": "chaossuper:egg_warp_pad",
+    "count": 2
+  }
+}

@@ -59,6 +59,9 @@
     "chaossuper:virus_purifier",
     "chaossuper:virus_core",
     "chaossuper:track",
-    "chaossuper:track_kerb"
+    "chaossuper:track_kerb",
+    "chaossuper:chaos_generator",
+    "chaossuper:egg_turret",
+    "chaossuper:egg_warp_pad"
   ]
 }

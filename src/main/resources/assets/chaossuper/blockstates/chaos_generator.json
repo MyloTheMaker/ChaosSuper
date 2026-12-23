@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "chaossuper:block/chaos_generator"
+    },
+    "lit=true": {
+      "model": "chaossuper:block/chaos_generator"
+    }
+  }
+}

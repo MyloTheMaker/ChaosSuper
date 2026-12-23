@@ -69,8 +69,16 @@ public final class VirusWar {
     public static boolean purified(World w, BlockPos pos) {
         Set<BlockPos> s = PURIFIERS.get(w.getRegistryKey());
         if (s == null) return false;
-        for (BlockPos p : s) if (p.getSquaredDistance(pos) <= PURIFY_RANGE * PURIFY_RANGE) return true;
+        for (BlockPos p : s) {
+            int r = range(w, p);
+            if (p.getSquaredDistance(pos) <= r * r) return true;
+        }
         return false;
+    }
+
+    /** A purifier reaches twice as far on Chaos Energy. */
+    static int range(World w, BlockPos p) {
+        return dev.chaossuper.eggman.EggTech.power(w, p) > 0 ? PURIFY_RANGE * 2 : PURIFY_RANGE;
     }
 
     private static void tick(MinecraftServer s) {
@@ -87,15 +95,15 @@ public final class VirusWar {
     /** One purifier's pulse: a handful of metal blocks around it go back to earth, and infected creatures nearby are cured. */
     private static void purify(ServerWorld w, BlockPos c) {
         Random r = w.random;
-        int done = 0;
+        int done = 0, R = range(w, c);
         for (int k = 0; k < 60 && done < 6; k++) {
-            BlockPos p = c.add(r.nextInt(PURIFY_RANGE * 2 + 1) - PURIFY_RANGE, r.nextInt(13) - 6, r.nextInt(PURIFY_RANGE * 2 + 1) - PURIFY_RANGE);
+            BlockPos p = c.add(r.nextInt(R * 2 + 1) - R, r.nextInt(13) - 6, r.nextInt(R * 2 + 1) - R);
             if (MetalMassBlock.isMetal(w.getBlockState(p)) && MetalMassBlock.cureAt(w, p)) {
                 done++;
                 w.spawnParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.02);
             }
         }
-        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(c).expand(PURIFY_RANGE), MetalVirus::infected))
+        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(c).expand(R), MetalVirus::infected))
             if (!e.getCommandTags().contains(MetalVirus.ZOMBOT)) MetalVirus.cure(e);
         if (w.random.nextInt(4) == 0) w.spawnParticles(ParticleTypes.GLOW, c.getX() + 0.5, c.getY() + 1.2, c.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0);
     }

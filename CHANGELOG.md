@@ -3,6 +3,28 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.152]
+
+### Added
+**Eggman tech, run on Chaos Energy, with Chaos Emeralds as fuel.**
+- **Chaos Generator:** the heart of it.
+  - Use a Chaos Emerald (or a Sol Emerald, or the True Emerald) on it to slot it in, up to 7. Emeralds are never used
+    up, so they're endless power, but while they're in the generator nobody can use them to go Super.
+  - Chaos Shards burn for 2 minutes each.
+  - A running generator powers everything within 16 blocks, plus 2 more per emerald. Emeralds orbit inside it while
+    it runs.
+  - Sneak-use with an empty hand to take the emeralds back out. It also gives a comparator signal.
+  - Craft it from iron blocks, redstone blocks, Chaos Shards and a diamond block.
+- **Egg Turret:** when powered, it lasers the nearest hostile mob or Zombot it can see within 16 blocks, harder the
+  more emeralds the generator holds.
+- **Egg Warp Pads:** place two in a row and they link. Sneak on one to warp to the other, if it's powered. Craft 2 from
+  ender pearls, iron and a Chaos Shard.
+- **Chaos Emeralds as fuel**
+  - Robot players and Comet Bots never run out of engine fuel while they're in a generator's reach, or while they
+    carry a Chaos Emerald anywhere.
+  - Virus Purifiers in a generator's reach clean twice as far.
+  - Chaos Shards burn in furnaces (32 items each).
+
 ## [1.9.151]
 
 ### Added

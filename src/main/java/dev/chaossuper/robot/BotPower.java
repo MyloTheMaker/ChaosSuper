@@ -104,6 +104,10 @@ public final class BotPower {
     /** Fuel from what the bot has dug up first, then from its own inventory (never yours). */
     private static int refuelBot(CometBotEntity bot, Engine e) {
         if (bot.age % 40 != 0) return 0;
+        java.util.List<ItemStack> held = new java.util.ArrayList<>();
+        for (int i = 0; i < bot.supplies.size(); i++) held.add(bot.supplies.getStack(i));
+        int chaos = dev.chaossuper.eggman.EggTech.emeraldFuel(bot, held);
+        if (chaos > 0) return chaos;
         BotMining.Job j = BotMining.JOBS_VIEW(bot);
         if (j != null) {
             for (ItemStack s : j.carried) {
@@ -144,7 +148,8 @@ public final class BotPower {
         boolean burning = false;
         if (e != null && !d.broken(RobotDesign.CORE)) {
             if (fuel <= 0 && p.age % 40 == 0) {
-                fuel = burnFrom(p, e);
+                fuel = dev.chaossuper.eggman.EggTech.emeraldFuel(p, p.getInventory().main);
+                if (fuel <= 0) fuel = burnFrom(p, e);
                 if (fuel <= 0 && p.age % 400 == 0) {
                     p.sendMessage(Text.translatable("message.chaossuper.engine.empty", Text.translatable("engine.chaossuper." + e.id())).formatted(Formatting.GRAY), true);
                 }

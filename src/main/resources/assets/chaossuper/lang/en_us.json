@@ -1156,5 +1156,13 @@
   "message.chaossuper.level.updated": "Level %s updated.",
   "message.chaossuper.level.creative": "Building levels needs creative mode (or op).",
   "message.chaossuper.level.built": "Built %s! Play it from Level Select.",
-  "message.chaossuper.level.no_goal": "It has no Goal tile, so it'll never finish. Add one and build again."
+  "message.chaossuper.level.no_goal": "It has no Goal tile, so it'll never finish. Add one and build again.",
+  "block.chaossuper.chaos_generator": "Chaos Generator",
+  "block.chaossuper.egg_turret": "Egg Turret",
+  "block.chaossuper.egg_warp_pad": "Egg Warp Pad",
+  "message.chaossuper.generator.full": "The generator holds 7 emeralds at most.",
+  "message.chaossuper.generator.status": "Chaos Generator: %s emeralds, %ss of shard fuel, power %s, reach %s blocks",
+  "message.chaossuper.pad.linked": "Warp Pad linked to the one at %s %s %s.",
+  "message.chaossuper.pad.placed": "Warp Pad placed. Place another to link them.",
+  "message.chaossuper.pad.unpowered": "This Warp Pad has no Chaos Energy. Build a Chaos Generator nearby."
 }

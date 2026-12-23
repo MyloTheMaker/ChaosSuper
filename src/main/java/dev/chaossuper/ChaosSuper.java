@@ -80,6 +80,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.artifact.NewGems.init();
         dev.chaossuper.artifact.VirusWar.init();
         dev.chaossuper.level.Levels.init();
+        dev.chaossuper.eggman.EggTech.init();
         dev.chaossuper.power.FormAbilities.init();
         dev.chaossuper.artifact.MetalVirus.init();
         dev.chaossuper.artifact.VirusEvolution.init();
