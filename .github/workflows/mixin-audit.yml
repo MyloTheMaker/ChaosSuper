@@ -17,9 +17,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.12
-      - name: Build GravityEngine (audit copy - every hook relaxed so all misses are listed in one go)
+      - name: Build GravityEngine (audit copy - hook set made optional so every failure is listed in one go)
         run: |
-          grep -rl "require *= *[0-9]" gravityengine/src/main/java | xargs sed -i -E 's/require *= *[0-9]+/require = 0/g'
           python3 -c "import json;p='gravityengine/src/main/resources/gravityengine.mixins.json';d=json.load(open(p));d['required']=False;json.dump(d,open(p,'w'))"
           cd gravityengine && gradle build --no-daemon
       - name: Boot a server with it

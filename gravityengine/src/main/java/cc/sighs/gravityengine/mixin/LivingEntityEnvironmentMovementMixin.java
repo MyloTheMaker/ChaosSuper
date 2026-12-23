@@ -43,7 +43,7 @@ public abstract class LivingEntityEnvironmentMovementMixin {
         lastClimbablePos=java.util.Optional.of(environment.climbables().getFirst().address());
         return true;
     }
-    @WrapOperation(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"), require = 2, allow = 2)
+    @WrapOperation(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"), require = 1, allow = 1) // Fabric: vanilla travel checks it once
     private boolean gravityengine$capturedWater(LivingEntity entity,Operation<Boolean> original) {
         var environment=gravityengine$environment();
         return environment==null?original.call(entity):environment.fluids().stream().anyMatch(f->f.state().is(net.minecraft.tags.FluidTags.WATER));
