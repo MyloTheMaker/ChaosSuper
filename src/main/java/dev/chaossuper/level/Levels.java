@@ -351,13 +351,7 @@ public final class Levels {
             if (lane != null) for (int d = 0; d < 3; d++) world.setBlockState(at(origin, right, fwd, c, up, d), lane, Block.NOTIFY_ALL);
             BlockPos mid = at(origin, right, fwd, c, up, 1);
             switch (t) {
-                case 'o' -> {
-                    ItemEntity ring = new ItemEntity(world, mid.getX() + 0.5, mid.getY() + 0.3, mid.getZ() + 0.5, new ItemStack(dev.chaossuper.item.ModItems.RING));
-                    ring.setNeverDespawn();
-                    ring.setNoGravity(true);
-                    ring.setVelocity(Vec3d.ZERO);
-                    world.spawnEntity(ring);
-                }
+                case 'o' -> world.setBlockState(mid, ModBlocks.RING_PICKUP.getDefaultState(), Block.NOTIFY_ALL);
                 case 'M' -> world.setBlockState(mid, ModBlocks.RING_MONITOR.getDefaultState(), Block.NOTIFY_ALL);
                 case 'm' -> {
                     var bug = dev.chaossuper.sonic.Sonic.MOTOBUG.create(world);
@@ -380,6 +374,18 @@ public final class Levels {
             }
         }
         if (start == null) start = at(origin, right, fwd, 1, h - 1, 1).up();
+        // every built level gets a Sky Projector set to its theme, covering the whole level
+        BlockPos sky = at(origin, right, fwd, w / 2, 0, 3).down();
+        world.setBlockState(sky, ModBlocks.SKY_PROJECTOR.getDefaultState(), Block.NOTIFY_ALL);
+        if (world.getBlockEntity(sky) instanceof SkyProjector.Entity sp) {
+            sp.preset = new int[]{1, 6, 5, 7, 8}[Math.floorMod(b.theme(), 5)];
+            int[] c = SkyProjector.COLORS[sp.preset];
+            sp.top = c[0];
+            sp.bottom = c[1];
+            sp.radius = Math.min(256, w / 2 + 24);
+            sp.markDirty();
+            world.updateListeners(sky, world.getBlockState(sky), world.getBlockState(sky), Block.NOTIFY_ALL);
+        }
         boolean x = right.getAxis() == Direction.Axis.X;
         double coord = x ? start.getZ() + 0.5 : start.getX() + 0.5;
         put(p.getServer(), new Level(b.name(), p.getGameProfile().getName(), world.getRegistryKey(), start, right.asRotation(), goal, x ? 1 : 2, coord,

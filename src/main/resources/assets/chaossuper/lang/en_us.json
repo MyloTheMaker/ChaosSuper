@@ -1166,5 +1166,8 @@
   "message.chaossuper.pad.placed": "Warp Pad placed. Place another to link them.",
   "message.chaossuper.pad.unpowered": "This Warp Pad has no Chaos Energy. Build a Chaos Generator nearby.",
   "message.chaossuper.act.prize": "Prize: %s",
-  "key.chaossuper.level_select": "Level Select"
+  "key.chaossuper.level_select": "Level Select",
+  "block.chaossuper.sky_projector": "Sky Projector",
+  "message.chaossuper.sky.saved": "Sky Projector updated.",
+  "message.chaossuper.sky.creative": "Setting up a Sky Projector needs creative mode (or op)."
 }

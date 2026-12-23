@@ -15,7 +15,9 @@
     "CameraMixin",
     "ArmorFeatureRendererMixin",
     "CapeFeatureRendererMixin",
-    "LookLockMixin"
+    "LookLockMixin",
+    "SkyMixin",
+    "SkyFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -156,7 +156,7 @@ public final class SuperMovement {
     /** The horizontal momentum the run is carrying (blocks per tick), kept apart from vanilla's ground friction. */
     private static Vec3d mom = Vec3d.ZERO;
     private static boolean carrying;
-    private static int skidFx, lastRunAge = -10;
+    private static int skidFx, lastRunAge = -10, coastTicks;
 
     /** Speed above which you can't stop dead or turn on the spot: you skid. */
     private static final double SKID_SPEED = 0.45;
@@ -239,6 +239,7 @@ public final class SuperMovement {
         if (slope < 0) max *= 1 + 0.6 * Math.min(1, -slope);
         else if (slope > 0) max *= 1 - 0.4 * Math.min(1, slope);
 
+        if (running || !ground) coastTicks = 0;
         if (running) {
             Vec3d dir = forward(p).multiply(fwd).add(left(p).multiply(side * sideWeight));
             dir = dir.lengthSquared() > 1e-4 ? dir.normalize() : forward(p);
@@ -266,11 +267,13 @@ public final class SuperMovement {
                 }
             }
         } else if (ground) {
-            // let go: you don't stop dead, you slide (sneak brakes harder)
+            // let go: you don't stop dead, you slide (sneak brakes harder); speed over your top (after a boost) bleeds off fast
             double decel = in.sneaking ? 0.08 : 0.022 + 0.023 * k;
+            if (sp > max) decel = Math.max(decel, 0.09);
             double ns = Math.max(0, sp - decel);
             mom = sp > 1e-4 ? mom.multiply(ns / sp) : Vec3d.ZERO;
-            skidding = sp > skidAt;
+            // only the first moments of a let-go read as a skid, not the whole coast
+            skidding = sp > skidAt && sp <= max * 1.05 && coastTicks++ < 12;
         } else {
             mom = mom.multiply(0.99); // in the air your momentum carries
         }

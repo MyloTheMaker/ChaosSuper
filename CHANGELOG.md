@@ -3,6 +3,30 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.155]
+
+### Added
+- **Sky Projector:** a block that paints its own sky over everyone within its reach. The sky fades in and out as you
+  cross the edge, and the fog takes the new horizon colour so the land blends into it. Use the block (creative or op)
+  to set it up:
+  - Presets: Green Hill, Sunset, Night, Space, Casino, Chemical, Ice Cap and Desert. You can also pick your own top and
+    horizon colours with the colour picker.
+  - **Stars** can be turned on for any sky. Some presets have them by default.
+  - **Picture:** a PNG from `config/chaossuper/skies`, wrapped all the way round you (equirectangular panoramas work
+    best). There's an Open skies folder button. Everyone who should see it needs the same file; anyone without it sees
+    the colours instead.
+  - **Reach:** 4 to 256 blocks.
+  - Craft it from glass, light blue dye, a Chaos Shard and iron.
+- **Levels built in the 2D editor get a Sky Projector** matched to their theme, covering the whole level.
+
+### Fixed
+- **Rings in editor-built levels** are now proper floating ring pickups. Before, they were loose ring items, which
+  flew to players even outside the level.
+- **Collected floating rings come back after a minute**, so levels can be replayed.
+- **Skidding for a strangely long time:** coasting to a stop after a boost (a dash panel, a spring, Super speed) counted
+  the whole slide as a skid. Now only the first moments of letting go skid, and speed above your top speed bleeds off
+  quickly.
+
 ## [1.9.154]
 
 ### Changed

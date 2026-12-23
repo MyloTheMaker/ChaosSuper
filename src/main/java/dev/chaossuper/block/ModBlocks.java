@@ -84,6 +84,10 @@ public final class ModBlocks {
     public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.eggman.EggTech.PadEntity> EGG_PAD_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("egg_warp_pad"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.eggman.EggTech.PadEntity::new, EGG_PAD).build(null));
+    public static final Block SKY_PROJECTOR = add("sky_projector", new dev.chaossuper.level.SkyProjector.ProjectorBlock(metal().strength(3f, 9f).luminance(s -> 10)), false);
+    public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.level.SkyProjector.Entity> SKY_PROJECTOR_ENTITY = Registry.register(
+        Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("sky_projector"),
+        net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.SkyProjector.Entity::new, SKY_PROJECTOR).build(null));
     public static final Block TRACK = add("track", new dev.chaossuper.level.Track.TrackBlock(
         AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(1.5f, 6f).sounds(BlockSoundGroup.STONE).slipperiness(0.98f)), false);
     public static final Block TRACK_KERB = add("track_kerb", new Block(AbstractBlock.Settings.create().mapColor(MapColor.RED).strength(1.5f, 6f)
