@@ -10,6 +10,10 @@ on:
         description: "Send a sample upload first (end-to-end test)"
         type: boolean
         default: false
+      theme_sample:
+        description: "Send the sample theme in 2 pieces first (tests big-theme uploads; removed again after)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -28,6 +32,17 @@ jobs:
         if: inputs.sample
         run: |
           curl -s -H "Title: animation victory.jump_for_joy" -d '{"name":"victory.jump_for_joy","slot":"victory","author":"ChaosSuper","tags":"jump, happy, example","description":"Arms up and a little hop: a second example.","animation":{"loop":false,"animation_length":1.5,"bones":{"rightArm":{"rotation":{"0.0":[0,0,0],"0.3":[170,0,-15],"1.2":[170,0,-15],"1.5":[0,0,0]}},"leftArm":{"rotation":{"0.0":[0,0,0],"0.3":[170,0,15],"1.2":[170,0,15],"1.5":[0,0,0]}},"rightLeg":{"rotation":{"0.0":[0,0,0],"0.5":[-25,0,0],"0.8":[0,0,0]}},"leftLeg":{"rotation":{"0.0":[0,0,0],"0.5":[-25,0,0],"0.8":[0,0,0]}},"head":{"rotation":{"0.0":[0,0,0],"0.4":[-20,0,0],"1.5":[0,0,0]}}}}}' "$TOPIC_URL" && sleep 3
+      - name: Send a sample theme in pieces (test)
+        if: inputs.theme_sample
+        run: |
+          git fetch -q origin main && git show origin/main:tools/ci/sample_theme.ogg > /tmp/t.ogg
+          split -n 2 -d /tmp/t.ogg /tmp/part
+          id=$(head -c 6 /dev/urandom | od -An -tx1 | tr -d ' \n')
+          for i in 0 1; do
+            meta=$(printf '{"kind":"theme","name":"piece_test","author":"Tester","tags":"","description":"","rights":true,"id":"%s","i":%d,"n":2}' "$id" "$i" | base64 -w0)
+            curl -s -o /dev/null -w "part $i: %{http_code}\n" -T /tmp/part0$i -H "Filename: piece_test.part$i" -H "Message: themepart:$meta" "$TOPIC_URL"
+          done
+          sleep 3
       - name: Import uploads
         run: |
           python3 - <<'PY'
