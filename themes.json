@@ -15,6 +15,14 @@
    "description": "",
    "file": "themes/mylo_battle_theme_v4_by_mylo_the_mouse.ogg",
    "size": 1200031
+  },
+  {
+   "name": "piece_test",
+   "author": "Tester",
+   "tags": "",
+   "description": "",
+   "file": "themes/piece_test_by_tester.ogg",
+   "size": 497818
   }
  ]
 }
