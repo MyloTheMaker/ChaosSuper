@@ -59,6 +59,8 @@ public final class ClientConfig {
         public String galleryShareUrl = "";
         /** Fetch other players' gallery themes automatically so you hear them. */
         public boolean downloadThemes = true;
+        /** On round planets, the view follows the planet's real curve (gravity itself turns an axis at a time). */
+        public boolean curvedView = true;
         /**
          * Where in-game uploads are sent: a free ntfy.sh topic the gallery's scheduled check reads from, so players
          * never need a GitHub account or to visit GitHub.

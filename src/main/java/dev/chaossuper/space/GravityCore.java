@@ -97,6 +97,25 @@ public final class GravityCore {
     }
 
     /**
+     * The true "up" where curved gravity applies (planet, cylinder, ring, repel and auto-shaped cores), before it's
+     * snapped to an axis: the camera follows this so walking round a round planet looks curved. Null elsewhere.
+     */
+    public static Vec3d curvedUpAt(World w, Vec3d at) {
+        Set<Core> set = (w.isClient ? CLIENT : SERVER).get(w);
+        if (set == null || set.isEmpty()) return null;
+        Core best = null;
+        double bd = Double.MAX_VALUE;
+        for (Core c : set) {
+            if (c.isRemoved() || c.mode == ORBIT) continue;
+            double d = c.nearestSource(at).squaredDistanceTo(at);
+            if (d < bd && c.covers(at, d)) { bd = d; best = c; }
+        }
+        if (best == null) return null;
+        Vec3d dir = best.rawPull(at);
+        return dir == null || dir.lengthSquared() < 1e-8 ? null : dir.normalize().multiply(-1);
+    }
+
+    /**
      * Turns a flat-world launch (sideways part + "y" part) to fit the field the entity stands in:
      * sideways runs along the ground, "y" points away from the core. Unchanged outside fields.
      */
@@ -319,6 +338,24 @@ public final class GravityCore {
 
         public Vec3d pull(Vec3d at) {
             return pull(at, null);
+        }
+
+        /** The unsnapped pull direction for curved modes (null for cube, plane, zero and the like). */
+        Vec3d rawPull(Vec3d at) {
+            Vec3d axis = Vec3d.of(facing.getVector());
+            if (mode == AUTO) { Box b = shape(); return b == null ? null : b.getCenter().subtract(at); }
+            Vec3d rel = at.subtract(nearestSource(at));
+            return switch (mode) {
+                case PLANET -> rel.multiply(-1);
+                case REPEL -> rel;
+                case CYLINDER -> rel.subtract(axis.multiply(rel.dotProduct(axis))).multiply(-1);
+                case RING -> {
+                    Vec3d flat = rel.subtract(axis.multiply(rel.dotProduct(axis)));
+                    Vec3d onRing = flat.lengthSquared() < 1e-4 ? new Vec3d(radius * 0.5, 0, 0) : flat.normalize().multiply(radius * 0.5);
+                    yield onRing.subtract(rel);
+                }
+                default -> null;
+            };
         }
 
         /** The pull at a point: always straight along one axis. */

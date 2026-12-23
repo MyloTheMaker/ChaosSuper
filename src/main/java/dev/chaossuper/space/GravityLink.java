@@ -21,7 +21,13 @@ import java.util.WeakHashMap;
 public final class GravityLink {
     private GravityLink() {}
 
-    private static final class State { BlockPos ground; boolean grounded; }
+    private static final class State { BlockPos ground; boolean grounded; Direction pending; int pendingTicks; }
+    /** How long gravity turns take (smooth), and how many ticks a new direction must win before you turn (no flicker). */
+    private static final int TURN_MS = 450, SETTLE_TICKS = 5;
+
+    private static RotationParameters turn() {
+        return RotationParameters.getDefault().withRotationTimeMs(TURN_MS);
+    }
     private static final Map<Entity, State> CLIENT = new WeakHashMap<>(), SERVER = new WeakHashMap<>();
 
     public static void init() {
@@ -40,7 +46,8 @@ public final class GravityLink {
         if (e.isSpectator()) return;
         Direction cur = comp.getCurrGravityDirection();
         Vec3d down = vec(cur), up = down.multiply(-1);
-        Vec3d center = e.getPos().add(up.multiply(e.getHeight() * 0.5));
+        // judged just above the feet: Gravity Changer turns you about your feet, so this point doesn't jump when you turn
+        Vec3d center = e.getPos().add(up.multiply(0.3));
         if (e instanceof PlayerEntity p) {
             State s = (e.getWorld().isClient ? CLIENT : SERVER).computeIfAbsent(e, k -> new State());
             boolean grounded = p.isOnGround();
@@ -49,13 +56,13 @@ public final class GravityLink {
                 Direction n = wrap(p, s.ground, cur);
                 if (n != null) {
                     s.grounded = false;
-                    comp.applyGravityDirectionEffect(n.getOpposite(), RotationParameters.getDefault(), 10.0);
+                    comp.applyGravityDirectionEffect(n.getOpposite(), turn(), 10.0);
                     return;
                 }
             }
             s.grounded = grounded;
         }
-        GravityCore.Field f = GravityCore.fieldAt(e.getWorld(), center, cur == Direction.DOWN ? null : down);
+        GravityCore.Field f = GravityCore.fieldAt(e.getWorld(), center, down);
         if (f == null) {
             if (e.getWorld().getRegistryKey() == Space.SPACE) comp.applyGravityStrengthEffect(0.35); // floaty between planets
             return;
@@ -65,7 +72,17 @@ public final class GravityLink {
             comp.applyGravityStrengthEffect(0.0); // zero-G
             return;
         }
-        comp.applyGravityDirectionEffect(Direction.getFacing(a.x, a.y, a.z), RotationParameters.getDefault(), 10.0);
+        Direction want = Direction.getFacing(a.x, a.y, a.z);
+        if (want != cur) {
+            // a new direction has to keep winning for a few ticks before you turn: no flicker at edges and corners
+            State s = (e.getWorld().isClient ? CLIENT : SERVER).computeIfAbsent(e, k -> new State());
+            if (s.pending != want) { s.pending = want; s.pendingTicks = 0; }
+            if (++s.pendingTicks < SETTLE_TICKS) want = cur;
+        } else {
+            State s = (e.getWorld().isClient ? CLIENT : SERVER).get(e);
+            if (s != null) s.pending = null;
+        }
+        comp.applyGravityDirectionEffect(want, turn(), 10.0);
         comp.applyGravityStrengthEffect(Math.max(0.1, a.length() / 0.08));
     }
 

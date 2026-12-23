@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.133]
+
+- **Gravity is smooth now:** no more flicker or snapping back and forth at planet edges. Three causes are fixed:
+  - Plain downward gravity had no "stickiness", so standing near an edge could flip you every tick.
+  - Gravity was judged at the middle of your body, which moves every time you turn, so one turn could cause another. It's now judged at your feet, which stay put.
+  - A new direction now has to win for a quarter of a second before you turn.
+- **Turns are eased:** each gravity turn takes about half a second instead of snapping.
+- **Curved gravity is back (for your view).** On round planets, cylinders, rings and auto-shaped planets, the camera follows the planet's real curve and glides as you walk, so going round a planet feels curved. Gravity itself still pulls along one of the six block directions (a limit of Gravity Changer), but those turns happen underneath the smooth view. Cube and flat fields keep straight views. Client setting: curvedView. It's off automatically in VR.
+
 ## [1.9.132]
 
 - **Fixed "Upload failed (HTTP 413)" when sharing themes.** The free upload relay only takes files up to 2 MB, so themes bigger than that were refused. Themes now go up in pieces under 2 MB and the gallery check joins them back together, so anything up to the 8 MB limit uploads. The upload messages also say plainly when the relay's limits are hit (about 20 MB per 3 hours, or too many uploads at once).
