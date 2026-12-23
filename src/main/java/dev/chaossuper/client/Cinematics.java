@@ -22,8 +22,13 @@ public final class Cinematics {
 
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(HeroMoments.CinePayload.ID, (p, ctx) -> {
-            if (p.kind() == HeroMoments.LANDING) flashAt = System.currentTimeMillis();
-            else card(p.title(), p.sub(), p.color());
+            if (p.kind() == HeroMoments.LANDING) {
+                flashAt = System.currentTimeMillis();
+                dev.chaossuper.client.fx.Visuals.impact(0xFFFFFF);
+            } else {
+                card(p.title(), p.sub(), p.color());
+                if (p.kind() == HeroMoments.FINISHER) dev.chaossuper.client.fx.Visuals.impact(p.color());
+            }
         });
         ClientTickEvents.END_CLIENT_TICK.register(Cinematics::tick);
         HudRenderCallback.EVENT.register(Cinematics::hud);

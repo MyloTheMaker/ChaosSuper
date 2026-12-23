@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.149]
+
+### Added
+Better visuals. Each one can be turned off under Menu > Effects.
+- **Speed FOV:** your view smoothly widens the faster you go.
+- **Super glow:** a pulsing glow round the edge of your screen in your aura colour while you're Super (first person).
+- **Impact frames:** big hits flash a dark frame for an instant, with lines bursting out from the centre in your aura
+  colour. This covers hits while Super, homing attacks, Team Finishers and superhero landings.
+- **Gem beams:** dropped Chaos Emeralds and other gems shine a column of light in their own colour, so you can spot
+  them from far away.
+
 ## [1.9.148]
 
 ### Added

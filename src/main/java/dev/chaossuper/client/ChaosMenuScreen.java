@@ -93,6 +93,13 @@ public class ChaosMenuScreen extends Screen {
                 toggle(0, y + 72, "Effect sounds", "Wind, splashes, booms and impact sounds.", () -> c.effectSounds, b -> c.effectSounds = b);
                 toggle(1, y + 72, "Sonic camera", "A low chase camera that swings after you and pulls back with speed (key N).",
                     () -> c.sonicCamera, b -> { if (b != c.sonicCamera) SonicCam.toggle(); });
+                toggle(0, y + 96, "Speed FOV", "Your view widens the faster you go.", () -> c.fovKick, b -> c.fovKick = b);
+                toggle(1, y + 96, "Super glow", "A pulsing glow round the edge of your screen in your aura colour while Super.",
+                    () -> c.superVignette, b -> c.superVignette = b);
+                toggle(0, y + 120, "Impact frames", "Big hits (Super, homing attacks, finishers) flash a dark frame with lines bursting out.",
+                    () -> c.impactFrames, b -> c.impactFrames = b);
+                toggle(1, y + 120, "Gem beams", "Dropped emeralds and gems shine a beam of light upward so you can spot them.",
+                    () -> c.gemBeams, b -> c.gemBeams = b);
             }
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Personality Quiz..."), b -> client.setScreen(new QuizScreen()))

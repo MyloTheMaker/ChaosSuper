@@ -40,6 +40,10 @@ public final class ClientConfig {
         // effects
         public boolean windFx = true;
         public boolean speedLines = true;
+        public boolean fovKick = true;
+        public boolean superVignette = true;
+        public boolean impactFrames = true;
+        public boolean gemBeams = true;
         /** Drop Dash: jump, hold jump again in the air, land holding it to rocket off. */
         public boolean dropDash = true;
         /**

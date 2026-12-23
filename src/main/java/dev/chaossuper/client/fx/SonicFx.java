@@ -44,7 +44,7 @@ public final class SonicFx {
     }
 
     /** How fast the local player moved last tick (blocks per tick), measured by this class. */
-    static double localSpeed;
+    public static double localSpeed;
 
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
     private static float shake;

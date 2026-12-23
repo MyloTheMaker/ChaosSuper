@@ -26,4 +26,10 @@ public abstract class AbstractClientPlayerEntityMixin {
         cir.setReturnValue(new SkinTextures(e.texture(), null, s.capeTexture(), s.elytraTexture(),
             e.slim() ? SkinTextures.Model.SLIM : SkinTextures.Model.WIDE, false));
     }
+
+    @Inject(method = "getFovMultiplier", at = @At("RETURN"), cancellable = true)
+    private void chaossuper$speedFov(CallbackInfoReturnable<Float> cir) {
+        if ((Object) this == net.minecraft.client.MinecraftClient.getInstance().player)
+            cir.setReturnValue(dev.chaossuper.client.fx.Visuals.fovKick(cir.getReturnValue()));
+    }
 }
