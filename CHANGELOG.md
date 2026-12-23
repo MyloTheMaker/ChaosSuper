@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.135]
+
+- **Sand planets no longer crumble into the void.** Sand, gravel and other falling blocks now stay put in space and inside any Gravity Core field, because the planet's gravity holds them. Sand that was already falling in existing worlds settles back into blocks.
+- **Space is much less laggy.** Every entity used to check every gravity core in space each tick, which is very slow with a sky full of planets. Far-away cores are now skipped with a quick distance check. Fewer falling blocks helps too.
+
 ## [1.9.134]
 
 - **Fixed the camera going wrong around planets.** The curved view from 1.9.133 tilted the camera after the game had placed it, which in third person could put the camera inside your head and make flying look like tumbling. It has been removed, so the camera is back to normal. The smoother gravity from 1.9.133 stays: no flicker at edges, a short settle before turning, and eased turns.

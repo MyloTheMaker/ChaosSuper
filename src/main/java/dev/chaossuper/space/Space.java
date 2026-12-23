@@ -73,6 +73,14 @@ public final class Space {
                 ChaosSuper.LOGGER.warn("Couldn't build planets in space chunk {}, {}", cx, cz, ex);
             }
         }
+        // sand that was already falling (from before this fix) settles where it is instead of sinking into the void
+        if (s.getTicks() % 40 == 0) {
+            for (net.minecraft.entity.FallingBlockEntity fb : space.getEntitiesByType(net.minecraft.entity.EntityType.FALLING_BLOCK, e -> true)) {
+                BlockPos at = fb.getBlockPos();
+                if (space.getBlockState(at).isAir()) space.setBlockState(at, fb.getBlockState(), Block.NOTIFY_LISTENERS);
+                fb.discard();
+            }
+        }
         for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) {
             World w = p.getWorld();
             if (w.getRegistryKey() == World.OVERWORLD && p.getY() > w.getTopY() + ENTRY_ABOVE && p.getY() >= p.prevY && s.getTicks() % 5 == 0) {

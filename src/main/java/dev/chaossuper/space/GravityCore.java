@@ -88,7 +88,7 @@ public final class GravityCore {
         Core best = null;
         double bd = Double.MAX_VALUE;
         for (Core c : set) {
-            if (c.isRemoved() || c.mode == ORBIT) continue; // orbits carry things round; they're not gravity to stand in
+            if (c.isRemoved() || c.mode == ORBIT || c.farFrom(at)) continue; // orbits carry things round; they're not gravity to stand in
             double d = c.nearestSource(at).squaredDistanceTo(at);
             if (d < bd && c.covers(at, d)) { bd = d; best = c; }
         }
@@ -106,7 +106,7 @@ public final class GravityCore {
         Core best = null;
         double bd = Double.MAX_VALUE;
         for (Core c : set) {
-            if (c.isRemoved() || c.mode == ORBIT) continue;
+            if (c.isRemoved() || c.mode == ORBIT || c.farFrom(at)) continue;
             double d = c.nearestSource(at).squaredDistanceTo(at);
             if (d < bd && c.covers(at, d)) { bd = d; best = c; }
         }
@@ -262,6 +262,12 @@ public final class GravityCore {
                 if (d < bd) { bd = d; best = src.get(i); }
             }
             return best;
+        }
+
+        /** A cheap first check: far too far from this core (and any modifier line it could have) to be in its field. */
+        boolean farFrom(Vec3d at) {
+            double reach = radius + 80;
+            return Math.abs(at.x - pos.getX()) > reach || Math.abs(at.y - pos.getY()) > reach || Math.abs(at.z - pos.getZ()) > reach;
         }
 
         boolean covers(Vec3d at, double d2) {
