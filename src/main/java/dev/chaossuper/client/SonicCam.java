@@ -18,6 +18,8 @@ public final class SonicCam {
 
     private static float yaw = Float.NaN, dist = 4.5f, lift = 0f;
     private static long lastNanos;
+    /** Velocity and camera offset, eased every frame (velocity only changes 20 times a second, which made the camera step). */
+    private static Vec3d smoothVel = Vec3d.ZERO, smoothOff = null;
 
     public static void toggle() {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -25,6 +27,7 @@ public final class SonicCam {
         ClientConfig.save();
         mc.options.setPerspective(ClientConfig.v.sonicCamera ? Perspective.THIRD_PERSON_BACK : Perspective.FIRST_PERSON);
         yaw = Float.NaN;
+        smoothOff = null;
         if (mc.player != null) mc.player.sendMessage(Text.literal(ClientConfig.v.sonicCamera ? "Sonic camera: ON" : "Sonic camera: OFF")
             .formatted(ClientConfig.v.sonicCamera ? Formatting.AQUA : Formatting.GRAY), true);
     }
@@ -45,7 +48,9 @@ public final class SonicCam {
         if (Float.isNaN(yaw)) yaw = targetYaw;
         // swing after the player's facing: fast enough to stay usable, slow enough to feel like a chase cam
         yaw += MathHelper.wrapDegrees(targetYaw - yaw) * (1 - (float) Math.exp(-dt * 9));
-        Vec3d vel = e.getVelocity();
+        Vec3d raw = e.getVelocity();
+        smoothVel = smoothVel.add(raw.subtract(smoothVel).multiply(1 - Math.exp(-dt * 8)));
+        Vec3d vel = smoothVel;
         double speed = Math.hypot(vel.x, vel.z);
         float wantDist = 4.2f + (float) Math.min(speed * 5.5, 5.5);
         dist += (wantDist - dist) * (1 - (float) Math.exp(-dt * 3));
@@ -58,6 +63,11 @@ public final class SonicCam {
         Vec3d back = new Vec3d(Math.sin(ry) * Math.cos(rp), Math.sin(rp), -Math.cos(ry) * Math.cos(rp));
         Vec3d want = pivot.add(back.multiply(dist));
         var hit = e.getWorld().raycast(new RaycastContext(pivot, want, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, e));
+        // ease the camera's offset from you (not its position, so it never trails behind at speed)
+        Vec3d off = want.subtract(pivot);
+        smoothOff = smoothOff == null ? off : smoothOff.add(off.subtract(smoothOff).multiply(1 - Math.exp(-dt * 12)));
+        want = pivot.add(smoothOff);
+        hit = e.getWorld().raycast(new RaycastContext(pivot, want, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, e));
         Vec3d at = hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? want
             : pivot.add(hit.getPos().subtract(pivot).multiply(Math.max(0, (hit.getPos().distanceTo(pivot) - 0.3) / Math.max(0.01, hit.getPos().distanceTo(pivot)))));
         return new double[]{yaw, pitch, at.x, at.y, at.z};

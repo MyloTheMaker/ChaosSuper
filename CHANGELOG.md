@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.137]
+
+- **The Sonic camera glides instead of stepping.** It used to jump a little every game tick, because your speed (which sets the look-ahead, distance and height) only updates 20 times a second. Speed and the camera's offset are now eased every frame, so it moves smoothly at any frame rate without trailing behind at high speed.
+
 ## [1.9.136]
 
 - Groundwork for the Shatterverse (not switched on yet): four shard worlds, the Prism Shard item, and Shard Echoes, which are fake players wearing real players' skins and names. Only the Prism Shard item shows up in game for now.
