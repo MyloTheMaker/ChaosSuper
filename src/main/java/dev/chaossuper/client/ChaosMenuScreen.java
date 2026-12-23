@@ -67,6 +67,8 @@ public class ChaosMenuScreen extends Screen {
                     ClientConfig.save();
                     b.setMessage(Text.literal("HUD corner: " + corners[c.hudCorner]));
                 }).dimensions(col(1), y + 24, 150, 20).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Move & resize HUD...").formatted(Formatting.AQUA), b -> client.setScreen(new HudEditorScreen(this)))
+                    .dimensions(col(0), y + 48, 150, 20).tooltip(Tooltip.of(Text.literal("Drag your HUD anywhere, scroll to resize it, and give it a backdrop."))).build());
             }
             case 2 -> {
                 addDrawableChild(new FloatSlider(col(0), y, 150, "Speed", 0.2f, 1f, c.speedScale, v -> c.speedScale = v));
@@ -104,6 +106,8 @@ public class ChaosMenuScreen extends Screen {
                     () -> c.windStreaks, b -> c.windStreaks = b);
                 toggle(0, y + 168, "Wind roar", "A rush of wind that rises with your speed.", () -> c.windSound, b -> c.windSound = b);
                 toggle(1, y + 168, "Sound barrier", "Breaking the sound barrier: a flash, a shockwave ring and a boom.", () -> c.soundBarrier, b -> c.soundBarrier = b);
+                addDrawableChild(ButtonWidget.builder(Text.literal("Fine-tune effects...").formatted(Formatting.AQUA), b -> client.setScreen(new EffectsTuneScreen(this)))
+                    .dimensions(col(1), y + 192, 150, 20).build());
                 toggle(0, y + 192, "Cutscenes", "Cutscenes for Chaos Emeralds, bosses arriving and new places.", () -> c.cutscenes, b -> c.cutscenes = b);
                 toggle(1, y + 120, "Gem beams", "Dropped emeralds and gems shine a beam of light upward so you can spot them.",
                     () -> c.gemBeams, b -> c.gemBeams = b);

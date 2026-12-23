@@ -61,7 +61,9 @@ public final class WindFx {
         // streaks of air rushing past
         if (ClientConfig.v.windStreaks && speed > 0.55) {
             Vec3d dir = v.normalize();
-            int n = (int) Math.min(6, (speed - 0.45) * 4);
+            int n = (int) Math.min(6 * ClientConfig.v.streakAmount, (speed - 0.45) * 4 * ClientConfig.v.streakAmount);
+            int base = ClientConfig.v.streakColorMode == 1 && superOn ? SuperAuraFeature.formColor(f, p.age) & 0xFFFFFF
+                : ClientConfig.v.streakColorMode == 2 ? ClientConfig.v.streakColor : 0xFFFFFF;
             var r = p.getRandom();
             for (int i = 0; i < n; i++) {
                 Vec3d side = perp(dir).multiply(1.2 + r.nextDouble() * 3.5);
@@ -70,10 +72,10 @@ public final class WindFx {
                 Streak s = new Streak();
                 s.at = p.getPos().add(0, 1, 0).add(dir.multiply(4 + r.nextDouble() * 6)).add(off);
                 s.dir = dir;
-                s.len = (float) Math.min(9, speed * 4.5);
+                s.len = (float) Math.min(9, speed * 4.5) * ClientConfig.v.streakLength;
                 s.width = 0.03f + r.nextFloat() * 0.03f;
                 s.life = 8 + r.nextInt(5);
-                s.color = 0xFFFFFF;
+                s.color = base;
                 STREAKS.add(s);
             }
             // Super flight: two ribbons spiralling round you in your aura colour
@@ -95,7 +97,8 @@ public final class WindFx {
         }
         // the sound barrier
         if (boomCooldown > 0) boomCooldown--;
-        if (ClientConfig.v.soundBarrier && lastSpeed < 1.6 && speed >= 1.6 && boomCooldown == 0) {
+        double barrier = ClientConfig.v.barrierSpeed;
+        if (ClientConfig.v.soundBarrier && lastSpeed < barrier && speed >= barrier && boomCooldown == 0) {
             boomCooldown = 80;
             Vec3d dir = v.normalize(), c = p.getPos().add(0, 1, 0).add(dir.multiply(-1.5));
             for (int i = 0; i < 40; i++) {
@@ -137,7 +140,7 @@ public final class WindFx {
         int drawn = 0;
         for (Streak s : STREAKS) {
             float t = (s.age + pt) / s.life;
-            float alpha = MathHelper.sin(t * (float) Math.PI) * (s.color == 0xFFFFFF ? 0.55f : 0.8f);
+            float alpha = MathHelper.sin(t * (float) Math.PI) * (s.width < 0.065f ? 0.55f : 0.8f);
             if (alpha <= 0.01f) continue;
             Vec3d head = s.at.subtract(cam), tail = head.subtract(s.dir.multiply(s.len * (0.4 + 0.6 * t)));
             Vec3d mid = head.add(tail).multiply(0.5);

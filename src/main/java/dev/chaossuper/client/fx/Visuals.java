@@ -44,7 +44,7 @@ public final class Visuals {
 
     /** A two-frame impact: the screen drops to a dark frame with bright lines bursting from the centre. */
     public static void impact(int color) {
-        if (!ClientConfig.v.impactFrames) return;
+        if (!ClientConfig.v.impactFrames || ClientConfig.v.impactStyle == 2) return;
         impactAt = System.currentTimeMillis();
         impactColor = color;
     }
@@ -56,7 +56,7 @@ public final class Visuals {
 
     private static void tick(MinecraftClient mc) {
         if (mc.player == null || mc.world == null) return;
-        float want = 1f + (float) MathHelper.clamp((SonicFx.localSpeed - 0.5) * 0.12, 0, 0.28);
+        float want = 1f + (float) MathHelper.clamp((SonicFx.localSpeed - 0.5) * 0.12, 0, 0.28) * ClientConfig.v.fovScale;
         fov += (want - fov) * 0.15f;
         if (!ClientConfig.v.gemBeams || mc.world.getTime() % 3 != 0) return;
         for (ItemEntity it : mc.world.getEntitiesByClass(ItemEntity.class, mc.player.getBoundingBox().expand(64), e -> e.getStack().getItem() instanceof GemItem)) {
@@ -76,7 +76,7 @@ public final class Visuals {
         var f = ClientState.local();
         if (ClientConfig.v.superVignette && f != null && f.active() && mc.options.getPerspective().isFirstPerson()) {
             int col = SuperAuraFeature.formColor(f, mc.player.age) & 0xFFFFFF;
-            float pulse = 0.55f + 0.25f * MathHelper.sin(mc.player.age * 0.15f);
+            float pulse = (0.55f + 0.25f * MathHelper.sin(mc.player.age * 0.15f)) * ClientConfig.v.glowScale;
             int depth = Math.max(12, h / 9);
             for (int i = 0; i < depth; i++) {
                 int a = (int) (pulse * 110 * (1 - i / (float) depth) * (1 - i / (float) depth));
@@ -90,7 +90,7 @@ public final class Visuals {
         }
         long t = System.currentTimeMillis() - impactAt;
         if (t >= 0 && t < 110) {
-            boolean dark = t < 55;
+            boolean dark = t < 55 ^ ClientConfig.v.impactStyle == 1;
             ctx.fill(0, 0, w, h, dark ? 0xA0000000 : 0x60FFFFFF);
             int cx = w / 2, cy = h / 2, lines = 28;
             var rnd = new java.util.Random(impactAt);

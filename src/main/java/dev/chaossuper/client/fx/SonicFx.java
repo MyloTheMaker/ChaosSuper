@@ -296,7 +296,7 @@ public final class SonicFx {
     }
 
     public static void shake(float amount) {
-        if (ClientConfig.v.cameraShake) shake = Math.min(2f, Math.max(shake, amount));
+        if (ClientConfig.v.cameraShake) shake = Math.min(2f * Math.max(1, ClientConfig.v.shakeScale), Math.max(shake, amount * ClientConfig.v.shakeScale));
     }
 
     /** From the camera: rattle the view while there's shake left. */

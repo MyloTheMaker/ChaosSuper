@@ -3,6 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.160]
+
+### Added
+More customization.
+- **HUD layout editor** (Menu > HUD > Move & resize HUD).
+  - Drag the HUD panel anywhere on screen. It shows live while you move it.
+  - Scroll or use the slider to resize it, from 50% to 250%.
+  - Give it a dark backdrop, from none to solid.
+  - Reset puts it back in its corner.
+- **Fine-tune effects** (Menu > Effects > Fine-tune effects).
+  - Strength and size sliders: camera shake, speed FOV, letterbox bars, title card size, cinematic shot length, Super
+    glow, wind streak amount and length, and the speed that breaks the sound barrier.
+  - Wind streak colour: white, your aura colour, or any colour.
+  - Title card colour: each moment's own colour, white, or any colour.
+  - Impact frames: dark, light or off.
+  - Preview a title card, and Reset all.
+
 ## [1.9.159]
 
 ### Added

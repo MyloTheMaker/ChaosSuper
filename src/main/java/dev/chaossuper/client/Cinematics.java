@@ -115,7 +115,7 @@ public final class Cinematics {
     public static void card(String t, String s, int c) {
         title = t;
         sub = s;
-        color = c;
+        color = ClientConfig.v.cardColorMode == 1 ? 0xFFFFFF : ClientConfig.v.cardColorMode == 2 ? ClientConfig.v.cardColor : c;
         cardAt = System.currentTimeMillis();
     }
 
@@ -128,7 +128,7 @@ public final class Cinematics {
         MinecraftClient mc = MinecraftClient.getInstance();
         shot = kind;
         shotAt = System.currentTimeMillis();
-        shotLen = len;
+        shotLen = kind == TRANSFORM ? len : len * ClientConfig.v.shotScale;
         focus = at;
         followActor = actor;
         baseYaw = mc.player.bodyYaw;
@@ -341,7 +341,7 @@ public final class Cinematics {
         float cardBars = t >= 0 && t <= CARD_MS ? Math.min(ease(t / 300f), ease((CARD_MS - t) / 400f)) : 0;
         float bars = Math.max(cardBars, shot >= 0 ? ease(secs() / 0.3f) * ease((shotLen - secs()) / 0.45f) : 0);
         if (bars > 0) {
-            int bar = (int) (h * 0.12f * bars);
+            int bar = (int) (h * 0.12f * bars * ClientConfig.v.letterboxScale);
             ctx.fill(0, 0, w, bar, 0xFF000000);
             ctx.fill(0, h - bar, w, h, 0xFF000000);
             // a soft vignette in the shot
@@ -374,7 +374,7 @@ public final class Cinematics {
         int alpha = (int) (a * 255) << 24;
         // the title slams in big, then settles and drifts
         float slam = 1 + 1.6f * (1 - ease((t - 120) / 220f));
-        float scale = (2.6f + 0.2f * (t / (float) CARD_MS)) * slam;
+        float scale = (2.6f + 0.2f * (t / (float) CARD_MS)) * slam * ClientConfig.v.cardScale;
         int ty = (int) (h * 0.36f);
         ctx.getMatrices().push();
         ctx.getMatrices().translate(w / 2f, ty, 0);

@@ -55,6 +55,20 @@ public final class SuperHud {
         boolean right = cfg.hudCorner == 1 || cfg.hudCorner == 3, bottom = cfg.hudCorner >= 2;
         int x = right ? w - panelW - 4 : 4;
         int y = bottom ? h - 60 - lines * 2 - 40 : 4;
+        // a custom spot and size from the HUD editor
+        float sc = MathHelper.clamp(cfg.hudScale, 0.5f, 2.5f);
+        ctx.getMatrices().push();
+        if (cfg.hudX >= 0) {
+            ctx.getMatrices().translate(cfg.hudX * Math.max(1, w - panelW * sc), cfg.hudY * Math.max(1, h - panelHeight() * sc), 0);
+            x = 0;
+            y = 0;
+        } else {
+            ctx.getMatrices().translate(x, y, 0);
+            x = 0;
+            y = 0;
+        }
+        ctx.getMatrices().scale(sc, sc, 1);
+        if (cfg.hudBackdrop > 0.01f) ctx.fill(-3, -3, panelW + 3, panelHeight() + 1, (int) (cfg.hudBackdrop * 200) << 24);
         var tr = mc.textRenderer;
 
         // rings
@@ -172,5 +186,11 @@ public final class SuperHud {
                 y += 10;
             }
         }
+        ctx.getMatrices().pop();
+    }
+
+    /** About how tall the panel is (for placing it and its backdrop). */
+    public static int panelHeight() {
+        return 18 + 18 + 22 + (ClientConfig.v.cooldowns ? 40 : 0);
     }
 }

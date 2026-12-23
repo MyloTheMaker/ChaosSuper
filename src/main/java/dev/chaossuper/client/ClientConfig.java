@@ -49,6 +49,17 @@ public final class ClientConfig {
         public boolean windSound = true;
         public boolean soundBarrier = true;
         public boolean cutscenes = true;
+        // HUD layout (hudX < 0: use the corner)
+        public float hudX = -1, hudY = -1, hudScale = 1f, hudBackdrop = 0f;
+        // fine-tuning
+        public float shakeScale = 1f, fovScale = 1f, letterboxScale = 1f, cardScale = 1f, shotScale = 1f, glowScale = 1f;
+        public float streakAmount = 1f, streakLength = 1f, barrierSpeed = 1.6f;
+        /** 0 white, 1 aura colour, 2 custom. */
+        public int streakColorMode = 0, streakColor = 0x9FE7FF;
+        /** 0 the moment's colour, 1 white, 2 custom. */
+        public int cardColorMode = 0, cardColor = 0xFFD24A;
+        /** 0 dark, 1 light, 2 off. */
+        public int impactStyle = 0;
         /** Drop Dash: jump, hold jump again in the air, land holding it to rocket off. */
         public boolean dropDash = true;
         /**
