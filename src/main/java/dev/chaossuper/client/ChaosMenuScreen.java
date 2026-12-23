@@ -100,6 +100,11 @@ public class ChaosMenuScreen extends Screen {
                     () -> c.impactFrames, b -> c.impactFrames = b);
                 toggle(0, y + 144, "Cinematic camera", "Big moments (transforming, landings, finishers, the Decree, the Giga Comet, the Wardens) get real camera shots.",
                     () -> c.cinematicCamera, b -> c.cinematicCamera = b);
+                toggle(1, y + 144, "Wind streaks", "At speed, streaks of air whip past you (and spiral round you in Super flight).",
+                    () -> c.windStreaks, b -> c.windStreaks = b);
+                toggle(0, y + 168, "Wind roar", "A rush of wind that rises with your speed.", () -> c.windSound, b -> c.windSound = b);
+                toggle(1, y + 168, "Sound barrier", "Breaking the sound barrier: a flash, a shockwave ring and a boom.", () -> c.soundBarrier, b -> c.soundBarrier = b);
+                toggle(0, y + 192, "Cutscenes", "Cutscenes for Chaos Emeralds, bosses arriving and new places.", () -> c.cutscenes, b -> c.cutscenes = b);
                 toggle(1, y + 120, "Gem beams", "Dropped emeralds and gems shine a beam of light upward so you can spot them.",
                     () -> c.gemBeams, b -> c.gemBeams = b);
             }

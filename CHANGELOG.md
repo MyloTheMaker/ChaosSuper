@@ -3,6 +3,28 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.159]
+
+### Added
+**Make it epic.** Wind, speed and cutscenes.
+- **Wind streaks:** at speed, thin streaks of air whip past you in 3D. The faster you go, the longer and denser they
+  get. In Super flight, two ribbons in your aura colour also spiral round you as you fly.
+- **Wind roar:** a rush of wind that rises in volume and pitch with your speed.
+- **Sound barrier:** hit top speed and the sound barrier breaks, with a shockwave ring of air, a sonic boom, a flash
+  and a shake.
+- **Cutscenes**
+  - **Chaos Emerald:** picking up a new one gets a close orbiting shot, a flash in its colour, and a "CHAOS EMERALD"
+    card with your count (3 / 7).
+  - **All seven:** a long rising orbit while all seven emeralds circle you, with the card "THE SEVEN CHAOS EMERALDS"
+    and "The power is yours."
+  - **Boss arrival:** when anything with a boss bar shows up, the camera dollies from beside you toward it, looking
+    up, with its name and "has appeared!".
+  - **New places:** arriving in a shard, an era, space or the Void gets an establishing shot. The camera starts high
+    above and swoops down to you, with the place's name (and the era: PAST or FUTURE).
+  - Emeralds you already have when you log in don't replay their cutscenes.
+- **New toggles** under Menu > Effects: Wind streaks, Wind roar, Sound barrier and Cutscenes. Cinematic camera still
+  turns off all the camera shots.
+
 ## [1.9.158]
 
 ### Fixed

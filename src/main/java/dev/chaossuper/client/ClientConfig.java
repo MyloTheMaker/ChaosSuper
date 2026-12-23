@@ -45,6 +45,10 @@ public final class ClientConfig {
         public boolean impactFrames = true;
         public boolean gemBeams = true;
         public boolean cinematicCamera = true;
+        public boolean windStreaks = true;
+        public boolean windSound = true;
+        public boolean soundBarrier = true;
+        public boolean cutscenes = true;
         /** Drop Dash: jump, hold jump again in the air, land holding it to rocket off. */
         public boolean dropDash = true;
         /**

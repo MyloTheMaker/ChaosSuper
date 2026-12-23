@@ -338,6 +338,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         dev.chaossuper.client.fx.Visuals.register();
         LevelClient.register();
         SkyClient.register();
+        Cutscenes.register();
+        dev.chaossuper.client.fx.WindFx.register();
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.HOLOMAP_ENTITY, HoloMapRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(dev.chaossuper.holo.HoloMap.DataPayload.ID, (p, ctx) -> HoloMapRenderer.receive(p));

@@ -36,6 +36,22 @@ public final class Cinematics {
     private Cinematics() {}
 
     private static final int TRANSFORM = 100;
+    public static final int EMERALD = 101, SEVEN = 102, BOSS = 103, ARRIVAL = 104;
+    private static Entity subject;
+
+    /** Plays a cutscene shot (see {@link Cutscenes}): a camera shot plus its title card and a flash. */
+    public static void play(int kind, float len, Vec3d at, Entity about, String t, String s, int c) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) return;
+        subject = about;
+        start(kind, len, at, about == null);
+        if (!t.isEmpty()) card(t, s, c);
+        if (kind != ARRIVAL) flash(c);
+    }
+
+    public static boolean busy() {
+        return shot >= 0;
+    }
 
     // the title card
     private static String title = "", sub = "";
@@ -261,6 +277,40 @@ public final class Cinematics {
                 double a = t * 4.0, h = MathHelper.lerp(ease(t / shotLen), 10, 3);
                 cam = c.add(Math.cos(a) * 1.5, h, Math.sin(a) * 1.5);
                 look = c;
+            }
+            case EMERALD -> { // a close orbit, the gem held up
+                double a = fyaw + Math.PI * 0.8 + ease(t / shotLen) * Math.PI * 0.9;
+                cam = c.add(-Math.sin(a) * 2.3, 1.5 + 0.3 * MathHelper.sin(t * 2), Math.cos(a) * 2.3);
+                look = c.add(0, 1.3, 0);
+            }
+            case SEVEN -> { // a slow rising orbit while all seven circle you
+                float k = ease(t / shotLen);
+                double a = fyaw + Math.PI + k * Math.PI * 2.2;
+                double r = MathHelper.lerp(k, 2.5, 5.5);
+                cam = c.add(-Math.sin(a) * r, MathHelper.lerp(k, 0.4, 3.8), Math.cos(a) * r);
+                look = c.add(0, 1.2, 0);
+            }
+            case BOSS -> { // from beside you, a dolly toward the boss, looking up at it
+                Entity b = subject != null && subject.isAlive() ? subject : null;
+                Vec3d bp = b != null ? b.getLerpedPos(delta) : focus;
+                double bh = b != null ? b.getHeight() : 2;
+                Vec3d me = focused.getLerpedPos(delta);
+                Vec3d toB = bp.subtract(me);
+                Vec3d flat = new Vec3d(toB.x, 0, toB.z);
+                flat = flat.lengthSquared() < 1e-3 ? front : flat.normalize();
+                Vec3d side = new Vec3d(flat.z, 0, -flat.x);
+                float k = ease(t / shotLen);
+                Vec3d start = me.add(side.multiply(1.6)).add(flat.multiply(-1.5)).add(0, 1.2, 0);
+                Vec3d end = me.lerp(bp, 0.55).add(side.multiply(2.2)).add(0, 0.4, 0);
+                cam = start.lerp(end, k);
+                look = bp.add(0, bh * 0.6, 0);
+            }
+            case ARRIVAL -> { // an establishing shot: high above, swooping down to you
+                float k = ease(t / shotLen);
+                Vec3d high = c.subtract(front.multiply(22)).add(0, 28, 0);
+                Vec3d low = c.subtract(front.multiply(4)).add(0, 2.4, 0);
+                cam = high.lerp(low, k);
+                look = c.add(front.multiply(MathHelper.lerp(k, 12, 0))).add(0, 1, 0);
             }
             default -> { return null; }
         }

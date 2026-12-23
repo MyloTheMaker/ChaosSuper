@@ -17,7 +17,8 @@
     "CapeFeatureRendererMixin",
     "LookLockMixin",
     "SkyMixin",
-    "SkyFogMixin"
+    "SkyFogMixin",
+    "BossBarHudAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
