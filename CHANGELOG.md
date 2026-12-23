@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.134]
+
+- **Fixed the camera going wrong around planets.** The curved view from 1.9.133 tilted the camera after the game had placed it, which in third person could put the camera inside your head and make flying look like tumbling. It has been removed, so the camera is back to normal. The smoother gravity from 1.9.133 stays: no flicker at edges, a short settle before turning, and eased turns.
+
 ## [1.9.133]
 
 - **Gravity is smooth now:** no more flicker or snapping back and forth at planet edges. Three causes are fixed:
