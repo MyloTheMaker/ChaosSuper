@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "gravityengine",
+  "version": "${version}",
+  "name": "GravityEngine",
+  "description": "Arbitrary-direction gravity, gravity-aware movement and collision, and body orientation. Fabric port of GravityEngine (GPL-3.0) for ChaosSuper.",
+  "authors": [
+    "The Stray Moon (original)",
+    "Fabric port for ChaosSuper"
+  ],
+  "contact": {
+    "sources": "https://github.com/The-Stray-Moon/GravityEngine"
+  },
+  "license": "GPL-3.0",
+  "icon": "assets/gravityengine/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "cc.sighs.gravityengine.GravityEngine"
+    ],
+    "client": [
+      "cc.sighs.gravityengine.GravityEngineClient"
+    ]
+  },
+  "mixins": [
+    "gravityengine.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16",
+    "minecraft": "1.21.1",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "loom:injected_interfaces": {
+      "net/minecraft/class_1297": [
+        "cc/sighs/gravityengine/platform/IAttachmentHolder"
+      ]
+    }
+  }
+}
