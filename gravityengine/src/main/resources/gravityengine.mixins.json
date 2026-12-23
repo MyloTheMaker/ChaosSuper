@@ -81,8 +81,6 @@
     "ClientMovementPacketMixin",
     "ClientMovementCorrectionReplyMixin",
     "CameraMixin",
-    "CameraViewDebugMixin",
-    "CameraGravityDebugMixin",
     "ClientEntityLocalLookInputMixin",
     "ClientEntityLocalLookDebugMixin",
     "ClientPacketViewDebugMixin",

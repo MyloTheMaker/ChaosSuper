@@ -24,7 +24,7 @@ public final class BlockContactResolver {
     public record Resolved(net.minecraft.world.level.Level level, BlockPos position, BlockState state, CollisionContext context,
                            GravitySupportContact contact, Optional<RigidPose> rigidPose) {
         public BlockMovementMaterialSnapshot material(Entity entity) {
-            return new BlockMovementMaterialSnapshot(state.getFriction(level, position, entity),
+            return new BlockMovementMaterialSnapshot(state.getBlock().getFriction(),
                     state.getBlock().getSpeedFactor(), state.is(Blocks.WATER), state.is(Blocks.BUBBLE_COLUMN));
         }
     }

@@ -38,14 +38,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ScreenEffectRendererMixin {
 
     @Inject(
-            method = "getOverlayBlock(Lnet/minecraft/world/entity/player/Player;)Lorg/apache/commons/lang3/tuple/Pair;",
+            method = "getViewBlockingState(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;",
             at = @At("HEAD"),
             cancellable = true,
             require = 1
     )
     private static void gravityengine$gravityOverlayBlock(
             Player player,
-            CallbackInfoReturnable<Pair<BlockState, BlockPos>> cir
+            CallbackInfoReturnable<BlockState> cir
     ) {
         /*
          * This is a camera/screen presentation consumer, so use the same
@@ -152,12 +152,7 @@ public abstract class ScreenEffectRendererMixin {
                     player.level(),
                     mutablePos
             )) {
-                cir.setReturnValue(
-                        Pair.of(
-                                state,
-                                mutablePos.immutable()
-                        )
-                );
+                cir.setReturnValue(state); // Fabric: vanilla 1.21.1 returns just the state
                 return;
             }
         }

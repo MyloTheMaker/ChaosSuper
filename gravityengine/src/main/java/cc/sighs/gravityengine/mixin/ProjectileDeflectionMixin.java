@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(ProjectileDeflection.class)
 public interface ProjectileDeflectionMixin {
-    @WrapOperation(method = "lambda$static$2", at = @At(value = "INVOKE",
+    @WrapOperation(method = "lambda$static$2", remap = false, at = @At(value = "INVOKE", remap = true,
             target = "Lnet/minecraft/world/entity/Entity;getLookAngle()Lnet/minecraft/world/phys/Vec3;"), require = 1)
     private static Vec3 gravityengine$aimDeflection(Entity entity, Operation<Vec3> original) {
         VanillaActorSnapshot actor = VanillaActorBridge.capture(entity);

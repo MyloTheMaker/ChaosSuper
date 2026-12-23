@@ -37,7 +37,7 @@ public abstract class CameraMixin implements CameraEyeHeightAccess {
     @Shadow @Nullable private Entity entity;
     @Shadow private float xRot;
     @Shadow private float yRot;
-    @Shadow private float roll;
+    @org.spongepowered.asm.mixin.Unique private float gravityengine$roll; // Fabric: vanilla cameras have no roll
     /**
      * Camera-owned eye-height smoothing. {@code Camera.tick()} advances these
      * toward {@code entity.getEyeHeight()} once per game tick at half rate;
@@ -93,8 +93,9 @@ public abstract class CameraMixin implements CameraEyeHeightAccess {
      * {@code yRot}, {@code roll} as gravity-local scalars, which makes the
      * detached front view re-set (yaw+180, -pitch, -roll) commute correctly.
      */
-    @Inject(method = "setRotation(FFF)V", at = @At("HEAD"), cancellable = true)
-    private void gravityengine$installLook(float yRot, float xRot, float roll, CallbackInfo ci) {
+    @Inject(method = "setRotation(FF)V", at = @At("HEAD"), cancellable = true)
+    private void gravityengine$installLook(float yRot, float xRot, CallbackInfo ci) {
+        float roll = 0f;
         boolean initialSetupRotation = this.gravityengine$insideSetup
                 && this.gravityengine$setupRotationIndex++ == 0;
         Entity entity = this.entity;
@@ -151,7 +152,7 @@ public abstract class CameraMixin implements CameraEyeHeightAccess {
         );
         this.xRot = state.xRot();
         this.yRot = state.yRot();
-        this.roll = state.roll();
+        this.gravityengine$roll = state.roll();
     }
 
     /**

@@ -283,7 +283,7 @@ public final class VanillaTargetingBridge {
                                 == shooter.getRootVehicle();
 
                 if (sameRootVehicle
-                        && !candidate.canRiderInteract()) {
+                        && true /* Fabric: vanilla riders never interact through their mount */) {
                     if (bestSquared == 0.0D) {
                         selected = candidate;
                         selectedPoint = point;

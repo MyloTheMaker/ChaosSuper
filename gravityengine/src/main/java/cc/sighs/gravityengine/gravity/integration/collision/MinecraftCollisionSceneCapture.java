@@ -484,10 +484,7 @@ public final class MinecraftCollisionSceneCapture {
                                             position
                                     ),
                                     new BlockMovementMaterialSnapshot(
-                                            state.getFriction(
-                                                    level,
-                                                    position,
-                                                    collisionOwner),
+                                            state.getBlock().getFriction(),
                                             state.getBlock()
                                                     .getSpeedFactor(),
                                             state.is(Blocks.WATER),

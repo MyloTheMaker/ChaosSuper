@@ -27,7 +27,7 @@ public final class ClientBodyAttitudeControl {
     public static void observeSprintBinding(net.minecraft.client.KeyMapping binding, boolean down) {
         var minecraft = net.minecraft.client.Minecraft.getInstance();
         if (minecraft.options != null && binding == minecraft.options.keySprint) {
-            sprintIntentDown = down && binding.isConflictContextAndModifierActive();
+            sprintIntentDown = down && true;
             Control control = CONTROLS.get(minecraft.player);
             if (control != null) control.sprintPressed ^= control.sprint.observe(sprintIntentDown,
                     ClientBodyAttitudeKeys.acceptsInput());
