@@ -35,6 +35,8 @@ jobs:
             -Dmixin.debug.verbose=false -jar fabric-server-launch.jar nogui > server.log 2>&1 || true
           echo "==== hooks that didn't find their target ===="
           grep -iE "injection check|Critical injection|Injection count|could not find any targets|Unable to locate|did not match|InvalidInjection|MixinApplyError|Mixin transformation of|Exception|expected [0-9]" server.log | sort -u | head -80 || true
+          echo "==== injection counts / warnings ===="
+          grep -iE "gravityengine" server.log | grep -iE "warn|error|inject|count" | cut -c1-400 | sort -u | head -80 || true
           grep -q "Done (" server.log && echo "SERVER STARTED" || echo "SERVER DID NOT START"
       - uses: actions/upload-artifact@v4
         if: always()
