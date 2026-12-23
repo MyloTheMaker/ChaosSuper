@@ -85,6 +85,21 @@ public final class Acts {
         return clock(ticks);
     }
 
+    /** Clearing an act pays out: an S rank earns a Chaos Shard, and an S with 50+ rings a Chaos Drive too (a Special Stage prize). */
+    private static void reward(ServerPlayerEntity p, String rank, int rings) {
+        java.util.List<net.minecraft.item.ItemStack> prizes = new java.util.ArrayList<>();
+        if (rank.equals("S")) prizes.add(new net.minecraft.item.ItemStack(ModItems.CHAOS_SHARD));
+        if (rank.equals("S") && rings >= 50) {
+            var drives = ModItems.CHAOS_DRIVES.values().toArray(new net.minecraft.item.Item[0]);
+            prizes.add(new net.minecraft.item.ItemStack(drives[p.getRandom().nextInt(drives.length)]));
+        }
+        if (rank.equals("A")) prizes.add(new net.minecraft.item.ItemStack(ModItems.RING, 20));
+        for (var st : prizes) {
+            p.sendMessage(Text.translatable("message.chaossuper.act.prize", st.getName()).formatted(Formatting.AQUA), false);
+            if (!p.getInventory().insertStack(st)) p.dropItem(st, false);
+        }
+    }
+
     public static void start(ServerPlayerEntity p) {
         if (RUNS.containsKey(p.getUuid())) return;
         RUNS.put(p.getUuid(), new Run(p.getServerWorld().getTime(), rings(p)));
@@ -108,6 +123,7 @@ public final class Acts {
         p.sendMessage(Text.translatable("message.chaossuper.act.clear", clock(t), gained, Text.literal(rank).formatted(col, Formatting.BOLD))
             .formatted(Formatting.YELLOW), false);
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.literal("RANK " + rank).formatted(col, Formatting.BOLD)));
+        reward(p, rank, gained);
         p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1f, rank.equals("S") ? 1.2f : 1f);
         if (goal != null) {
             Records rec = p.getServerWorld().getPersistentStateManager().getOrCreate(TYPE, "chaossuper_act_records");

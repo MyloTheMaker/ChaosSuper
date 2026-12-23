@@ -240,6 +240,9 @@ public final class Wardens {
         protected void dropLoot(DamageSource src, boolean byPlayer) {
             super.dropLoot(src, byPlayer);
             if (byPlayer && random.nextFloat() < 0.35f) dropStack(new ItemStack(dev.chaossuper.item.ModItems.PRUNING_STAFF));
+            // Wardens confiscate things from every timeline
+            if (byPlayer && random.nextFloat() < 0.15f) dropStack(new ItemStack(dev.chaossuper.item.ModItems.PRISM_SHARD));
+            if (byPlayer && random.nextFloat() < 0.20f) dropStack(new ItemStack(dev.chaossuper.item.ModItems.CHAOS_SHARD, 1 + random.nextInt(2)));
         }
 
         @Override

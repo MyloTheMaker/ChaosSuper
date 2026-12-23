@@ -3,6 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.153]
+
+### Changed
+Everything links together.
+- **Acts and levels pay out.** An S rank earns a Chaos Shard. An S rank with 50 or more rings also earns a random Chaos
+  Drive, as a Special Stage prize. An A rank earns 20 rings.
+- **Your Comet Bots count in team-ups.** When you and your bots hit the same enemy, you build TEAM-UP combos and can
+  land a Team Finisher, even playing alone.
+- **The Shatterverse is full of everything else.**
+  - Shard Echoes now also drop Chaos Drives, Hyper-go-ons and Topaz Serum.
+  - The Barren Shard's future was wiped out by the Metal Virus, and Zombots roam it.
+- **Time Wardens** now also drop Prism Shards and Chaos Shards.
+- **Chaos Energy** (a Chaos Generator's reach, or a carried Chaos Emerald) recharges the Sovereign Gauntlet twice as fast.
+- **Super on tracks:** Track blocks carry Super players 50% faster.
+- **The Guide** has new pages: Levels & tracks, Eggman tech, the Metal Virus, the Shatterverse, Heroes & Wardens, and
+  Gems. Each page points to how its system ties into the others.
+
 ## [1.9.152]
 
 ### Added

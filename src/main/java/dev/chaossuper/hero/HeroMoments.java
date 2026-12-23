@@ -61,7 +61,10 @@ public final class HeroMoments {
         PayloadTypeRegistry.playS2C().register(CinePayload.ID, CinePayload.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(HeroMoments::tick);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((target, src, base, taken, blocked) -> {
-            if (src.getAttacker() instanceof ServerPlayerEntity p && !(target instanceof PlayerEntity)) hit(p, target);
+            if (target instanceof PlayerEntity) return;
+            if (src.getAttacker() instanceof ServerPlayerEntity p) hit(p, target);
+            // a Comet Bot's hit counts for its owner: you and your bots can team up
+            else if (src.getAttacker() instanceof dev.chaossuper.robot.CometBotEntity bot && bot.ownerPlayer() instanceof ServerPlayerEntity o) botHit(o, target);
         });
         Sovereign.init();
         Wardens.init();
@@ -99,6 +102,15 @@ public final class HeroMoments {
 
     private static boolean busy;
 
+    /** A bot's hit: counts as a second hitter alongside its owner (keyed so it doesn't merge with the owner's own hits). */
+    private static void botHit(ServerPlayerEntity owner, LivingEntity target) {
+        if (busy) return;
+        int now = owner.getServer().getTicks();
+        Combo c = COMBOS.computeIfAbsent(target.getUuid(), k -> new Combo());
+        c.hitters.put(new UUID(owner.getUuid().getMostSignificantBits(), ~owner.getUuid().getLeastSignificantBits()), now);
+        c.last = now;
+    }
+
     private static void hit(ServerPlayerEntity p, LivingEntity target) {
         if (busy) return;
         int now = p.getServer().getTicks();
@@ -108,7 +120,8 @@ public final class HeroMoments {
         c.last = now;
         if (c.hitters.size() < 2) { c.count = 0; return; }
         c.count++;
-        var team = c.hitters.keySet().stream().map(p.getServer().getPlayerManager()::getPlayer).filter(x -> x != null).toList();
+        var team = c.hitters.keySet().stream().map(p.getServer().getPlayerManager()::getPlayer).filter(x -> x != null).distinct().toList();
+        if (team.isEmpty()) team = java.util.List.of(p);
         if (c.count >= 6) {
             c.count = 0;
             finisher(team, target);

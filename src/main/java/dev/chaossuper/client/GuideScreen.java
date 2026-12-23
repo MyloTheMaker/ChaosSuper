@@ -66,6 +66,24 @@ public class GuideScreen extends Screen {
             + "(files go in your chaossuper_parts folder)."),
         new Page("Shields & bumpers", "Flame, Bubble and Lightning Shield monitors each take one hit for you. Press jump in midair: "
             + "Flame dashes forward, Bubble slams down and bounces high, Lightning double-jumps. Bumpers fling you away when you touch them."),
+        new Page("Levels & tracks", "Menu > Level Select lists every level on the server; Play warps you to its start and runs the act clock. "
+            + "Build 2D levels in the 2D Level Editor (classic side-on, A/D and jump), or make 3D ones with /chaossuper level. An S rank earns a "
+            + "Chaos Shard, and an S with 50+ rings a Chaos Drive. Track blocks carry you at boost speed (faster while Super); double-tap left "
+            + "or right to quick-step. The Track Paver lays track as you run."),
+        new Page("Eggman tech", "A Chaos Generator runs on Chaos Emeralds (never used up, but they can't make you Super while slotted in) or burning "
+            + "Chaos Shards. In its reach: Egg Turrets laser monsters, Egg Warp Pads (placed in pairs) warp you, robot engines never run dry, "
+            + "Virus Purifiers clean twice as far and the Sovereign Gauntlet recharges twice as fast."),
+        new Page("The Metal Virus", "It spreads from infected creatures and metal ground, and evolves as it spreads: Prototype, Adaptive, Hive, Overlord. "
+            + "Hives send Zombot hordes at night; Overlords grow Virus Cores (break one to set it back a generation). Fight it with a Virus "
+            + "Purifier, Topaz Serum, a Warp Topaz, or by going Super."),
+        new Page("The Shatterverse", "A Prism Shard tears a rift to the next shard (Neon, Maze, Sea, Barren); sneak-use it to go home. Each shard has "
+            + "its own past and future: Time Stones move you along it. Shard Echoes wear real players' faces and drop Prism Shards, Chaos "
+            + "Drives and Hyper-go-ons. Something terrible happened in the Barren Shard's future."),
+        new Page("Heroes & Wardens", "Transforming plays a title card; land hard while Super (or sneaking) for a superhero landing. Hit the same enemy as "
+            + "a friend (or your Comet Bots) to build a TEAM-UP combo; six hits is a Team Finisher. Three or more bots can combine into a Giga "
+            + "Comet (look up and sneak-use the Bot Remote). Bend time too much and the Time Wardens come to prune you into the Void."),
+        new Page("Gems", "Chaos Drives: drink for a boost or feed to a bot. Gaia Gems: light by day, dark by night, both for more. Hyper-go-ons: a random "
+            + "Wisp burst. The Sovereign Gauntlet: bolts, a barrier and a decree."),
         new Page("Looks", "Give each form its own skin in the menu (Look > Form skins...). The Effects tab controls wind, speed lines, "
             + "sonic booms, landing impacts and water spray. Figura users: the mod exposes your form and personality as effects.")
     );

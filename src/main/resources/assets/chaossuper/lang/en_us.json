@@ -1164,5 +1164,6 @@
   "message.chaossuper.generator.status": "Chaos Generator: %s emeralds, %ss of shard fuel, power %s, reach %s blocks",
   "message.chaossuper.pad.linked": "Warp Pad linked to the one at %s %s %s.",
   "message.chaossuper.pad.placed": "Warp Pad placed. Place another to link them.",
-  "message.chaossuper.pad.unpowered": "This Warp Pad has no Chaos Energy. Build a Chaos Generator nearby."
+  "message.chaossuper.pad.unpowered": "This Warp Pad has no Chaos Energy. Build a Chaos Generator nearby.",
+  "message.chaossuper.act.prize": "Prize: %s"
 }

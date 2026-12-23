@@ -64,7 +64,8 @@ public final class Track {
         Vec3d v = e.getVelocity();
         double along = v.x * d.getOffsetX() + v.z * d.getOffsetZ();
         double side = d.getAxis() == Direction.Axis.X ? v.z : v.x;
-        double next = along < TOP ? Math.min(TOP, along + 0.09) : along;
+        double top = e instanceof PlayerEntity p && dev.chaossuper.power.SuperForms.isActive(p) ? TOP * 1.5 : TOP;
+        double next = along < top ? Math.min(top, along + 0.09) : along;
         side *= 0.85;
         e.setVelocity(d.getAxis() == Direction.Axis.X ? new Vec3d(d.getOffsetX() * next, v.y, side) : new Vec3d(side, v.y, d.getOffsetZ() * next));
     }

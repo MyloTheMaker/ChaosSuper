@@ -138,6 +138,13 @@ public class ShardEcho extends PathAwareEntity {
         if (!byPlayer) return;
         dropStack(new ItemStack(dev.chaossuper.item.ModItems.RING, 2 + random.nextInt(8)));
         if (random.nextFloat() < (hostile() ? 0.08f : 0.03f)) dropStack(new ItemStack(dev.chaossuper.item.ModItems.PRISM_SHARD));
+        // the shards are strange places: bits of every other world wash up in them
+        if (random.nextFloat() < 0.10f) {
+            var drives = dev.chaossuper.item.ModItems.CHAOS_DRIVES.values().toArray(new net.minecraft.item.Item[0]);
+            dropStack(new ItemStack(drives[random.nextInt(drives.length)]));
+        }
+        if (random.nextFloat() < 0.06f) dropStack(new ItemStack(dev.chaossuper.item.ModItems.HYPER_GO_ON));
+        if (random.nextFloat() < 0.04f) dropStack(new ItemStack(dev.chaossuper.item.ModItems.TOPAZ_SERUM));
     }
 
     @Override
@@ -173,6 +180,12 @@ public class ShardEcho extends PathAwareEntity {
         if (!w.isChunkLoaded(x >> 4, z >> 4)) return;
         int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos at = new BlockPos(x, y, z);
+        if (sh == Shatterverse.Shard.BARREN && Shatterverse.timeOf(w.getRegistryKey()) == Shatterverse.FUTURE && r.nextInt(3) == 0) {
+            // what wiped this future out: the Metal Virus
+            var zb = dev.chaossuper.artifact.MetalVirus.zombot(w, x + 0.5, y, z + 0.5, r.nextFloat() * 360);
+            if (zb != null) zb.setTarget(p);
+            return;
+        }
         if (!w.getFluidState(at.down()).isEmpty() && sh != Shatterverse.Shard.SEA) return;
         if (!w.getFluidState(at.down()).isEmpty()) return;
         List<ServerPlayerEntity> people = new ArrayList<>(w.getServer().getPlayerManager().getPlayerList());

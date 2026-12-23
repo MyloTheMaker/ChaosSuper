@@ -29,6 +29,13 @@ import net.minecraft.world.World;
 public final class Sovereign {
     private Sovereign() {}
 
+    /** Within a Chaos Generator's reach (or carrying a Chaos Emerald) the gauntlet recharges twice as fast. */
+    static int charged(PlayerEntity p, int ticks) {
+        boolean chaos = dev.chaossuper.eggman.EggTech.power(p.getWorld(), p.getBlockPos()) > 0
+            || p.getInventory().containsAny(dev.chaossuper.eggman.EggTech::emerald);
+        return chaos ? ticks / 2 : ticks;
+    }
+
     static final org.joml.Vector3f GREEN = new org.joml.Vector3f(0.35f, 1f, 0.45f);
 
     static void init() {}
@@ -53,7 +60,7 @@ public final class Sovereign {
             ItemStack st = p.getStackInHand(hand);
             if (p.isSneaking()) {
                 if (!w.isClient) barrier((ServerPlayerEntity) p);
-                p.getItemCooldownManager().set(this, 400);
+                p.getItemCooldownManager().set(this, charged(p, 400));
                 return TypedActionResult.success(st, w.isClient);
             }
             p.setCurrentHand(hand);
@@ -75,7 +82,7 @@ public final class Sovereign {
             int held = getMaxUseTime(st, user) - left;
             if (held >= 40) {
                 decree(p);
-                p.getItemCooldownManager().set(this, 200);
+                p.getItemCooldownManager().set(this, charged(p, 200));
             } else {
                 bolt(p);
                 p.getItemCooldownManager().set(this, 12);
