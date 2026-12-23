@@ -239,14 +239,15 @@ public abstract class LivingEntityTravelMixin {
                 ? original.call(level, pos) : Blocks.AIR.defaultBlockState();
     }
 
+    // Fabric port: vanilla travel reads friction as getBlock().getFriction()
     @WrapOperation(method = "travel", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"), require = 1)
-    private float gravityengine$sceneFriction(BlockState state, LevelReader level, BlockPos pos, Entity entity,
+            target = "Lnet/minecraft/world/level/block/Block;getFriction()F"), require = 1)
+    private float gravityengine$sceneFriction(net.minecraft.world.level.block.Block block,
             Operation<Float> original, @Share("travel") LocalRef<GravityTravelContext> shared,
             @Share("friction") LocalFloatRef friction) {
         return shared.get() == null
-                || !cc.sighs.gravityengine.gravity.policy.GravityInfluencePolicy.usesCustomCollision(entity)
-                ? original.call(state, level, pos, entity) : friction.get();
+                || !cc.sighs.gravityengine.gravity.policy.GravityInfluencePolicy.usesCustomCollision(shared.get().entity())
+                ? original.call(block) : friction.get();
     }
 
     @WrapOperation(method = "travel", at = @At(value = "INVOKE",
