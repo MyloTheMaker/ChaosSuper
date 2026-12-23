@@ -86,19 +86,9 @@ public final class Vivecraft {
         return h != null ? h : p.getRotationVec(1f);
     }
 
-    /** Client: is the local player in VR right now? (Camera effects step aside.) */
-    public static boolean localVR() {
+    /** Vivecraft's client "is VR active" method, for the client-only check in VivecraftClient (null if missing). */
+    public static Method clientActive() {
         setup();
-        if (!LOADED) return false;
-        var mc = net.minecraft.client.MinecraftClient.getInstance();
-        if (mc.player != null && isVR(mc.player)) return true;
-        try {
-            if (clientActive != null) {
-                Object inst = clientActive.getDeclaringClass().getField("INSTANCE").get(null);
-                return (boolean) clientActive.invoke(inst);
-            }
-        } catch (Throwable ignored) {
-        }
-        return false;
+        return clientActive;
     }
 }

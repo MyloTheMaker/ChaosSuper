@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.130]
+
+- **Fixed a server crash when using the homing attack** (NoClassDefFoundError: class_746). The VR compatibility code had a client-only check mixed in with code the server also runs, so the server tried to load a client class. That check now lives in a client-only class.
+- **Server safety check on every build.** Each build now scans all the code that runs on servers and fails if any of it touches client-only code, so this kind of server crash can't ship again.
+
 ## [1.9.129]
 
 - Uploads (animations, themes and presets) now show up in about 5 minutes instead of 15: the gallery check runs every 5 minutes. GitHub can sometimes start it a few minutes late when it's busy.

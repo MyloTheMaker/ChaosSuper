@@ -208,9 +208,9 @@ public final class SuperPoses {
         current = e instanceof PlayerEntity pl ? pl : null;
         currentAge = age;
         if (e instanceof net.minecraft.entity.player.PlayerEntity pl) {
-            if (preview(m, pl, age)) { m.hat.copyTransform(m.head); dev.chaossuper.compat.ModelCompat.posed(e); return; }
+            if (preview(m, pl, age)) { m.hat.copyTransform(m.head); dev.chaossuper.client.ModelCompat.posed(e); return; }
             float t = StyleClient.posing(pl, age - (float) Math.floor(age));
-            if (t >= 0) { victory(m, StyleClient.of(pl).pose(), t, age); m.hat.copyTransform(m.head); dev.chaossuper.compat.ModelCompat.posed(e); return; }
+            if (t >= 0) { victory(m, StyleClient.of(pl).pose(), t, age); m.hat.copyTransform(m.head); dev.chaossuper.client.ModelCompat.posed(e); return; }
         }
         ClientState.FormInfo f = ClientState.form(e.getId());
         ClientState.Action a = ClientState.action(e.getId());
@@ -241,7 +241,7 @@ public final class SuperPoses {
             return;
         }
         m.hat.copyTransform(m.head);
-        dev.chaossuper.compat.ModelCompat.posed(e);
+        dev.chaossuper.client.ModelCompat.posed(e);
     }
 
     // ------------------------------------------------------------------ skidding

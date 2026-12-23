@@ -30,7 +30,7 @@ public final class SonicCam {
     }
 
     public static boolean active(Entity focused) {
-        if (dev.chaossuper.compat.Vivecraft.localVR()) return false; // never move a VR headset's camera
+        if (VivecraftClient.localVR()) return false; // never move a VR headset's camera
         MinecraftClient mc = MinecraftClient.getInstance();
         return ClientConfig.v.sonicCamera && focused != null && focused == mc.player && mc.options.getPerspective() == Perspective.THIRD_PERSON_BACK
             && !SwitchCam.active();

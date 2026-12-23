@@ -1,4 +1,4 @@
-package dev.chaossuper.compat;
+package dev.chaossuper.client;
 
 import java.lang.reflect.Method;
 import java.util.HashMap;

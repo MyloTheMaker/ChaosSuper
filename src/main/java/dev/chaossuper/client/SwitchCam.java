@@ -24,7 +24,7 @@ public final class SwitchCam {
     }
 
     public static boolean active() {
-        if (dev.chaossuper.compat.Vivecraft.localVR()) return false;
+        if (VivecraftClient.localVR()) return false;
         if (start < 0) return false;
         if (System.currentTimeMillis() - start > half * 2 + 150) {
             start = -1;
