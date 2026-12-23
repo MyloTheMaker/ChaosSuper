@@ -67,6 +67,24 @@ public final class Acts {
         return String.format("%d'%02d\"%02d", cs / 6000, (cs / 100) % 60, cs % 100);
     }
 
+    /** Drops any act this player has running (no result). */
+    public static void cancel(ServerPlayerEntity p) {
+        RUNS.remove(p.getUuid());
+    }
+
+    public static boolean running(ServerPlayerEntity p) {
+        return RUNS.containsKey(p.getUuid());
+    }
+
+    /** The best time at a goal: {Ticks, Name}, or null. */
+    public static net.minecraft.nbt.NbtCompound best(net.minecraft.server.world.ServerWorld w, net.minecraft.util.math.BlockPos goal) {
+        return w.getPersistentStateManager().getOrCreate(TYPE, "chaossuper_act_records").best.get(goal.asLong());
+    }
+
+    public static String clockOf(long ticks) {
+        return clock(ticks);
+    }
+
     public static void start(ServerPlayerEntity p) {
         if (RUNS.containsKey(p.getUuid())) return;
         RUNS.put(p.getUuid(), new Run(p.getServerWorld().getTime(), rings(p)));

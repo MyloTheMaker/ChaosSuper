@@ -1139,5 +1139,22 @@
   "tooltip.chaossuper.topaz_serum": "Drink: cures the Metal Virus and makes you immune for 10 minutes",
   "message.chaossuper.virus.serum": "The serum burns the virus out of you. Immune for 10 minutes.",
   "message.chaossuper.virus.horde": "Metal footsteps in the dark... a Zombot horde is coming.",
-  "message.chaossuper.virus.core_down": "A Virus Core shatters! The virus falls back to %s."
+  "message.chaossuper.virus.core_down": "A Virus Core shatters! The virus falls back to %s.",
+  "block.chaossuper.track": "Track",
+  "block.chaossuper.track_kerb": "Track Kerb",
+  "item.chaossuper.track_paver": "Track Paver",
+  "tooltip.chaossuper.track_paver": "Use to switch on, then run: lays a 5-wide track under you (uses Track blocks outside creative)",
+  "message.chaossuper.paver.on": "Track Paver on: start running!",
+  "message.chaossuper.paver.off": "Track Paver off.",
+  "message.chaossuper.paver.empty": "Out of Track blocks!",
+  "message.chaossuper.level.none": "There's no level called %s.",
+  "message.chaossuper.level.by": "by %s",
+  "message.chaossuper.level.quit": "Left the level.",
+  "message.chaossuper.level.bad_name": "Level names: letters, numbers, spaces, _ ' ! - (1 to 32).",
+  "message.chaossuper.level.not_yours": "That level belongs to someone else.",
+  "message.chaossuper.level.created": "Level %s starts here. Set its goal with /chaossuper level goal.",
+  "message.chaossuper.level.updated": "Level %s updated.",
+  "message.chaossuper.level.creative": "Building levels needs creative mode (or op).",
+  "message.chaossuper.level.built": "Built %s! Play it from Level Select.",
+  "message.chaossuper.level.no_goal": "It has no Goal tile, so it'll never finish. Add one and build again."
 }

@@ -3,6 +3,31 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.151]
+
+### Added
+- **Levels.** Named levels anyone can play. Each one has a start, a goal and best times.
+  - Open **Level Select** from the Chaos Menu (the last page) to see every level, its author, whether it's 2D or 3D,
+    and its record. Press Play to warp to the start; the act clock starts straight away.
+  - Reach the goal to finish with your time, rings and rank. Die mid-level and you restart from the start.
+  - Commands: `/chaossuper level create <name>` (the start is where you stand), `goal <name>`, `2d <name> on|off`,
+    `play`, `quit` and `delete`. Only a level's author (or an operator) can change it.
+- **2D mode.** In a 2D level you're locked to a plane like the classic games, with a side-on camera. A and D run, Space
+  jumps, and the mouse doesn't turn you.
+- **2D Level Editor** (Level Select > 2D Level Editor). Paint a level on a tile grid: ground, blocks, spikes, yellow and
+  red springs, dash panels, updraft fans, rings, ring monitors, Motobugs, a Start and a Goal.
+  - Pick a theme: Green Hill, Chemical, Casino, Ice Cap or Desert.
+  - Press **Build here** and it's built into the world in front of you, running off to your right and 3 blocks deep,
+    then saved as a 2D level. Building needs creative mode (or op), and it clears the space it's built in.
+- **Running tracks**, boost-style.
+  - **Track** blocks carry you along the way their arrows point and build you up to a fast run.
+  - Double-tap left or right while on a track to **quick-step** a lane over.
+  - **Track Kerbs** are red-and-white edging.
+  - The **Track Paver**: switch it on, then run, and it lays a 5-wide road under you (3 track lanes between 2 kerbs)
+    following the way you're heading, bridging gaps as it goes. In survival it uses Track blocks from your inventory.
+  - Craft 12 Track from smooth stone, iron and redstone, Kerbs from red and white concrete, and the Paver from Track
+    and iron.
+
 ## [1.9.150]
 
 ### Added

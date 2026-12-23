@@ -228,6 +228,16 @@ public final class SuperCommands {
                             c.getSource().sendFeedback(() -> Text.literal("Merging " + b.name() + " into " + a.name() + "... (it takes a few seconds)"), true);
                             return 1;
                         })))))
+            .then(CommandManager.literal("level")
+                .then(CommandManager.literal("create").then(CommandManager.argument("name", com.mojang.brigadier.arguments.StringArgumentType.string())
+                    .executes(c -> lvl(c, dev.chaossuper.level.Levels.create(c.getSource().getPlayerOrThrow(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "name"))))))
+                .then(CommandManager.literal("goal").then(levelArg().executes(c -> lvl(c, dev.chaossuper.level.Levels.edit(c.getSource().getPlayerOrThrow(), lvlName(c), "goal", true)))))
+                .then(CommandManager.literal("2d").then(levelArg()
+                    .then(CommandManager.literal("on").executes(c -> lvl(c, dev.chaossuper.level.Levels.edit(c.getSource().getPlayerOrThrow(), lvlName(c), "2d", true))))
+                    .then(CommandManager.literal("off").executes(c -> lvl(c, dev.chaossuper.level.Levels.edit(c.getSource().getPlayerOrThrow(), lvlName(c), "2d", false))))))
+                .then(CommandManager.literal("delete").then(levelArg().executes(c -> lvl(c, dev.chaossuper.level.Levels.edit(c.getSource().getPlayerOrThrow(), lvlName(c), "delete", true)))))
+                .then(CommandManager.literal("play").then(levelArg().executes(c -> dev.chaossuper.level.Levels.play(c.getSource().getPlayerOrThrow(), lvlName(c)) ? 1 : 0)))
+                .then(CommandManager.literal("quit").executes(c -> { dev.chaossuper.level.Levels.quit(c.getSource().getPlayerOrThrow(), true); return 1; })))
             .then(CommandManager.literal("shatter").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.literal("home").executes(c -> {
                     dev.chaossuper.multiverse.Shatterverse.home(c.getSource().getPlayerOrThrow());
@@ -457,6 +467,21 @@ public final class SuperCommands {
         for (Map.Entry<String, String> e : Config.flatten().entrySet()) sb.append("\n ").append(e.getKey()).append(" = ").append(e.getValue());
         c.getSource().sendFeedback(() -> Text.literal(sb.toString()), false);
         if (c.getSource().getPlayer() != null) Net.sendConfig(c.getSource().getPlayer());
+        return 1;
+    }
+
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<net.minecraft.server.command.ServerCommandSource, String> levelArg() {
+        return CommandManager.argument("level", com.mojang.brigadier.arguments.StringArgumentType.string())
+            .suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(dev.chaossuper.level.Levels.names(c.getSource().getServer()).stream()
+                .map(n -> n.contains(" ") ? "\"" + n + "\"" : n), b));
+    }
+
+    private static String lvlName(com.mojang.brigadier.context.CommandContext<net.minecraft.server.command.ServerCommandSource> c) {
+        return com.mojang.brigadier.arguments.StringArgumentType.getString(c, "level");
+    }
+
+    private static int lvl(com.mojang.brigadier.context.CommandContext<net.minecraft.server.command.ServerCommandSource> c, Text t) {
+        c.getSource().sendFeedback(() -> t, false);
         return 1;
     }
 }

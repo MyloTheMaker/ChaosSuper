@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT",
+    " I ",
+    " I "
+  ],
+  "key": {
+    "T": {
+      "item": "chaossuper:track"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "chaossuper:track_paver",
+    "count": 1
+  }
+}

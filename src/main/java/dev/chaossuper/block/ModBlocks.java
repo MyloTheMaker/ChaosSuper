@@ -71,6 +71,10 @@ public final class ModBlocks {
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("rail_post"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.level.RailPost.Entity::new, RAIL_POST).build(null));
     public static final Block PRISON_CAPSULE = add("prison_capsule", new dev.chaossuper.level.PrisonCapsule(metal().nonOpaque()), true);
+    public static final Block TRACK = add("track", new dev.chaossuper.level.Track.TrackBlock(
+        AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(1.5f, 6f).sounds(BlockSoundGroup.STONE).slipperiness(0.98f)), false);
+    public static final Block TRACK_KERB = add("track_kerb", new Block(AbstractBlock.Settings.create().mapColor(MapColor.RED).strength(1.5f, 6f)
+        .sounds(BlockSoundGroup.STONE)), false);
     public static final Block VIRUS_PURIFIER = add("virus_purifier", new dev.chaossuper.artifact.VirusWar.PurifierBlock(
         AbstractBlock.Settings.create().mapColor(MapColor.LIGHT_BLUE).strength(3f, 9f).sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 12)), false);
     public static final Block VIRUS_CORE = add("virus_core", new dev.chaossuper.artifact.VirusWar.CoreBlock(

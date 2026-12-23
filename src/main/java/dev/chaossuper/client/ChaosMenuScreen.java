@@ -104,6 +104,8 @@ public class ChaosMenuScreen extends Screen {
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Personality Quiz..."), b -> client.setScreen(new QuizScreen()))
                     .dimensions(cx - 100, y + 24, 200, 20).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Level Select & 2D Editor...").formatted(Formatting.YELLOW), b -> client.setScreen(new LevelSelectScreen(this)))
+                    .dimensions(cx - 100, y + 48, 200, 20).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Open server settings (op)"), b -> client.setScreen(new ServerConfigScreen(this)))
                     .dimensions(cx - 100, y, 200, 20).tooltip(Tooltip.of(Text.literal(
                         "Every gameplay number: ring drain, power, speeds, Chaos Control, ore... Only server operators can change these."))).build());

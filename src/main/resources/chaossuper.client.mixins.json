@@ -14,7 +14,8 @@
     "MinecraftClientMixin",
     "CameraMixin",
     "ArmorFeatureRendererMixin",
-    "CapeFeatureRendererMixin"
+    "CapeFeatureRendererMixin",
+    "LookLockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

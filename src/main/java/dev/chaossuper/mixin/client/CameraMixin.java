@@ -34,10 +34,19 @@ public abstract class CameraMixin {
     @org.spongepowered.asm.mixin.Final @Shadow private org.joml.Vector3f verticalPlane;
     @org.spongepowered.asm.mixin.Final @Shadow private org.joml.Vector3f diagonalPlane;
 
+    /** 2D levels: a side-on camera. */
+    @Inject(method = "update", at = @At("TAIL"), require = 0)
+    private void chaossuper$sideCam(net.minecraft.world.BlockView area, Entity focused, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
+        double[] c = dev.chaossuper.client.LevelClient.camera(focused, tickDelta);
+        if (c == null) return;
+        setRotation((float) c[0], (float) c[1]);
+        setPos(c[2], c[3], c[4]);
+    }
+
     /** The optional 3D-Sonic chase camera. */
     @Inject(method = "update", at = @At("TAIL"), require = 0)
     private void chaossuper$sonicCam(net.minecraft.world.BlockView area, Entity focused, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
-        if (!dev.chaossuper.client.SonicCam.active(focused)) return;
+        if (!dev.chaossuper.client.SonicCam.active(focused) || dev.chaossuper.client.LevelClient.active()) return;
         double[] c = dev.chaossuper.client.SonicCam.place(focused, tickDelta);
         setRotation((float) c[0], (float) c[1]);
         setPos(c[2], c[3], c[4]);

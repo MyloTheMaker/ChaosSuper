@@ -57,6 +57,8 @@
     "chaossuper:metal_bricks",
     "chaossuper:metal_shell",
     "chaossuper:virus_purifier",
-    "chaossuper:virus_core"
+    "chaossuper:virus_core",
+    "chaossuper:track",
+    "chaossuper:track_kerb"
   ]
 }
