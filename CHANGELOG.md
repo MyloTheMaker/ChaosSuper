@@ -3,6 +3,28 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.146]
+
+### Added
+- **Cinematic hero moments.**
+  - Finishing a transformation plays a title card: letterbox bars slide in and your form's name (or your custom name
+    from the Look tab) appears large, with your name under it.
+  - Superhero landings: land after a fall of 12+ blocks while Super, or sneaking, and you hit the ground with a
+    shockwave. It throws back anything nearby and damages monsters, and the screen flashes.
+- **Hero team-ups.** When two or more players hit the same enemy within a few seconds, each hit builds a TEAM-UP
+  combo. The sixth hit sets off a **Team Finisher**: beams from every member meet on the target, and it and anything
+  near it take a big burst of damage. The team gets a title card with everyone's names.
+- **The Sovereign Gauntlet**, a new power set for an iron-fisted sorcerer-king. Craft it from 4 iron blocks, a book, a
+  Chaos Shard and a netherite ingot.
+  - Use: **Mystic Bolt**, a green bolt that pierces everything in a line and slows what it hits.
+  - Hold 2 seconds: **Sovereign Decree**, a ring of lightning and a shockwave that hits everything around you.
+  - Sneak-use: **Arcane Barrier**, a green shield that gives you heavy resistance and pushes everything back.
+- **The Time Wardens.** Jumping through time and splitting off branches builds up your *variance*, and you get a
+  warning as it nears the limit. Go past it and three Time Wardens step out of thin air to bring you in.
+  - A Warden's hit can **prune** you to the Void at the End of Time: a dark island of debris from discarded timelines.
+  - The Void lets you go after 90 seconds, or you can leave sooner by using a Pruning Staff there.
+  - Wardens can drop their **Pruning Staff**. Hitting a creature with it prunes the creature into the Void.
+
 ## [1.9.145]
 
 ### Added

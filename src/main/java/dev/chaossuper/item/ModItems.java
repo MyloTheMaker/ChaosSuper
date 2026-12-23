@@ -37,6 +37,13 @@ public final class ModItems {
     /** Shatterverse travel: a rift to the next shard (sneak-use to go home). */
     public static final Item PRISM_SHARD = add("prism_shard", new dev.chaossuper.multiverse.PrismShardItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
 
+    /** The Sovereign power set: bolts, a charged decree, a barrier. */
+    public static final Item SOVEREIGN_GAUNTLET = add("sovereign_gauntlet", new dev.chaossuper.hero.Sovereign.GauntletItem(new Item.Settings().maxCount(1)
+        .rarity(Rarity.EPIC).fireproof()));
+    /** A Time Warden's staff: prunes what it hits into the Void at the End of Time. */
+    public static final Item PRUNING_STAFF = add("pruning_staff", new dev.chaossuper.hero.Wardens.StaffItem(new Item.Settings().maxDamage(64)
+        .rarity(Rarity.RARE)));
+
     private static Item.Settings gem(Rarity r) {
         return new Item.Settings().maxCount(1).fireproof().rarity(r).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
     }

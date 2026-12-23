@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IBI",
+    "ICI",
+    " N "
+  ],
+  "key": {
+    "I": {"item": "minecraft:iron_block"},
+    "B": {"item": "minecraft:book"},
+    "C": {"item": "chaossuper:chaos_shard"},
+    "N": {"item": "minecraft:netherite_ingot"}
+  },
+  "result": {"id": "chaossuper:sovereign_gauntlet", "count": 1}
+}

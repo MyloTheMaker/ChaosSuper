@@ -1101,5 +1101,16 @@
   "echo.chaossuper.barren.2": "It all dried up the day the world broke.",
   "echo.chaossuper.barren.3": "The tower used to be taller. Everything did.",
   "echo.chaossuper.barren.4": "Don't look at me like that. You'd be like this too.",
-  "echo.chaossuper.fight": "Only one of us gets to be real, %s!"
+  "echo.chaossuper.fight": "Only one of us gets to be real, %s!",
+  "item.chaossuper.sovereign_gauntlet": "Sovereign Gauntlet",
+  "item.chaossuper.sovereign_gauntlet.tip1": "Use: Mystic Bolt (pierces everything in a line)",
+  "item.chaossuper.sovereign_gauntlet.tip2": "Hold 2s: Sovereign Decree (lightning ring and shockwave)",
+  "item.chaossuper.sovereign_gauntlet.tip3": "Sneak-use: Arcane Barrier",
+  "item.chaossuper.pruning_staff": "Pruning Staff",
+  "item.chaossuper.pruning_staff.tip1": "Hit a creature: prune it to the Void at the End of Time",
+  "item.chaossuper.pruning_staff.tip2": "Use in the Void: step back out",
+  "entity.chaossuper.time_warden": "Time Warden",
+  "message.chaossuper.warden.warning": "Your timeline is bending. Someone is watching.",
+  "message.chaossuper.warden.void_left": "The Void lets go of you in %s seconds.",
+  "message.chaossuper.warden.released": "The Void spits you back out."
 }

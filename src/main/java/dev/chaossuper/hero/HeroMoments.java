@@ -1,0 +1,150 @@
+package dev.chaossuper.hero;
+
+import dev.chaossuper.ChaosSuper;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.Vec3d;
+
+/**
+ * Hero moments: a cinematic title card when you transform, superhero landings, and team-ups (players hitting the
+ * same enemy build a combo; at six hits the team lands a Team Finisher).
+ */
+public final class HeroMoments {
+    private HeroMoments() {}
+
+    public static final int CARD = 0, LANDING = 1, TEAM_UP = 2, FINISHER = 3;
+
+    /** S2C: play a cinematic beat: {kind, title, subtitle, colour}. */
+    public record CinePayload(int kind, String title, String sub, int color) implements CustomPayload {
+        public static final Id<CinePayload> ID = new Id<>(ChaosSuper.id("cinematic"));
+        public static final PacketCodec<RegistryByteBuf, CinePayload> CODEC = PacketCodec.of((p, b) -> {
+            b.writeVarInt(p.kind);
+            b.writeString(p.title);
+            b.writeString(p.sub);
+            b.writeInt(p.color);
+        }, b -> new CinePayload(b.readVarInt(), b.readString(), b.readString(), b.readInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public static void send(ServerPlayerEntity p, int kind, String title, String sub, int color) {
+        if (ServerPlayNetworking.canSend(p, CinePayload.ID)) ServerPlayNetworking.send(p, new CinePayload(kind, title, sub, color));
+    }
+
+    /** How far each player was falling last tick. */
+    private static final Map<UUID, Float> FALL = new HashMap<>();
+    /** Per target: who hit it and when, and the combo so far. */
+    private static final Map<UUID, Combo> COMBOS = new HashMap<>();
+
+    private static final class Combo {
+        final Map<UUID, Integer> hitters = new HashMap<>();
+        int count, last;
+    }
+
+    public static void init() {
+        PayloadTypeRegistry.playS2C().register(CinePayload.ID, CinePayload.CODEC);
+        ServerTickEvents.END_SERVER_TICK.register(HeroMoments::tick);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((target, src, base, taken, blocked) -> {
+            if (src.getAttacker() instanceof ServerPlayerEntity p && !(target instanceof PlayerEntity)) hit(p, target);
+        });
+        Sovereign.init();
+        Wardens.init();
+    }
+
+    private static void tick(MinecraftServer s) {
+        for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) {
+            float was = FALL.getOrDefault(p.getUuid(), 0f);
+            FALL.put(p.getUuid(), p.fallDistance);
+            if (was >= 12 && p.isOnGround() && !p.isSpectator() && (dev.chaossuper.power.SuperForms.isActive(p) || p.isSneaking())) landing(p, was);
+        }
+        if (s.getTicks() % 40 == 0) COMBOS.entrySet().removeIf(e -> s.getTicks() - e.getValue().last > 60);
+    }
+
+    /** Hit the ground hard (Super, or sneaking as you land): a shockwave and a cinematic thud. */
+    private static void landing(ServerPlayerEntity p, float fell) {
+        ServerWorld w = p.getServerWorld();
+        double r = Math.min(8, 3 + fell / 6);
+        for (int k = 0; k < 40; k++) {
+            double a = k * Math.PI * 2 / 40;
+            w.spawnParticles(ParticleTypes.CLOUD, p.getX() + Math.cos(a) * r * 0.5, p.getY() + 0.1, p.getZ() + Math.sin(a) * r * 0.5, 1,
+                Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2, 0.4);
+        }
+        w.spawnParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 0.2, p.getZ(), 3, 0.6, 0.1, 0.6, 0);
+        w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 0.7f, 0.7f);
+        w.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.6f, 0.5f);
+        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(r), e -> e != p && e.isAlive())) {
+            Vec3d d = e.getPos().subtract(p.getPos()).normalize();
+            e.takeKnockback(1.2, -d.x, -d.z);
+            if (e instanceof Monster) e.damage(w.getDamageSources().playerAttack(p), 4 + fell / 4);
+        }
+        p.fallDistance = 0;
+        send(p, LANDING, "", "", 0xFFFFFF);
+    }
+
+    private static boolean busy;
+
+    private static void hit(ServerPlayerEntity p, LivingEntity target) {
+        if (busy) return;
+        int now = p.getServer().getTicks();
+        Combo c = COMBOS.computeIfAbsent(target.getUuid(), k -> new Combo());
+        c.hitters.put(p.getUuid(), now);
+        c.hitters.values().removeIf(t -> now - t > 60);
+        c.last = now;
+        if (c.hitters.size() < 2) { c.count = 0; return; }
+        c.count++;
+        var team = c.hitters.keySet().stream().map(p.getServer().getPlayerManager()::getPlayer).filter(x -> x != null).toList();
+        if (c.count >= 6) {
+            c.count = 0;
+            finisher(team, target);
+            return;
+        }
+        for (ServerPlayerEntity m : team)
+            m.sendMessage(net.minecraft.text.Text.literal("TEAM-UP x" + c.count).formatted(net.minecraft.util.Formatting.GOLD, net.minecraft.util.Formatting.BOLD), true);
+    }
+
+    /** Six team hits: every member's light converges on the target and it all goes off at once. */
+    private static void finisher(java.util.List<ServerPlayerEntity> team, LivingEntity target) {
+        ServerWorld w = (ServerWorld) target.getWorld();
+        Vec3d at = target.getPos().add(0, target.getHeight() / 2, 0);
+        for (ServerPlayerEntity m : team) {
+            Vec3d from = m.getEyePos();
+            for (int i = 0; i <= 20; i++) {
+                Vec3d q = from.lerp(at, i / 20.0);
+                w.spawnParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+            }
+        }
+        w.spawnParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        w.spawnParticles(ParticleTypes.FIREWORK, at.x, at.y, at.z, 60, 0.3, 0.3, 0.3, 0.4);
+        w.playSound(null, target.getBlockPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, SoundCategory.PLAYERS, 1.5f, 0.8f);
+        w.playSound(null, target.getBlockPos(), SoundEvents.ITEM_TRIDENT_THUNDER.value(), SoundCategory.PLAYERS, 0.8f, 1.4f);
+        float dmg = 8 + team.size() * 6;
+        var src = w.getDamageSources().playerAttack(team.get(0));
+        busy = true;
+        try {
+            for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, target.getBoundingBox().expand(3), e -> !(e instanceof PlayerEntity) && e.isAlive())) {
+                e.timeUntilRegen = 0;
+                e.damage(src, e == target ? dmg : dmg / 2);
+            }
+        } finally {
+            busy = false;
+        }
+        String names = String.join(" + ", team.stream().map(x -> x.getGameProfile().getName()).toList());
+        for (ServerPlayerEntity m : team) send(m, FINISHER, "TEAM FINISHER!", names, 0xFFC830);
+    }
+}

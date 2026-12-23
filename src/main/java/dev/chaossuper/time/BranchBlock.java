@@ -141,6 +141,7 @@ public class BranchBlock extends BlockWithEntity {
         String clean = name.trim().isEmpty() ? defaultName(w, e) : name.trim();
         if (clean.length() > 48) clean = clean.substring(0, 48);
         int id = Branches.create(w, pos, clean, size, weather, daylight, mobs, twist, machines, p.getUuidAsString());
+        if (id >= 0 && p instanceof net.minecraft.server.network.ServerPlayerEntity sp) dev.chaossuper.hero.Wardens.variance(sp, 4);
         if (id < 0) {
             p.sendMessage(Text.translatable("message.chaossuper.branch.full", Branches.MAX).formatted(Formatting.RED), true);
             return;

@@ -477,6 +477,7 @@ public final class TimeTravel {
             .formatted(Formatting.AQUA), true);
         if (copiesPresent(to)) FutureWorld.onEnter(dest, p);
         Timeline.arrived(p.getServer(), era);
+        dev.chaossuper.hero.Wardens.variance(p, 1);
         // a title card for the new time, with how long you can stay
         int limit = limitTicks(p);
         Text sub = era == PRESENT_ERA ? Text.translatable("title.chaossuper.era.home")
