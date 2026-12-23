@@ -372,9 +372,15 @@ public final class GravityCore {
         /** The unsnapped pull direction for curved modes (null for cube, plane, zero and the like). */
         Vec3d rawPull(Vec3d at) {
             Vec3d axis = Vec3d.of(facing.getVector());
-            if (mode == AUTO) { Box b = shape(); return b == null ? null : b.getCenter().subtract(at); }
+            if (mode == AUTO) { Box b = shape(); return b == null ? null : roundedBox(at, b); }
             Vec3d rel = at.subtract(nearestSource(at));
             return switch (mode) {
+                case CUBE -> {
+                    // flat faces, rounded edges (Mario Galaxy style): gravity sweeps round an edge over a few blocks
+                    double m = Math.max(Math.abs(rel.x), Math.max(Math.abs(rel.y), Math.abs(rel.z)));
+                    Vec3d c = nearestSource(at);
+                    yield roundedBox(at, new Box(c.x - m, c.y - m, c.z - m, c.x + m, c.y + m, c.z + m));
+                }
                 case PLANET -> rel.multiply(-1);
                 case REPEL -> rel;
                 case CYLINDER -> rel.subtract(axis.multiply(rel.dotProduct(axis))).multiply(-1);
@@ -385,6 +391,22 @@ public final class GravityCore {
                 }
                 default -> null;
             };
+        }
+
+        /**
+         * Pull toward a box with rounded edges: straight down onto each flat face, turning smoothly over the last
+         * few blocks near an edge or corner, so walking over an edge is a smooth roll rather than a sudden flip.
+         */
+        static Vec3d roundedBox(Vec3d at, Box b) {
+            double r = Math.min(3.0, 0.5 * Math.min(b.getLengthX(), Math.min(b.getLengthY(), b.getLengthZ())));
+            Vec3d inner = new Vec3d(clampMid(at.x, b.minX + r, b.maxX - r), clampMid(at.y, b.minY + r, b.maxY - r),
+                clampMid(at.z, b.minZ + r, b.maxZ - r));
+            Vec3d q = at.subtract(inner);
+            return q.lengthSquared() < 1e-6 ? b.getCenter().subtract(at) : q.multiply(-1);
+        }
+
+        private static double clampMid(double v, double lo, double hi) {
+            return lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
         }
 
         /** The pull at a point: always straight along one axis. */

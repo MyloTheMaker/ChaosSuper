@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.144]
+
+- **Cube planets turn smoothly round their edges** (Mario Galaxy style). Gravity used to flip a full 90 degrees the moment you crossed an edge, which left the camera a quarter-turn off from your controls. Faces are still flat, but gravity now sweeps round each edge and corner over about three blocks, the same smooth way it does on round planets.
+- **Auto-shaped planets** use the same rounded-box shape: flat faces matching the real block shape, with rounded edges, instead of pulling toward the middle like a sphere.
+
 ## [1.9.143]
 
 - **Aim matches your view in gravity fields.** GravityEngine keeps your yaw and pitch relative to your own gravity, but ChaosSuper asked Minecraft for "where is the player looking" as if gravity were always down. The further round a planet you walked, the further off that got, up to pointing backwards on the far side. Everything ChaosSuper aims with now uses a gravity-aware look direction: homing attack, boosts and dashes, shields, gear, gem scans, robots, bot remotes and mining, artifacts, personalities and Vivecraft. Shown by the in-game gravity test: the old look direction drifted up to 177 degrees from the camera.
