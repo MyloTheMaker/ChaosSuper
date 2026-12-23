@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.132]
+
+- **Fixed "Upload failed (HTTP 413)" when sharing themes.** The free upload relay only takes files up to 2 MB, so themes bigger than that were refused. Themes now go up in pieces under 2 MB and the gallery check joins them back together, so anything up to the 8 MB limit uploads. The upload messages also say plainly when the relay's limits are hit (about 20 MB per 3 hours, or too many uploads at once).
+
 ## [1.9.131]
 
 - **Fixed a crash when previewing or playing your own theme** whose file name has capital letters, spaces or other symbols (like "CacoPhony.ogg"). Any file name works now, for previews and while you're Super, and servers accept those names as your theme too.

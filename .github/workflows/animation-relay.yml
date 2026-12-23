@@ -43,6 +43,55 @@ jobs:
           idx = json.load(open("index.json")) if os.path.exists("index.json") else {"animations": []}
           last, added, rejected = since, [], 0
           per_author = {}
+          # big themes arrive in pieces ("themepart:"), possibly across checks: gather the last few hours of them
+          import base64 as _b64
+          done_ids = open(".relay_parts_done").read().split() if os.path.exists(".relay_parts_done") else []
+          groups = {}
+          for line in get(os.environ["TOPIC_URL"] + "/json?poll=1&since=3h").splitlines():
+              try:
+                  ev = json.loads(line)
+              except Exception:
+                  continue
+              if ev.get("event") != "message" or not ev.get("message", "").startswith("themepart:") or not ev.get("attachment"):
+                  continue
+              try:
+                  meta = json.loads(_b64.b64decode(ev["message"][10:]).decode("utf-8"))
+                  groups.setdefault(str(meta["id"])[:20], {})[int(meta["i"])] = (meta, ev["attachment"])
+              except Exception as e:
+                  print("bad part:", e)
+          for gid, parts in groups.items():
+              try:
+                  meta0 = parts[min(parts)][0]
+                  n = int(meta0.get("n", 0))
+                  if gid in done_ids or n < 1 or n > 6 or len(parts) < n:
+                      continue
+                  done_ids.append(gid)
+                  data = b""
+                  for i in range(n):
+                      if int(parts[i][1].get("size", 0)) > 2 * 1024 * 1024:
+                          raise ValueError("part too big")
+                      req = urllib.request.Request(parts[i][1]["url"], headers={"User-Agent": "chaossuper-gallery"})
+                      data += urllib.request.urlopen(req, timeout=60).read()
+                  meta = meta0
+                  tname = re.sub(r"[^a-z0-9_]", "_", str(meta.get("name", "")).lower()).strip("_")[:40]
+                  author = re.sub(r"[^A-Za-z0-9_]", "", str(meta.get("author", "")))[:16] or "player"
+                  if not tname or not meta.get("rights"):
+                      raise ValueError("bad theme name or no rights tick")
+                  if len(data) > 9 * 1024 * 1024 or data[:4] != b"OggS" or b"vorbis" not in data[:256]:
+                      raise ValueError("not an Ogg Vorbis file")
+                  fname = "themes/%s_by_%s.ogg" % (tname, author.lower())
+                  os.makedirs("themes", exist_ok=True)
+                  open(fname, "wb").write(data)
+                  tidx = json.load(open("themes.json")) if os.path.exists("themes.json") else {"themes": []}
+                  tidx["themes"] = [e for e in tidx["themes"] if e.get("file") != fname]
+                  tidx["themes"].append({"name": tname, "author": author, "tags": str(meta.get("tags", ""))[:120],
+                      "description": str(meta.get("description", ""))[:300], "file": fname, "size": len(data)})
+                  json.dump(tidx, open("themes.json", "w"), indent=1)
+                  added.append("theme " + tname + " by " + author)
+              except Exception as e:
+                  rejected += 1
+                  print("skipped a theme:", e)
+          open(".relay_parts_done", "w").write("\n".join(done_ids[-300:]))
           for line in lines:
               try:
                   ev = json.loads(line)
@@ -51,6 +100,8 @@ jobs:
               if ev.get("event") != "message":
                   continue
               last = ev["id"]
+              if ev.get("message", "").startswith("themepart:"):
+                  continue
               try:
                   if ev.get("message", "").startswith("theme:"):
                       import base64

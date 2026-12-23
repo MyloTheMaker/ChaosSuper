@@ -28,6 +28,8 @@ public final class ThemeGallery {
 
     /** Biggest theme you can share (the relay's limit is a little higher). */
     public static final long MAX_BYTES = 8L * 1024 * 1024;
+    /** Size of each upload piece (the free relay allows 2 MB per file). */
+    private static final int PART = 1_900_000;
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8))
         .followRedirects(HttpClient.Redirect.NORMAL).build();
 
@@ -125,13 +127,26 @@ public final class ThemeGallery {
                 o.addProperty("tags", tags == null ? "" : tags);
                 o.addProperty("description", description == null ? "" : description);
                 o.addProperty("rights", true);
-                String meta = Base64.getEncoder().encodeToString(o.toString().getBytes(StandardCharsets.UTF_8));
-                HttpRequest r = req(ClientConfig.v.galleryUploadUrl).timeout(Duration.ofSeconds(120))
-                    .header("Filename", CustomThemes.clean(name) + ".ogg").header("Title", "theme " + CustomThemes.clean(name))
-                    .header("Message", "theme:" + meta)
-                    .PUT(HttpRequest.BodyPublishers.ofFile(p)).build();
-                HttpResponse<String> resp = HTTP.send(r, HttpResponse.BodyHandlers.ofString());
-                if (resp.statusCode() / 100 != 2) return "Upload failed (HTTP " + resp.statusCode() + "). Try again later.";
+                // the free relay takes files up to 2 MB, so bigger themes go up in pieces the gallery check joins back together
+                byte[] all = Files.readAllBytes(p);
+                int n = (int) Math.max(1, (all.length + PART - 1) / PART);
+                String id = Long.toHexString(new java.util.Random().nextLong() & 0xFFFFFFFFFFFFL);
+                for (int i = 0; i < n; i++) {
+                    JsonObject part = o.deepCopy();
+                    part.addProperty("id", id);
+                    part.addProperty("i", i);
+                    part.addProperty("n", n);
+                    String meta = Base64.getEncoder().encodeToString(part.toString().getBytes(StandardCharsets.UTF_8));
+                    byte[] chunk = java.util.Arrays.copyOfRange(all, i * PART, Math.min(all.length, (i + 1) * PART));
+                    HttpRequest r = req(ClientConfig.v.galleryUploadUrl).timeout(Duration.ofSeconds(120))
+                        .header("Filename", CustomThemes.clean(name) + ".part" + i).header("Title", "theme " + CustomThemes.clean(name) + " " + (i + 1) + "/" + n)
+                        .header("Message", "themepart:" + meta)
+                        .PUT(HttpRequest.BodyPublishers.ofByteArray(chunk)).build();
+                    HttpResponse<String> resp = HTTP.send(r, HttpResponse.BodyHandlers.ofString());
+                    if (resp.statusCode() == 413) return "Upload failed: the relay's limit for now is reached (about 20 MB per 3 hours). Try again later.";
+                    if (resp.statusCode() == 429) return "Upload failed: too many uploads right now. Try again in a few minutes.";
+                    if (resp.statusCode() / 100 != 2) return "Upload failed (HTTP " + resp.statusCode() + ") on part " + (i + 1) + " of " + n + ". Try again later.";
+                }
                 return "Sent! If it passes the checks it'll be in the gallery in about 5 minutes.";
             } catch (Exception e) {
                 return "Upload failed: " + e.getMessage();
