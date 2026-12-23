@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.142]
+
+- Behind the scenes: a hidden gravity debug log (/chaosgravdebug) and a "gravity" scenario for the automatic in-game test, to track down the camera and aim drifting apart in gravity fields. Also fixed the in-game test's launch, which tried to download GravityEngine's dependencies again.
+
 ## [1.9.141]
 
 - **Super movement works in any gravity.** GravityEngine keeps your velocity in world directions, but ChaosSuper's own movement (speed boosts, momentum, jumps, wall runs, spin dash, drop dash, shields, boards) assumed "up" was +Y. On walls, ceilings and round planets, moving one way wiped out speed the other way, and jumps shot off along world-up, which made them far too high. That movement now runs in your own gravity frame, so up is your up. Ordinary ground is unchanged.

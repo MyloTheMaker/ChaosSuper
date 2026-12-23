@@ -41,7 +41,7 @@ dependencies {
     // Gravity Changer (MIT, by Gaider10, Fusion Flux, qouteall and others): does the real work of turning players
     // and mobs for Gravity Cores. Bundled inside the mod jar, with its needs, so nothing extra to install.
     // GravityEngine (GPL-3.0), ported to Fabric in ./gravityengine and built into libs/maven before this build
-    modImplementation include('local.gravityengine:gravityengine:0.1.0')
+    modImplementation(include('local.gravityengine:gravityengine:0.1.0')) { transitive = false }
     // Time Control (CC0, by xHyroM): real world-freezing time stops for Chaos Control and Paradox. Bundled too.
     modImplementation include('local.timecontrol:timecontrol:1.1.0')
     modImplementation include('me.shedaniel.cloth:cloth-config-fabric:15.0.140') { exclude group: 'net.fabricmc.fabric-api' }
