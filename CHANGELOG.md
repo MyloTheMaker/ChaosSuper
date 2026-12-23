@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.157]
+
+### Fixed
+- **Jittery Super flight at high framerates.** The flight lean and the flying poses read your speed only once a game
+  tick, so your body snapped from angle to angle 20 times a second, which stands out at high FPS. They now ease
+  smoothly every frame, for you and for other players.
+
 ## [1.9.156]
 
 ### Fixed

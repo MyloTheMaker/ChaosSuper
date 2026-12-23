@@ -29,9 +29,28 @@ public final class SuperPoses {
     private static final float PI = (float) Math.PI;
 
     /** How fast a player is moving (blocks per tick), worked out from their last two positions (works for everyone). */
+    /**
+     * How the entity is moving, smoothed over real time. Movement only changes once a game tick, so reading it raw made
+     * the flight lean and poses snap from angle to angle twenty times a second (jittery at high framerates); this eases
+     * between them every frame instead.
+     */
     public static Vec3d motion(LivingEntity e) {
-        return new Vec3d(e.getX() - e.prevX, e.getY() - e.prevY, e.getZ() - e.prevZ);
+        Vec3d raw = new Vec3d(e.getX() - e.prevX, e.getY() - e.prevY, e.getZ() - e.prevZ);
+        long now = System.nanoTime();
+        Smoothed sm = SMOOTH.get(e.getId());
+        if (sm == null || now - sm.at > 500_000_000L) {
+            SMOOTH.put(e.getId(), new Smoothed(raw, now));
+            if (SMOOTH.size() > 256) SMOOTH.clear();
+            return raw;
+        }
+        double dt = Math.min(0.1, (now - sm.at) / 1e9);
+        Vec3d v = sm.v.add(raw.subtract(sm.v).multiply(1 - Math.exp(-dt * 14)));
+        SMOOTH.put(e.getId(), new Smoothed(v, now));
+        return v;
     }
+
+    private record Smoothed(Vec3d v, long at) {}
+    private static final java.util.Map<Integer, Smoothed> SMOOTH = new java.util.HashMap<>();
 
     /** A machine flying on its engine: posed like Super flight. */
     static boolean engineFlying(LivingEntity e) {
