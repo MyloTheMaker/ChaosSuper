@@ -269,6 +269,21 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("chaosstyle")
                 .executes(c -> { openStyle(0, 0, -1); return 1; })
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("trail").executes(c -> {
+                    MinecraftClient mc = MinecraftClient.getInstance();
+                    mc.send(() -> {
+                        StyleScreen st = new StyleScreen(null, 0);
+                        if (StyleClient.editing.trailSpec().isEmpty())
+                            StyleClient.editing = StyleClient.editing.withTrailSpec("t=0;c=ff2a2a,ffd21a,3a7bff;m=1;s=16;w=4;d=2;h=1;p=2;n=0;v=1");
+                        mc.setScreen(new TrailEditorScreen(st));
+                    });
+                    return 1;
+                }))
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("colour").executes(c -> {
+                    MinecraftClient mc = MinecraftClient.getInstance();
+                    mc.send(() -> mc.setScreen(new ColorPickerScreen(new StyleScreen(null, 0), "Aura colour", 0xFF3AE0, true, v -> {})));
+                    return 1;
+                }))
                 .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("presets").executes(c -> { openPresets(false, false, false); return 1; })
                     .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("save").executes(c -> { openPresets(true, false, false); return 1; }))
                     .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("online").executes(c -> { openPresets(false, true, false); return 1; }))

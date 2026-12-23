@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.128]
+
+- New client commands: /chaosstyle trail (opens the trail editor) and /chaosstyle colour (opens the colour picker). The automatic game test now screenshots both.
+
 ## [1.9.127]
 
 - **Colour picker.** Every colour option (aura, trail, spin sparks, and each colour in a custom trail) now has a full picker: a saturation/brightness square, a hue bar, a hex box (#RRGGBB), R/G/B sliders, 16 swatches and your recent colours. On the Look tab it's the ■ button next to Aura colour and Trail colour. The Spin button opens it directly, and "Form's own" goes back to the default.

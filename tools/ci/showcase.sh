@@ -60,6 +60,8 @@ key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle 4"; shot 02o_style_music_tab 1.5; key Escape; sleep 0.8
 ccmd "/chaosstyle themes listen"; shot 02o2_theme_gallery_listen 5
 key Escape; sleep 0.5; key Escape; sleep 0.8
+ccmd "/chaosstyle trail"; shot 02q_trail_editor 1.5; key Escape; sleep 0.5; key Escape; sleep 0.8
+ccmd "/chaosstyle colour"; shot 02q2_colour_picker 1.2; key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle presets save"; shot 02p_presets_mine 1.5; key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle presets upload"; shot 02p2_preset_upload_sent 4; key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle themes upload"; shot 02o3_theme_upload_sending 0.4; shot 02o4_theme_upload_sent 6
