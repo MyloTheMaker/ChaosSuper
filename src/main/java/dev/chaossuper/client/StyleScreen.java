@@ -89,7 +89,8 @@ public class StyleScreen extends Screen {
             return Math.min(v, builtIn.length - 1);
         };
         int n = names.size();
-        addDrawableChild(ButtonWidget.builder(Text.literal(label + ": " + names.get(get.getAsInt())), b -> {
+        boolean custom = color && fieldValue(field) >= 0 && java.util.Arrays.stream(COLORS).noneMatch(c -> c == fieldValue(field));
+        addDrawableChild(ButtonWidget.builder(Text.literal(label + ": " + (custom ? "Custom" : names.get(get.getAsInt()))), b -> {
             int i = (get.getAsInt() + (hasShiftDown() ? n - 1 : 1)) % n;
             if (color) StyleClient.editing = StyleClient.editing.with(field, COLORS[i]);
             else if (i < builtIn.length) { StyleClient.editing = StyleClient.editing.with(field, i); if (slot != null) CustomAnims.PICKED.remove(slot); }
@@ -145,16 +146,23 @@ public class StyleScreen extends Screen {
         } else pageLabel = "";
     }
 
-    /** Spin colour: the sparks you throw off while spin dashing (and spin charging). */
+    /** Spin colour: the sparks you throw off while spin dashing (and spin charging), picked with the colour picker. */
     private void spinColor(int x, int y) {
-        java.util.function.IntSupplier get = () -> colorIndex(StyleClient.editing.spinColor());
-        String[] names = COLOR_NAMES.clone();
-        names[0] = "Blue";
-        addDrawableChild(ButtonWidget.builder(Text.literal("Spin: " + names[get.getAsInt()]), b -> {
-            int i = (get.getAsInt() + (hasShiftDown() ? names.length - 1 : 1)) % names.length;
-            StyleClient.editing = StyleClient.editing.with(4, COLORS[i]);
-            b.setMessage(Text.literal("Spin: " + names[i]));
-        }).dimensions(x, y, 80, 20).tooltip(Tooltip.of(Text.literal("The colour of the sparks you throw off while spin dashing.\nShift-click goes back."))).build());
+        int c = StyleClient.editing.spinColor();
+        addDrawableChild(ButtonWidget.builder(Text.literal("Spin \u25A0").styled(st -> st.withColor(c < 0 ? 0x2B6CFF : c)), b -> {
+            keepName();
+            client.setScreen(new ColorPickerScreen(this, "Spin sparks", StyleClient.editing.spinColor(), true,
+                v -> StyleClient.editing = StyleClient.editing.with(4, v)));
+        }).dimensions(x, y, 80, 20).tooltip(Tooltip.of(Text.literal("The colour of the sparks you throw off while spin dashing (click to pick)."))).build());
+    }
+
+    /** The colour picker button beside a colour option. */
+    private void picker(int row, String what, int field) {
+        int c = fieldValue(field);
+        addDrawableChild(ButtonWidget.builder(Text.literal("\u25A0").styled(st -> st.withColor(c < 0 ? 0xFFFFFF : c)), b -> {
+            keepName();
+            client.setScreen(new ColorPickerScreen(this, what, fieldValue(field), true, v -> StyleClient.editing = StyleClient.editing.with(field, v)));
+        }).dimensions(left() + 204, 58 + row * 22, 40, 20).tooltip(Tooltip.of(Text.literal("Pick any colour"))).build());
     }
 
     /** A small cycling option for one of the extras (half width). */
@@ -196,6 +204,11 @@ public class StyleScreen extends Screen {
                 choice(0, "Aura colour", COLOR_NAMES, 0, 0, true, "The colour of your Super aura and glow.");
                 choice(1, "Speed trail", Style.TRAILS, 1, 0, false, "What you leave behind when you run fast (previewed below you).");
                 choice(2, "Trail colour", COLOR_NAMES, 2, 0, true, "Form's own: blue, or your form's colour while Super.");
+                picker(0, "Aura colour", 0);
+                addDrawableChild(ButtonWidget.builder(Text.literal("\u270E"), b -> { keepName(); client.setScreen(new TrailEditorScreen(this)); })
+                    .dimensions(left() + 204, 58 + 22, 40, 20).tooltip(Tooltip.of(Text.literal(
+                        "Trail editor: build your own trail (particle, up to 4 colours, size, spread, shape and more)."))).build());
+                picker(2, "Trail colour", 2);
                 name = new TextFieldWidget(textRenderer, left(), 58 + 3 * 22, 200, 20, Text.literal("Form name"));
                 name.setMaxLength(32);
                 name.setText(StyleClient.editing.formName());
@@ -355,6 +368,7 @@ public class StyleScreen extends Screen {
             return;
         }
         float t = StyleClient.ticks() + delta;
+        if (d.trail() == Style.Data.CUSTOM_TRAIL) { TrailEditorScreen.drawPreview(ctx, StyleClient.spec(d.trailSpec()), x, y + 6, w, t); return; }
         int col = d.trailColor() >= 0 ? d.trailColor() : 0x3A7BFF;
         for (int i = 0; i < w; i += 3) {
             float fade = i / (float) w;

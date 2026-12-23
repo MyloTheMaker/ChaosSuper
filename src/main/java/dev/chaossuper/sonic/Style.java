@@ -26,7 +26,7 @@ public final class Style {
 
     private static int pick(int v, int n) { return v == CUSTOM ? CUSTOM : Math.floorMod(v, n); }
 
-    public static final String[] TRAILS = {"off", "classic streak", "rainbow", "sparkles", "flames", "lightning", "rings", "afterimages"};
+    public static final String[] TRAILS = {"off", "classic streak", "rainbow", "sparkles", "flames", "lightning", "rings", "afterimages", "custom"};
     public static final String[] POSES = {"none", "finger wag", "thumbs up", "arms crossed", "spin", "flex", "salute", "peace sign", "point ahead", "wave"};
     public static final String[] TRANSFORM_ANIMS = {"curl and burst", "power-up roar", "calm rise", "spin up", "point to the sky", "meditate"};
     public static final String[] HOMING_ANIMS = {"spin ball", "flying kick", "dive punch", "axe kick", "drill"};
@@ -36,11 +36,12 @@ public final class Style {
 
     /** aura/trailColor/spinColor: 0xRRGGBB, or -1 = the form's own colour. */
     public record Data(int aura, int trail, int trailColor, String formName, int spinColor, int pose,
-                       int transformAnim, int homingAnim, int flyAnim, int runAnim, int revertAnim, int extra) {
+                       int transformAnim, int homingAnim, int flyAnim, int runAnim, int revertAnim, int extra, String trailSpec) {
+        public static final int CUSTOM_TRAIL = 8;
         /** Little extras, 4 bits each: trail length, aura size, footsteps, idle sparkles, aura pulse. */
         public static final int TRAIL_LEN = 0, AURA_SIZE = 1, FOOTSTEPS = 2, SPARKLES = 3, PULSE = 4, BURST = 5, HOVER = 6, SPARKLE_COLOR = 7;
         public static final int EXTRA_DEFAULT = 1 | 2 << 4 | 0 << 8 | 0 << 12 | 1 << 16;
-        public static final Data DEFAULT = new Data(-1, 1, -1, "", -1, 1, 0, 0, 0, 0, 0, EXTRA_DEFAULT);
+        public static final Data DEFAULT = new Data(-1, 1, -1, "", -1, 1, 0, 0, 0, 0, 0, EXTRA_DEFAULT, "");
 
         public int opt(int k) {
             return (extra >> (k * 4)) & 15;
@@ -48,16 +49,20 @@ public final class Style {
 
         public Data withOpt(int k, int v) {
             int e = (extra & ~(15 << (k * 4))) | ((v & 15) << (k * 4));
-            return new Data(aura, trail, trailColor, formName, spinColor, pose, transformAnim, homingAnim, flyAnim, runAnim, revertAnim, e);
+            return new Data(aura, trail, trailColor, formName, spinColor, pose, transformAnim, homingAnim, flyAnim, runAnim, revertAnim, e, trailSpec);
         }
 
         public Data with(int field, int v) {
             return new Data(field == 0 ? v : aura, field == 1 ? v : trail, field == 2 ? v : trailColor, formName, spinColor, field == 5 ? v : pose,
-                field == 6 ? v : transformAnim, field == 7 ? v : homingAnim, field == 8 ? v : flyAnim, field == 9 ? v : runAnim, field == 10 ? v : revertAnim, extra);
+                field == 6 ? v : transformAnim, field == 7 ? v : homingAnim, field == 8 ? v : flyAnim, field == 9 ? v : runAnim, field == 10 ? v : revertAnim, extra, trailSpec);
         }
 
         public Data named(String n) {
-            return new Data(aura, trail, trailColor, n, spinColor, pose, transformAnim, homingAnim, flyAnim, runAnim, revertAnim, extra);
+            return new Data(aura, trail, trailColor, n, spinColor, pose, transformAnim, homingAnim, flyAnim, runAnim, revertAnim, extra, trailSpec);
+        }
+
+        public Data withTrailSpec(String spec) {
+            return new Data(aura, trail, trailColor, formName, spinColor, pose, transformAnim, homingAnim, flyAnim, runAnim, revertAnim, extra, spec);
         }
 
         NbtCompound toNbt() {
@@ -65,14 +70,14 @@ public final class Style {
             n.putInt("Aura", aura); n.putInt("Trail", trail); n.putInt("TrailColor", trailColor);
             n.putString("Name", formName); n.putInt("Spin", spinColor); n.putInt("Pose", pose);
             n.putInt("TransformAnim", transformAnim); n.putInt("HomingAnim", homingAnim); n.putInt("FlyAnim", flyAnim);
-            n.putInt("RunAnim", runAnim); n.putInt("RevertAnim", revertAnim); n.putInt("Extra", extra);
+            n.putInt("RunAnim", runAnim); n.putInt("RevertAnim", revertAnim); n.putInt("Extra", extra); n.putString("TrailSpec", trailSpec == null ? "" : trailSpec);
             return n;
         }
 
         static Data fromNbt(NbtCompound n) {
             return new Data(n.getInt("Aura"), n.getInt("Trail"), n.getInt("TrailColor"), n.getString("Name"), n.getInt("Spin"), n.getInt("Pose"),
                 n.getInt("TransformAnim"), n.getInt("HomingAnim"), n.getInt("FlyAnim"), n.getInt("RunAnim"), n.getInt("RevertAnim"),
-                n.contains("Extra") ? n.getInt("Extra") : EXTRA_DEFAULT).clean();
+                n.contains("Extra") ? n.getInt("Extra") : EXTRA_DEFAULT, n.getString("TrailSpec")).clean();
         }
 
         public Data clean() {
@@ -81,14 +86,15 @@ public final class Style {
             return new Data(Math.max(-1, Math.min(0xFFFFFF, aura)), Math.floorMod(trail, TRAILS.length), Math.max(-1, Math.min(0xFFFFFF, trailColor)),
                 name, Math.max(-1, Math.min(0xFFFFFF, spinColor)), pick(pose, POSES.length),
                 pick(transformAnim, TRANSFORM_ANIMS.length), pick(homingAnim, HOMING_ANIMS.length), pick(flyAnim, FLY_ANIMS.length),
-                pick(runAnim, RUN_ANIMS.length), pick(revertAnim, REVERT_ANIMS.length), extra);
+                pick(runAnim, RUN_ANIMS.length), pick(revertAnim, REVERT_ANIMS.length), extra,
+                trailSpec == null || trailSpec.length() > 160 ? "" : TrailSpec.parse(trailSpec).toString());
         }
 
         static final PacketCodec<RegistryByteBuf, Data> CODEC = PacketCodec.of((d, b) -> {
             b.writeInt(d.aura); b.writeVarInt(d.trail); b.writeInt(d.trailColor); b.writeString(d.formName, 64); b.writeInt(d.spinColor); b.writeVarInt(d.pose);
-            b.writeVarInt(d.transformAnim); b.writeVarInt(d.homingAnim); b.writeVarInt(d.flyAnim); b.writeVarInt(d.runAnim); b.writeVarInt(d.revertAnim); b.writeVarInt(d.extra);
+            b.writeVarInt(d.transformAnim); b.writeVarInt(d.homingAnim); b.writeVarInt(d.flyAnim); b.writeVarInt(d.runAnim); b.writeVarInt(d.revertAnim); b.writeVarInt(d.extra); b.writeString(d.trailSpec == null ? "" : d.trailSpec, 200);
         }, b -> new Data(b.readInt(), b.readVarInt(), b.readInt(), b.readString(64), b.readInt(), b.readVarInt(),
-            b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
+            b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readString(200)));
     }
 
     public static final AttachmentType<NbtCompound> STYLE = AttachmentRegistry.<NbtCompound>builder()

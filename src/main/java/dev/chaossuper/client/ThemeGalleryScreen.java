@@ -21,7 +21,7 @@ public class ThemeGalleryScreen extends Screen {
     private ThemeGallery.Entry selected;
     private String note = "";
     private int shareIndex;
-    private boolean rights, mineEmpty;
+    private boolean rights, mineEmpty, hasMine;
     private final List<ButtonWidget> rowButtons = new ArrayList<>();
     /** Test hooks. */
     public static boolean autoUpload, autoListen;
@@ -98,7 +98,15 @@ public class ThemeGalleryScreen extends Screen {
         }
         int sy = by + 24;
         mineEmpty = CustomThemes.list().isEmpty();
-        if (!mine.isEmpty()) {
+        hasMine = !mine.isEmpty();
+        if (mine.isEmpty()) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("Open my themes folder"), b -> {
+                try { java.nio.file.Files.createDirectories(CustomThemes.folder()); } catch (Exception ignored) {}
+                net.minecraft.util.Util.getOperatingSystem().open(CustomThemes.folder().toFile());
+            }).dimensions(x, sy, 150, 20).tooltip(Tooltip.of(Text.literal(
+                "To share a theme, put your .ogg file in this folder, then reopen this screen. Share and Upload appear here."))).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("Reload"), b -> rebuild()).dimensions(x + 154, sy, 60, 20).build());
+        } else {
             shareIndex = Math.min(shareIndex, mine.size() - 1);
             String file = mine.get(shareIndex);
             addDrawableChild(ButtonWidget.builder(Text.literal("Share: " + file), b -> { shareIndex = (shareIndex + 1) % mine.size(); rebuild(); })
@@ -145,8 +153,8 @@ public class ThemeGalleryScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(ThemeGallery.status), width / 2, 22, 0xAAAAAA);
         boolean noMatch = results().isEmpty() && !ThemeGallery.entries().isEmpty();
         if (noMatch) ctx.drawTextWithShadow(textRenderer, Text.literal("No themes match."), left(), 66, 0x888888);
-        if (mineEmpty) ctx.drawTextWithShadow(textRenderer, Text.literal("Put .ogg files in your themes folder (Music tab) to share them."),
-            left(), 60 + rows * 22 + 34, 0x888888);
+        if (!hasMine) ctx.drawTextWithShadow(textRenderer, Text.literal("To share: put your own .ogg in your themes folder."),
+            left(), 60 + rows * 22 + 52, 0x888888);
         if (!note.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(note), width / 2, height - 22, 0xFFFF80);
     }
 

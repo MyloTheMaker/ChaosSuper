@@ -3,6 +3,19 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.127]
+
+- **Colour picker.** Every colour option (aura, trail, spin sparks, and each colour in a custom trail) now has a full picker: a saturation/brightness square, a hue bar, a hex box (#RRGGBB), R/G/B sliders, 16 swatches and your recent colours. On the Look tab it's the ■ button next to Aura colour and Trail colour. The Spin button opens it directly, and "Form's own" goes back to the default.
+- **Trail editor** (the ✎ button next to Speed trail). Build your own trail, which becomes your "custom" trail and everyone sees it:
+  - **Particle:** 20 kinds, including dust, fading dust, sparks, end rod, flame, soul flame, snow, bubbles, petals, hearts, notes, glow, portal, ash, smoke, totem, witch, crit, enchant and cloud.
+  - **Colours:** up to 4, shown as Solid, Gradient, Cycle, Rainbow or Random.
+  - **Sliders:** size, spread, density and drift (up or down).
+  - **At:** feet, waist, head or whole body.
+  - **Shape:** line, helix, double helix, zigzag or scatter.
+  - **When:** running fast, any movement, or only while Super.
+  - A live preview, and Reset. Custom trails are saved in presets too.
+- **Theme gallery:** when you have no theme of your own to share yet, it now shows "Open my themes folder" and Reload in place of Share and Upload.
+
 ## [1.9.126]
 
 - The sparkle colour option on the Look tab is now labelled "Colour", so it isn't cut off.

@@ -63,7 +63,7 @@ public final class Presets {
         s.addProperty("aura", d.aura()); s.addProperty("trail", d.trail()); s.addProperty("trailColor", d.trailColor());
         s.addProperty("formName", d.formName()); s.addProperty("spinColor", d.spinColor()); s.addProperty("pose", d.pose());
         s.addProperty("transform", d.transformAnim()); s.addProperty("homing", d.homingAnim()); s.addProperty("fly", d.flyAnim());
-        s.addProperty("run", d.runAnim()); s.addProperty("revert", d.revertAnim()); s.addProperty("extra", d.extra());
+        s.addProperty("run", d.runAnim()); s.addProperty("revert", d.revertAnim()); s.addProperty("extra", d.extra()); s.addProperty("trailSpec", d.trailSpec());
         o.add("style", s);
         JsonObject t = new JsonObject();
         p.themes().forEach(t::addProperty);
@@ -79,7 +79,8 @@ public final class Presets {
         Style.Data def = Style.Data.DEFAULT;
         Style.Data d = new Style.Data(i(s, "aura", def.aura()), i(s, "trail", def.trail()), i(s, "trailColor", def.trailColor()),
             s.has("formName") ? s.get("formName").getAsString() : "", i(s, "spinColor", def.spinColor()), i(s, "pose", def.pose()),
-            i(s, "transform", 0), i(s, "homing", 0), i(s, "fly", 0), i(s, "run", 0), i(s, "revert", 0), i(s, "extra", def.extra())).clean();
+            i(s, "transform", 0), i(s, "homing", 0), i(s, "fly", 0), i(s, "run", 0), i(s, "revert", 0), i(s, "extra", def.extra()),
+            s.has("trailSpec") ? s.get("trailSpec").getAsString() : "").clean();
         Map<String, String> themes = new java.util.TreeMap<>(), picked = new java.util.TreeMap<>();
         if (o.has("themes")) o.getAsJsonObject("themes").entrySet().forEach(e -> themes.put(e.getKey(), e.getValue().getAsString()));
         if (o.has("anims")) o.getAsJsonObject("anims").entrySet().forEach(e -> picked.put(e.getKey(), e.getValue().getAsString()));

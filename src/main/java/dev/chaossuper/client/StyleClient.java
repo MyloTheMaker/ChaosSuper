@@ -78,6 +78,10 @@ public final class StyleClient {
             transformBurst(mc, p, s, f);
             spinSparks(mc, p, s);
             if (s.trail() == 0) continue;
+            if (s.trail() == Style.Data.CUSTOM_TRAIL) {
+                customTrail(mc, p, s, sup, prev, now, speed);
+                continue;
+            }
             if (speed < (sup ? 0.35 : 0.55) || p.isSpectator()) continue;
             int col = s.trailColor() >= 0 ? s.trailColor() : sup ? SuperAuraFeature.formColor(f, ticks) : 0x3A7BFF;
             double len = switch (s.opt(Style.Data.TRAIL_LEN)) { case 0 -> 0.5; case 2 -> 1.8; default -> 1.0; };
@@ -137,6 +141,70 @@ public final class StyleClient {
                     case 2 -> w.addParticle(ParticleTypes.CLOUD, x, y, z, 0, -0.03, 0);
                     default -> w.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, -0.05, 0);
                 }
+            }
+        }
+    }
+
+    private static final java.util.Map<String, dev.chaossuper.sonic.TrailSpec> SPECS = new java.util.HashMap<>();
+    private static final java.util.Random TRAIL_RANDOM = new java.util.Random();
+
+    public static dev.chaossuper.sonic.TrailSpec spec(String s) {
+        if (SPECS.size() > 64) SPECS.clear();
+        return SPECS.computeIfAbsent(s == null ? "" : s, dev.chaossuper.sonic.TrailSpec::parse);
+    }
+
+    /** A trail made in the trail editor. */
+    private static void customTrail(MinecraftClient mc, PlayerEntity p, Style.Data s, boolean sup, Vec3d prev, Vec3d now, double speed) {
+        var t = spec(s.trailSpec());
+        double min = t.when == 1 ? 0.06 : sup ? 0.35 : 0.55;
+        if (speed < min || t.when == 2 && !sup) return;
+        double len = switch (s.opt(Style.Data.TRAIL_LEN)) { case 0 -> 0.5; case 2 -> 1.8; default -> 1.0; };
+        int steps = (int) Math.min(18, Math.ceil(Math.max(1, speed * 3) * len));
+        Vec3d dir = now.subtract(prev);
+        Vec3d side = dir.lengthSquared() < 1e-6 ? new Vec3d(1, 0, 0) : new Vec3d(-dir.z, 0, dir.x).normalize();
+        double baseY = switch (t.height) { case 0 -> 0.15; case 2 -> 1.6; default -> 0.9; };
+        var w = mc.world;
+        var r = w.random;
+        double spread = t.spread * 0.05;
+        for (int i = 0; i < steps; i++) {
+            Vec3d at = prev.lerp(now, i / (double) steps);
+            double phase = (ticks + i / (double) steps) * 0.9;
+            for (int k = 0; k < t.density; k++) {
+                double y = t.height == 3 ? r.nextDouble() * 1.8 : baseY;
+                Vec3d off = switch (t.shape) {
+                    case 1 -> side.multiply(Math.cos(phase) * (0.3 + spread)).add(0, Math.sin(phase) * (0.3 + spread), 0);
+                    case 2 -> side.multiply(Math.cos(phase + k * Math.PI) * (0.3 + spread)).add(0, Math.sin(phase + k * Math.PI) * (0.3 + spread), 0);
+                    case 3 -> side.multiply(((ticks + i) % 4 < 2 ? 1 : -1) * (0.2 + spread));
+                    case 4 -> new Vec3d(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).multiply(0.25 + spread);
+                    default -> new Vec3d(r.nextGaussian() * spread, r.nextGaussian() * spread, r.nextGaussian() * spread);
+                };
+                double x = at.x + off.x, py = at.y + y + off.y, z = at.z + off.z, vy = t.drift * 0.02;
+                int col = t.color(i * t.density + k, ticks, TRAIL_RANDOM);
+                float size = t.size / 10f;
+                net.minecraft.particle.ParticleEffect fx = switch (t.type) {
+                    case 0 -> new DustParticleEffect(rgb(col), size);
+                    case 1 -> new net.minecraft.particle.DustColorTransitionParticleEffect(rgb(col), rgb(t.colors.get(t.colors.size() - 1) == col
+                        ? 0xFFFFFF : t.colors.get(t.colors.size() - 1)), size);
+                    case 2 -> ParticleTypes.ELECTRIC_SPARK;
+                    case 3 -> ParticleTypes.END_ROD;
+                    case 4 -> ParticleTypes.FLAME;
+                    case 5 -> ParticleTypes.SOUL_FIRE_FLAME;
+                    case 6 -> ParticleTypes.SNOWFLAKE;
+                    case 7 -> ParticleTypes.BUBBLE_POP;
+                    case 8 -> ParticleTypes.CHERRY_LEAVES;
+                    case 9 -> ParticleTypes.HEART;
+                    case 10 -> ParticleTypes.NOTE;
+                    case 11 -> ParticleTypes.GLOW;
+                    case 12 -> ParticleTypes.PORTAL;
+                    case 13 -> ParticleTypes.WHITE_ASH;
+                    case 14 -> ParticleTypes.SMOKE;
+                    case 15 -> ParticleTypes.TOTEM_OF_UNDYING;
+                    case 16 -> ParticleTypes.WITCH;
+                    case 17 -> ParticleTypes.CRIT;
+                    case 18 -> ParticleTypes.ENCHANT;
+                    default -> ParticleTypes.CLOUD;
+                };
+                w.addParticle(fx, x, py, z, 0, vy, 0);
             }
         }
     }
