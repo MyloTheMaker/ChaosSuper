@@ -7,6 +7,14 @@
    "description": "An upbeat chiptune loop made for the mod.",
    "file": "themes/emerald_rush_by_chaossuper.ogg",
    "size": 497818
+  },
+  {
+   "name": "mylo_battle_theme_v4",
+   "author": "Mylo_The_Mouse",
+   "tags": "",
+   "description": "",
+   "file": "themes/mylo_battle_theme_v4_by_mylo_the_mouse.ogg",
+   "size": 1200031
   }
  ]
 }
