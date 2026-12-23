@@ -220,7 +220,7 @@ public abstract class LivingEntityTravelMixin {
      * never as an invented support block. The material itself is scene-owned.
      */
     @WrapOperation(method = "travel", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;getBlockPosBelowThatAffectsMyMovement()Lnet/minecraft/core/BlockPos;"), require = 3)
+            target = "Lnet/minecraft/world/entity/LivingEntity;getBlockPosBelowThatAffectsMyMovement()Lnet/minecraft/core/BlockPos;"), require = 1) // Fabric: vanilla travel reads it once
     private BlockPos gravityengine$materialPosition(LivingEntity entity, Operation<BlockPos> original,
             @Share("travel") LocalRef<GravityTravelContext> shared) {
         return shared.get() == null
