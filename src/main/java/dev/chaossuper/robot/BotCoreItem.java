@@ -54,6 +54,15 @@ public class BotCoreItem extends Item {
         NbtComponent.set(DataComponentTypes.CUSTOM_DATA, s, n -> n.putFloat("Health", fraction));
     }
 
+    public static void storeXp(ItemStack s, int xp) {
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, s, n -> n.putInt("Xp", xp));
+    }
+
+    public static int xp(ItemStack s) {
+        NbtComponent c = s.get(DataComponentTypes.CUSTOM_DATA);
+        return c == null ? 0 : c.copyNbt().getInt("Xp");
+    }
+
     public static float health(ItemStack s) {
         NbtComponent c = s.get(DataComponentTypes.CUSTOM_DATA);
         NbtCompound n = c == null ? new NbtCompound() : c.copyNbt();
@@ -112,6 +121,8 @@ public class BotCoreItem extends Item {
         bot.initialize(w, w.getLocalDifficulty(at), SpawnReason.MOB_SUMMONED, null);
         bot.setOwner(player.getUuid());
         bot.setDesign(design(ctx.getStack()));
+        bot.xp = xp(ctx.getStack());
+        Mega.apply(bot);
         bot.setHealth(Math.max(1f, bot.getMaxHealth() * health(ctx.getStack())));
         if (ctx.getStack().contains(DataComponentTypes.CUSTOM_NAME)) bot.setCustomName(ctx.getStack().getName());
         bot.setOrder(CometBotEntity.FOLLOW);

@@ -63,6 +63,11 @@ public class BotRemoteItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (!(world instanceof ServerWorld w)) return TypedActionResult.success(stack, true);
+        if (user.isSneaking() && user.getPitch() < -60) {
+            // looking straight up: Giga Comet merge (or split)
+            if (Mega.toggle(w, user, bots(w, user, stack))) ping(w, user, 0.5f);
+            return TypedActionResult.success(stack, false);
+        }
         if (user.isSneaking()) {
             // attack what you're pointing at
             Vec3d eye = user.getEyePos(), look = dev.chaossuper.space.GravityLink.look(user, 1f).multiply(40);
@@ -135,6 +140,7 @@ public class BotRemoteItem extends Item {
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.2").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.3").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.4").formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.5").formatted(Formatting.AQUA));
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.5").formatted(Formatting.GRAY));
         tooltip.add(Text.translatable("tooltip.chaossuper.bot_remote.squad", squadName(squad(stack))).formatted(Formatting.YELLOW));
     }

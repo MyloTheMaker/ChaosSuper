@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.147]
+
+### Added
+- **Giga Comet.** Look straight up and sneak-use a Bot Remote to combine 3 or more of your Comet Bots (the remote's
+  squad, up to 9) into one giant robot. Sparks link every bot to the one in the middle, and you get a "GIGA COMET" title
+  card.
+  - It grows with every bot inside, has all their health together, and hits harder and has more armor for each one.
+  - It stomps the ground when its target gets close: a shockwave that throws monsters into the air.
+  - You can pilot it like any other bot.
+  - Do the same thing again to split it back apart, with each bot keeping its own health. If the giant is destroyed,
+    the bots inside tumble back out at a quarter health; packing it into its core splits it first.
+- **Bot ranks.** Comet Bots earn experience from what they defeat and rank up to rank 10, a little tougher and
+  stronger with each rank. You get a message when a bot ranks up. Its rank shows in its status (right-click it with an
+  empty hand) and is kept in its Bot Core when you pack it up.
+
 ## [1.9.146]
 
 ### Added

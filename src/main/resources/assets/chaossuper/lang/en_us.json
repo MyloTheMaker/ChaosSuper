@@ -518,7 +518,7 @@
   "message.chaossuper.workshop.built": "Bot Core built! Use it on the ground to deploy your robot.",
   "message.chaossuper.workshop.saved": "Design saved to the Bot Core",
   "message.chaossuper.workshop.cost": "You need %s iron ingots, %s redstone and %s Chaos Shard",
-  "message.chaossuper.bot.status": "%s: %s/%s health, %s, squad %s",
+  "message.chaossuper.bot.status": "%s: %s/%s health, %s, squad %s, rank %s",
   "message.chaossuper.bot.destroyed": "%s was destroyed! Its core survived.",
   "message.chaossuper.bot.disabled": "Comet Bots are turned off on this server",
   "message.chaossuper.bot.too_many": "You already have %s bots out",
@@ -1112,5 +1112,8 @@
   "entity.chaossuper.time_warden": "Time Warden",
   "message.chaossuper.warden.warning": "Your timeline is bending. Someone is watching.",
   "message.chaossuper.warden.void_left": "The Void lets go of you in %s seconds.",
-  "message.chaossuper.warden.released": "The Void spits you back out."
+  "message.chaossuper.warden.released": "The Void spits you back out.",
+  "message.chaossuper.bot.split": "Giga Comet splits apart!",
+  "message.chaossuper.bot.merge_need": "You need 3 or more bots nearby to form a Giga Comet.",
+  "message.chaossuper.bot.rank_up": "%s ranked up! Now rank %s."
 }

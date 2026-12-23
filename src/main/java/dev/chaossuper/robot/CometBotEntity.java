@@ -136,6 +136,19 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
             .add(EntityAttributes.GENERIC_SAFE_FALL_DISTANCE, 3.0);
     }
 
+    /** Giga Comet: the bots merged into this one (see {@link Mega}). */
+    public net.minecraft.nbt.NbtList merged = new net.minecraft.nbt.NbtList();
+    int stompCooldown;
+    /** Experience toward this bot's next rank. */
+    public int xp;
+
+    @Override
+    public boolean onKilledOther(ServerWorld w, LivingEntity other) {
+        boolean r = super.onKilledOther(w, other);
+        Mega.gain(this, other);
+        return r;
+    }
+
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
@@ -233,6 +246,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(Math.min(1, kb));
         getAttributeInstance(EntityAttributes.GENERIC_JUMP_STRENGTH).setBaseValue(jump);
         getAttributeInstance(EntityAttributes.GENERIC_SAFE_FALL_DISTANCE).setBaseValue(safeFall);
+        Mega.apply(this);
         if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
     }
 
@@ -327,6 +341,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
     protected void mobTick() {
         super.mobTick();
         if (!(getWorld() instanceof ServerWorld w)) return;
+        Mega.tick(this, w);
         RobotDesign d = robotDesign();
         PlayerEntity owner = ownerPlayer();
         LivingEntity t = getTarget();
@@ -784,8 +799,10 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         if (held.isEmpty() && player.isSneaking()) {
             // pack it back into its core (design, name and health kept)
             if (!getWorld().isClient) {
+                Mega.release(this, -1);
                 ItemStack core = BotCoreItem.withDesign(robotDesign());
                 BotCoreItem.storeHealth(core, getHealth() / getMaxHealth());
+                BotCoreItem.storeXp(core, xp);
                 if (hasCustomName()) core.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, getCustomName());
                 if (!player.giveItemStack(core)) dropStack(core);
                 for (ItemStack s : supplies.clearToList()) if (!player.giveItemStack(s)) dropStack(s);
@@ -797,7 +814,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         if (held.isEmpty()) {
             if (!getWorld().isClient) {
                 player.sendMessage(Text.translatable("message.chaossuper.bot.status", getDisplayName(), Math.round(getHealth()), Math.round(getMaxHealth()),
-                    Text.translatable("order.chaossuper." + ORDERS[order()]), squad()).formatted(Formatting.AQUA), true);
+                    Text.translatable("order.chaossuper." + ORDERS[order()]), squad(), Mega.rank(xp)).formatted(Formatting.AQUA), true);
                 // and its inventory opens: fuel, building blocks, torches...
                 player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, inv, pl) ->
                     net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x3(id, inv, supplies), getDisplayName()));
@@ -809,6 +826,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
 
     @Override
     public void onDeath(DamageSource source) {
+        Mega.release(this, 0.25f);
         super.onDeath(source);
         if (getWorld() instanceof ServerWorld w && !isRemoved()) {
             w.spawnParticles(ParticleTypes.EXPLOSION, getX(), getBodyY(0.5), getZ(), 1, 0, 0, 0, 0);
@@ -816,6 +834,7 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
             // it can be rebuilt: the core survives, drained
             ItemStack core = BotCoreItem.withDesign(robotDesign());
             BotCoreItem.storeHealth(core, 0.25f);
+            BotCoreItem.storeXp(core, xp);
             if (hasCustomName()) core.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, getCustomName());
             dropStack(core);
             for (ItemStack s : supplies.clearToList()) dropStack(s);
@@ -854,6 +873,8 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         nbt.putInt("Squad", squad());
         nbt.putInt("FormationSlot", formationSlot);
         nbt.putInt("FormationSize", formationSize);
+        if (!merged.isEmpty()) nbt.put("Merged", merged);
+        nbt.putInt("Xp", xp);
     }
 
     @Override
@@ -869,6 +890,9 @@ public class CometBotEntity extends PathAwareEntity implements RobotBody {
         post = NbtHelper.toBlockPos(nbt, "Post").orElse(null);
         setSquad(nbt.contains("Squad") ? nbt.getInt("Squad") : 1);
         setFormation(nbt.getInt("FormationSlot"), nbt.contains("FormationSize") ? nbt.getInt("FormationSize") : 1);
+        merged = nbt.getList("Merged", net.minecraft.nbt.NbtElement.COMPOUND_TYPE);
+        xp = nbt.getInt("Xp");
+        Mega.apply(this);
     }
 
     @Override
