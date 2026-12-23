@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.136]
+
+- Groundwork for the Shatterverse (not switched on yet): four shard worlds, the Prism Shard item, and Shard Echoes, which are fake players wearing real players' skins and names. Only the Prism Shard item shows up in game for now.
+
 ## [1.9.135]
 
 - **Sand planets no longer crumble into the void.** Sand, gravel and other falling blocks now stay put in space and inside any Gravity Core field, because the planet's gravity holds them. Sand that was already falling in existing worlds settles back into blocks.
