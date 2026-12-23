@@ -266,6 +266,9 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(ParadoxTrail::tick);
         StyleClient.init();
         // /chaosstyle [tab] [preview]: opens the Style menu (handy for testing and the CI screenshots)
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(GravityDebug::tick);
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
+            net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("chaosgravdebug").executes(c -> { GravityDebug.on = !GravityDebug.on; return 1; })));
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("chaosstyle")
                 .executes(c -> { openStyle(0, 0, -1); return 1; })
