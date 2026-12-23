@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.156]
+
+### Fixed
+- **Crash when opening the Trail Editor from the Create tab:** "Cannot invoke Style$Data.trailSpec() because
+  StyleClient.editing is null". It now opens through the Style screen the way the Look tab's trail button does, so
+  your trail saves when you press Done there.
+
 ## [1.9.155]
 
 ### Added

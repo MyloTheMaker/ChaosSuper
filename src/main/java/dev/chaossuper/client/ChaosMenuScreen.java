@@ -108,7 +108,13 @@ public class ChaosMenuScreen extends Screen {
                     .dimensions(col(0), y, 150, 24).tooltip(Tooltip.of(Text.literal("Every level on the server: play one, see the records. (Key: L)"))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("2D Level Editor").formatted(Formatting.AQUA, Formatting.BOLD), b -> client.setScreen(new LevelEditorScreen(this)))
                     .dimensions(col(1), y, 150, 24).tooltip(Tooltip.of(Text.literal("Paint a side-on level on a tile grid and build it into the world."))).build());
-                addDrawableChild(ButtonWidget.builder(Text.literal("Trail Editor"), b -> client.setScreen(new TrailEditorScreen(this)))
+                addDrawableChild(ButtonWidget.builder(Text.literal("Trail Editor"), b -> {
+                    // the trail editor edits your look, so it goes through the Style screen (which saves it)
+                    StyleScreen st = new StyleScreen(this);
+                    if (StyleClient.editing.trailSpec().isEmpty())
+                        StyleClient.editing = StyleClient.editing.withTrailSpec("t=0;c=ff2a2a,ffd21a,3a7bff;m=1;s=16;w=4;d=2;h=1;p=2;n=0;v=1");
+                    client.setScreen(new TrailEditorScreen(st));
+                })
                     .dimensions(col(0), y + 30, 150, 20).tooltip(Tooltip.of(Text.literal("Design your own Super trail."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Presets"), b -> client.setScreen(new PresetScreen(this)))
                     .dimensions(col(1), y + 30, 150, 20).tooltip(Tooltip.of(Text.literal("Save, share and load whole looks."))).build());
