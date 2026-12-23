@@ -165,7 +165,7 @@ public final class WindFx {
         private final ClientPlayerEntity p;
 
         WindSound(ClientPlayerEntity p) {
-            super(SoundEvents.ITEM_ELYTRA_FLYING, SoundCategory.PLAYERS, net.minecraft.sound.SoundInstance.createRandom());
+            super(SoundEvents.ITEM_ELYTRA_FLYING, SoundCategory.PLAYERS, net.minecraft.client.sound.SoundInstance.createRandom());
             this.p = p;
             repeat = true;
             repeatDelay = 0;
