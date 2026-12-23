@@ -17,9 +17,6 @@ public final class GravityEngineAttachments {
             "gravityengine:gravity_persistence",
             AttachmentType.builder(GravityPersistenceSlot::forHolder).serialize(GravityPersistenceSerializer.INSTANCE).copyOnDeath().build());
 
-    public static final AttachmentType<cc.sighs.gravityengine.wand.WandDrafts> WAND_DRAFTS = AttachmentType.register(
-            "gravityengine:wand_drafts",
-            AttachmentType.<net.minecraft.nbt.CompoundTag, cc.sighs.gravityengine.wand.WandDrafts>serializable(cc.sighs.gravityengine.wand.WandDrafts::new).copyOnDeath().build());
 
     private GravityEngineAttachments() {}
 

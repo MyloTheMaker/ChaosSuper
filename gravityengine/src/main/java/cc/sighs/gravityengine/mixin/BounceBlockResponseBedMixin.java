@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.At;
  * for a custom-gravity landing it represents the actual contacted landing
  * normal rather than GravityFrame.up().</p>
  */
-@Mixin({BedBlock.class, SlimeBlock.class})
-public abstract class BounceBlockResponseMixin {
+@Mixin(BedBlock.class)
+public abstract class BounceBlockResponseBedMixin {
     @WrapOperation(
             method = "bounceUp",
             at = @At(
