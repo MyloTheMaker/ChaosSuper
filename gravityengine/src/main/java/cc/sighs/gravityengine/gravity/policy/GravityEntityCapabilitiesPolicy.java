@@ -97,7 +97,10 @@ public final class GravityEntityCapabilitiesPolicy {
     private static final ClassValue<Boolean> CUSTOM_TRAVEL = new ClassValue<>() {
         @Override protected Boolean computeValue(Class<?> type) {
             try {
-                return !type.getMethod("travel", net.minecraft.world.phys.Vec3.class)
+                // Fabric port: look the method up by its runtime name (Mojang names only exist in development)
+                String travel = net.fabricmc.loader.api.FabricLoader.getInstance().getMappingResolver().mapMethodName(
+                        "intermediary", "net.minecraft.class_1309", "method_6091", "(Lnet/minecraft/class_243;)V");
+                return !type.getMethod(travel, net.minecraft.world.phys.Vec3.class)
                         .getDeclaringClass().getName().startsWith("net.minecraft.");
             } catch (NoSuchMethodException failure) {
                 throw new IllegalStateException("LivingEntity travel contract missing", failure);
