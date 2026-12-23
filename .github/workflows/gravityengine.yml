@@ -17,7 +17,9 @@ jobs:
         with:
           gradle-version: 8.12
       - name: Build
-        run: cd gravityengine && gradle build --no-daemon 2>&1 | tee ../ge.log; exit ${PIPESTATUS[0]}
+        run: |
+          cd gravityengine && gradle build --no-daemon 2>&1 | tee ../ge.log; exit ${PIPESTATUS[0]}
       - name: Errors
         if: failure()
-        run: grep -E "error:|warning: \[|What went wrong" -A3 ge.log | head -400 || true
+        run: |
+          grep -E "error:|What went wrong" -A3 ge.log | head -400 || true
