@@ -23,7 +23,7 @@ public class SoundLoaderMixin {
     @Inject(method = "loadStreamed", at = @At("HEAD"), cancellable = true)
     private void chaossuper$customTheme(Identifier id, boolean repeatInstantly, CallbackInfoReturnable<CompletableFuture<AudioStream>> cir) {
         if (!id.getNamespace().equals("chaossuper") || !id.getPath().startsWith("sounds/customtheme/")) return;
-        String name = id.getPath().substring("sounds/customtheme/".length()).replace(".ogg", "");
+        String name = CustomThemes.decode(id.getPath().substring("sounds/customtheme/".length()).replace(".ogg", ""));
         if (!CustomThemes.has(name)) return;
         cir.setReturnValue(CompletableFuture.supplyAsync(() -> {
             try {

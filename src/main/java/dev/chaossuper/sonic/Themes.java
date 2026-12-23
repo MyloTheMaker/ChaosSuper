@@ -100,7 +100,7 @@ public final class Themes {
         String form = SuperForms.name(SuperForms.formOf(p));
         String t = prefs != null && prefs.contains(form) ? prefs.getString(form) : "";
         if (t.equals("off")) return "";
-        if (t.startsWith("custom:") && t.length() <= 100 && t.substring(7).matches("[a-z0-9_]+")) return t;
+        if (t.startsWith("custom:") && t.length() <= 100 && t.substring(7).matches("[\\p{L}\\p{N} _().'!&,+-]{1,90}") && !t.contains("..")) return t;
         return EVENTS.containsKey(t) ? t : ALL.isEmpty() ? "" : ALL.get(0);
     }
 

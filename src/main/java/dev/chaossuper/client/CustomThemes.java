@@ -67,8 +67,26 @@ public final class CustomThemes {
 
     /** The sound the theme player swaps in: the mixin on SoundLoader streams it from your themes folder. */
     public static Sound sound(String name) {
-        return new Sound(Identifier.of("chaossuper", "customtheme/" + name), ConstantFloatProvider.create(1f), ConstantFloatProvider.create(1f),
+        return new Sound(Identifier.of("chaossuper", "customtheme/" + encode(name)), ConstantFloatProvider.create(1f), ConstantFloatProvider.create(1f),
             1, Sound.RegistrationType.FILE, true, false, 16);
+    }
+
+    /** File names can have capitals, spaces and so on, which sound ids can't: hex-encode them (and back). */
+    public static String encode(String name) {
+        StringBuilder b = new StringBuilder("x");
+        for (byte c : name.getBytes(java.nio.charset.StandardCharsets.UTF_8)) b.append(String.format("%02x", c & 255));
+        return b.toString();
+    }
+
+    public static String decode(String id) {
+        if (!id.startsWith("x") || (id.length() - 1) % 2 != 0) return id;
+        try {
+            byte[] out = new byte[(id.length() - 1) / 2];
+            for (int i = 0; i < out.length; i++) out[i] = (byte) Integer.parseInt(id.substring(1 + i * 2, 3 + i * 2), 16);
+            return new String(out, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return id;
+        }
     }
 
     /** Fetches a theme someone else is playing from the gallery (once), then calls back on the game thread. */

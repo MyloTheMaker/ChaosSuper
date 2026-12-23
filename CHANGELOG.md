@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.131]
+
+- **Fixed a crash when previewing or playing your own theme** whose file name has capital letters, spaces or other symbols (like "CacoPhony.ogg"). Any file name works now, for previews and while you're Super, and servers accept those names as your theme too.
+
 ## [1.9.130]
 
 - **Fixed a server crash when using the homing attack** (NoClassDefFoundError: class_746). The VR compatibility code had a client-only check mixed in with code the server also runs, so the server tried to load a client class. That check now lives in a client-only class.
