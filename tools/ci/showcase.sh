@@ -60,6 +60,8 @@ key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle 4"; shot 02o_style_music_tab 1.5; key Escape; sleep 0.8
 ccmd "/chaosstyle themes listen"; shot 02o2_theme_gallery_listen 5
 key Escape; sleep 0.5; key Escape; sleep 0.8
+ccmd "/chaosstyle presets save"; shot 02p_presets_mine 1.5; key Escape; sleep 0.5; key Escape; sleep 0.8
+ccmd "/chaosstyle presets upload"; shot 02p2_preset_upload_sent 4; key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle themes upload"; shot 02o3_theme_upload_sending 0.4; shot 02o4_theme_upload_sent 6
 key Escape; sleep 0.5; key Escape; sleep 0.8
 if [ -n "$GH_TOKEN" ]; then
@@ -76,6 +78,8 @@ fi
 ccmd "/chaosstyle gallery"; shot 02k8_gallery_after_upload 4
 key Escape; sleep 0.5; key Escape; sleep 0.8
 ccmd "/chaosstyle themes"; shot 02o5_theme_gallery_after_upload 4
+key Escape; sleep 0.5; key Escape; sleep 0.8
+ccmd "/chaosstyle presets online"; shot 02p3_presets_online 4
 key Escape; sleep 0.5; key Escape; sleep 0.8
 [ -n "$GH_TOKEN" ] && bash tools/ci/clean_test_uploads.sh || true
 ccmd "/chaosstyle 2"; shot 02l_style_super_forms_tab 1.5; key Escape; sleep 0.8

@@ -80,6 +80,28 @@ jobs:
                       added.append("theme " + tname + " by " + author)
                       continue
                   text = ev.get("message", "")
+                  if text.startswith("{") and '"kind":"preset"' in text.replace(" ", ""):
+                      import base64, zlib
+                      sub = json.loads(text)
+                      code = str(sub.get("code", ""))
+                      pname = re.sub(r"[^A-Za-z0-9 _'!().-]", "", str(sub.get("name", "")))[:32].strip() or "Preset"
+                      author = re.sub(r"[^A-Za-z0-9_]", "", str(sub.get("author", "")))[:16] or "player"
+                      if not code.startswith("CS1-") or len(code) > 6000:
+                          raise ValueError("bad preset code")
+                      raw = zlib.decompress(base64.urlsafe_b64decode(code[4:] + "=" * (-len(code[4:]) % 4)))
+                      pj = json.loads(raw)
+                      if len(raw) > 20000 or not isinstance(pj.get("style"), dict):
+                          raise ValueError("bad preset")
+                      per_author[author] = per_author.get(author, 0) + 1
+                      if per_author[author] > 5:
+                          raise ValueError("too many at once")
+                      pidx = json.load(open("presets.json")) if os.path.exists("presets.json") else {"presets": []}
+                      pidx["presets"] = [e for e in pidx["presets"] if not (e.get("name") == pname and e.get("author") == author)]
+                      pidx["presets"].append({"name": pname, "author": author, "tags": str(sub.get("tags", ""))[:120],
+                          "description": str(sub.get("description", ""))[:300], "code": code})
+                      json.dump(pidx, open("presets.json", "w"), indent=1)
+                      added.append("preset " + pname + " by " + author)
+                      continue
                   if ev.get("attachment"):
                       text = get(ev["attachment"]["url"])
                   if len(text) > 30000:

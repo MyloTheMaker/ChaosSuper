@@ -75,6 +75,8 @@ public final class StyleClient {
             var f = ClientState.form(p.getId());
             boolean sup = f != null && f.active() && !f.transforming();
             if (sup) extras(mc, p, s, f, speed);
+            transformBurst(mc, p, s, f);
+            spinSparks(mc, p, s);
             if (s.trail() == 0) continue;
             if (speed < (sup ? 0.35 : 0.55) || p.isSpectator()) continue;
             int col = s.trailColor() >= 0 ? s.trailColor() : sup ? SuperAuraFeature.formColor(f, ticks) : 0x3A7BFF;
@@ -92,6 +94,10 @@ public final class StyleClient {
     public static final String[] FOOTSTEPS = {"None", "Sparks", "Rings", "Petals", "Embers", "Snow", "Bubbles"};
     public static final String[] SPARKLES = {"Off", "Some", "Lots"};
     public static final String[] PULSES = {"Calm", "Normal", "Wild"};
+    public static final String[] BURSTS = {"None", "Ring", "Pillar", "Stars", "Petals"};
+    public static final String[] HOVERS = {"None", "Rings", "Wind", "Sparks"};
+    public static final String[] SPARKLE_COLORS = {"Form's", "White", "Gold", "Rainbow"};
+    private static final java.util.Set<Integer> TRANSFORMING = new java.util.HashSet<>();
 
     /** Footsteps and idle sparkles while Super. */
     private static void extras(MinecraftClient mc, PlayerEntity p, Style.Data s, ClientState.FormInfo f, double speed) {
@@ -114,9 +120,59 @@ public final class StyleClient {
         int sparkle = s.opt(Style.Data.SPARKLES);
         if (sparkle > 0 && r.nextFloat() < (sparkle == 1 ? 0.15f : 0.55f)) {
             double x = p.getX() + r.nextGaussian() * 0.5, y = p.getY() + r.nextDouble() * 2.0, z = p.getZ() + r.nextGaussian() * 0.5;
-            if (r.nextBoolean()) w.addParticle(ParticleTypes.END_ROD, x, y, z, 0, 0.005, 0);
-            else w.addParticle(new DustParticleEffect(rgb(col), 0.7f), x, y, z, 0, 0.02, 0);
+            int sc = switch (s.opt(Style.Data.SPARKLE_COLOR)) {
+                case 1 -> 0xFFFFFF; case 2 -> 0xFFD21A; case 3 -> java.awt.Color.HSBtoRGB(r.nextFloat(), 0.8f, 1f) & 0xFFFFFF; default -> col;
+            };
+            if (r.nextBoolean() && s.opt(Style.Data.SPARKLE_COLOR) <= 1) w.addParticle(ParticleTypes.END_ROD, x, y, z, 0, 0.005, 0);
+            else w.addParticle(new DustParticleEffect(rgb(sc), 0.7f), x, y, z, 0, 0.02, 0);
         }
+        int hover = s.opt(Style.Data.HOVER);
+        if (hover > 0 && !p.isOnGround() && ticks % 2 == 0) {
+            double a = ticks * 0.35, y = p.getY() - 0.2;
+            for (int k = 0; k < 2; k++) {
+                double ang = a + k * Math.PI, rad = 0.6;
+                double x = p.getX() + Math.cos(ang) * rad, z = p.getZ() + Math.sin(ang) * rad;
+                switch (hover) {
+                    case 1 -> w.addParticle(new DustParticleEffect(rgb(col), 0.9f), x, y, z, 0, 0, 0);
+                    case 2 -> w.addParticle(ParticleTypes.CLOUD, x, y, z, 0, -0.03, 0);
+                    default -> w.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, -0.05, 0);
+                }
+            }
+        }
+    }
+
+    /** The extra burst picked under Look > Burst, once as someone starts transforming. */
+    private static void transformBurst(MinecraftClient mc, PlayerEntity p, Style.Data s, ClientState.FormInfo f) {
+        boolean now = f != null && f.transforming();
+        if (!now) { TRANSFORMING.remove(p.getId()); return; }
+        if (!TRANSFORMING.add(p.getId())) return;
+        int kind = s.opt(Style.Data.BURST);
+        if (kind == 0) return;
+        var w = mc.world;
+        var r = w.random;
+        int col = aura(p, f, ticks);
+        double x = p.getX(), y = p.getY(), z = p.getZ();
+        for (int k = 0; k < 48; k++) {
+            double ang = k * Math.PI * 2 / 48;
+            switch (kind) {
+                case 1 -> w.addParticle(new DustParticleEffect(rgb(col), 1.4f), x + Math.cos(ang) * 0.4, y + 0.9, z + Math.sin(ang) * 0.4,
+                    Math.cos(ang) * 0.5, 0, Math.sin(ang) * 0.5);
+                case 2 -> w.addParticle(ParticleTypes.END_ROD, x + r.nextGaussian() * 0.3, y + k * 0.12, z + r.nextGaussian() * 0.3, 0, 0.1, 0);
+                case 3 -> w.addParticle(ParticleTypes.FIREWORK, x, y + 1, z, r.nextGaussian() * 0.25, r.nextGaussian() * 0.25, r.nextGaussian() * 0.25);
+                default -> w.addParticle(ParticleTypes.CHERRY_LEAVES, x + r.nextGaussian() * 0.8, y + 1 + r.nextDouble(), z + r.nextGaussian() * 0.8, 0, 0, 0);
+            }
+        }
+    }
+
+    /** Coloured sparks while spin dashing or charging, in your Spin colour (blue if unset). */
+    private static void spinSparks(MinecraftClient mc, PlayerEntity p, Style.Data s) {
+        var a = ClientState.action(p.getId());
+        if (a == null || (a.action() != dev.chaossuper.net.Net.ACTION_SPIN_CHARGE && a.action() != dev.chaossuper.net.Net.ACTION_SPIN_DASH)) return;
+        if (mc.world.random.nextFloat() > 0.6f) return;
+        int c = s.spinColor() < 0 ? 0x2B6CFF : s.spinColor();
+        var r = mc.world.random;
+        mc.world.addParticle(new DustParticleEffect(rgb(c), 1f), p.getX() + r.nextGaussian() * 0.3, p.getY() + 0.3 + r.nextDouble() * 0.4,
+            p.getZ() + r.nextGaussian() * 0.3, 0, 0.02, 0);
     }
 
     private static Vector3f rgb(int c) {

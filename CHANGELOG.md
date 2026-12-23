@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.125]
+
+- **Style presets** (Presets button, top right of the Style menu). A preset is your whole look in one: colours, trail, extras, animations, form name, and the Super theme for every form.
+  - **Save** as many looks as you like and switch between them with **Apply**.
+  - **Copy code** gives a short code (CS1-...) to paste in chat or send to a friend. **Paste code** adds one someone shared with you.
+  - **Online:** browse, search and apply presets other players shared, or **Save to mine**. **Upload** shares yours straight from the game under your Minecraft name, like animations and themes.
+- **More Look options:**
+  - **Sparkles colour:** form's colour, white, gold or rainbow.
+  - **Burst:** an extra burst when you transform (ring, pillar, stars or petals).
+  - **Hover:** rings, wind or sparks swirling under you while you fly Super.
+  - **Spin:** the colour of the sparks you throw off while spin dashing.
+- The Look tab is tighter: the Super form name box sits right under the colour options.
+- New client commands: /chaosstyle presets (and presets online).
+
 ## [1.9.124]
 
 - **More Look options** (Style menu > Look). Everyone sees them:

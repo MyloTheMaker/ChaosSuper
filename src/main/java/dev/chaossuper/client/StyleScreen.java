@@ -145,6 +145,18 @@ public class StyleScreen extends Screen {
         } else pageLabel = "";
     }
 
+    /** Spin colour: the sparks you throw off while spin dashing (and spin charging). */
+    private void spinColor(int x, int y) {
+        java.util.function.IntSupplier get = () -> colorIndex(StyleClient.editing.spinColor());
+        String[] names = COLOR_NAMES.clone();
+        names[0] = "Blue";
+        addDrawableChild(ButtonWidget.builder(Text.literal("Spin: " + names[get.getAsInt()]), b -> {
+            int i = (get.getAsInt() + (hasShiftDown() ? names.length - 1 : 1)) % names.length;
+            StyleClient.editing = StyleClient.editing.with(4, COLORS[i]);
+            b.setMessage(Text.literal("Spin: " + names[i]));
+        }).dimensions(x, y, 80, 20).tooltip(Tooltip.of(Text.literal("The colour of the sparks you throw off while spin dashing.\nShift-click goes back."))).build());
+    }
+
     /** A small cycling option for one of the extras (half width). */
     private void opt(int x, int y, String label, String[] names, int k, String tip) {
         java.util.function.IntSupplier get = () -> Math.min(StyleClient.editing.opt(k), names.length - 1);
@@ -165,6 +177,8 @@ public class StyleScreen extends Screen {
 
     @Override
     protected void init() {
+        addDrawableChild(ButtonWidget.builder(Text.literal("Presets").formatted(Formatting.AQUA), b -> { keepName(); client.setScreen(new PresetScreen(this)); })
+            .dimensions(width - 70, 6, 64, 18).tooltip(Tooltip.of(Text.literal("Save looks, swap between them, share them as a code, or get them online."))).build());
         int tabW = 80, tx = width / 2 - (TABS.length * (tabW + 2)) / 2;
         for (int i = 0; i < TABS.length; i++) {
             final int t = i;
@@ -182,19 +196,23 @@ public class StyleScreen extends Screen {
                 choice(0, "Aura colour", COLOR_NAMES, 0, 0, true, "The colour of your Super aura and glow.");
                 choice(1, "Speed trail", Style.TRAILS, 1, 0, false, "What you leave behind when you run fast (previewed below you).");
                 choice(2, "Trail colour", COLOR_NAMES, 2, 0, true, "Form's own: blue, or your form's colour while Super.");
-                name = new TextFieldWidget(textRenderer, left(), 58 + 3 * 22 + 12, 200, 20, Text.literal("Form name"));
+                name = new TextFieldWidget(textRenderer, left(), 58 + 3 * 22, 200, 20, Text.literal("Form name"));
                 name.setMaxLength(32);
                 name.setText(StyleClient.editing.formName());
                 name.setPlaceholder(Text.literal("Name your Super form...").formatted(Formatting.DARK_GRAY));
                 name.setTooltip(Tooltip.of(Text.literal("Shown when you transform instead of the form's usual name. Leave empty for the normal name.")));
                 name.setChangedListener(s -> StyleClient.editing = StyleClient.editing.named(s));
                 addDrawableChild(name);
-                int oy = 58 + 4 * 22 + 14;
+                int oy = 58 + 4 * 22 + 2;
                 opt(left(), oy, "Trail", StyleClient.TRAIL_LENGTHS, Style.Data.TRAIL_LEN, "How long your speed trail is.");
                 opt(left() + 82, oy, "Aura", StyleClient.AURA_SIZES, Style.Data.AURA_SIZE, "How big your Super aura is (or off).");
                 opt(left() + 164, oy, "Pulse", StyleClient.PULSES, Style.Data.PULSE, "How your aura breathes: calm, normal or wild.");
                 opt(left(), oy + 22, "Steps", StyleClient.FOOTSTEPS, Style.Data.FOOTSTEPS, "What your feet leave behind while you're Super.");
                 opt(left() + 82, oy + 22, "Sparkle", StyleClient.SPARKLES, Style.Data.SPARKLES, "Sparkles drifting around you while you're Super.");
+                opt(left() + 164, oy + 22, "Sparkles", StyleClient.SPARKLE_COLORS, Style.Data.SPARKLE_COLOR, "The colour of your sparkles.");
+                opt(left(), oy + 44, "Burst", StyleClient.BURSTS, Style.Data.BURST, "An extra burst when you transform.");
+                opt(left() + 82, oy + 44, "Hover", StyleClient.HOVERS, Style.Data.HOVER, "What swirls under you while you fly Super.");
+                spinColor(left() + 164, oy + 44);
             }
             case 1 -> {
                 choice(0, "Transform", Style.TRANSFORM_ANIMS, 6, 1, false, "How you power up.");
@@ -321,7 +339,7 @@ public class StyleScreen extends Screen {
         if (tab == 0) {
             if (d.aura() >= 0) ctx.fill(left() + 204, 62, left() + 216, 74, 0xFF000000 | d.aura());
             if (d.trailColor() >= 0) ctx.fill(left() + 204, 62 + 44, left() + 216, 74 + 44, 0xFF000000 | d.trailColor());
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Super form name").formatted(Formatting.GRAY), left(), 58 + 3 * 22 + 1, 0xAAAAAA);
+
         }
         if (StyleClient.previewAnim != 0)
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("preview").formatted(Formatting.ITALIC), px, top + 4, 0x88FFFFFF);

@@ -6,12 +6,12 @@ git clone -q -b animations "https://x-access-token:${GH_TOKEN}@github.com/${GITH
 cd "$dir"
 python3 - <<'PY'
 import json, os, subprocess
-for idx, key in (("index.json", "animations"), ("themes.json", "themes")):
+for idx, key in (("index.json", "animations"), ("themes.json", "themes"), ("presets.json", "presets")):
     if not os.path.exists(idx): continue
     d = json.load(open(idx))
     keep = [e for e in d[key] if e.get("author") != "Tester"]
     for e in d[key]:
-        if e.get("author") == "Tester" and os.path.exists(e["file"]):
+        if e.get("author") == "Tester" and e.get("file") and os.path.exists(e["file"]):
             subprocess.run(["git", "rm", "-q", e["file"]], check=True)
     d[key] = keep
     json.dump(d, open(idx, "w"), indent=1)

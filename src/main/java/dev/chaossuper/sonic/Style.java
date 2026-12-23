@@ -38,7 +38,7 @@ public final class Style {
     public record Data(int aura, int trail, int trailColor, String formName, int spinColor, int pose,
                        int transformAnim, int homingAnim, int flyAnim, int runAnim, int revertAnim, int extra) {
         /** Little extras, 4 bits each: trail length, aura size, footsteps, idle sparkles, aura pulse. */
-        public static final int TRAIL_LEN = 0, AURA_SIZE = 1, FOOTSTEPS = 2, SPARKLES = 3, PULSE = 4;
+        public static final int TRAIL_LEN = 0, AURA_SIZE = 1, FOOTSTEPS = 2, SPARKLES = 3, PULSE = 4, BURST = 5, HOVER = 6, SPARKLE_COLOR = 7;
         public static final int EXTRA_DEFAULT = 1 | 2 << 4 | 0 << 8 | 0 << 12 | 1 << 16;
         public static final Data DEFAULT = new Data(-1, 1, -1, "", -1, 1, 0, 0, 0, 0, 0, EXTRA_DEFAULT);
 
@@ -81,7 +81,7 @@ public final class Style {
             return new Data(Math.max(-1, Math.min(0xFFFFFF, aura)), Math.floorMod(trail, TRAILS.length), Math.max(-1, Math.min(0xFFFFFF, trailColor)),
                 name, Math.max(-1, Math.min(0xFFFFFF, spinColor)), pick(pose, POSES.length),
                 pick(transformAnim, TRANSFORM_ANIMS.length), pick(homingAnim, HOMING_ANIMS.length), pick(flyAnim, FLY_ANIMS.length),
-                pick(runAnim, RUN_ANIMS.length), pick(revertAnim, REVERT_ANIMS.length), extra & 0xFFFFF);
+                pick(runAnim, RUN_ANIMS.length), pick(revertAnim, REVERT_ANIMS.length), extra);
         }
 
         static final PacketCodec<RegistryByteBuf, Data> CODEC = PacketCodec.of((d, b) -> {

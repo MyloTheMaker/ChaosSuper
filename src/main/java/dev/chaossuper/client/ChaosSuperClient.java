@@ -269,6 +269,10 @@ public class ChaosSuperClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("chaosstyle")
                 .executes(c -> { openStyle(0, 0, -1); return 1; })
+                .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("presets").executes(c -> { openPresets(false, false, false); return 1; })
+                    .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("save").executes(c -> { openPresets(true, false, false); return 1; }))
+                    .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("online").executes(c -> { openPresets(false, true, false); return 1; }))
+                    .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("upload").executes(c -> { openPresets(false, false, true); return 1; })))
                 .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("themes").executes(c -> { openThemes(false, false); return 1; })
                     .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("upload").executes(c -> { openThemes(true, false); return 1; }))
                     .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("listen").executes(c -> { openThemes(false, true); return 1; })))
@@ -332,6 +336,16 @@ public class ChaosSuperClient implements ClientModInitializer {
                 helper.register(new SuperAuraFeature(pr));
                 helper.register(new SnowboardFeature(pr));
             }
+        });
+    }
+
+    private static void openPresets(boolean save, boolean online, boolean upload) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        mc.send(() -> {
+            PresetScreen.autoSave = save;
+            PresetScreen.autoOnline = online;
+            PresetScreen.autoUpload = upload;
+            mc.setScreen(new PresetScreen(new StyleScreen(null, 0)));
         });
     }
 
