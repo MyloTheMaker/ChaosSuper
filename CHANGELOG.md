@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.140]
+
+- Fixed another GravityEngine hook that stopped servers from starting (swimming expected NeoForge's version of Minecraft). The automatic check now confirms every server-side GravityEngine hook fits plain Minecraft.
+
 ## [1.9.139]
 
 - Fixed 1.9.138 not starting. A few GravityEngine hooks still expected NeoForge's changed version of Minecraft: the jump check, block friction, projectile deflection, and one name look-up. They now match plain Minecraft. A new automatic check boots GravityEngine on a real server and lists any hook that doesn't fit.
