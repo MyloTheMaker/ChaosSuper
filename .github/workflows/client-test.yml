@@ -68,7 +68,7 @@ jobs:
       - name: Logs
         if: always()
         run: |
-          echo "==== gravity debug ===="; grep "GRAVDEBUG" client.log | sed 's/.*GRAVDEBUG/GRAVDEBUG/' | head -120 || true
+          echo "==== gravity debug ===="; grep "GRAVDEBUG" client.log | sed 's/.*GRAVDEBUG/GRAVDEBUG/' | cut -c1-260 | head -200 || true
           echo "==== client problems ===="; grep -iE "mixin|exception|error|failed|missing|chaossuper" client.log | grep -viE "realms|telemetry|narrator|Failed to (fetch|retrieve)|Missing sound" | head -120 || true
           echo "==== server problems ===="; grep -iE "exception|error|chaossuper" srv/server.log | head -60 || true
           echo "==== true emerald announcements ===="; grep -iE "True .* Chaos Emerald" srv/server.log | head -10 || true

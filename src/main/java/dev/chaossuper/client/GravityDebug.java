@@ -11,7 +11,7 @@ public final class GravityDebug {
     private static int ticks;
 
     public static void tick(MinecraftClient mc) {
-        if (!on || mc.player == null || ++ticks % 10 != 0) return;
+        if (!on || mc.player == null || ++ticks % 2 != 0) return;
         var p = mc.player;
         var cam = mc.gameRenderer.getCamera();
         var cf = cam.getHorizontalPlane();

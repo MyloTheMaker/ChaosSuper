@@ -29,9 +29,10 @@ say "tp Tester 24.5 111.5 31.5 180 30"
 sleep 8
 ccmd "/chaosgravdebug"; sleep 1; xdotool mousemove 640 360
 key F3+b; sleep 0.5
-for i in 0 1 2 3 4 5; do shot s0${i}_standing 1.2; done
-# walk a little down the slope, then stand again
-xdotool keydown w; sleep 1.0; xdotool keyup w
-for i in 6 7 8 9; do shot s0${i}_after_walk 1.2; done
-xdotool keydown s; sleep 1.0; xdotool keyup s
-shot s10_back 1.5
+shot s00_standing 1.5
+# walk around on the slope (this is when the hitbox fell behind): forward, sideways, back
+xdotool keydown w; sleep 0.6; shot s01_walk_fwd 0; sleep 0.6; xdotool keyup w; shot s02_stopped 0.3
+xdotool keydown d; sleep 0.6; shot s03_walk_side 0; sleep 0.6; xdotool keyup d; shot s04_stopped 0.3
+xdotool keydown s; sleep 0.6; shot s05_walk_back 0; sleep 0.6; xdotool keyup s; shot s06_stopped 0.3
+xdotool keydown a; sleep 0.6; shot s07_walk_side 0; sleep 0.6; xdotool keyup a; shot s08_stopped 0.3
+shot s09_later 2
