@@ -299,6 +299,20 @@ public final class GravityCore {
             return b != null && b.expand(radius).contains(at);
         }
 
+        /**
+         * Where a round core really pulls toward: the middle of the planet it's part of (the box round every block
+         * connected to it), not the core block itself. A core placed near the surface (or anywhere off-centre) used to
+         * pull toward its own block, which right next to it swung the pull wildly with every small step: you slid
+         * toward it and rocked there, body and camera wobbling. Modifier lines and a core floating on its own keep the
+         * old point-source pull.
+         */
+        Vec3d planetCentre(Vec3d at) {
+            if (sources().size() > 1) return nearestSource(at);
+            Box b = shape();
+            if (b == null || b.getAverageSideLength() <= 1.5) return Vec3d.ofCenter(pos);
+            return b.getCenter();
+        }
+
         /** Auto mode: the box round every block connected to the core (rescanned every 10 seconds). */
         Box shape() {
             if (world == null) return null;
@@ -373,7 +387,7 @@ public final class GravityCore {
         Vec3d rawPull(Vec3d at) {
             Vec3d axis = Vec3d.of(facing.getVector());
             if (mode == AUTO) { Box b = shape(); return b == null ? null : roundedBox(at, b); }
-            Vec3d rel = at.subtract(nearestSource(at));
+            Vec3d rel = at.subtract(mode == PLANET || mode == REPEL ? planetCentre(at) : nearestSource(at));
             return switch (mode) {
                 case CUBE -> {
                     // flat faces, rounded edges (Mario Galaxy style): gravity sweeps round an edge over a few blocks

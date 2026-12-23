@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.158]
+
+### Fixed
+- **Sliding and wobbling near a Gravity Core.** A Planet-mode (or Repel) core pulled toward its own block. Placed near
+  the surface instead of the planet's centre, it made the pull swing wildly with every small step right beside it:
+  you slid toward it and rocked there, with your body and camera sinking into the ground while your hitbox stayed put.
+  Round cores now pull toward the middle of the planet they're part of (every block connected to them), wherever the
+  core block sits. A core on its own, or one with modifier lines, still pulls toward itself.
+
 ## [1.9.157]
 
 ### Fixed
