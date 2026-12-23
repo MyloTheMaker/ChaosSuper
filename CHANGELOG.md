@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.126]
+
+- The sparkle colour option on the Look tab is now labelled "Colour", so it isn't cut off.
+
 ## [1.9.125]
 
 - **Style presets** (Presets button, top right of the Style menu). A preset is your whole look in one: colours, trail, extras, animations, form name, and the Super theme for every form.

@@ -209,7 +209,7 @@ public class StyleScreen extends Screen {
                 opt(left() + 164, oy, "Pulse", StyleClient.PULSES, Style.Data.PULSE, "How your aura breathes: calm, normal or wild.");
                 opt(left(), oy + 22, "Steps", StyleClient.FOOTSTEPS, Style.Data.FOOTSTEPS, "What your feet leave behind while you're Super.");
                 opt(left() + 82, oy + 22, "Sparkle", StyleClient.SPARKLES, Style.Data.SPARKLES, "Sparkles drifting around you while you're Super.");
-                opt(left() + 164, oy + 22, "Sparkles", StyleClient.SPARKLE_COLORS, Style.Data.SPARKLE_COLOR, "The colour of your sparkles.");
+                opt(left() + 164, oy + 22, "Colour", StyleClient.SPARKLE_COLORS, Style.Data.SPARKLE_COLOR, "The colour of your sparkles.");
                 opt(left(), oy + 44, "Burst", StyleClient.BURSTS, Style.Data.BURST, "An extra burst when you transform.");
                 opt(left() + 82, oy + 44, "Hover", StyleClient.HOVERS, Style.Data.HOVER, "What swirls under you while you fly Super.");
                 spinColor(left() + 164, oy + 44);
