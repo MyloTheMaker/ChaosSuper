@@ -20,10 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Current-contact ground eligibility; native input, cooldown, fluids, power and event order. */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityJumpMixin {
-    // NeoForge 21.1.249: three fluid-routing reads precede the fourth onGround
-    // read (bytecode offset 489), which alone gates jumpFromGround/noJumpDelay.
+    // Fabric port (vanilla 1.21.1): two fluid-routing reads precede the third onGround
+    // read in this slice, which alone gates jumpFromGround/noJumpDelay.
     @WrapOperation(method = "aiStep", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;onGround()Z", ordinal = 3),
+            target = "Lnet/minecraft/world/entity/LivingEntity;onGround()Z", ordinal = 2),
             slice = @Slice(from = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/LivingEntity;getFluidJumpThreshold()D"),
                     to = @At(value = "INVOKE",

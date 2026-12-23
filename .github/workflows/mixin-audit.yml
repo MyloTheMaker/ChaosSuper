@@ -1,0 +1,40 @@
+name: mixin-audit
+# Boots a bare Fabric server and client-less check with just Fabric API + the GravityEngine port, with "required"
+# injections relaxed, and lists every GravityEngine hook that doesn't find its target (instead of one crash at a time).
+on:
+  push:
+    paths: ['gravityengine/**', '.github/workflows/mixin-audit.yml']
+  workflow_dispatch: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12
+      - name: Build GravityEngine
+        run: cd gravityengine && gradle build --no-daemon
+      - name: Boot a server with it
+        run: |
+          mkdir -p srv/mods && cd srv
+          curl -sSLo installer.jar https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.0.1/fabric-installer-1.0.1.jar
+          java -jar installer.jar server -mcversion 1.21.1 -loader 0.16.14 -downloadMinecraft
+          curl -sSLo mods/fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.6%2B1.21.1/fabric-api-0.116.6%2B1.21.1.jar"
+          cp $(ls ../gravityengine/build/libs/gravityengine-*.jar | grep -v sources) mods/
+          echo eula=true > eula.txt
+          printf 'online-mode=false\n' > server.properties
+          { sleep 75; echo "stop"; } | timeout 300 java -Xmx2G -Dmixin.ignoreRequired=true -Dmixin.debug.countInjections=true \
+            -Dmixin.debug.verbose=false -jar fabric-server-launch.jar nogui > server.log 2>&1 || true
+          echo "==== hooks that didn't find their target ===="
+          grep -iE "injection check|Critical injection|could not find any targets|No refMap|Unable to locate|did not match|InvalidInjection|MixinApplyError|Mixin transformation of|Exception" server.log | sort -u | head -80 || true
+          grep -q "Done (" server.log && echo "SERVER STARTED" || echo "SERVER DID NOT START"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mixin-audit-log
+          path: srv/server.log
