@@ -7,8 +7,8 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
 ### Added
 - **The Shatterverse is live.** A Prism Shard tears a rift to the next shard: the Neon, Maze, Sea or Barren Shard.
-  Sneak-use it inside the Shatterverse to go back to where you came in. Prism Shards drop from Shard Echoes and turn up
-  in shard loot.
+  Sneak-use it inside the Shatterverse to go back to where you came in. Craft your first one from a Chaos Shard, 2 amethyst
+  shards and 2 glass; more drop from Shard Echoes and turn up in shard loot.
 - **Every shard has its own timeline**: a Past, Present and Future, each its own world. Time Stones jump you along it
   one step at a time, and the Timeline screen and quick time keys show only that shard's timeline while you're there.
   - Neon Shard: in the past the city is still going up (brick, plain glass and scaffolding); in the future it's dark,
