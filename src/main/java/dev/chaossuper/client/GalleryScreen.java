@@ -137,7 +137,7 @@ public class GalleryScreen extends Screen {
                 note = "Sending...";
                 AnimGallery.share(c, slot, "", "").thenAccept(msg -> client.execute(() -> note = msg));
             }).dimensions(x + 174, by + 24, 50, 20).tooltip(Tooltip.of(Text.literal(
-                "Sends it to the gallery, under your Minecraft name. It's checked automatically and shows up for everyone in about 15 minutes."))).build());
+                "Sends it to the gallery, under your Minecraft name. It's checked automatically and shows up for everyone in about 5 minutes."))).build());
             if (autoUpload) { autoUpload = false; up.onPress(); }
         }
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width - 58, 6, 52, 20).build());

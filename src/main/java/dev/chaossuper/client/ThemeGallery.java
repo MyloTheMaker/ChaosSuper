@@ -132,7 +132,7 @@ public final class ThemeGallery {
                     .PUT(HttpRequest.BodyPublishers.ofFile(p)).build();
                 HttpResponse<String> resp = HTTP.send(r, HttpResponse.BodyHandlers.ofString());
                 if (resp.statusCode() / 100 != 2) return "Upload failed (HTTP " + resp.statusCode() + "). Try again later.";
-                return "Sent! If it passes the checks it'll be in the gallery in about 15 minutes.";
+                return "Sent! If it passes the checks it'll be in the gallery in about 5 minutes.";
             } catch (Exception e) {
                 return "Upload failed: " + e.getMessage();
             }

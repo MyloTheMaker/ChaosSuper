@@ -132,7 +132,7 @@ public final class AnimGallery {
 
     /**
      * Sharing, straight from the game: sends the animation (with your name, slot, tags and description) to the
-     * gallery's upload relay. The gallery checks it and adds it within about 10-15 minutes. No account, no browser.
+     * gallery's upload relay. The gallery checks it and adds it within about 5 minutes. No account, no browser.
      * (If galleryShareUrl is set, that page is opened instead.)
      */
     public static CompletableFuture<String> share(CustomAnims.Clip clip, String slot, String tags, String description) {
@@ -160,7 +160,7 @@ public final class AnimGallery {
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build();
                 HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
                 if (r.statusCode() / 100 != 2) return "Upload failed (HTTP " + r.statusCode() + "). Try again later.";
-                return "Sent! If it passes the checks it'll be in the gallery in about 15 minutes.";
+                return "Sent! If it passes the checks it'll be in the gallery in about 5 minutes.";
             } catch (Exception e) {
                 return "Upload failed: " + e.getMessage();
             }

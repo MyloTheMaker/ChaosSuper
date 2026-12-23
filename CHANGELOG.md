@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.129]
+
+- Uploads (animations, themes and presets) now show up in about 5 minutes instead of 15: the gallery check runs every 5 minutes. GitHub can sometimes start it a few minutes late when it's busy.
+
 ## [1.9.128]
 
 - New client commands: /chaosstyle trail (opens the trail editor) and /chaosstyle colour (opens the colour picker). The automatic game test now screenshots both.

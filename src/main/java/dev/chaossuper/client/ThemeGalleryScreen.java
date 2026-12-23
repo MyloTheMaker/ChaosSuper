@@ -119,7 +119,7 @@ public class ThemeGalleryScreen extends Screen {
                 note = "Sending...";
                 ThemeGallery.share(file, file, "", "").thenAccept(msg -> client.execute(() -> note = msg));
             }).dimensions(x + 250, sy, 50, 20).tooltip(Tooltip.of(Text.literal(
-                "Sends it to the gallery under your Minecraft name (8 MB max, .ogg). It's checked automatically and shows up for everyone in about 15 minutes."))).build());
+                "Sends it to the gallery under your Minecraft name (8 MB max, .ogg). It's checked automatically and shows up for everyone in about 5 minutes."))).build());
             if (autoUpload) { autoUpload = false; rights = true; up.onPress(); }
         }
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width - 58, 6, 52, 20).build());

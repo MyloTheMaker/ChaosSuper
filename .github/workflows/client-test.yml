@@ -1,7 +1,6 @@
 name: client-test
+# In-game showcase test: run it by hand from the Actions tab (it no longer runs on every push).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write

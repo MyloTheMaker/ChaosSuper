@@ -215,7 +215,7 @@ public final class Presets {
                     .header("User-Agent", "ChaosSuper-mod").header("Title", "preset " + p.name())
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.ofString());
                 if (r.statusCode() / 100 != 2) return "Upload failed (HTTP " + r.statusCode() + "). Try again later.";
-                return "Sent! If it passes the checks it'll be online in about 15 minutes.";
+                return "Sent! If it passes the checks it'll be online in about 5 minutes.";
             } catch (Exception e) {
                 return "Upload failed: " + e.getMessage();
             }
