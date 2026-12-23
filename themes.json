@@ -7,14 +7,6 @@
    "description": "An upbeat chiptune loop made for the mod.",
    "file": "themes/emerald_rush_by_chaossuper.ogg",
    "size": 497818
-  },
-  {
-   "name": "my_first_theme",
-   "author": "Tester",
-   "tags": "",
-   "description": "",
-   "file": "themes/my_first_theme_by_tester.ogg",
-   "size": 497818
   }
  ]
 }
