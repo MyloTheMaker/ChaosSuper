@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       scenario:
-        description: "showcase (everything) or gravity (planet walk with camera/aim log)"
+        description: "showcase (everything), gravity (planet walk with camera/aim log) or slope (standing on a sphere planet slope, hitbox log)"
         default: showcase
 permissions:
   contents: write
@@ -61,14 +61,14 @@ jobs:
           for i in $(seq 1 300); do grep -q "Tester joined the game" srv/server.log && break; sleep 2; done
           grep -q "Tester joined the game" srv/server.log || { echo "client never joined"; tail -80 client.log; exit 1; }
           sleep 25
-          if [ "${{ inputs.scenario }}" = "gravity" ]; then bash tools/ci/gravity.sh; else bash tools/ci/showcase.sh; fi
+          case "${{ inputs.scenario }}" in gravity) bash tools/ci/gravity.sh;; slope) bash tools/ci/slope.sh;; *) bash tools/ci/showcase.sh;; esac
           sleep 2
           echo "stop" >> srv/cmds.txt
           sleep 5
       - name: Logs
         if: always()
         run: |
-          echo "==== gravity debug ===="; grep "GRAVDEBUG" client.log | sed 's/.*GRAVDEBUG/GRAVDEBUG/' | head -80 || true
+          echo "==== gravity debug ===="; grep "GRAVDEBUG" client.log | sed 's/.*GRAVDEBUG/GRAVDEBUG/' | head -120 || true
           echo "==== client problems ===="; grep -iE "mixin|exception|error|failed|missing|chaossuper" client.log | grep -viE "realms|telemetry|narrator|Failed to (fetch|retrieve)|Missing sound" | head -120 || true
           echo "==== server problems ===="; grep -iE "exception|error|chaossuper" srv/server.log | head -60 || true
           echo "==== true emerald announcements ===="; grep -iE "True .* Chaos Emerald" srv/server.log | head -10 || true
