@@ -47,6 +47,8 @@ public final class CustomAnims {
         for (var a : Loadout.Ability.values()) ALL.add(AnimPlayer.abilitySlot(a));
         for (int i = 1; i <= 8; i++) ALL.add("emote" + i);
         ALL.add("aura");
+        ALL.add("swing");
+        ALL.add("swing_release");
     }
     private static final String[] BONES = {"head", "body", "rightarm", "leftarm", "rightleg", "leftleg"};
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

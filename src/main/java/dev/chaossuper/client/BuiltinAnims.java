@@ -317,6 +317,16 @@ public final class BuiltinAnims {
         ab(Loadout.Ability.HAMMER_SPIN, spin("hammer_twirl", 0.5f).r("rightarm", 0, 90, 0, 0).r("leftarm", 0, 90, 0, 0), hammer("smash"));
         ab(Loadout.Ability.TAIL_SWIPE, spin("tail_spin", 0.35f), swipe("swat"));
         ab(Loadout.Ability.PINK_SPIKES, guard("spike_curl"), ball("spike_ball", 0.2f));
+        // swinging on a line, and letting go
+        add("swing", new B("one_arm", 1.2f, true).r("rightarm", 0, 172, 0, -8).r("leftarm", 0, 30, 0, -45).r("body", 0, -8, 0, 0)
+                .r("rightleg", 0, 55, 0, 4, 0.6f, 70, 0, 4, 1.2f, 55, 0, 4).r("leftleg", 0, 15, 0, -4, 0.6f, 5, 0, -4, 1.2f, 15, 0, -4).r("head", 0, 15, 0, 0),
+            new B("both_hands", 1.2f, true).r("rightarm", 0, 170, 0, -6).r("leftarm", 0, 170, 0, 6).r("rightleg", 0, 40, 0, 0, 0.6f, 50, 0, 0, 1.2f, 40, 0, 0)
+                .r("leftleg", 0, 40, 0, 0, 0.6f, 30, 0, 0, 1.2f, 40, 0, 0),
+            new B("superhero", 1f, true).r("rightarm", 0, 175, 0, -5).r("leftarm", 0, -30, 0, -20).r("root", 0, -25, 0, 0).r("head", 0, 30, 0, 0)
+                .r("rightleg", 0, -15, 0, 3).r("leftleg", 0, 25, 0, -3));
+        add("swing_release", flip("backflip", 0.7f, true), spin("corkscrew", 0.6f),
+            new B("starfish", 0.9f, false).r("rightarm", 0, 0, 0, 0, 0.15f, 20, 0, 110, 0.75f, 20, 0, 110, 0.9f, 0, 0, 0).r("leftarm", 0, 0, 0, 0, 0.15f, 20, 0, -110, 0.75f, 20, 0, -110, 0.9f, 0, 0, 0)
+                .r("rightleg", 0, 0, 0, 0, 0.15f, 0, 0, 30, 0.75f, 0, 0, 30, 0.9f, 0, 0, 0).r("leftleg", 0, 0, 0, 0, 0.15f, 0, 0, -30, 0.75f, 0, 0, -30, 0.9f, 0, 0, 0));
         // aura poses (loop while you farm)
         add("aura", new B("arms_crossed", 3f, true).r("rightarm", 0, 65, -40, 10).r("leftarm", 0, 70, 40, -10).r("head", 0, -8, 0, 0, 1.5f, -12, 8, 0, 3, -8, 0, 0)
                 .r("rightleg", 0, 0, 0, 6).r("leftleg", 0, 0, 0, -6).s("body", 0, 1, 1, 1, 1.5f, 1.03f, 1.01f, 1.03f, 3, 1, 1, 1),

@@ -1,48 +1,59 @@
 package dev.chaossuper.gear;
 
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
-/** Grapple Gun: fire a line at any block up to 40 away and get yanked there, keeping your momentum. */
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+/**
+ * Swing Line: hold use to shoot a line and swing on it (real pendulum physics, aim assist that finds an anchor ahead
+ * of and above you). Let go for a boost, tap for a straight zip, sneak to reel in. The physics run on your own client
+ * (that's where your movement lives); the server does durability, no-fall-damage and tells everyone where your line is.
+ */
 public class GrappleItem extends Item {
     public GrappleItem(Settings s) { super(s); }
 
+    /** Set from the client (never touch client classes from here). */
+    public static Consumer<PlayerEntity> clientStart = p -> {}, clientTick = p -> {};
+    public static BiConsumer<PlayerEntity, Integer> clientStop = (p, t) -> {};
+
+    @Override
+    public int getMaxUseTime(ItemStack st, LivingEntity user) { return 72000; }
+
+    @Override
+    public UseAction getUseAction(ItemStack st) { return UseAction.NONE; }
+
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity p, Hand hand) {
-        ItemStack st = p.getStackInHand(hand);
-        // in VR, the line goes where your hand points
-        Vec3d from = dev.chaossuper.compat.Vivecraft.handPos(p);
-        HitResult hit = from == null ? p.raycast(40, 0, false) : world.raycast(new net.minecraft.world.RaycastContext(from,
-            from.add(dev.chaossuper.compat.Vivecraft.aim(p).multiply(40)), net.minecraft.world.RaycastContext.ShapeType.OUTLINE,
-            net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
-        if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK) return TypedActionResult.fail(st);
-        Vec3d to = bh.getPos().subtract(p.getEyePos());
-        double d = to.length();
-        Vec3d pull = to.normalize().multiply(Math.min(3.0, 0.9 + d * 0.09)).add(0, 0.35, 0);
-        p.setVelocity(p.getVelocity().multiply(0.3).add(pull));
-        p.velocityModified = true;
-        p.fallDistance = 0;
-        p.getItemCooldownManager().set(this, 12);
-        world.playSound(null, p.getBlockPos(), SoundEvents.ITEM_CROSSBOW_SHOOT, SoundCategory.PLAYERS, 0.8f, 1.6f);
-        if (world instanceof ServerWorld sw) {
-            int n = (int) Math.min(40, d * 2);
-            for (int i = 0; i < n; i++) {
-                Vec3d at = p.getEyePos().add(to.multiply(i / (double) n));
-                sw.spawnParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-            }
-            st.damage(1, p, hand == Hand.MAIN_HAND ? net.minecraft.entity.EquipmentSlot.MAINHAND : net.minecraft.entity.EquipmentSlot.OFFHAND);
+        p.setCurrentHand(hand);
+        if (world.isClient) clientStart.accept(p);
+        else if (p instanceof ServerPlayerEntity sp) WebLine.swinging(sp);
+        return TypedActionResult.consume(p.getStackInHand(hand));
+    }
+
+    @Override
+    public void usageTick(World world, LivingEntity user, ItemStack st, int left) {
+        if (!(user instanceof PlayerEntity p)) return;
+        if (world.isClient) clientTick.accept(p);
+        else if (p instanceof ServerPlayerEntity sp) WebLine.swinging(sp);
+    }
+
+    @Override
+    public void onStoppedUsing(ItemStack st, World world, LivingEntity user, int left) {
+        if (!(user instanceof PlayerEntity p)) return;
+        int held = getMaxUseTime(st, user) - left;
+        if (world.isClient) clientStop.accept(p, held);
+        else if (p instanceof ServerPlayerEntity sp) {
+            WebLine.swinging(sp);
+            st.damage(1, sp, p.getActiveHand() == Hand.MAIN_HAND ? net.minecraft.entity.EquipmentSlot.MAINHAND : net.minecraft.entity.EquipmentSlot.OFFHAND);
         }
-        return TypedActionResult.success(st, world.isClient);
     }
 }

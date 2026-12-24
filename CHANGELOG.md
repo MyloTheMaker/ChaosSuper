@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.168]
+### Changed
+- **The Grapple Gun is now the Swing Line**: a proper swinging line.
+  - **Hold** use to shoot a line and swing on real pendulum physics. The line catches you, you arc through the bottom, and you steer with where you look. It reels in slightly as you go to keep the swing lively.
+  - **Aim assist** finds an anchor in a cone ahead of and above you, so you can chain swings without pixel-perfect aim. It still aims from your hand in VR.
+  - **Let go** to fling yourself up and forward, **tap** to zip straight to the point (the old grapple), and **sneak** to reel in hard.
+  - **No fall damage** for 5 seconds after swinging.
+  - Lines show as white ribbons that shoot out with a little sag, and everyone nearby sees yours.
+### Added
+- **Swinging** and **Swing let-go** animation slots (in the Events tab, and in the gallery), with built-in animations: one arm, both hands, superhero; backflip, corkscrew, starfish.
+
 ## [1.9.167]
 ### Added
 - **Aura farming** (key **U**): stand still and strike your aura pose while your aura roars up around you. You get rising columns, twin spirals, flicking sparks, and a heartbeat shockwave every few seconds that chips the ground. The camera slowly orbits you with letterbox bars and a big title card.

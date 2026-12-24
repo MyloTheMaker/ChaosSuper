@@ -62,6 +62,20 @@ public final class AnimPlayer {
         ClientTickEvents.END_CLIENT_TICK.register(AnimPlayer::tick);
     }
 
+    private static final java.util.Set<String> ENSURED = new java.util.HashSet<>();
+
+    /** If nothing's picked for this slot yet, picks its first built-in animation (once a session) and shares it. */
+    public static void ensure(String slot) {
+        var p = MinecraftClient.getInstance().player;
+        if (p == null || !ENSURED.add(slot) || CustomAnims.forPlayer(p, slot) != null) return;
+        var l = BuiltinAnims.all().get(slot);
+        if (l == null || l.isEmpty()) return;
+        CustomAnims.Clip c = l.get(0);
+        CustomAnims.PICKED.put(slot, c.name);
+        CustomAnims.REMOTE.computeIfAbsent(p.getId(), k -> new java.util.HashMap<>()).put(slot, c);
+        ClientPlayNetworking.send(new Style.AnimPayload(0, slot, c.toJson()));
+    }
+
     /** Plays a slot on your own player, and tells everyone else. Does nothing if nothing is picked for it. */
     public static void trigger(String slot, boolean hold) {
         var p = MinecraftClient.getInstance().player;

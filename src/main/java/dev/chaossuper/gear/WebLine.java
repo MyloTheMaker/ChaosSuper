@@ -1,0 +1,54 @@
+package dev.chaossuper.gear;
+
+import dev.chaossuper.ChaosSuper;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Swing lines on the server: relays where everyone's line is, and swingers don't take fall damage for a few seconds after. */
+public final class WebLine {
+    private WebLine() {}
+
+    public record WebPayload(int entityId, boolean on, double x, double y, double z) implements CustomPayload {
+        public static final Id<WebPayload> ID = new Id<>(ChaosSuper.id("web_line"));
+        public static final PacketCodec<RegistryByteBuf, WebPayload> CODEC = PacketCodec.of(
+            (v, b) -> { b.writeVarInt(v.entityId); b.writeBoolean(v.on); b.writeDouble(v.x); b.writeDouble(v.y); b.writeDouble(v.z); },
+            b -> new WebPayload(b.readVarInt(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    private static final Map<UUID, Long> LAST = new HashMap<>();
+
+    static void swinging(ServerPlayerEntity p) {
+        LAST.put(p.getUuid(), p.getServerWorld().getTime());
+        p.fallDistance = 0;
+    }
+
+    public static void init() {
+        PayloadTypeRegistry.playC2S().register(WebPayload.ID, WebPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(WebPayload.ID, WebPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(WebPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
+            ServerPlayerEntity p = ctx.player();
+            if (pl.on() && p.getPos().squaredDistanceTo(pl.x(), pl.y(), pl.z()) > 90 * 90) return;
+            swinging(p);
+            WebPayload out = new WebPayload(p.getId(), pl.on(), pl.x(), pl.y(), pl.z());
+            for (ServerPlayerEntity o : p.getServerWorld().getPlayers(o -> o != p && o.squaredDistanceTo(p) < 160 * 160))
+                if (ServerPlayNetworking.canSend(o, WebPayload.ID)) ServerPlayNetworking.send(o, out);
+        }));
+        // land your swings like a hero: no fall damage within 5 seconds of swinging
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amt) -> {
+            if (!(e instanceof ServerPlayerEntity p) || !src.isOf(DamageTypes.FALL)) return true;
+            Long t = LAST.get(p.getUuid());
+            return t == null || p.getServerWorld().getTime() - t > 100;
+        });
+    }
+}
