@@ -83,6 +83,8 @@ public final class Incursion {
         final Map<BlockPos, BlockState> changed = new HashMap<>();
         final Set<UUID> invaders = new HashSet<>();
         final Map<UUID, Long> hitCool = new HashMap<>();
+        /** With Immersive Portals: the real portal pair (null: our own view). */
+        net.minecraft.entity.Entity[] portals;
     }
 
     private static State S;
@@ -171,6 +173,9 @@ public final class Incursion {
     private static ViewPayload view(State s, boolean fromHome) {
         Snapshot sn = fromHome ? s.ofOther : s.ofHome;
         int[] pal = sn.palette().stream().mapToInt(Block::getRawIdFromState).toArray();
+        String dim0 = (fromHome ? s.home : s.other).getRegistryKey().getValue().toString();
+        // a real portal shows the real thing: no stand-in blocks
+        if (s.portals != null) return new ViewPayload(true, dim0, s.name, s.color, s.point.getX(), s.point.getZ(), plane(s, fromHome), s.age / (float) s.total, s.seal, new int[0], new int[0]);
         String dim = (fromHome ? s.home : s.other).getRegistryKey().getValue().toString();
         return new ViewPayload(true, dim, s.name, s.color, s.point.getX(), s.point.getZ(), plane(s, fromHome), s.age / (float) s.total, s.seal, pal, sn.entries());
     }
@@ -225,10 +230,13 @@ public final class Incursion {
         s.bar = new ServerBossBar(Text.literal(""), BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10);
         s.bar.setThickenFog(true);
         s.bar.setDarkenSky(true);
+        s.portals = PortalCompat.open(home, new Vec3d(x + 0.5, plane(s, true), z + 0.5), 2 * R + 1, with.world().getRegistryKey(),
+            new Vec3d(x + 0.5, s.ofOther.maxTop() + 1.5, z + 0.5));
         S = s;
         for (ServerPlayerEntity p : home.getServer().getPlayerManager().getPlayerList()) {
             if (!near(p, s, 400)) continue;
             sendView(p, s);
+            if (s.portals == null && p.hasPermissionLevel(2)) for (String n : PortalCompat.note()) p.sendMessage(Text.literal(n).withColor(0xAAAAAA));
             dev.chaossuper.hero.HeroMoments.send(p, dev.chaossuper.hero.HeroMoments.CARD, "INCURSION", s.name + " is colliding with this world", s.color);
             p.playSoundToPlayer(SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 0.8f, 0.5f);
         }
@@ -236,6 +244,7 @@ public final class Incursion {
     }
 
     private static void restore(State s) {
+        PortalCompat.close(s.portals);
         for (var e : s.changed.entrySet()) s.home.setBlockState(e.getKey(), e.getValue());
         s.changed.clear();
         if (s.home.getBlockState(s.core).isOf(Blocks.CRYING_OBSIDIAN)) s.home.setBlockState(s.core, s.coreWas);
@@ -323,8 +332,11 @@ public final class Incursion {
                     ServerPlayNetworking.send(p, new TickPayload(plane(s, p.getWorld() == s.home), progress, s.seal));
             }
         }
+        // with a real portal: it sinks closer (and you just pass through it)
+        if (s.portals != null && s.age % 20 == 0)
+            PortalCompat.move(s.portals, new Vec3d(s.point.getX() + 0.5, plane(s, true), s.point.getZ() + 0.5));
         // crossing over (and the view following you between worlds)
-        if (s.age % 4 == 0) for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+        if (s.portals == null && s.age % 4 == 0) for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (!near(p, s, R) || p.isSpectator()) continue;
             boolean atHome = p.getWorld() == s.home;
             if (p.getY() + p.getHeight() >= plane(s, atHome) - 0.6) cross(p, s, atHome);
@@ -380,6 +392,7 @@ public final class Incursion {
         PayloadTypeRegistry.playS2C().register(TickPayload.ID, TickPayload.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop(server, false, true));
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> { for (ServerWorld w : server.getWorlds()) PortalCompat.sweep(w); });
         ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
             State s = S;
             if (s != null && e.getCommandTags().contains("chaossuper_invader") && s.invaders.remove(e.getUuid())) {

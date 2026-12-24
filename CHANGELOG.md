@@ -3,6 +3,11 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.176]
+### Changed
+- **Incursions show the actual other world** when **Immersive Portals** is installed. Over the incursion point a real, see-through portal opens into the other world, turned upside down: its real land, with its mobs, players and everything else moving in it, rendered live. It sinks closer as the countdown runs. Fly or climb up into it and you pass straight through, seamlessly. From the other side, your world hangs above them the same way.
+- Without Immersive Portals, incursions keep their own stand-in view (and admins starting one get a note suggesting the mod). Portals left behind by a crash are cleared when the server starts.
+
 ## [1.9.175]
 ### Added
 - **Make your own universes** at the **Universe Forge** (crying obsidian, amethyst, Prism Shards and a Chaos Shard). Each starts as an alternate take on your Earth (the same land) and is reshaped by your rules as its land is first explored:

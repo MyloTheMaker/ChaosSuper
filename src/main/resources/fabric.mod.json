@@ -39,7 +39,8 @@
   "suggests": {
     "deltaitems": "*",
     "turnbattle": "*",
-    "vivecraft": "*"
+    "vivecraft": "*",
+    "immersive_portals": "*"
   },
   "icon": "assets/chaossuper/icon.png"
 }
