@@ -53,6 +53,7 @@ public final class SkyClient {
                 double d = be.getPos().getSquaredDistance(mc.player.getPos());
                 if (d <= (double) be.radius * be.radius && d < bestD) { bestD = d; best = be; }
             }
+            if (best == null) best = UniverseClient.sky(); // a made universe's own sky
             if (best != null) last = best;
             active = best;
             fade = MathHelper.clamp(fade + (best != null ? 0.06f : -0.06f), 0, 1);

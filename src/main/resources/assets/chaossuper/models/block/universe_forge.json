@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "chaossuper:block/universe_forge_top",
+    "bottom": "chaossuper:block/universe_forge_side",
+    "side": "chaossuper:block/universe_forge_side"
+  }
+}

@@ -1191,5 +1191,7 @@
   "item.chaossuper.suit_core_mk6": "Suit Core Mk VI (Nano)",
   "key.chaossuper.suit": "Suit up / down",
   "block.chaossuper.suit_station": "Suit Station",
+  "block.chaossuper.universe_forge": "Universe Forge",
+  "item.chaossuper.universe_key": "Universe Key",
   "key.chaossuper.emote": "Emotes"
 }

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OAO",
+    "PCP",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "P": {
+      "item": "chaossuper:prism_shard"
+    },
+    "C": {
+      "item": "chaossuper:chaos_shard"
+    }
+  },
+  "result": {
+    "id": "chaossuper:universe_forge",
+    "count": 1
+  }
+}

@@ -53,13 +53,10 @@ import java.util.UUID;
  * closer as the countdown runs out. Climb or fly up into it and you fall into that world (and from there, the
  * same back). Its land bleeds into yours, invaders drop out of it, and a core of crying obsidian anchors it.
  * Seal it before the worlds touch: kill invaders and strike the core. Fail and they collide.
- * Nothing is permanent: when it ends, every block it changed goes back.
+ * Nothing is permanent: when it ends, every block it changed goes back. Only admins can start one.
  */
 public final class Incursion {
     private Incursion() {}
-
-    public static final GameRules.Key<GameRules.BooleanRule> NATURAL = GameRuleRegistry.register("chaossuperIncursions",
-        GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
 
     public static final int R = 24, DEPTH = 6;
 
@@ -132,7 +129,7 @@ public final class Incursion {
         BlockState[] surface = new BlockState[n * n];
         for (int x = cx - R - 16; x <= cx + R + 16; x += 16) for (int z = cz - R - 16; z <= cz + R + 16; z += 16) {
             var c = w.getChunk(x >> 4, z >> 4);
-            Shatterverse.prepare(w, c);
+            if (c instanceof net.minecraft.world.chunk.WorldChunk wc) { Shatterverse.prepare(w, wc); Universes.prepare(w, wc); }
         }
         int maxTop = w.getBottomY();
         for (int dx = 0; dx < n; dx++) for (int dz = 0; dz < n; dz++) {
@@ -308,15 +305,7 @@ public final class Incursion {
 
     private static void tick(MinecraftServer server) {
         State s = S;
-        if (s == null) {
-            // now and then, on its own
-            if (server.getTicks() % 6000 == 0 && server.getOverworld().getGameRules().getBoolean(NATURAL)) {
-                var ps = server.getOverworld().getPlayers(p -> !p.isSpectator());
-                if (!ps.isEmpty() && server.getOverworld().getRandom().nextFloat() < 0.08f)
-                    start(ps.get(server.getOverworld().getRandom().nextInt(ps.size())), null, 900);
-            }
-            return;
-        }
+        if (s == null) return; // incursions only ever start when an admin starts one
         s.age++;
         float progress = s.age / (float) s.total;
         if (s.seal >= 100) { stop(server, true, false); return; }

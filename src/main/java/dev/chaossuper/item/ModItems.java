@@ -35,6 +35,7 @@ public final class ModItems {
     public static final Item RING = add("ring", new Item(new Item.Settings().maxCount(99)));
     public static final Item CHAOS_SHARD = add("chaos_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
     /** Shatterverse travel: a rift to the next shard (sneak-use to go home). */
+    public static final Item UNIVERSE_KEY = add("universe_key", new dev.chaossuper.multiverse.UniverseForge.KeyItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
     public static final Item PRISM_SHARD = add("prism_shard", new dev.chaossuper.multiverse.PrismShardItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
 
     public static final java.util.Map<dev.chaossuper.artifact.NewGems.Drive, Item> CHAOS_DRIVES = new java.util.EnumMap<>(dev.chaossuper.artifact.NewGems.Drive.class);

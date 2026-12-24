@@ -89,6 +89,7 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.exo.ExoSuit.init();
         dev.chaossuper.exo.SuitSkins.init();
         dev.chaossuper.multiverse.Incursion.init();
+        dev.chaossuper.multiverse.Universes.init();
         net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((p, from, to) -> dev.chaossuper.multiverse.Incursion.refresh(p));
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((h, snd, srv) -> srv.execute(() -> dev.chaossuper.multiverse.Incursion.refresh(h.player)));
         dev.chaossuper.exo.ExtraPowers.init();

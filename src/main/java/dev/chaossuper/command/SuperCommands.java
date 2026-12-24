@@ -75,6 +75,21 @@ public final class SuperCommands {
                     c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Incursion stopped."), true);
                     return 1;
                 })))
+            .then(CommandManager.literal("universe").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("list").executes(c -> {
+                    for (String line : dev.chaossuper.multiverse.Universes.describe(c.getSource().getServer()))
+                        c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(line), false);
+                    return 1;
+                }))
+                .then(CommandManager.literal("import")
+                    .then(CommandManager.argument("folder", com.mojang.brigadier.arguments.StringArgumentType.string())
+                        .executes(c -> imp(c, "overworld", null))
+                        .then(CommandManager.argument("dimension", com.mojang.brigadier.arguments.StringArgumentType.word())
+                            .suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(java.util.List.of("overworld", "nether", "end"), b))
+                            .executes(c -> imp(c, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "dimension"), null))
+                            .then(CommandManager.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                .executes(c -> imp(c, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "dimension"),
+                                    com.mojang.brigadier.arguments.StringArgumentType.getString(c, "name"))))))))
             .then(CommandManager.literal("rift").requires(s -> s.hasPermissionLevel(2))
                 .executes(c -> { dev.chaossuper.sonic.Showcase.openRift(c.getSource().getPlayerOrThrow()); return 1; }))
             .then(CommandManager.literal("storm").requires(s -> s.hasPermissionLevel(2))
@@ -499,6 +514,14 @@ public final class SuperCommands {
 
     private static int lvl(com.mojang.brigadier.context.CommandContext<net.minecraft.server.command.ServerCommandSource> c, Text t) {
         c.getSource().sendFeedback(() -> t, false);
+        return 1;
+    }
+
+    private static int imp(com.mojang.brigadier.context.CommandContext<net.minecraft.server.command.ServerCommandSource> c, String dim, String name)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p = c.getSource().getPlayerOrThrow();
+        String msg = dev.chaossuper.multiverse.Universes.importWorld(p, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "folder"), dim, name);
+        c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(msg), true);
         return 1;
     }
 }

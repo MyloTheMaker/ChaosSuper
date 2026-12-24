@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.175]
+### Added
+- **Make your own universes** at the **Universe Forge** (crying obsidian, amethyst, Prism Shards and a Chaos Shard). Each starts as an alternate take on your Earth (the same land) and is reshaped by your rules as its land is first explored:
+  - what the **ground**, **stone**, **water** (lava, ice or none) and **leaves** are made of (16, 14, 4 and 8 choices);
+  - a **twist**: craters, towering pillars, a flood, or crystal spires;
+  - its own **sky** (top and horizon colours, stars);
+  - **gravity** from 0.25x to 2x;
+  - **monsters** or none.
+
+  Making one costs a Prism Shard and gives you a **Universe Key**: use it to go there, sneak-use it to come home. The Forge lists every universe, with buttons to visit it, get another key, or unmake it (its maker or an op). There are 8 universe slots per world.
+- **Admins can import another world** as an alternate universe: put a world folder in `chaossuper_imports/` (or use a singleplayer save's name), then `/chaossuper universe import <folder> [overworld|nether|end] [name]`. Its land is copied (in the background, never touching the original) into an unused slot, exactly as it was. Older worlds upgrade as they load. `/chaossuper universe list` shows every slot.
+- Made and imported universes can take part in **incursions** too.
+### Changed
+- **Incursions only start when an admin starts one** (they no longer happen on their own).
+
 ## [1.9.174]
 ### Added
 - **Custom suit textures** at the Suit Station: wear your suit as any 64x64 picture in player-skin layout, drawn over your whole body (sleeves and jacket layer included) instead of the standard plating. Everyone sees it.
@@ -17,7 +32,7 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
   - **Seal it before they touch**: kill invaders (6% each) and strike the crying-obsidian core (it can't be broken). Seal it for 5 levels and a Prism Shard each. Fail and the worlds collide: a blast that hurts and launches everyone nearby.
   - A countdown boss bar (with a darkened sky) shows time left and how sealed it is.
   - **Nothing is permanent**: every block it changed goes back when it ends, even if the server stops mid-incursion.
-  - Happens on its own now and then (gamerule `chaossuperIncursions`, on by default), or `/chaossuper incursion start [seconds]` and `/chaossuper incursion stop`.
+  - Admins start and stop them: `/chaossuper incursion start [seconds]` and `/chaossuper incursion stop`.
 
 ## [1.9.173]
 ### Changed
