@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.180]
+### Changed
+- **Incursions are world-wide.** The other world fills the whole sky everywhere, not just over one spot. Each player is streamed the other world's land (17x17 chunks, or their view distance) and creatures around wherever they are. Its chunks load and generate in the background as you move, closest first, and land left far behind is dropped. It hangs over the whole world, its sea level high in the sky at first and sinking toward the ground as the countdown runs, its mountains hanging lowest.
+- **Gravity weakens as the worlds close in**, both pulling at you: down to about 15% by the end, in both worlds. It goes back to normal when the incursion ends.
+- **It spreads around everyone**: the bleed and the tearing happen around every player (in both worlds), invaders drop out of the sky near players anywhere in your world, and if it isn't sealed, the collision hits wherever anyone is (and at the core).
+- **Fall in anywhere**: reach the other world's ground over your head (where it really is, mountains and all) and you fall into it, coming out where you saw yourself going.
+- The crying-obsidian core still anchors it: strike it and kill invaders to seal it. `/chaossuper incursion start` gives its coordinates.
+### Removed
+- The Immersive Portals hookup (it crashed with modpacks, and the built-in 3D view replaces it).
+
 ## [1.9.179]
 ### Changed
 - **Incursions render the other world in full 3D, without Immersive Portals.** The server streams the other world's land (13x13 chunks around the point, about 200 blocks across, the whole sky overhead) and everything living there. Your client builds it into real chunk meshes, the same way the game builds its own terrain: real block models, water, leaves and plants, grass and foliage colours from its biomes, shading, light and fog. It hangs turned over above you, its ground facing yours, sinking as the countdown runs. Its **mobs and players** are drawn live and upside down where they really are, walking about, with player skins.

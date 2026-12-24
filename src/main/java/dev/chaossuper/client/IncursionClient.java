@@ -52,10 +52,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The other world in an incursion, really drawn: the server streams its land (13x13 chunks around the point, the
- * whole sky overhead) and its creatures; here the land is built into proper chunk meshes (real block models, water,
- * leaves, grass colours, light and fog, just like your own world) and drawn turned over above you, sinking closer as
- * the countdown runs, with everything that lives there moving about upside down.
+ * The other world in an incursion, really drawn, all across the sky: the server streams its land and creatures
+ * around wherever you are (loading it as you go); here the land is built into proper chunk meshes (real block models,
+ * water, leaves, grass colours, light and fog, just like your own world) and drawn turned over above you, sinking
+ * closer as the countdown runs, with everything that lives there moving about upside down. It's turned over about
+ * the line z = view.cz() (a chunk boundary), so a spot at z hangs over 2*cz - z.
  */
 public final class IncursionClient {
     private IncursionClient() {}
@@ -99,7 +100,7 @@ public final class IncursionClient {
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(Incursion.ViewPayload.ID, (p, ctx) -> ctx.client().execute(() -> {
             if (!p.on()) { view = null; clear(); return; }
-            if (view == null || !view.dim().equals(p.dim()) || view.cx() != p.cx() || view.cz() != p.cz()) clear();
+            if (view == null || !view.dim().equals(p.dim()) || view.cz() != p.cz() || !view.name().equals(p.name())) clear();
             view = p;
             plane = shownPlane = p.plane();
             progress = p.progress();
@@ -264,11 +265,24 @@ public final class IncursionClient {
         }
         shownPlane += (plane - shownPlane) * 0.05f;
         var r = mc.world.getRandom();
-        int R = Incursion.VIEW_CHUNKS * 16;
         for (int i = 0; i < 6; i++)
-            mc.world.addParticle(ParticleTypes.REVERSE_PORTAL, view.cx() + r.nextBetween(-R, R), shownPlane - 0.3, view.cz() + r.nextBetween(-R, R), 0, -0.05, 0);
-        if (mc.player.age % 80 == 0 && Math.abs(mc.player.getX() - view.cx()) < 96 && Math.abs(mc.player.getZ() - view.cz()) < 96)
-            mc.player.playSound(net.minecraft.sound.SoundEvents.AMBIENT_BASALT_DELTAS_MOOD.value(), 0.5f + progress, 0.5f);
+            mc.world.addParticle(ParticleTypes.REVERSE_PORTAL, mc.player.getX() + r.nextBetween(-48, 48), shownPlane - 0.3, mc.player.getZ() + r.nextBetween(-48, 48), 0, -0.05, 0);
+        if (mc.player.age % 80 == 0) mc.player.playSound(net.minecraft.sound.SoundEvents.AMBIENT_BASALT_DELTAS_MOOD.value(), 0.5f + progress, 0.5f);
+        // forget land left far behind (over your head is the mirrored spot)
+        if (mc.player.age % 20 == 0) {
+            int pcx = mc.player.getBlockX() >> 4, pcz = (int) Math.floor(2.0 * view.cz() - mc.player.getZ()) >> 4, keep = Incursion.VIEW_CHUNKS + 3;
+            for (var it = CHUNKS.values().iterator(); it.hasNext(); ) {
+                Chunk c = it.next();
+                if (Math.abs(c.cx - pcx) <= keep && Math.abs(c.cz - pcz) <= keep) continue;
+                it.remove();
+                for (int sy = c.base >> 4; sy <= (c.base + c.height - 1) >> 4; sy++) {
+                    long k = skey(c.cx, sy, c.cz);
+                    DIRTY.remove(k);
+                    var m = MESHES.remove(k);
+                    if (m != null) for (VertexBuffer vb : m.values()) vb.close();
+                }
+            }
+        }
         // creatures over there: made once, then moved smoothly toward where the server says they are
         ENTS.keySet().removeIf(id -> !TARGET.containsKey(id));
         for (var t : TARGET.values()) {
@@ -309,18 +323,18 @@ public final class IncursionClient {
 
     /** Other-world space to where it's drawn: turned over about the point's x axis, its `ref` height on the plane. */
     private static Matrix4f place(Matrix4f view0, Vec3d cam, double ox, double oy, double oz) {
-        double px = view.cx() + 0.5, pz = view.cz() + 0.5;
+        // pivoted near the camera (q: the mirrored camera z) so the numbers stay small anywhere in the world
+        double px = Math.floor(cam.x), q = 2.0 * view.cz() - cam.z;
         return new Matrix4f(view0)
-            .translate((float) (px - cam.x), (float) (shownPlane - cam.y), (float) (pz - cam.z))
+            .translate((float) (px - cam.x), (float) (shownPlane - cam.y), 0f)
             .rotateX((float) Math.PI)
-            .translate((float) (ox - px), (float) (oy - view.ref()), (float) (oz - pz));
+            .translate((float) (ox - px), (float) (oy - view.ref()), (float) (oz - q));
     }
 
     private static void render(WorldRenderContext ctx) {
         var mc = MinecraftClient.getInstance();
         if (!here(mc) || CHUNKS.isEmpty()) return;
         Vec3d cam = ctx.camera().getPos();
-        if (Math.abs(cam.x - view.cx()) > 256 || Math.abs(cam.z - view.cz()) > 256) return;
         // build a few sections a frame
         long start = System.nanoTime();
         for (var it = DIRTY.iterator(); it.hasNext() && System.nanoTime() - start < 4_000_000L; ) {
@@ -356,7 +370,7 @@ public final class IncursionClient {
         MatrixStack ms = ctx.matrixStack();
         var disp = mc.getEntityRenderDispatcher();
         float td = ctx.tickCounter().getTickDelta(false);
-        double px = view.cx() + 0.5, pz = view.cz() + 0.5;
+        double pz = view.cz();
         for (Entity e : ENTS.values()) {
             double x = e.getLerpedPos(td).x, y = e.getLerpedPos(td).y, z = e.getLerpedPos(td).z;
             double hx = x, hy = shownPlane + (view.ref() - y), hz = 2 * pz - z;
