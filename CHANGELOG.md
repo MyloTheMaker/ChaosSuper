@@ -3,6 +3,32 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.162]
+
+### Changed
+- **Ability loadout: pick 3.** Everyone now has three ability keys, **V**, **B** and **N** by default, and puts any
+  ability in each slot (Menu > Abilities > Ability loadout).
+  - Click a slot, then an ability. Picking one that's already in another slot swaps them. Hover an ability to see what
+    it does and which game it's from.
+  - The default loadout is Boost, Homing Attack and Stomp.
+  - The slots show next to your hotbar with each key and ability, light up while held, and show their cooldowns.
+  - The boost gauge only shows if Boost is in your loadout.
+- **The Homing Attack is an ability now**, in slot B by default. Its old dedicated key starts unbound, but you can
+  still bind it.
+- **The Sonic camera key moved from N to M.** If you'd kept the old defaults, homing and the camera are moved off B
+  and N for you automatically.
+
+### Added
+- **Five new abilities**, for ten in all:
+  - **Sonic Boom** (Frontiers): fire a blue crescent that cuts through up to three enemies.
+  - **Light Speed Attack** (Adventure 2): hold to charge, then let go to home through up to five enemies in a row,
+    landing beside the last.
+  - **Blue Tornado** (Heroes): spin up a cyclone that throws everything around you into the air.
+  - **Drift** (Unleashed): hold while running fast to turn hard without losing speed, throwing off sparks.
+  - **Double Jump** (Colors, Lost World): jump again in midair, once per jump.
+- The rest are Boost (with Air Boost, Quick Step and Slide), Homing Attack, Stomp & Bounce, Cyloop and Parry. Trick
+  combos are always on.
+
 ## [1.9.161]
 
 ### Added

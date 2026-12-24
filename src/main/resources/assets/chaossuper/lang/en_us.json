@@ -1172,5 +1172,8 @@
   "message.chaossuper.sky.creative": "Setting up a Sky Projector needs creative mode (or op).",
   "key.chaossuper.boost": "Boost",
   "key.chaossuper.cyloop": "Cyloop (hold)",
-  "key.chaossuper.parry": "Parry"
+  "key.chaossuper.parry": "Parry",
+  "key.chaossuper.ability1": "Ability 1",
+  "key.chaossuper.ability2": "Ability 2",
+  "key.chaossuper.ability3": "Ability 3"
 }

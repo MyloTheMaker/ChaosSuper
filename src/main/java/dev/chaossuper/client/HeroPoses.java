@@ -19,7 +19,7 @@ import net.minecraft.util.math.RotationAxis;
 public final class HeroPoses {
     private HeroPoses() {}
 
-    public static final int POWER_UP = 100, TRICK = 101, PARRY = 102;
+    public static final int POWER_UP = 100, TRICK = 101, PARRY = 102, TRICK_KICK = 103;
     private record Run(int kind, long at, float len) {}
     private static final Map<Integer, Run> RUNS = new HashMap<>();
 
@@ -32,6 +32,7 @@ public final class HeroPoses {
             case HeroMoments.PRUNED -> 1.0f;
             case TRICK -> 0.45f;
             case PARRY -> 0.35f;
+            case TRICK_KICK -> 0.4f;
             default -> 0;
         };
         if (len > 0) RUNS.put(entity, new Run(kind, System.currentTimeMillis(), len));
@@ -106,6 +107,13 @@ public final class HeroPoses {
                 set(m.leftArm, -0.6f, 0, -0.9f, w);
                 set(m.rightLeg, -1.2f, 0, 0.1f, w);
                 set(m.leftLeg, -1.2f, 0, -0.1f, w);
+            }
+            case TRICK_KICK -> { // a sweeping kick that throws the crescent
+                float k = ease(t / 0.15f);
+                set(m.rightLeg, MathHelper.lerp(k, 0, -1.5f), 0.5f * k, 0, w);
+                set(m.rightArm, 0.6f, 0, 0.5f, w);
+                set(m.leftArm, -0.4f, 0, -0.7f, w);
+                set(m.body, 0, 0.5f * k, 0, w);
             }
             case PARRY -> { // forearm up, braced
                 set(m.rightArm, -1.7f, -0.6f, 0, w);

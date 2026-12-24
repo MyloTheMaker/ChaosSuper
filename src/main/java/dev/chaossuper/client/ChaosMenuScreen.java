@@ -81,9 +81,14 @@ public class ChaosMenuScreen extends Screen {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Abilities & moves...").formatted(Formatting.AQUA), b -> client.setScreen(new StyleScreen(this, 3)))
                     .dimensions(col(0), y + 48, 304, 20).tooltip(Tooltip.of(Text.literal("Every ability and move toggle is in the Style menu's Abilities tab now."))).build());
             }
-            case 3 -> addDrawableChild(ButtonWidget.builder(Text.literal("Open Abilities & moves...").formatted(Formatting.AQUA, Formatting.BOLD),
-                b -> client.setScreen(new StyleScreen(this, 3))).dimensions(col(0), y, 304, 24).tooltip(Tooltip.of(Text.literal(
+            case 3 -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Ability loadout (3 slots)...").formatted(Formatting.GOLD, Formatting.BOLD),
+                    b -> client.setScreen(new LoadoutScreen(this))).dimensions(col(0), y, 304, 24).tooltip(Tooltip.of(Text.literal(
+                    "Pick three abilities for your three ability keys (V, B, N): Boost, Homing Attack, Stomp, Cyloop, Parry, Sonic Boom and more."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Open Abilities & moves...").formatted(Formatting.AQUA, Formatting.BOLD),
+                    b -> client.setScreen(new StyleScreen(this, 3))).dimensions(col(0), y + 30, 304, 24).tooltip(Tooltip.of(Text.literal(
                     "Chaos Control mode, Chaos Blast, and every move: Sonic flight and running, water running, wall runs, drop dash, peel out, skydiving and more."))).build());
+            }
             case 4 -> {
                 toggle(0, y, "Wind", "Streaks of wind and kicked-up dust around fast players, and the rush of wind when you're fast.",
                     () -> c.windFx, b -> c.windFx = b);

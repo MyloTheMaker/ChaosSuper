@@ -88,10 +88,10 @@ public class ChaosSuperClient implements ClientModInitializer {
         ClientConfig.load();
         superKey = key("transform", GLFW.GLFW_KEY_H);
         chaosKey = key("chaos_control", GLFW.GLFW_KEY_Z);
-        homingKey = key("homing", GLFW.GLFW_KEY_B);
+        homingKey = key("homing", GLFW.GLFW_KEY_UNKNOWN); // the Homing Attack is an ability slot now (B by default)
         menuKey = key("menu", GLFW.GLFW_KEY_J);
         levelKey = key("level_select", GLFW.GLFW_KEY_L);
-        sonicCamKey = key("sonic_camera", GLFW.GLFW_KEY_N);
+        sonicCamKey = key("sonic_camera", GLFW.GLFW_KEY_M);
         abilityKey = key("form_ability", GLFW.GLFW_KEY_GRAVE_ACCENT);
         timeBackKey = key("time_back", GLFW.GLFW_KEY_LEFT_BRACKET);
         timeForwardKey = key("time_forward", GLFW.GLFW_KEY_RIGHT_BRACKET);
@@ -208,6 +208,15 @@ public class ChaosSuperClient implements ClientModInitializer {
             boolean connected = mc.player != null && ClientPlayNetworking.canSend(Net.TogglePayload.ID);
             while (menuKey.wasPressed()) mc.setScreen(new ChaosMenuScreen(mc.currentScreen));
             while (levelKey.wasPressed()) mc.setScreen(new LevelSelectScreen(mc.currentScreen));
+            if (!ClientConfig.v.loadoutMigrated) { // old saves had homing on B and the camera on N: free them for the ability slots
+                ClientConfig.v.loadoutMigrated = true;
+                for (KeyBinding k : new KeyBinding[]{homingKey, sonicCamKey}) for (KeyBinding s : Loadout.KEYS)
+                    if (s != null && k.equals(s) && k.getBoundKeyTranslationKey().equals(s.getBoundKeyTranslationKey()))
+                        k.setBoundKey(k == sonicCamKey ? InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_M) : InputUtil.UNKNOWN_KEY);
+                KeyBinding.updateKeysByCode();
+                mc.options.write();
+                ClientConfig.save();
+            }
             while (sonicCamKey.wasPressed()) SonicCam.toggle();
             while (timeBackKey.wasPressed()) if (connected) timeStep(mc, -1);
             while (timeForwardKey.wasPressed()) if (connected) timeStep(mc, 1);

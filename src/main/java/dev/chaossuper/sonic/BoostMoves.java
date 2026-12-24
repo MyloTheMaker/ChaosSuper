@@ -43,7 +43,10 @@ import net.minecraft.util.math.Vec3d;
 public final class BoostMoves {
     private BoostMoves() {}
 
-    /** C2S: a move happened. kind: 0 boost off, 1 boost on, 2 stomp landing, 3 cyloop (x, y, z, r), 4 parry. */
+    /**
+     * C2S: a move happened. kind: 0 boost off, 1 boost on, 2 stomp landing, 3 cyloop (x, y, z, r), 4 parry,
+     * 5 Sonic Boom, 6 Light Speed Attack, 7 Blue Tornado.
+     */
     public record MovePayload(int kind, double x, double y, double z, float r) implements CustomPayload {
         public static final Id<MovePayload> ID = new Id<>(ChaosSuper.id("boost_move"));
         public static final PacketCodec<RegistryByteBuf, MovePayload> CODEC = PacketCodec.of((p, b) -> {
@@ -144,8 +147,93 @@ public final class BoostMoves {
                 PARRY.put(p.getUuid(), now + 8);
                 w.playSound(null, p.getBlockPos(), SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.PLAYERS, 0.4f, 1.8f);
             }
+            case 5 -> { // Sonic Boom (Frontiers): a blue crescent that cuts through up to three enemies
+                if (now < cd(p, 5)) return;
+                setCd(p, 5, now + 15);
+                Vec3d from = p.getEyePos(), dir = dev.chaossuper.space.GravityLink.look(p, 1f);
+                var hitRes = w.raycast(new net.minecraft.world.RaycastContext(from, from.add(dir.multiply(26)), net.minecraft.world.RaycastContext.ShapeType.COLLIDER,
+                    net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
+                Vec3d to = hitRes.getPos();
+                double len = from.distanceTo(to);
+                Vec3d side = dir.crossProduct(new Vec3d(0, 1, 0)).normalize();
+                for (double d = 1.5; d < len; d += 0.8) {
+                    Vec3d q = from.add(dir.multiply(d));
+                    for (int k = -2; k <= 2; k++) { // the crescent
+                        Vec3d c = q.add(side.multiply(k * 0.35)).add(dir.multiply(-Math.abs(k) * 0.18));
+                        w.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.3f, 0.7f, 1f), 1.2f), c.x, c.y, c.z, 1, 0, 0, 0, 0);
+                    }
+                }
+                int n = 0;
+                for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(from, to).expand(1.2), e -> e != p && e.isAlive() && !(e instanceof PlayerEntity))) {
+                    if (n >= 3 || e.getBoundingBox().expand(0.8).raycast(from, to).isEmpty()) continue;
+                    e.damage(w.getDamageSources().playerAttack(p), dev.chaossuper.power.SuperForms.isActive(p) ? 11 : 6);
+                    e.takeKnockback(0.6, -dir.x, -dir.z);
+                    n++;
+                }
+                w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1f, 1.5f);
+                w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_BREEZE_SHOOT, SoundCategory.PLAYERS, 0.8f, 1.4f);
+            }
+            case 6 -> { // Light Speed Attack (Adventure 2): home through a chain of up to five enemies
+                if (now < cd(p, 6)) return;
+                setCd(p, 6, now + 60);
+                java.util.List<LivingEntity> left = new java.util.ArrayList<>(w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(14),
+                    e -> e != p && e.isAlive() && e instanceof Monster));
+                Vec3d at = p.getPos().add(0, 1, 0);
+                LivingEntity last = null;
+                for (int i = 0; i < 5 && !left.isEmpty(); i++) {
+                    final Vec3d from2 = at;
+                    LivingEntity next = left.stream().min(java.util.Comparator.comparingDouble(e -> e.getPos().squaredDistanceTo(from2))).get();
+                    left.remove(next);
+                    Vec3d to2 = next.getPos().add(0, next.getHeight() / 2, 0);
+                    for (int k = 0; k <= 12; k++) {
+                        Vec3d q = from2.lerp(to2, k / 12.0);
+                        w.spawnParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+                    }
+                    next.damage(w.getDamageSources().playerAttack(p), dev.chaossuper.power.SuperForms.isActive(p) ? 16 : 9);
+                    w.spawnParticles(ParticleTypes.FLASH, to2.x, to2.y, to2.z, 1, 0, 0, 0, 0);
+                    at = to2;
+                    last = next;
+                }
+                if (last != null) {
+                    Vec3d back = last.getPos().subtract(p.getPos()).normalize();
+                    Vec3d end = last.getPos().subtract(back.multiply(1.2));
+                    p.requestTeleport(end.x, last.getY() + 0.1, end.z);
+                    p.fallDistance = 0;
+                    w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_BLAST, SoundCategory.PLAYERS, 1f, 1.6f);
+                }
+            }
+            case 7 -> { // Blue Tornado (Heroes): spin up a cyclone that throws everything round you skyward
+                if (now < cd(p, 7)) return;
+                setCd(p, 7, now + 80);
+                for (int k = 0; k < 90; k++) {
+                    double a = k * 0.45, h = k / 90.0 * 4.5, r = 1 + h * 0.6;
+                    w.spawnParticles(k % 3 == 0 ? ParticleTypes.CLOUD : new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.3f, 0.6f, 1f), 1.4f),
+                        p.getX() + Math.cos(a) * r, p.getY() + h, p.getZ() + Math.sin(a) * r, 1, 0, 0.05, 0, 0.02);
+                }
+                for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(5, 2, 5), e -> e != p && e.isAlive() && !(e instanceof PlayerEntity))) {
+                    Vec3d d = e.getPos().subtract(p.getPos());
+                    Vec3d swirl = new Vec3d(-d.z, 0, d.x).normalize().multiply(0.4);
+                    e.setVelocity(swirl.x, 1.0, swirl.z);
+                    e.velocityModified = true;
+                    e.damage(w.getDamageSources().playerAttack(p), dev.chaossuper.power.SuperForms.isActive(p) ? 9 : 4);
+                }
+                p.addVelocity(0, 0.5, 0);
+                p.velocityModified = true;
+                w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_BREEZE_WIND_BURST.value(), SoundCategory.PLAYERS, 1.4f, 0.7f);
+            }
             default -> {}
         }
+    }
+
+    private static final Map<UUID, long[]> CDS = new HashMap<>();
+
+    private static long cd(ServerPlayerEntity p, int k) {
+        long[] a = CDS.get(p.getUuid());
+        return a == null ? 0 : a[k];
+    }
+
+    private static void setCd(ServerPlayerEntity p, int k, long until) {
+        CDS.computeIfAbsent(p.getUuid(), x -> new long[8])[k] = until;
     }
 
     private static void parried(ServerPlayerEntity p, LivingEntity att) {

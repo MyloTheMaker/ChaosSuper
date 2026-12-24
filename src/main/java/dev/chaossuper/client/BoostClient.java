@@ -21,7 +21,8 @@ import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Boost-era moves from across the series, on your own client:
+ * Boost-era moves from across the series, on your own client. Each is an ability you put in one of your three
+ * loadout slots ({@link Loadout}); tricks are always on.
  * <ul>
  *   <li><b>Boost</b> (Unleashed / Generations / Forces), hold V: blast forward at top speed, ploughing through
  *   enemies. It drains the <b>boost gauge</b>, which rings, defeats, tricks, parries and Cyloops refill. Super never
@@ -39,7 +40,8 @@ import org.lwjgl.glfw.GLFW;
 public final class BoostClient {
     private BoostClient() {}
 
-    public static KeyBinding boostKey, loopKey, parryKey;
+    private static boolean doubleJumped;
+    private static int lsCharge;
     private static float gauge = 100, shownGauge = 100;
     private static boolean boosting, airBoosted, sentBoost, stomping, wasSneak, wasJump, wasGround = true;
     private static int bounces, tricks, launchedAt = -100, lastRings = -1, boostAge, gaugeFlash;
@@ -49,9 +51,7 @@ public final class BoostClient {
     private static int loopCd;
 
     public static void register() {
-        boostKey = key("boost", GLFW.GLFW_KEY_V);
-        loopKey = key("cyloop", GLFW.GLFW_KEY_U);
-        parryKey = key("parry", GLFW.GLFW_KEY_X);
+        Loadout.register();
         ClientPlayNetworking.registerGlobalReceiver(BoostMoves.GaugePayload.ID, (p, ctx) -> {
             gauge = Math.min(100, gauge + p.amount());
             gaugeFlash = 10;
@@ -61,6 +61,25 @@ public final class BoostClient {
 
     private static KeyBinding key(String name, int code) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding("key.chaossuper." + name, InputUtil.Type.KEYSYM, code, "key.categories.chaossuper"));
+    }
+
+    /** The three ability slots, above the right of the hotbar: key, ability, cooldown. */
+    private static void slots(DrawContext ctx, MinecraftClient mc) {
+        if (!ClientConfig.v.boostMoves) return;
+        int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+        int x0 = w / 2 + 91 + 6, y = h - 22;
+        for (int i = 0; i < 3; i++) {
+            var a = Loadout.slot(i);
+            int x = x0 + i * 24;
+            boolean active = Loadout.held(a) || a == Loadout.Ability.BOOST && boosting;
+            ctx.fill(x, y, x + 22, y + 20, active ? 0xC03FC8FF : 0xB0000000);
+            float cool = Loadout.cooling(a);
+            if (cool > 0) ctx.fill(x, y + (int) (20 * (1 - cool)), x + 22, y + 20, 0x90FF5050);
+            String k = Loadout.KEYS[i].getBoundKeyLocalizedText().getString();
+            ctx.drawTextWithShadow(mc.textRenderer, k.length() > 2 ? k.substring(0, 2) : k, x + 2, y + 2, 0xFFFFD24A);
+            String abbr = a.title.replaceAll("[^A-Z]", "");
+            ctx.drawTextWithShadow(mc.textRenderer, abbr.length() > 3 ? abbr.substring(0, 3) : abbr, x + 3, y + 11, 0xFFFFFFFF);
+        }
     }
 
     private static boolean superOn() {
@@ -77,6 +96,7 @@ public final class BoostClient {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.currentScreen != null && !boosting) return;
         if (gaugeFlash > 0) gaugeFlash--;
+        Loadout.poll();
         boolean on = ClientConfig.v.boostMoves && !p.getAbilities().flying && !p.isFallFlying() && !p.hasVehicle() && !p.isSpectator();
         boolean ground = p.isOnGround(), sneak = mc.options.sneakKey.isPressed(), jump = mc.options.jumpKey.isPressed();
         // rings refill the gauge
@@ -86,7 +106,7 @@ public final class BoostClient {
         if (!boosting) gauge = Math.min(100, gauge + 0.05f);
 
         // ---- boost
-        boolean want = on && boostKey.isPressed() && (gauge > 0 || superOn());
+        boolean want = on && Loadout.held(Loadout.Ability.BOOST) && (gauge > 0 || superOn());
         if (want && !ground && !boosting && !airBoosted) { // air boost: one dash forward
             airBoosted = true;
             Vec3d f = forward(p).multiply(superOn() ? 2.2 : 1.6);
@@ -133,7 +153,7 @@ public final class BoostClient {
         }
 
         // ---- stomp and bounce
-        if (on && !ground && sneak && !wasSneak && !stomping && !p.isClimbing() && !p.isTouchingWater() && p.fallDistance >= 0 && mc.world.getBlockState(p.getBlockPos().down(2)).isAir()) {
+        if (on && !ground && Loadout.pressed(Loadout.Ability.STOMP) && !stomping && !p.isClimbing() && !p.isTouchingWater() && p.fallDistance >= 0 && mc.world.getBlockState(p.getBlockPos().down(2)).isAir()) {
             stomping = true;
             p.setVelocity(p.getVelocity().x * 0.2, -2.2, p.getVelocity().z * 0.2);
             p.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 0.7f, 0.6f);
@@ -172,7 +192,7 @@ public final class BoostClient {
 
         // ---- cyloop: hold, run a loop, close it
         if (loopCd > 0) loopCd--;
-        if (on && loopKey.isPressed() && loopCd == 0) {
+        if (on && Loadout.held(Loadout.Ability.CYLOOP) && loopCd == 0) {
             Vec3d here = p.getPos();
             if (LOOP.isEmpty() || LOOP.get(LOOP.size() - 1).squaredDistanceTo(here) > 0.25) LOOP.add(here);
             if (LOOP.size() > 160) LOOP.remove(0);
@@ -202,9 +222,76 @@ public final class BoostClient {
         } else LOOP.clear();
 
         // ---- parry
-        while (parryKey.wasPressed()) if (on) {
+        if (on && Loadout.pressed(Loadout.Ability.PARRY) && Loadout.ready(Loadout.Ability.PARRY)) {
+            Loadout.used(Loadout.Ability.PARRY);
             ClientPlayNetworking.send(new BoostMoves.MovePayload(4, 0, 0, 0, 0));
             HeroPoses.start(p.getId(), HeroPoses.PARRY);
+        }
+
+        // ---- homing attack
+        if (on && Loadout.pressed(Loadout.Ability.HOMING)) {
+            SuperMovement.lock(22);
+            ClientPlayNetworking.send(new dev.chaossuper.net.Net.HomingPayload());
+        }
+
+        // ---- Sonic Boom
+        if (on && Loadout.pressed(Loadout.Ability.SONIC_BOOM) && Loadout.ready(Loadout.Ability.SONIC_BOOM)) {
+            Loadout.used(Loadout.Ability.SONIC_BOOM);
+            ClientPlayNetworking.send(new BoostMoves.MovePayload(5, 0, 0, 0, 0));
+            HeroPoses.start(p.getId(), HeroPoses.TRICK_KICK);
+        }
+
+        // ---- Light Speed Attack: hold to charge, let go
+        if (on && Loadout.held(Loadout.Ability.LIGHT_SPEED) && Loadout.ready(Loadout.Ability.LIGHT_SPEED)) {
+            lsCharge++;
+            if (lsCharge % 2 == 0) for (int k = 0; k < 3; k++) {
+                double a = p.age * 0.5 + k * 2.1;
+                mc.world.addParticle(net.minecraft.particle.ParticleTypes.END_ROD, p.getX() + Math.cos(a) * 0.8, p.getY() + 0.3 + (lsCharge % 20) * 0.08, p.getZ() + Math.sin(a) * 0.8, 0, 0, 0);
+            }
+            if (lsCharge == 15) p.playSound(SoundEvents.BLOCK_BEACON_POWER_SELECT, 0.6f, 2f);
+        } else {
+            if (lsCharge >= 15 && Loadout.ready(Loadout.Ability.LIGHT_SPEED)) {
+                Loadout.used(Loadout.Ability.LIGHT_SPEED);
+                ClientPlayNetworking.send(new BoostMoves.MovePayload(6, 0, 0, 0, 0));
+                dev.chaossuper.client.fx.Visuals.impact(0xBFF4FF);
+            }
+            lsCharge = 0;
+        }
+
+        // ---- Blue Tornado
+        if (on && Loadout.pressed(Loadout.Ability.TORNADO) && Loadout.ready(Loadout.Ability.TORNADO)) {
+            Loadout.used(Loadout.Ability.TORNADO);
+            ClientPlayNetworking.send(new BoostMoves.MovePayload(7, 0, 0, 0, 0));
+            HeroPoses.start(p.getId(), HeroPoses.TRICK);
+        }
+
+        // ---- Drift: turn hard at speed without losing it
+        if (on && ground && Loadout.held(Loadout.Ability.DRIFT)) {
+            Vec3d v = p.getVelocity();
+            double sp = Math.sqrt(v.x * v.x + v.z * v.z);
+            if (sp > 0.4) {
+                Vec3d cur = new Vec3d(v.x, 0, v.z).normalize(), want2 = forward(p);
+                double ang = Math.acos(MathHelper.clamp(cur.dotProduct(want2), -1, 1));
+                double t = ang < 1e-3 ? 1 : Math.min(1, Math.toRadians(16) / ang);
+                Vec3d dir = cur.lerp(want2, t).normalize().multiply(sp * 0.997);
+                p.setVelocity(dir.x, v.y, dir.z);
+                Vec3d feet = p.getPos().subtract(cur.multiply(0.4));
+                mc.world.addParticle(net.minecraft.particle.ParticleTypes.ELECTRIC_SPARK, feet.x, feet.y + 0.1, feet.z, -cur.x * 0.1, 0.05, -cur.z * 0.1);
+                if (p.age % 6 == 0) p.playSound(SoundEvents.BLOCK_GRINDSTONE_USE, 0.25f, 1.8f);
+            }
+        }
+
+        // ---- Double Jump
+        if (ground) doubleJumped = false;
+        if (on && !ground && !doubleJumped && Loadout.pressed(Loadout.Ability.DOUBLE_JUMP) && !p.isClimbing() && !p.isTouchingWater()) {
+            doubleJumped = true;
+            p.setVelocity(p.getVelocity().x, 0.62, p.getVelocity().z);
+            p.fallDistance = 0;
+            for (int k = 0; k < 12; k++) {
+                double a = k * Math.PI / 6;
+                mc.world.addParticle(net.minecraft.particle.ParticleTypes.CLOUD, p.getX() + Math.cos(a) * 0.5, p.getY(), p.getZ() + Math.sin(a) * 0.5, Math.cos(a) * 0.08, -0.02, Math.sin(a) * 0.08);
+            }
+            p.playSound(SoundEvents.ENTITY_BREEZE_JUMP, 0.6f, 1.4f);
         }
 
         wasSneak = sneak;
@@ -219,6 +306,11 @@ public final class BoostClient {
         dev.chaossuper.client.fx.SonicFx.shake(0.5f);
     }
 
+    private static boolean hasBoost() {
+        for (int i = 0; i < 3; i++) if (Loadout.slot(i) == Loadout.Ability.BOOST) return true;
+        return false;
+    }
+
     public static boolean boosting() {
         return boosting;
     }
@@ -226,7 +318,9 @@ public final class BoostClient {
     /** The boost gauge, Rush style, above the hotbar. */
     private static void hud(DrawContext ctx, RenderTickCounter counter) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.options.hudHidden || !ClientConfig.v.boostMoves || !ClientConfig.v.boostGauge) return;
+        if (mc.player == null || mc.options.hudHidden || !ClientConfig.v.boostMoves) return;
+        slots(ctx, mc);
+        if (!ClientConfig.v.boostGauge || !hasBoost()) return;
         shownGauge += (gauge - shownGauge) * 0.25f;
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
         int bw = 120, x = w / 2 - 91 - bw - 8, y = h - 14;
