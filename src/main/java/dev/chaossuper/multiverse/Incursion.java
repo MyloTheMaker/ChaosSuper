@@ -113,16 +113,54 @@ public final class Incursion {
     // ------------------------------------------------------------------ network
 
     /** The other world as seen from `dim`: where, how high it hangs (plane), and its blocks. */
-    public record ViewPayload(boolean on, String dim, String name, int color, int cx, int cz, float plane, float progress, float seal,
-                              int[] palette, int[] entries) implements CustomPayload {
+    public record ViewPayload(boolean on, String dim, String name, int color, int cx, int cz, float plane, float ref, float progress, float seal) implements CustomPayload {
         public static final Id<ViewPayload> ID = new Id<>(ChaosSuper.id("incursion_view"));
         public static final PacketCodec<RegistryByteBuf, ViewPayload> CODEC = PacketCodec.of(
             (v, b) -> {
                 b.writeBoolean(v.on); b.writeString(v.dim); b.writeString(v.name); b.writeInt(v.color); b.writeInt(v.cx); b.writeInt(v.cz);
-                b.writeFloat(v.plane); b.writeFloat(v.progress); b.writeFloat(v.seal); b.writeIntArray(v.palette); b.writeIntArray(v.entries);
+                b.writeFloat(v.plane); b.writeFloat(v.ref); b.writeFloat(v.progress); b.writeFloat(v.seal);
             },
             b -> new ViewPayload(b.readBoolean(), b.readString(), b.readString(), b.readInt(), b.readInt(), b.readInt(),
-                b.readFloat(), b.readFloat(), b.readFloat(), b.readIntArray(), b.readIntArray()));
+                b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** One chunk of the other world (the top of its land, run-length coded) for the 3D view. */
+    public record ChunkPayload(int cx, int cz, int base, int height, int[] palette, int[] rle, String biome) implements CustomPayload {
+        public static final Id<ChunkPayload> ID = new Id<>(ChaosSuper.id("incursion_chunk"));
+        public static final PacketCodec<RegistryByteBuf, ChunkPayload> CODEC = PacketCodec.of(
+            (v, b) -> { b.writeInt(v.cx); b.writeInt(v.cz); b.writeInt(v.base); b.writeVarInt(v.height); b.writeIntArray(v.palette); b.writeIntArray(v.rle); b.writeString(v.biome); },
+            b -> new ChunkPayload(b.readInt(), b.readInt(), b.readInt(), b.readVarInt(), b.readIntArray(), b.readIntArray(), b.readString()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** What's moving in the other world: {id, type, x, y, z, yaw, pitch, headYaw, bodyYaw} (+ uuid and name for players). */
+    public record Ent(int id, String type, double x, double y, double z, float yaw, float pitch, float head, float body, UUID uuid, String name) {}
+
+    public record EntitiesPayload(List<Ent> list) implements CustomPayload {
+        public static final Id<EntitiesPayload> ID = new Id<>(ChaosSuper.id("incursion_entities"));
+        public static final PacketCodec<RegistryByteBuf, EntitiesPayload> CODEC = PacketCodec.of(
+            (v, b) -> {
+                b.writeVarInt(v.list.size());
+                for (Ent e : v.list) {
+                    b.writeVarInt(e.id()); b.writeString(e.type()); b.writeDouble(e.x()); b.writeDouble(e.y()); b.writeDouble(e.z());
+                    b.writeFloat(e.yaw()); b.writeFloat(e.pitch()); b.writeFloat(e.head()); b.writeFloat(e.body());
+                    b.writeBoolean(e.uuid() != null);
+                    if (e.uuid() != null) { b.writeUuid(e.uuid()); b.writeString(e.name()); }
+                }
+            },
+            b -> {
+                int n = Math.min(b.readVarInt(), 256);
+                List<Ent> l = new ArrayList<>(n);
+                for (int i = 0; i < n; i++) {
+                    int id = b.readVarInt(); String t = b.readString(); double x = b.readDouble(), y = b.readDouble(), z = b.readDouble();
+                    float yaw = b.readFloat(), pitch = b.readFloat(), head = b.readFloat(), body = b.readFloat();
+                    UUID u = null; String nm = null;
+                    if (b.readBoolean()) { u = b.readUuid(); nm = b.readString(); }
+                    l.add(new Ent(id, t, x, y, z, yaw, pitch, head, body, u, nm));
+                }
+                return new EntitiesPayload(l);
+            });
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
@@ -188,13 +226,10 @@ public final class Incursion {
     }
 
     private static ViewPayload view(State s, boolean fromHome) {
-        Snapshot sn = fromHome ? s.ofOther : s.ofHome;
-        int[] pal = sn.palette().stream().mapToInt(Block::getRawIdFromState).toArray();
-        String dim0 = (fromHome ? s.home : s.other).getRegistryKey().getValue().toString();
-        // a real portal shows the real thing: no stand-in blocks
-        if (s.portals != null) return new ViewPayload(true, dim0, s.name, s.color, s.point.getX(), s.point.getZ(), plane(s, fromHome), s.age / (float) s.total, s.seal, new int[0], new int[0]);
         String dim = (fromHome ? s.home : s.other).getRegistryKey().getValue().toString();
-        return new ViewPayload(true, dim, s.name, s.color, s.point.getX(), s.point.getZ(), plane(s, fromHome), s.age / (float) s.total, s.seal, pal, sn.entries());
+        // ref: the height in the other world that sits on the plane
+        float ref = (fromHome ? s.ofOther : s.ofHome).maxTop() + 1;
+        return new ViewPayload(true, dim, s.name, s.color, s.point.getX(), s.point.getZ(), plane(s, fromHome), ref, s.age / (float) s.total, s.seal);
     }
 
     private static boolean near(ServerPlayerEntity p, State s, double r) {
@@ -203,8 +238,111 @@ public final class Incursion {
 
     private static void sendView(ServerPlayerEntity p, State s) {
         if (!ServerPlayNetworking.canSend(p, ViewPayload.ID)) return;
-        if (s == null) { ServerPlayNetworking.send(p, new ViewPayload(false, "", "", 0, 0, 0, 0, 0, 0, new int[0], new int[0])); return; }
+        STREAM.remove(p.getUuid());
+        if (s == null) { ServerPlayNetworking.send(p, new ViewPayload(false, "", "", 0, 0, 0, 0, 0, 0, 0)); return; }
         ServerPlayNetworking.send(p, view(s, p.getWorld() == s.home));
+        if (s.portals == null) stream(p, s);
+    }
+
+    // ------------------------------------------------------------------ streaming the other world (the 3D view)
+
+    /** How far the 3D view reaches, in chunks from the point (13x13 chunks: the whole sky overhead). */
+    public static final int VIEW_CHUNKS = 6;
+    private static final Map<UUID, java.util.ArrayDeque<long[]>> STREAM = new HashMap<>();
+    private static final Map<String, ChunkPayload> CACHE = new HashMap<>();
+
+    private static void stream(ServerPlayerEntity p, State s) {
+        ServerWorld src = p.getWorld() == s.home ? s.other : s.home;
+        int pcx = s.point.getX() >> 4, pcz = s.point.getZ() >> 4;
+        List<long[]> l = new ArrayList<>();
+        for (int dx = -VIEW_CHUNKS; dx <= VIEW_CHUNKS; dx++) for (int dz = -VIEW_CHUNKS; dz <= VIEW_CHUNKS; dz++)
+            l.add(new long[]{pcx + dx, pcz + dz, dx * dx + dz * dz});
+        l.sort(java.util.Comparator.comparingLong(a -> a[2]));
+        java.util.ArrayDeque<long[]> q = new java.util.ArrayDeque<>();
+        for (long[] c : l) q.add(new long[]{c[0], c[1], src == s.home ? 0 : 1});
+        STREAM.put(p.getUuid(), q);
+    }
+
+    private static ChunkPayload encode(ServerWorld w, int cx, int cz) {
+        String key = w.getRegistryKey().getValue() + "/" + cx + "/" + cz;
+        ChunkPayload cached = CACHE.get(key);
+        if (cached != null) return cached;
+        var c = w.getChunk(cx, cz);
+        Shatterverse.prepare(w, c);
+        Universes.prepare(w, c);
+        int[] tops = new int[256];
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int t = c.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, lx, lz);
+            tops[lx * 16 + lz] = t;
+            lo = Math.min(lo, t - 20);
+            hi = Math.max(hi, t);
+        }
+        int base = Math.max(Math.max(lo, hi - 95), w.getBottomY());
+        int height = Math.max(1, hi - base + 1);
+        List<Integer> palette = new ArrayList<>();
+        Map<BlockState, Integer> idx = new HashMap<>();
+        List<Integer> rle = new ArrayList<>();
+        BlockPos.Mutable m = new BlockPos.Mutable();
+        int run = 0, last = -1;
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int t = tops[lx * 16 + lz];
+            for (int y = base; y < base + height; y++) {
+                BlockState st = y > t || y < t - 20 ? Blocks.AIR.getDefaultState() : c.getBlockState(m.set(cx * 16 + lx, y, cz * 16 + lz));
+                int i = idx.computeIfAbsent(st, k -> { palette.add(Block.getRawIdFromState(k)); return palette.size() - 1; });
+                if (i == last) run++;
+                else { if (run > 0) { rle.add(run); rle.add(last); } last = i; run = 1; }
+            }
+        }
+        if (run > 0) { rle.add(run); rle.add(last); }
+        String biome = w.getBiome(new BlockPos(cx * 16 + 8, hi, cz * 16 + 8)).getKey().map(k -> k.getValue().toString()).orElse("minecraft:plains");
+        ChunkPayload out = new ChunkPayload(cx, cz, base, height, palette.stream().mapToInt(Integer::intValue).toArray(),
+            rle.stream().mapToInt(Integer::intValue).toArray(), biome);
+        CACHE.put(key, out);
+        return out;
+    }
+
+    private static void streamTick(MinecraftServer server, State s) {
+        long start = System.nanoTime();
+        for (var it = STREAM.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            ServerPlayerEntity p = server.getPlayerManager().getPlayer(e.getKey());
+            if (p == null || !ServerPlayNetworking.canSend(p, ChunkPayload.ID)) { it.remove(); continue; }
+            var q = e.getValue();
+            while (!q.isEmpty() && System.nanoTime() - start < 5_000_000L) {
+                long[] c = q.poll();
+                ServerWorld w = c[2] == 0 ? s.home : s.other;
+                try { ServerPlayNetworking.send(p, encode(w, (int) c[0], (int) c[1])); } catch (RuntimeException ex) { ChaosSuper.LOGGER.warn("Incursion view chunk failed", ex); }
+            }
+            if (q.isEmpty()) it.remove();
+        }
+        // what's moving over there
+        if (s.age % 3 == 0) {
+            EntitiesPayload toHome = entities(s.other, s), toOther = entities(s.home, s);
+            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                if (!near(p, s, 200) || !ServerPlayNetworking.canSend(p, EntitiesPayload.ID)) continue;
+                ServerPlayNetworking.send(p, p.getWorld() == s.home ? toHome : toOther);
+            }
+        }
+        // the land changes (bleed, tearing): refresh the view now and then
+        if (s.age % 600 == 0) {
+            CACHE.clear();
+            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) if (near(p, s, 200)) stream(p, s);
+        }
+    }
+
+    private static EntitiesPayload entities(ServerWorld w, State s) {
+        int r = VIEW_CHUNKS * 16 + 8;
+        net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(s.point.getX() - r, w.getBottomY(), s.point.getZ() - r,
+            s.point.getX() + r, w.getTopY(), s.point.getZ() + r);
+        List<Ent> out = new ArrayList<>();
+        for (var e : w.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator() && !e.isInvisible())) {
+            if (out.size() >= 120) break;
+            boolean pl = e instanceof ServerPlayerEntity;
+            out.add(new Ent(e.getId(), net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toString(), e.getX(), e.getY(), e.getZ(),
+                e.getYaw(), e.getPitch(), e.getHeadYaw(), e.getBodyYaw(), pl ? e.getUuid() : null, pl ? e.getName().getString() : null));
+        }
+        return new EntitiesPayload(out);
     }
 
     // ------------------------------------------------------------------ start, stop
@@ -278,6 +416,8 @@ public final class Incursion {
         State s = S;
         if (s == null) return;
         S = null;
+        STREAM.clear();
+        CACHE.clear();
         restore(s);
         s.bar.clearPlayers();
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
@@ -313,7 +453,11 @@ public final class Incursion {
         if (toOther && Shatterverse.of(p.getWorld()) == null && p.getAttached(Shatterverse.HOME) == null)
             p.setAttached(Shatterverse.HOME, new Shatterverse.Home(p.getWorld().getRegistryKey().getValue(), p.getX(), p.getY() - 20, p.getZ()));
         ((ServerWorld) p.getWorld()).spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.8, 0.4, 0.4);
-        p.teleportTo(new TeleportTarget(to, new Vec3d(p.getX(), y, p.getZ()), new Vec3d(0, -0.3, 0), p.getYaw(), 40, TeleportTarget.NO_OP));
+        // the other world is seen turned over (north-south flipped), so you come out where you saw yourself going
+        double mz = 2 * s.point.getZ() + 1 - p.getZ();
+        to.getChunk(x >> 4, (int) Math.floor(mz) >> 4);
+        y = to.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, (int) Math.floor(mz)) + 10;
+        p.teleportTo(new TeleportTarget(to, new Vec3d(p.getX(), y, mz), new Vec3d(0, -0.3, 0), 180 - p.getYaw(), 40, TeleportTarget.NO_OP));
         p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 50, 0, false, false, true));
         p.fallDistance = 0;
         to.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.PLAYERS, 0.6f, 1.6f);
@@ -399,6 +543,7 @@ public final class Incursion {
         if (s == null) return; // incursions only ever start when an admin starts one
         s.age++;
         float progress = s.age / (float) s.total;
+        if (s.portals == null) streamTick(server, s);
         if (s.seal >= 100) { stop(server, true, false); return; }
         if (s.age >= s.total) {
             if (damages(s)) { collide(s, s.home, s.other); collide(s, s.other, s.home); }
@@ -423,7 +568,7 @@ public final class Incursion {
             PortalCompat.move(s.portals, new Vec3d(s.point.getX() + 0.5, plane(s, true), s.point.getZ() + 0.5));
         // crossing over (and the view following you between worlds)
         if (s.portals == null && s.age % 4 == 0) for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            if (!near(p, s, R) || p.isSpectator()) continue;
+            if (!near(p, s, VIEW_CHUNKS * 16) || p.isSpectator()) continue;
             boolean atHome = p.getWorld() == s.home;
             if (p.getY() + p.getHeight() >= plane(s, atHome) - 0.6) cross(p, s, atHome);
         }
@@ -472,6 +617,8 @@ public final class Incursion {
     public static void init() {
         PayloadTypeRegistry.playS2C().register(ViewPayload.ID, ViewPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TickPayload.ID, TickPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ChunkPayload.ID, ChunkPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(EntitiesPayload.ID, EntitiesPayload.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop(server, false, true));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> { for (ServerWorld w : server.getWorlds()) PortalCompat.sweep(w); });

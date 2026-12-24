@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.179]
+### Changed
+- **Incursions render the other world in full 3D, without Immersive Portals.** The server streams the other world's land (13x13 chunks around the point, about 200 blocks across, the whole sky overhead) and everything living there. Your client builds it into real chunk meshes, the same way the game builds its own terrain: real block models, water, leaves and plants, grass and foliage colours from its biomes, shading, light and fog. It hangs turned over above you, its ground facing yours, sinking as the countdown runs. Its **mobs and players** are drawn live and upside down where they really are, walking about, with player skins.
+  - Chunks stream in closest-first and build a few per frame, so the view fills in over a couple of seconds without a hitch. The land refreshes every 30 seconds (the bleed and the tearing show up there too).
+  - Crossing works across the whole view: fly or climb up into the other world anywhere under it, and you come out where you saw yourself going (the other world is turned over, so north and south swap), falling onto its ground.
+  - Immersive Portals is still used if it's installed, but is no longer needed.
+
 ## [1.9.178]
 ### Fixed
 - **The Barren Shard was extremely laggy.** It dried up lakes and seas by filling their top 12 blocks with red sand. Sand falls, and wherever the water was deeper than that (every ocean and deep lake) it fell into the water below. Every new chunk you explored turned into hundreds of falling-block entities. Dried-up water is now solid red sandstone with a supported skin of red sand on top, and the dunes of its future only use loose sand where something holds it up (sandstone otherwise). Already-explored Barren land stops lagging once the sand that was already falling has settled.
