@@ -280,6 +280,8 @@ public class StyleScreen extends Screen {
                 toggle(3, 1, "Drop Dash", "Jump, hold jump again in the air, land holding it to rocket off.", () -> c.dropDash, b -> c.dropDash = b);
                 toggle(4, 0, "Peel out dash", "Your spin dash revs as a peel out (figure-8 legs) instead of a ball.", () -> c.peelOut, b -> c.peelOut = b);
                 toggle(4, 1, "Skydiving", "Long falls become a skydive: WASD to steer, W to dive, S to slow.", () -> c.skydiving, b -> c.skydiving = b);
+                toggle(5, 0, "Boost moves", "Boost (V), air boost, quick step, slide, stomp and bounce, trick combos, Cyloop (U) and parry (X).",
+                    () -> c.boostMoves, b -> c.boostMoves = b);
             }
             default -> {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Form skins...").formatted(Formatting.GOLD), b -> { keepName(); client.setScreen(new FormSkinsScreen(this)); })

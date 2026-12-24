@@ -49,6 +49,7 @@ public final class ClientConfig {
         public boolean windSound = true;
         public boolean soundBarrier = true;
         public boolean cutscenes = true;
+        public boolean boostMoves = true, boostGauge = true;
         // HUD layout (hudX < 0: use the corner)
         public float hudX = -1, hudY = -1, hudScale = 1f, hudBackdrop = 0f;
         // fine-tuning

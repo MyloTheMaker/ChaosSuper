@@ -1169,5 +1169,8 @@
   "key.chaossuper.level_select": "Level Select",
   "block.chaossuper.sky_projector": "Sky Projector",
   "message.chaossuper.sky.saved": "Sky Projector updated.",
-  "message.chaossuper.sky.creative": "Setting up a Sky Projector needs creative mode (or op)."
+  "message.chaossuper.sky.creative": "Setting up a Sky Projector needs creative mode (or op).",
+  "key.chaossuper.boost": "Boost",
+  "key.chaossuper.cyloop": "Cyloop (hold)",
+  "key.chaossuper.parry": "Parry"
 }

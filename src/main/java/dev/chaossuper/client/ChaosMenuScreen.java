@@ -60,6 +60,7 @@ public class ChaosMenuScreen extends Screen {
             case 1 -> {
                 toggle(0, y, "Show HUD", "Ring counter, emerald tracker, form and cooldowns.", () -> c.hud, b -> c.hud = b);
                 toggle(1, y, "Emerald tracker", "Which of the seven emeralds you're carrying.", () -> c.emeraldTracker, b -> c.emeraldTracker = b);
+                toggle(1, y + 48, "Boost gauge", "The Rush-style boost gauge next to your hotbar.", () -> c.boostGauge, b -> c.boostGauge = b);
                 toggle(0, y + 24, "Cooldown bars", "Cooldowns for Chaos Control, Chaos Blast, homing and transforming.", () -> c.cooldowns, b -> c.cooldowns = b);
                 String[] corners = {"Top left", "Top right", "Bottom left", "Bottom right"};
                 addDrawableChild(ButtonWidget.builder(Text.literal("HUD corner: " + corners[MathHelper.clamp(c.hudCorner, 0, 3)]), b -> {

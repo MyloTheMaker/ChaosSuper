@@ -19,7 +19,7 @@ import net.minecraft.util.math.RotationAxis;
 public final class HeroPoses {
     private HeroPoses() {}
 
-    public static final int POWER_UP = 100;
+    public static final int POWER_UP = 100, TRICK = 101, PARRY = 102;
     private record Run(int kind, long at, float len) {}
     private static final Map<Integer, Run> RUNS = new HashMap<>();
 
@@ -30,6 +30,8 @@ public final class HeroPoses {
             case HeroMoments.FINISHER -> 1.0f;
             case HeroMoments.DECREE -> 1.6f;
             case HeroMoments.PRUNED -> 1.0f;
+            case TRICK -> 0.45f;
+            case PARRY -> 0.35f;
             default -> 0;
         };
         if (len > 0) RUNS.put(entity, new Run(kind, System.currentTimeMillis(), len));
@@ -99,6 +101,17 @@ public final class HeroPoses {
                 set(m.leftArm, MathHelper.lerp(down, -2.9f, -1.2f), 0, MathHelper.lerp(down, -0.25f, -0.6f), w);
                 set(m.head, MathHelper.lerp(down, -0.5f, 0.1f), 0, 0, w);
             }
+            case TRICK -> { // a tucked flip, arms in
+                set(m.rightArm, -0.6f, 0, 0.9f, w);
+                set(m.leftArm, -0.6f, 0, -0.9f, w);
+                set(m.rightLeg, -1.2f, 0, 0.1f, w);
+                set(m.leftLeg, -1.2f, 0, -0.1f, w);
+            }
+            case PARRY -> { // forearm up, braced
+                set(m.rightArm, -1.7f, -0.6f, 0, w);
+                set(m.leftArm, -0.9f, 0.4f, 0, w);
+                set(m.body, 0, 0.3f, 0, w);
+            }
             case HeroMoments.PRUNED -> { // flailing, off balance
                 float s = MathHelper.sin(age * 1.4f);
                 set(m.rightArm, -2.2f + s * 0.5f, 0, 0.8f, w);
@@ -121,6 +134,10 @@ public final class HeroPoses {
             matrices.translate(0, -0.55 * w * (1 - rise), 0);
         } else if (r.kind == POWER_UP) {
             matrices.translate(0, 0.25 * w * MathHelper.sin(Math.min(1, t / 0.4f) * (float) Math.PI / 2), 0);
+        } else if (r.kind == TRICK) {
+            matrices.translate(0, e.getHeight() / 2, 0);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-360 * ease(t / r.len)));
+            matrices.translate(0, -e.getHeight() / 2, 0);
         } else if (r.kind == HeroMoments.PRUNED) {
             matrices.translate(0, e.getHeight() / 2, 0);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 720 * w));

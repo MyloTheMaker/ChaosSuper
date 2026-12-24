@@ -3,6 +3,32 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.161]
+
+### Added
+**Boost-era moves from across the series.** Everyone can use them. They're under Menu > Look > Boost moves, and the
+keys can be rebound.
+- **Boost** (Unleashed, Generations, Forces): hold **V**.
+  - You blast forward at top speed and plough through enemies, throwing them aside. Monsters' melee hits bounce off
+    you while you boost.
+  - It starts with a burst, a flash and a shake, and you get a crackling boost aura that everyone can see.
+  - It drains the **boost gauge**, a Rush-style bar next to your hotbar. Rings, defeating enemies, tricks, parries and
+    Cyloops refill it. Super never runs out.
+- **Air Boost** (Generations): boost in midair for one dash forward.
+- **Quick Step** (Unleashed): double-tap left or right while boosting to hop a lane over.
+- **Slide** (Generations): crouch while boosting to slide low without losing speed.
+- **Stomp** (Unleashed): crouch in midair to slam into the ground with a shockwave that knocks enemies up. No fall
+  damage.
+- **Bounce** (Adventure 2): hold jump as you land a stomp to bounce back up. You get up to three bounces, each one
+  higher.
+- **Trick combos** (Rush): after a spring or any big launch, tap jump in midair to flip (TRICK!, GREAT!, AMAZING!).
+  Each trick refills the gauge.
+- **Cyloop** (Frontiers): hold **U** and run a loop. Close it round enemies and everything inside is thrown up, hurt
+  and weakened, and rings spill out of the loop.
+- **Parry** (Frontiers): press **X** right as you're hit. The hit turns away, and the attacker is knocked back and
+  staggered, with a "PERFECT PARRY" card.
+- New poses for tricks and parries, a Boost gauge toggle in the HUD tab, and a Guide page.
+
 ## [1.9.160]
 
 ### Added
