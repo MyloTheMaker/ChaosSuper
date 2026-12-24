@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "chaossuper:candy_cane"
+    }
+  },
+  "result": {
+    "id": "chaossuper:advent_calendar",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "key": {
+    "C": {
+      "item": "chaossuper:candy_cane"
+    }
+  },
+  "result": {
+    "id": "chaossuper:candy_cane_block",
+    "count": 1
+  }
+}

@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.183]
+### Added: Christmas pack 3
+- **Festive wear**: a **Santa Hat** and an **Ugly Christmas Sweater** (knitted tree, snowflake, stripes). Both jingle softly as you walk, and the sweater keeps you from freezing.
+- **Wrapping paper and gifts**: hold wrapping paper in one hand and anything in the other, then use it. It becomes a **Wrapped Gift** tagged "From <you>". Whoever uses it unwraps it, with fireworks.
+- **Advent calendar**: one door a day for everyone, December 1st to 25th. Rings, treats and Chaos Shards, getting bigger toward Christmas. Christmas Eve and Day hold presents, a Prism Shard and a Snow Globe.
+- **Snow globe**: shake it for a burst of snow and a little music-box tune.
+- **Tree decorations**: **ornaments** in six colours (hang them under leaves or anything, use one to change its colour), a glowing, sparkling **tree topper star**, and striped **candy cane blocks**.
+- **Snowball fights** in the festive season: a snowball hit chills, with a moment of slowness, frost and a puff of snow.
+- **Santa's flyover**: on Christmas Eve and Christmas night, a sleigh streaks across the sky over someone with jingling bells, dropping presents as it passes.
+- **Fruitcake** (very filling, very heavy, occasionally regrettable) and **peppermints** (Speed and Night Vision).
+
 ## [1.9.182]
 ### Added: Sonic Mania pack
 - **Blue Spheres bonus stage**: use a star post while carrying 25+ rings and bonus stars circle above it. Jump into them within 10 seconds. A checkerboard stage is built high in the sky. You run on your own, getting faster, and left / right turn you a quarter turn, lined up with the grid. Every blue sphere you pass turns red. Turn them all red to clear it (Chaos Shards and 50 rings, plus a "PERFECT!" bonus and maybe a Prism Shard if you're quick). Touch a red sphere and it's over. Either way the stage vanishes and you're back at the star post. Admins can also start one with `/chaossuper bluespheres`.

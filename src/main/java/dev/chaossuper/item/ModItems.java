@@ -90,6 +90,21 @@ public final class ModItems {
         .nutrition(4).saturationModifier(0.5f).snack()
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.HASTE, 400, 0), 1f).build())));
     public static final Item HOT_COCOA = add("hot_cocoa", new dev.chaossuper.festive.FestiveBlocks.Cocoa(new Item.Settings().maxCount(16)));
+    public static final Item SANTA_HAT = add("santa_hat", new net.minecraft.item.ArmorItem(dev.chaossuper.gear.GearMaterials.FESTIVE,
+        net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings().maxDamage(net.minecraft.item.ArmorItem.Type.HELMET.getMaxDamage(8))));
+    public static final Item CHRISTMAS_SWEATER = add("christmas_sweater", new net.minecraft.item.ArmorItem(dev.chaossuper.gear.GearMaterials.FESTIVE,
+        net.minecraft.item.ArmorItem.Type.CHESTPLATE, new Item.Settings().maxDamage(net.minecraft.item.ArmorItem.Type.CHESTPLATE.getMaxDamage(8))));
+    public static final Item WRAPPING_PAPER = add("wrapping_paper", new dev.chaossuper.festive.Christmas.WrappingPaper(new Item.Settings()));
+    public static final Item GIFT = add("gift", new dev.chaossuper.festive.Christmas.Gift(new Item.Settings().maxCount(1)));
+    public static final Item SNOW_GLOBE = add("snow_globe", new dev.chaossuper.festive.Christmas.SnowGlobe(new Item.Settings().maxCount(1)));
+    public static final Item FRUITCAKE = add("fruitcake", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(10).saturationModifier(1.0f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS, 200, 0), 1f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NAUSEA, 100, 0), 0.25f).build())));
+    public static final Item PEPPERMINT = add("peppermint", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(1).saturationModifier(0.2f).alwaysEdible().snack()
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 200, 0), 1f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 400, 0), 1f).build())));
     public static final Item CHILI_DOG = add("chili_dog", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
         .nutrition(8).saturationModifier(0.8f)
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f).build())));

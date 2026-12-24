@@ -93,6 +93,14 @@ public final class ModBlocks {
         .noCollision().nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.GRASS)), true);
     public static final Block BLUE_SPHERE = add("blue_sphere", new Block(AbstractBlock.Settings.create().strength(-1f, 3600000f).noCollision().nonOpaque().dropsNothing().luminance(s -> 6)), true);
     public static final Block RED_SPHERE = add("red_sphere", new Block(AbstractBlock.Settings.create().strength(-1f, 3600000f).noCollision().nonOpaque().dropsNothing().luminance(s -> 6)), true);
+    public static final Block ORNAMENT = add("ornament", new dev.chaossuper.festive.Christmas.Ornament(AbstractBlock.Settings.create().breakInstantly()
+        .noCollision().nonOpaque().luminance(s -> 5).sounds(net.minecraft.sound.BlockSoundGroup.GLASS)), true);
+    public static final Block TREE_STAR = add("tree_star", new dev.chaossuper.festive.Christmas.TreeStar(AbstractBlock.Settings.create().strength(0.5f)
+        .nonOpaque().luminance(s -> 15).sounds(net.minecraft.sound.BlockSoundGroup.METAL)), true);
+    public static final Block CANDY_CANE_BLOCK = add("candy_cane_block", new net.minecraft.block.PillarBlock(AbstractBlock.Settings.create().strength(0.8f)
+        .sounds(net.minecraft.sound.BlockSoundGroup.CALCITE)), false);
+    public static final Block ADVENT_CALENDAR = add("advent_calendar", new dev.chaossuper.festive.Christmas.AdventCalendar(AbstractBlock.Settings.create().strength(1f)
+        .sounds(net.minecraft.sound.BlockSoundGroup.WOOD)), false);
     public static final Block INCURSION_ANCHOR = add("incursion_anchor", new dev.chaossuper.multiverse.IncursionAnchor(metal().strength(5f, 1200f).luminance(s -> 10)), false);
     public static final Block SUIT_STATION = add("suit_station", new dev.chaossuper.exo.SuitStation(metal().strength(3f, 9f).luminance(s -> 8)), false);
     public static final Block SKY_PROJECTOR = add("sky_projector", new dev.chaossuper.level.SkyProjector.ProjectorBlock(metal().strength(3f, 9f).luminance(s -> 10)), false);

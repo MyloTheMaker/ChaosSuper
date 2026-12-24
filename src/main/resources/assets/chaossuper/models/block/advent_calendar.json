@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "chaossuper:block/advent_calendar_side",
+    "north": "chaossuper:block/advent_calendar_front",
+    "south": "chaossuper:block/advent_calendar_front",
+    "east": "chaossuper:block/advent_calendar_front",
+    "west": "chaossuper:block/advent_calendar_front",
+    "up": "chaossuper:block/advent_calendar_side",
+    "down": "chaossuper:block/advent_calendar_side"
+  }
+}

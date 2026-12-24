@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "color=0": {
+      "model": "chaossuper:block/ornament_0"
+    },
+    "color=1": {
+      "model": "chaossuper:block/ornament_1"
+    },
+    "color=2": {
+      "model": "chaossuper:block/ornament_2"
+    },
+    "color=3": {
+      "model": "chaossuper:block/ornament_3"
+    },
+    "color=4": {
+      "model": "chaossuper:block/ornament_4"
+    },
+    "color=5": {
+      "model": "chaossuper:block/ornament_5"
+    }
+  }
+}

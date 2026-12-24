@@ -1,0 +1,127 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "chaossuper:block/ornament_2",
+    "t": "chaossuper:block/ornament_2"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        6,
+        5
+      ],
+      "to": [
+        11,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ],
+          "texture": "#t"
+        },
+        "south": {
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ],
+          "texture": "#t"
+        },
+        "east": {
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ],
+          "texture": "#t"
+        },
+        "west": {
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ],
+          "texture": "#t"
+        },
+        "up": {
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ],
+          "texture": "#t"
+        },
+        "down": {
+          "uv": [
+            2,
+            3,
+            14,
+            15
+          ],
+          "texture": "#t"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        12,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            0,
+            8,
+            3
+          ],
+          "texture": "#t"
+        },
+        "south": {
+          "uv": [
+            6,
+            0,
+            8,
+            3
+          ],
+          "texture": "#t"
+        },
+        "east": {
+          "uv": [
+            6,
+            0,
+            8,
+            3
+          ],
+          "texture": "#t"
+        },
+        "west": {
+          "uv": [
+            6,
+            0,
+            8,
+            3
+          ],
+          "texture": "#t"
+        }
+      }
+    }
+  ]
+}

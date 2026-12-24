@@ -14,7 +14,8 @@
     "MimicNameMixin",
     "MimicListNameMixin",
     "GlassHelmetMixin",
-    "FallingBlockMixin"
+    "FallingBlockMixin",
+    "SnowballMixin"
   ],
   "injectors": {
     "defaultRequire": 1
