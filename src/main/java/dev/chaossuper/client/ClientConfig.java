@@ -46,6 +46,8 @@ public final class ClientConfig {
         public boolean gemBeams = true;
         public boolean cinematicCamera = true;
         public boolean windStreaks = true;
+        public int auraStyle = 0, auraPose = 0;
+        public boolean auraCam = true, auraBars = true, auraSound = true, auraHud = true;
         public boolean windSound = true;
         public boolean soundBarrier = true;
         public boolean cutscenes = true;

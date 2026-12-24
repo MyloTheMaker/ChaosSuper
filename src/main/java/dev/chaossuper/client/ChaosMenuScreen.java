@@ -56,6 +56,8 @@ public class ChaosMenuScreen extends Screen {
                     () -> c.brilliantForAll, b -> c.brilliantForAll = b);
                 addDrawableChild(ButtonWidget.builder(Text.literal("Animation slots (moves, abilities, emotes)...").formatted(Formatting.AQUA), b -> client.setScreen(new AnimSlotsScreen(this)))
                     .dimensions(col(0), y + 104, 304, 20).tooltip(Tooltip.of(Text.literal("Custom animations for idle, walking, jumping, getting hit, every ability and 8 emotes (key O)."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Aura farming...").formatted(Formatting.GOLD), b -> client.setScreen(new AuraScreen(this)))
+                    .dimensions(col(0), y + 128, 304, 20).tooltip(Tooltip.of(Text.literal("Strike a pose and let the aura roar (key U). Pick the aura, the pose and the camera."))).build());
                 toggle(1, y + 80, "3D gems in inventory", "Show gems as their 3D models in inventories and the HUD (off: flat sprites).",
                     () -> c.gems3dInInventory, b -> c.gems3dInInventory = b);
             }

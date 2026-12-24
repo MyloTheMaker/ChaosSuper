@@ -46,7 +46,7 @@ public class AnimSlotsScreen extends Screen {
             case 0 -> out.addAll(List.of(AnimPlayer.MOVES));
             case 1 -> out.addAll(List.of(AnimPlayer.EVENTS));
             case 2 -> { for (var a : Loadout.Ability.values()) out.add(AnimPlayer.abilitySlot(a)); }
-            default -> { for (int i = 1; i <= 8; i++) out.add("emote" + i); }
+            default -> { for (int i = 1; i <= 8; i++) out.add("emote" + i); out.add("aura"); }
         }
         return out;
     }
@@ -55,6 +55,7 @@ public class AnimSlotsScreen extends Screen {
         if (slot.startsWith("ab_")) {
             for (var a : Loadout.Ability.values()) if (AnimPlayer.abilitySlot(a).equals(slot)) return a.title;
         }
+        if (slot.equals("aura")) return "Aura pose";
         if (slot.startsWith("emote")) return "Emote " + slot.substring(5);
         return Character.toUpperCase(slot.charAt(0)) + slot.substring(1);
     }

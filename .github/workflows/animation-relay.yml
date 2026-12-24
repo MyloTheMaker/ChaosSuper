@@ -50,7 +50,7 @@ jobs:
           import json, os, re, subprocess, urllib.request
           SLOTS = ["transform", "homing", "fly", "run", "revert", "victory",
                    "idle", "walk", "sprint", "sneak", "jump", "fall", "swim", "climb", "ride", "sleep",
-                   "hurt", "land", "attack", "use"] + ["emote%d" % i for i in range(1, 9)]
+                   "hurt", "land", "attack", "use"] + ["emote%d" % i for i in range(1, 9)] + ["aura"]
           BONES = {"head", "body", "rightarm", "leftarm", "rightleg", "leftleg", "root", "player", "whole", "all"}
           since = open(".relay_since").read().strip() if os.path.exists(".relay_since") else "12h"
           def get(url):

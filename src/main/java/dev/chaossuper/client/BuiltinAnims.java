@@ -317,6 +317,18 @@ public final class BuiltinAnims {
         ab(Loadout.Ability.HAMMER_SPIN, spin("hammer_twirl", 0.5f).r("rightarm", 0, 90, 0, 0).r("leftarm", 0, 90, 0, 0), hammer("smash"));
         ab(Loadout.Ability.TAIL_SWIPE, spin("tail_spin", 0.35f), swipe("swat"));
         ab(Loadout.Ability.PINK_SPIKES, guard("spike_curl"), ball("spike_ball", 0.2f));
+        // aura poses (loop while you farm)
+        add("aura", new B("arms_crossed", 3f, true).r("rightarm", 0, 65, -40, 10).r("leftarm", 0, 70, 40, -10).r("head", 0, -8, 0, 0, 1.5f, -12, 8, 0, 3, -8, 0, 0)
+                .r("rightleg", 0, 0, 0, 6).r("leftleg", 0, 0, 0, -6).s("body", 0, 1, 1, 1, 1.5f, 1.03f, 1.01f, 1.03f, 3, 1, 1, 1),
+            new B("hands_in_pockets", 3f, true).r("rightarm", 0, -12, 0, 8).r("leftarm", 0, -12, 0, -8).r("root", 0, 0, 0, 4).r("head", 0, 0, 0, -8, 1.5f, -4, -10, -8, 3, 0, 0, -8)
+                .r("leftleg", 0, 10, 0, -4),
+            new B("power_stance", 1f, true).r("rightleg", 0, 0, 0, 16).r("leftleg", 0, 0, 0, -16).r("rightarm", 0, -10, 0, 28).r("leftarm", 0, -10, 0, -28)
+                .r("body", 0, -5, 0, 0).r("head", 0, -12, 0, 0).p("root", 0, 0, -1, 0, 0.05f, 0.15f, -1, 0, 0.1f, -0.15f, -1, 0, 0.15f, 0, -1, 0, 1, 0, -1, 0),
+            new B("over_the_shoulder", 4f, true).r("root", 0, 0, 180, 0).r("head", 0, 0, 55, 0, 2, 5, 62, 0, 4, 0, 55, 0).r("rightarm", 0, -12, 0, 6).r("leftarm", 0, -12, 0, -6),
+            new B("levitate", 3f, true).p("root", 0, 0, 6, 0, 1.5f, 0, 8, 0, 3, 0, 6, 0).r("rightleg", 0, 85, 25, 0).r("leftleg", 0, 85, -25, 0)
+                .r("rightarm", 0, 25, 0, 25).r("leftarm", 0, 25, 0, -25).r("head", 0, -10, 0, 0),
+            new B("palm_raised", 3f, true).r("rightarm", 0, 105, -25, -10, 1.5f, 108, -25, -12, 3, 105, -25, -10).r("leftarm", 0, -10, 0, -10)
+                .r("head", 0, -6, 0, 10).r("body", 0, 0, -8, 0));
         // emotes
         add("emote1", new B("wave", 1.6f, false).r("rightarm", 0, 0, 0, 0, 0.2f, 170, 0, 30, 0.4f, 170, 0, 50, 0.6f, 170, 0, 30, 0.8f, 170, 0, 50, 1, 170, 0, 30, 1.2f, 170, 0, 50, 1.6f, 0, 0, 0)
                 .r("head", 0, 0, 0, 0, 0.3f, 0, -10, 5, 1.6f, 0, 0, 0),

@@ -52,6 +52,15 @@ public abstract class CameraMixin {
         setPos(c[2], c[3], c[4]);
     }
 
+    /** Aura farming: a slow orbit around you. */
+    @Inject(method = "update", at = @At("TAIL"), require = 0)
+    private void chaossuper$auraCam(net.minecraft.world.BlockView area, Entity focused, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
+        double[] c = dev.chaossuper.client.AuraClient.camera(focused, tickDelta);
+        if (c == null) return;
+        setRotation((float) c[0], (float) c[1]);
+        setPos(c[2], c[3], c[4]);
+    }
+
     /** The director's shots (transformations, landings, finishers...): eased in from wherever the camera was. Last, so it wins. */
     @Inject(method = "update", at = @At("TAIL"), require = 0)
     private void chaossuper$cinema(net.minecraft.world.BlockView area, Entity focused, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {

@@ -350,6 +350,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         Cutscenes.register();
         BoostClient.register();
         AnimPlayer.register();
+        AuraClient.register();
         ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(BoostClient::tick)::accept);
         dev.chaossuper.client.fx.WindFx.register();
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(ModBlocks.RING_PICKUP_ENTITY, RingPickupRenderer::new);

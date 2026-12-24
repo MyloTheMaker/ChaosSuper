@@ -41,6 +41,7 @@ public class GalleryScreen extends Screen {
         if (java.util.List.of(AnimPlayer.MOVES).contains(slot)) return "Moves";
         if (java.util.List.of(AnimPlayer.EVENTS).contains(slot)) return "Events";
         if (slot.startsWith("ab_")) return "Abilities";
+        if (slot.equals("aura")) return "Emotes";
         return slot.startsWith("emote") ? "Emotes" : "Super";
     }
 
