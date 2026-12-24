@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.185]
+### Fixed
+- **The animation template has a root bone**: every bone in the exported template (`/chaosstyle template`, or Style > Animations > Export template) now sits inside a `root` bone. Rotate, move or scale it to move the whole player. Its pivot is where the game turns the player (halfway up), so what you see in Blockbench is what you get in game. Re-export the template to get it, and wrap your bones in a group named `root` to add it to an existing project (`player`, `whole` and `all` work too).
+- **Super animations can move the whole body**: the root bone used to work only in the move, event, ability and emote slots. Custom transform, homing, **flight**, run, revert and victory animations now rotate, move and scale the whole player too.
+- **Custom flight animations work with flight lean on**: when your custom flight animation moves the root bone, it takes over the body's angle instead of having the built-in flight lean stacked on top. You no longer need to turn flight lean off for it to look right. Flight animations without a root bone still get the lean as before.
+
 ## [1.9.184]
 ### Added: holidays all year round
 Each holiday goes by the real date, greets everyone with a title card when it starts, and fills the air with something of its own (toggle with `holidayFx`). Admins can preview any of them with `/chaossuper holiday <name|auto|none>`.

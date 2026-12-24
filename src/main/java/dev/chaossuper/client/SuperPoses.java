@@ -110,8 +110,24 @@ public final class SuperPoses {
         var clip = CustomAnims.forPlayer(current, CustomAnims.SLOTS[slot]);
         if (clip == null) return false;
         float w = slot == 2 || slot == 3 ? 1f : Math.min(1f, Math.min(t * 8f, (1f - t) * 8f + (slot == 0 ? 1f : 0f)));
-        clip.apply(m, slot == 2 || slot == 3 ? currentAge / 20f : t * clip.length, w);
+        float secs = slot == 2 || slot == 3 ? currentAge / 20f : t * clip.length;
+        clip.apply(m, secs, w);
+        // the whole body (its "root" bone): remembered for body(), which runs before the limbs next frame
+        if (clip.hasRoot()) ROOTS.put(current.getId(), new Object[]{clip, secs, w, System.currentTimeMillis(), slot});
+        else ROOTS.remove(current.getId());
         return true;
+    }
+
+    /** Super-slot custom animations moving the whole body: entity id -> {clip, seconds, weight, when, slot}. */
+    private static final java.util.Map<Integer, Object[]> ROOTS = new java.util.HashMap<>();
+
+    /** Applies a Super-slot custom animation's root bone (rotate, move, scale the whole player). Returns its slot, or -1. */
+    private static int superRoot(LivingEntity e, MatrixStack ms) {
+        Object[] r = ROOTS.get(e.getId());
+        if (r == null) return -1;
+        if (System.currentTimeMillis() - (long) r[3] > 250) { ROOTS.remove(e.getId()); return -1; }
+        ((CustomAnims.Clip) r[0]).root(ms, (float) r[1], (float) r[2], e.getHeight());
+        return (int) r[4];
     }
 
     /** For the template: pose the model as built-in animation {@code variant} of {@code kind} (1..6) at progress t. */
@@ -914,6 +930,7 @@ public final class SuperPoses {
         if (!ClientConfig.v.poses) return;
         HeroPoses.body(e, matrices);
         AnimPlayer.root(e, matrices);
+        int rooted = superRoot(e, matrices);
         if (self && !Float.isNaN(SuperMovement.loopAngle) || !self && GrindClient.mode(e) == dev.chaossuper.level.GrindNet.LOOP) {
             // running a wall or a loop: lean back with the surface, upside down at the top (others see it too)
             float h = e.getHeight() * 0.5f;
@@ -980,7 +997,8 @@ public final class SuperPoses {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spin));
             return;
         }
-        if ((f == null || !f.active()) && !engine || !ClientConfig.v.flightLean) return;
+        // a custom flight animation that moves the whole body (its root bone) takes over from the built-in lean
+        if ((f == null || !f.active()) && !engine || !ClientConfig.v.flightLean || rooted == 2) return;
         Vec3d v = motion(e);
         double horiz = Math.sqrt(v.x * v.x + v.z * v.z);
         if (flying(e)) {

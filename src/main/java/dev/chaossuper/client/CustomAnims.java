@@ -32,7 +32,8 @@ import java.util.UUID;
  * for that slot: transform.*, homing.*, fly.*, run.*, revert.* or victory.* (e.g. "victory.backflip").
  * Animations without a slot prefix are offered for every slot. Bones: head, body, rightArm, leftArm, rightLeg, leftLeg
  * (rotation only). Saved choices are sent to the server, so everyone sees them.
- * The template (Style > Animations > Export template) has the player model with every built-in animation in it.
+ * The template (Style > Animations > Export template) has the player model with every built-in animation in it,
+ * all inside a "root" bone that moves the whole player (in every slot, the Super ones too).
  */
 public final class CustomAnims {
     private CustomAnims() {}
@@ -533,8 +534,19 @@ public final class CustomAnims {
             g.add("children", kids);
             outliner.add(g);
         }
+        // everything sits inside "root": rotate, move or scale it to move the whole player. Its pivot is where the
+        // game turns the player (halfway up), so what you see in Blockbench is what you get in game.
+        JsonObject rootGroup = new JsonObject();
+        rootGroup.addProperty("name", "root");
+        rootGroup.add("origin", arr(new float[]{0, 14.4f, 0}));
+        rootGroup.addProperty("uuid", UUID.randomUUID().toString());
+        rootGroup.addProperty("export", true);
+        rootGroup.addProperty("isOpen", true);
+        rootGroup.add("children", outliner);
+        JsonArray top = new JsonArray();
+        top.add(rootGroup);
         root.add("elements", elements);
-        root.add("outliner", outliner);
+        root.add("outliner", top);
         root.add("textures", new JsonArray());
         JsonArray anims = new JsonArray();
         String[][] names = {Style.TRANSFORM_ANIMS, Style.HOMING_ANIMS, Style.FLY_ANIMS, Style.RUN_ANIMS, Style.REVERT_ANIMS, Style.POSES};
