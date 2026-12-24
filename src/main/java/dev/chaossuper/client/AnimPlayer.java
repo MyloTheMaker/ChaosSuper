@@ -45,6 +45,8 @@ public final class AnimPlayer {
     private static final Map<Integer, Boolean> SWUNG = new HashMap<>();
     /** What the slot picker is previewing on your own model (slot name), or null. */
     public static String preview;
+    /** A gallery animation being previewed (not downloaded). */
+    public static CustomAnims.Clip galleryClip;
     public static long previewAt;
 
     public static net.minecraft.client.option.KeyBinding emoteKey;
@@ -176,6 +178,8 @@ public final class AnimPlayer {
 
     private static Active current(LivingEntity e) {
         if (!(e instanceof PlayerEntity p)) return null;
+        if (galleryClip != null && p == MinecraftClient.getInstance().player && MinecraftClient.getInstance().currentScreen instanceof GalleryScreen)
+            return new Active(galleryClip, (System.currentTimeMillis() - previewAt) / 1000f, 1f);
         if (preview != null && p == MinecraftClient.getInstance().player) {
             CustomAnims.Clip c = CustomAnims.forPlayer(p, preview);
             if (c == null) c = CustomAnims.local(preview, CustomAnims.PICKED.getOrDefault(preview, ""));

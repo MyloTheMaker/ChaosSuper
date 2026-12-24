@@ -67,7 +67,7 @@ public final class CustomAnims {
         final TreeMap<Float, String> sounds = new TreeMap<>(), particles = new TreeMap<>();
         public float speed = 1f, blendIn = 0.1f, blendOut = 0.15f;
 
-        Clip(String name, float length, boolean loop) {
+        public Clip(String name, float length, boolean loop) {
             this.name = name;
             this.length = Math.max(0.05f, length);
             this.loop = loop;
@@ -443,6 +443,11 @@ public final class CustomAnims {
             }
         } catch (Exception e) {
             lastError = e.getMessage();
+        }
+        // the built-in animations, first in each slot's list
+        for (var e : BuiltinAnims.all().entrySet()) {
+            List<Clip> l = LOCAL.get(e.getKey());
+            if (l != null) l.addAll(0, e.getValue());
         }
     }
 

@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.166]
+### Added
+- **Built-in animations**: 2-3 ready-made animations for every move, event, ability and emote slot (over 130 in total): breathing and looking-around idles, swagger and hands-behind walks, ninja and classic sprints, spin jumps, skydives, freestyle swimming, hero landings, uppercuts, ninja-lean and superman Boosts, cannonball Stomps, flips and corkscrews for Tricks, shield bursts with particles, spear throws, hammer smashes, drills, waves, dances, breakdancing, bows, cheers, claps, flexes, facepalms and more. They use rotation, position, scale, sounds and particles, and show up first in each slot's list (marked with *).
+- **Online gallery for every slot**: the gallery filter now cycles All / Super / Moves / Events / Abilities / Emotes, previews any slot's animation on your model, and you can share animations for any slot. The upload checker accepts all new slots, position/scale-only bones and the root bone.
+### Changed
+- The Animation Slots screen shows names without the slot prefix.
+
 ## [1.9.165]
 
 ### Added

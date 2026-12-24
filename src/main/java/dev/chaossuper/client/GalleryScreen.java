@@ -18,7 +18,8 @@ public class GalleryScreen extends Screen {
     private final Screen parent;
     private TextFieldWidget search;
     private static String query = "";
-    private static int slotFilter = 0; // 0 = all, else SLOTS[i-1]
+    private static int slotFilter = 0; // 0 = all, else a category
+    private static final String[] CATS = {"All slots", "Super", "Moves", "Events", "Abilities", "Emotes"};
     private int page;
     private AnimGallery.Entry selected;
     private String note = "";
@@ -35,12 +36,20 @@ public class GalleryScreen extends Screen {
             AnimGallery.refresh().thenRun(() -> net.minecraft.client.MinecraftClient.getInstance().execute(() -> { if (client != null) clearAndInit(); }));
     }
 
+    static String category(String slot) {
+        if (java.util.List.of(CustomAnims.SLOTS).contains(slot)) return "Super";
+        if (java.util.List.of(AnimPlayer.MOVES).contains(slot)) return "Moves";
+        if (java.util.List.of(AnimPlayer.EVENTS).contains(slot)) return "Events";
+        if (slot.startsWith("ab_")) return "Abilities";
+        return slot.startsWith("emote") ? "Emotes" : "Super";
+    }
+
     private String slot() {
-        return slotFilter == 0 ? "" : CustomAnims.SLOTS[slotFilter - 1];
+        return "";
     }
 
     private List<AnimGallery.Entry> results() {
-        return AnimGallery.entries.stream().filter(e -> e.matches(query, slot())).toList();
+        return AnimGallery.entries.stream().filter(e -> e.matches(query, slot()) && (slotFilter == 0 || category(e.slot()).equals(CATS[slotFilter]))).toList();
     }
 
     private int left() { return width / 2 - 40; }
@@ -61,8 +70,8 @@ public class GalleryScreen extends Screen {
         clearChildren();
         addDrawableChild(search);
         int x = left(), y = 34;
-        addDrawableChild(ButtonWidget.builder(Text.literal(slotFilter == 0 ? "All slots" : CustomAnims.SLOTS[slotFilter - 1]), b -> {
-            slotFilter = (slotFilter + 1) % (CustomAnims.SLOTS.length + 1);
+        addDrawableChild(ButtonWidget.builder(Text.literal(CATS[slotFilter]), b -> {
+            slotFilter = (slotFilter + 1) % CATS.length;
             page = 0;
             rebuildList();
         }).dimensions(x + 154, y, 70, 20).build());
@@ -75,8 +84,7 @@ public class GalleryScreen extends Screen {
             selected = e0;
             AnimGallery.fetch(e0).thenAccept(text -> client.execute(() -> {
                 try { CustomAnims.previewClip = firstClip(text); } catch (Exception ignored) {}
-                StyleClient.previewAnim = slotIndex(e0.slot()) + 1;
-                StyleClient.previewStart = StyleClient.ticks();
+                preview(e0.slot(), CustomAnims.previewClip);
                 rebuildList();
             }));
         }
@@ -93,8 +101,7 @@ public class GalleryScreen extends Screen {
                     try {
                         CustomAnims.Clip c = firstClip(text);
                         CustomAnims.previewClip = c;
-                        StyleClient.previewAnim = slotIndex(e.slot()) + 1;
-                        StyleClient.previewStart = StyleClient.ticks();
+                        preview(e.slot(), c);
                         note = c == null ? "Couldn't read that animation." : "";
                     } catch (Exception ex) {
                         note = "Couldn't read that animation.";
@@ -124,7 +131,7 @@ public class GalleryScreen extends Screen {
             .dimensions(x + 122, by, 50, 20).build());
         // sharing one of your own
         List<CustomAnims.Clip> mine = new java.util.ArrayList<>();
-        for (var l : CustomAnims.LOCAL.values()) for (var c : l) if (!mine.contains(c)) mine.add(c);
+        for (var l : CustomAnims.LOCAL.values()) for (var c : l) if (!mine.contains(c) && !BuiltinAnims.NAMES.contains(c.name)) mine.add(c);
         if (!mine.isEmpty()) {
             shareIndex = Math.min(shareIndex, mine.size() - 1);
             addDrawableChild(ButtonWidget.builder(Text.literal("Share: " + mine.get(shareIndex).name), b -> {
@@ -133,7 +140,11 @@ public class GalleryScreen extends Screen {
             }).dimensions(x, by + 24, 170, 20).tooltip(Tooltip.of(Text.literal("Which of your animations to share (click to change)."))).build());
             ButtonWidget up = addDrawableChild(ButtonWidget.builder(Text.literal("Upload").formatted(Formatting.AQUA), b -> {
                 CustomAnims.Clip c = mine.get(shareIndex);
-                String slot = c.name.contains(".") ? c.name.substring(0, c.name.indexOf('.')) : "victory";
+                String slot = c.name.contains(".") ? c.name.substring(0, c.name.indexOf('.')) : "";
+                if (!CustomAnims.LOCAL.containsKey(slot)) {
+                    slot = "victory";
+                    for (var en : CustomAnims.LOCAL.entrySet()) if (en.getValue().contains(c)) { slot = en.getKey(); break; }
+                }
                 note = "Sending...";
                 AnimGallery.share(c, slot, "", "").thenAccept(msg -> client.execute(() -> note = msg));
             }).dimensions(x + 174, by + 24, 50, 20).tooltip(Tooltip.of(Text.literal(
@@ -141,6 +152,20 @@ public class GalleryScreen extends Screen {
             if (autoUpload) { autoUpload = false; up.onPress(); }
         }
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width - 58, 6, 52, 20).build());
+    }
+
+    /** Previews on your model: the Super slots through the Style preview, everything else through the animation player. */
+    private static void preview(String slot, CustomAnims.Clip c) {
+        int i = slotIndex(slot);
+        if (i >= 0) {
+            AnimPlayer.galleryClip = null;
+            StyleClient.previewAnim = i + 1;
+            StyleClient.previewStart = StyleClient.ticks();
+        } else {
+            StyleClient.previewAnim = 0;
+            AnimPlayer.galleryClip = c;
+            AnimPlayer.previewAt = System.currentTimeMillis();
+        }
     }
 
     private static int slotIndex(String slot) {

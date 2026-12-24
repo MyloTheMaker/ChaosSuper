@@ -77,7 +77,8 @@ public class AnimSlotsScreen extends Screen {
             List<CustomAnims.Clip> options = CustomAnims.LOCAL.getOrDefault(slot, List.of());
             String cur = picks.get(slot);
             int row = y + 26 + i * 22;
-            addDrawableChild(ButtonWidget.builder(Text.literal(label(slot) + ": " + (cur == null ? "default" : cur)).formatted(cur == null ? Formatting.GRAY : Formatting.AQUA), b -> {
+            String shown = cur == null ? "default" : (cur.startsWith(slot + ".") ? cur.substring(slot.length() + 1) : cur) + (BuiltinAnims.NAMES.contains(cur) ? " *" : "");
+            addDrawableChild(ButtonWidget.builder(Text.literal(label(slot) + ": " + shown).formatted(cur == null ? Formatting.GRAY : Formatting.AQUA), b -> {
                 // next animation (or back to default)
                 int at = -1;
                 for (int k = 0; k < options.size(); k++) if (options.get(k).name.equals(cur)) at = k;

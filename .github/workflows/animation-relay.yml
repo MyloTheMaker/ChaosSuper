@@ -48,8 +48,10 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, re, subprocess, urllib.request
-          SLOTS = ["transform", "homing", "fly", "run", "revert", "victory"]
-          BONES = {"head", "body", "rightarm", "leftarm", "rightleg", "leftleg"}
+          SLOTS = ["transform", "homing", "fly", "run", "revert", "victory",
+                   "idle", "walk", "sprint", "sneak", "jump", "fall", "swim", "climb", "ride", "sleep",
+                   "hurt", "land", "attack", "use"] + ["emote%d" % i for i in range(1, 9)]
+          BONES = {"head", "body", "rightarm", "leftarm", "rightleg", "leftleg", "root", "player", "whole", "all"}
           since = open(".relay_since").read().strip() if os.path.exists(".relay_since") else "12h"
           def get(url):
               req = urllib.request.Request(url, headers={"User-Agent": "chaossuper-gallery"})
@@ -177,7 +179,7 @@ jobs:
                   name = str(sub.get("name", "")).lower()
                   slot = str(sub.get("slot", "")).lower()
                   author = re.sub(r"[^A-Za-z0-9_]", "", str(sub.get("author", "")))[:16] or "player"
-                  if slot not in SLOTS or not re.fullmatch(r"[a-z]+\.[a-z0-9_]{1,40}", name) or name.split(".")[0] != slot:
+                  if (slot not in SLOTS and not re.fullmatch(r"ab_[a-z_]{2,28}", slot)) or not re.fullmatch(r"[a-z0-9_]+\.[a-z0-9_]{1,40}", name) or name.split(".")[0] != slot:
                       raise ValueError("bad name or slot")
                   per_author[author] = per_author.get(author, 0) + 1
                   if per_author[author] > 5:
@@ -190,7 +192,7 @@ jobs:
                   if not isinstance(a.get("bones"), dict) or not a["bones"]:
                       raise ValueError("no bones")
                   for b, v in a["bones"].items():
-                      if b.lower().replace("_", "") not in BONES or not isinstance(v, dict) or "rotation" not in v:
+                      if b.lower().replace("_", "") not in BONES or not isinstance(v, dict) or not any(k in v for k in ("rotation", "position", "scale")):
                           raise ValueError("bad bone " + b)
                   if not 0 < float(a.get("animation_length", 1)) <= 30:
                       raise ValueError("bad length")
