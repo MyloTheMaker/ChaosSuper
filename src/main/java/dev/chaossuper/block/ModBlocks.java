@@ -87,6 +87,12 @@ public final class ModBlocks {
     public static final Block UNIVERSE_FORGE = add("universe_forge", new dev.chaossuper.multiverse.UniverseForge.ForgeBlock(metal().strength(4f, 12f).luminance(s -> 12)), false);
     public static final Block PRESENT = add("present", new dev.chaossuper.festive.Festive.PresentBlock(AbstractBlock.Settings.create().strength(0.4f)
         .sounds(net.minecraft.sound.BlockSoundGroup.WOOL).nonOpaque()), true);
+    public static final Block STRING_LIGHTS = add("string_lights", new dev.chaossuper.festive.FestiveBlocks.Lights(AbstractBlock.Settings.create().breakInstantly()
+        .noCollision().nonOpaque().luminance(s -> 12).sounds(net.minecraft.sound.BlockSoundGroup.GLASS)), true);
+    public static final Block MISTLETOE = add("mistletoe", new dev.chaossuper.festive.FestiveBlocks.Mistletoe(AbstractBlock.Settings.create().breakInstantly()
+        .noCollision().nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.GRASS)), true);
+    public static final Block BLUE_SPHERE = add("blue_sphere", new Block(AbstractBlock.Settings.create().strength(-1f, 3600000f).noCollision().nonOpaque().dropsNothing().luminance(s -> 6)), true);
+    public static final Block RED_SPHERE = add("red_sphere", new Block(AbstractBlock.Settings.create().strength(-1f, 3600000f).noCollision().nonOpaque().dropsNothing().luminance(s -> 6)), true);
     public static final Block INCURSION_ANCHOR = add("incursion_anchor", new dev.chaossuper.multiverse.IncursionAnchor(metal().strength(5f, 1200f).luminance(s -> 10)), false);
     public static final Block SUIT_STATION = add("suit_station", new dev.chaossuper.exo.SuitStation(metal().strength(3f, 9f).luminance(s -> 8)), false);
     public static final Block SKY_PROJECTOR = add("sky_projector", new dev.chaossuper.level.SkyProjector.ProjectorBlock(metal().strength(3f, 9f).luminance(s -> 10)), false);

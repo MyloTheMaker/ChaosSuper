@@ -55,6 +55,7 @@ public class StarPostBlock extends Block {
         sw.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.BLOCKS, 1f, 1.5f);
         sp.sendMessage(Text.translatable("message.chaossuper.star_post").formatted(Formatting.AQUA), true);
         dev.chaossuper.level.Acts.start(sp);
+        dev.chaossuper.sonic.BlueSpheres.offer(sp, pos);
         return ActionResult.SUCCESS;
     }
 }

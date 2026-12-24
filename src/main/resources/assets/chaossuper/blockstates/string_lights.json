@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "phase=0": {
+      "model": "chaossuper:block/string_lights_0"
+    },
+    "phase=1": {
+      "model": "chaossuper:block/string_lights_1"
+    },
+    "phase=2": {
+      "model": "chaossuper:block/string_lights_2"
+    },
+    "phase=3": {
+      "model": "chaossuper:block/string_lights_3"
+    }
+  }
+}

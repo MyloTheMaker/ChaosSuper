@@ -75,6 +75,11 @@ public final class SuperCommands {
                     c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Incursion stopped."), true);
                     return 1;
                 })))
+            .then(CommandManager.literal("bluespheres").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
+                String msg = dev.chaossuper.sonic.BlueSpheres.start(c.getSource().getPlayerOrThrow());
+                c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(msg), false);
+                return 1;
+            }))
             .then(CommandManager.literal("universe").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.literal("list").executes(c -> {
                     for (String line : dev.chaossuper.multiverse.Universes.describe(c.getSource().getServer()))

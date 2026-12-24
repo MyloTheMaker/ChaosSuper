@@ -86,6 +86,10 @@ public final class ModItems {
         .nutrition(2).saturationModifier(0.3f).alwaysEdible().snack()
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 300, 1), 1f)
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.JUMP_BOOST, 300, 0), 1f).build())));
+    public static final Item GINGERBREAD = add("gingerbread", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(4).saturationModifier(0.5f).snack()
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.HASTE, 400, 0), 1f).build())));
+    public static final Item HOT_COCOA = add("hot_cocoa", new dev.chaossuper.festive.FestiveBlocks.Cocoa(new Item.Settings().maxCount(16)));
     public static final Item CHILI_DOG = add("chili_dog", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
         .nutrition(8).saturationModifier(0.8f)
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f).build())));

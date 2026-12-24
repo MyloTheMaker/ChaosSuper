@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.182]
+### Added: Sonic Mania pack
+- **Blue Spheres bonus stage**: use a star post while carrying 25+ rings and bonus stars circle above it. Jump into them within 10 seconds. A checkerboard stage is built high in the sky. You run on your own, getting faster, and left / right turn you a quarter turn, lined up with the grid. Every blue sphere you pass turns red. Turn them all red to clear it (Chaos Shards and 50 rings, plus a "PERFECT!" bonus and maybe a Prism Shard if you're quick). Touch a red sphere and it's over. Either way the stage vanishes and you're back at the star post. Admins can also start one with `/chaossuper bluespheres`.
+- **Classic HUD**: Mania-style SCORE / TIME / RINGS in the corner, with yellow labels and the ring count flashing red at zero. Score is 10 a ring and 100 for anything you hit that goes down. `/classichud` toggles it.
+### Added: Christmas pack 2
+- **Gingerbread cookies** (wheat, sugar, cocoa): a snack with Haste.
+- **Hot cocoa** (milk, cocoa, sugar, bottles): a drink that thaws you out, puts out fire and gives some regeneration.
+- **String lights** (string and glowstone): lay them on any surface. They glow and their colours chase round.
+- **Mistletoe**: hang it from a ceiling. Anyone standing under it gets hearts and gentle regeneration.
+
 ## [1.9.181]
 ### Added: incursion pack
 - **Meteors**: lumps of the other world's ground fall out of the sky near players and land with a bang. They come faster as the worlds close in.
