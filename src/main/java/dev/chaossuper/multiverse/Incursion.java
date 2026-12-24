@@ -53,12 +53,25 @@ import java.util.UUID;
  * closer as the countdown runs out. Climb or fly up into it and you fall into that world (and from there, the
  * same back). Its land bleeds into yours, invaders drop out of it, and a core of crying obsidian anchors it.
  * Seal it before the worlds touch: kill invaders and strike the core. Fail and they collide.
- * Nothing is permanent: when it ends, every block it changed goes back. Only admins can start one.
+ * It does real damage (gamerule chaossuperIncursionDamage, on by default): each world's ground bleeds into the
+ * other's, land tears loose and rises into the other world, and if it isn't sealed the worlds collide, smashing the
+ * other land into yours with blasts and fire. With the gamerule off, everything goes back when it ends.
+ * Only admins can start one.
  */
 public final class Incursion {
     private Incursion() {}
 
     public static final int R = 24, DEPTH = 6;
+    /** The real portal (with Immersive Portals) spans the whole sky. */
+    public static final int SKY = 2048;
+
+    /** On: incursions leave real, permanent damage (the bleed stays, land is torn away, a collision wrecks both worlds). Off: everything goes back. */
+    public static final GameRules.Key<GameRules.BooleanRule> DAMAGE = GameRuleRegistry.register("chaossuperIncursionDamage",
+        GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
+
+    private static boolean damages(State s) {
+        return s.home.getServer().getGameRules().getBoolean(DAMAGE);
+    }
 
     /** One side of an incursion, as seen from the other: the blocks of the other world near the point. */
     record Snapshot(List<BlockState> palette, int[] entries, int maxTop, int[] tops, BlockState[] surface) {}
@@ -80,12 +93,16 @@ public final class Incursion {
         ServerBossBar bar;
         BlockPos core;
         BlockState coreWas;
-        final Map<BlockPos, BlockState> changed = new HashMap<>();
+        final Map<Spot, BlockState> changed = new HashMap<>();
         final Set<UUID> invaders = new HashSet<>();
+        /** Land torn loose, rising into the other world. */
+        final List<net.minecraft.entity.FallingBlockEntity> debris = new ArrayList<>();
         final Map<UUID, Long> hitCool = new HashMap<>();
         /** With Immersive Portals: the real portal pair (null: our own view). */
         net.minecraft.entity.Entity[] portals;
     }
+
+    record Spot(ServerWorld world, BlockPos pos) {}
 
     private static State S;
 
@@ -230,7 +247,7 @@ public final class Incursion {
         s.bar = new ServerBossBar(Text.literal(""), BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10);
         s.bar.setThickenFog(true);
         s.bar.setDarkenSky(true);
-        s.portals = PortalCompat.open(home, new Vec3d(x + 0.5, plane(s, true), z + 0.5), 2 * R + 1, with.world().getRegistryKey(),
+        s.portals = PortalCompat.open(home, new Vec3d(x + 0.5, plane(s, true), z + 0.5), SKY, with.world().getRegistryKey(),
             new Vec3d(x + 0.5, s.ofOther.maxTop() + 1.5, z + 0.5));
         S = s;
         for (ServerPlayerEntity p : home.getServer().getPlayerManager().getPlayerList()) {
@@ -245,7 +262,10 @@ public final class Incursion {
 
     private static void restore(State s) {
         PortalCompat.close(s.portals);
-        for (var e : s.changed.entrySet()) s.home.setBlockState(e.getKey(), e.getValue());
+        for (var d : s.debris) d.discard();
+        s.debris.clear();
+        // with damage on, the scars stay; off, everything goes back
+        if (!damages(s)) for (var e : s.changed.entrySet()) e.getKey().world().setBlockState(e.getKey().pos(), e.getValue());
         s.changed.clear();
         if (s.home.getBlockState(s.core).isOf(Blocks.CRYING_OBSIDIAN)) s.home.setBlockState(s.core, s.coreWas);
         for (UUID u : s.invaders) {
@@ -312,13 +332,79 @@ public final class Incursion {
         };
     }
 
+    /** One column of `w` takes on the other world's ground (from its snapshot). */
+    private static void bleed(State s, ServerWorld w, Snapshot theirs, net.minecraft.util.math.random.Random rnd) {
+        int n = 2 * R + 1;
+        double r = 3 + (R - 3) * (s.age / (float) s.total);
+        double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * r;
+        int dx = (int) Math.round(Math.cos(a) * d), dz = (int) Math.round(Math.sin(a) * d);
+        int i = (dx + R) * n + (dz + R);
+        if (i < 0 || i >= n * n) return;
+        BlockState st = theirs.surface()[i];
+        int x = s.point.getX() + dx, z = s.point.getZ() + dz;
+        BlockPos at = new BlockPos(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+        BlockState mine = w.getBlockState(at);
+        if (st == null || st.isAir() || !st.getFluidState().isEmpty() || !st.isFullCube(w, at) || !mine.isFullCube(w, at)
+            || (w == s.home && at.equals(s.core)) || mine.hasBlockEntity() || mine.getHardness(w, at) < 0) return;
+        s.changed.putIfAbsent(new Spot(w, at.toImmutable()), mine);
+        w.setBlockState(at, st);
+        w.spawnParticles(ParticleTypes.REVERSE_PORTAL, x + 0.5, at.getY() + 1.1, z + 0.5, 6, 0.3, 0.2, 0.3, 0.02);
+    }
+
+    /** A block of `w`'s surface torn loose, floating up toward the other world (and gone for good). */
+    private static void tear(State s, ServerWorld w, float plane, net.minecraft.util.math.random.Random rnd, float progress) {
+        double r = 6 + 58 * progress;
+        double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * r;
+        int x = s.point.getX() + (int) Math.round(Math.cos(a) * d), z = s.point.getZ() + (int) Math.round(Math.sin(a) * d);
+        BlockPos at = new BlockPos(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+        BlockState st = w.getBlockState(at);
+        if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity() || st.getHardness(w, at) < 0 || (w == s.home && at.equals(s.core))) return;
+        if (s.debris.size() > 160) return;
+        var fb = net.minecraft.entity.FallingBlockEntity.spawnFromBlock(w, at, st);
+        fb.setNoGravity(true);
+        fb.setVelocity((rnd.nextDouble() - 0.5) * 0.05, 0.25 + rnd.nextDouble() * 0.3 + progress * 0.3, (rnd.nextDouble() - 0.5) * 0.05);
+        fb.velocityModified = true;
+        fb.dropItem = false;
+        s.debris.add(fb);
+        if (rnd.nextInt(6) == 0) w.playSound(null, at, SoundEvents.BLOCK_GRAVEL_BREAK, SoundCategory.BLOCKS, 0.6f, 0.6f);
+    }
+
+    /** The worlds collide: the other land smashes into this one around the point, with blasts and fires. */
+    private static void collide(State s, ServerWorld w, ServerWorld from) {
+        var rnd = w.getRandom();
+        int cx = s.point.getX(), cz = s.point.getZ(), rad = 40;
+        BlockPos.Mutable m = new BlockPos.Mutable(), f = new BlockPos.Mutable();
+        for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) {
+            if (dx * dx + dz * dz > rad * rad || rnd.nextInt(3) == 0) continue;
+            int x = cx + dx, z = cz + dz;
+            int ty = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), fy = from.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            int depth = 2 + rnd.nextInt(5);
+            for (int k = 0; k < depth; k++) {
+                BlockState st = from.getBlockState(f.set(x, fy - 1 - k, z));
+                m.set(x, ty - 1 - k, z);
+                BlockState cur = w.getBlockState(m);
+                if (st.hasBlockEntity() || cur.hasBlockEntity() || cur.getHardness(w, m) < 0 || st.getHardness(from, f) < 0) continue;
+                w.setBlockState(m, st, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            double a = rnd.nextDouble() * Math.PI * 2, d = rnd.nextDouble() * rad;
+            int x = (int) (cx + Math.cos(a) * d), z = (int) (cz + Math.sin(a) * d);
+            w.createExplosion(null, x + 0.5, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 5f + rnd.nextFloat() * 3, true, World.ExplosionSourceType.TNT);
+        }
+    }
+
     private static void tick(MinecraftServer server) {
         State s = S;
         if (s == null) return; // incursions only ever start when an admin starts one
         s.age++;
         float progress = s.age / (float) s.total;
         if (s.seal >= 100) { stop(server, true, false); return; }
-        if (s.age >= s.total) { stop(server, false, false); return; }
+        if (s.age >= s.total) {
+            if (damages(s)) { collide(s, s.home, s.other); collide(s, s.other, s.home); }
+            stop(server, false, false);
+            return;
+        }
         var rnd = s.home.getRandom();
         // the boss bar, and who sees what
         if (s.age % 20 == 1) {
@@ -341,26 +427,22 @@ public final class Incursion {
             boolean atHome = p.getWorld() == s.home;
             if (p.getY() + p.getHeight() >= plane(s, atHome) - 0.6) cross(p, s, atHome);
         }
-        // the bleed: its ground, replacing yours, spreading out from the point
-        if (s.age % 6 == 0) {
-            int n = 2 * R + 1;
-            double r = 3 + (R - 3) * progress;
-            double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * r;
-            int dx = (int) Math.round(Math.cos(a) * d), dz = (int) Math.round(Math.sin(a) * d);
-            int i = (dx + R) * n + (dz + R);
-            if (i >= 0 && i < n * n) {
-                BlockState theirs = s.ofOther.surface()[i];
-                int x = s.point.getX() + dx, z = s.point.getZ() + dz;
-                BlockPos at = new BlockPos(x, s.home.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
-                BlockState mine = s.home.getBlockState(at);
-                if (theirs != null && !theirs.isAir() && theirs.getFluidState().isEmpty() && theirs.isFullCube(s.other, BlockPos.ORIGIN)
-                    && mine.isFullCube(s.home, at) && !at.equals(s.core) && !mine.hasBlockEntity()) {
-                    s.changed.putIfAbsent(at.toImmutable(), mine);
-                    s.home.setBlockState(at, theirs);
-                    s.home.spawnParticles(ParticleTypes.REVERSE_PORTAL, x + 0.5, at.getY() + 1.1, z + 0.5, 6, 0.3, 0.2, 0.3, 0.02);
-                }
-            }
+        // the bleed: each world's ground replacing the other's, spreading out from the point
+        int bleeds = 1 + (int) (progress * 3);
+        for (int k = 0; k < bleeds && s.age % 4 == 0; k++) {
+            bleed(s, s.home, s.ofOther, rnd);
+            bleed(s, s.other, s.ofHome, rnd);
         }
+        // the land tearing loose and rising into the other world
+        if (damages(s) && s.age % Math.max(2, 12 - (int) (progress * 10)) == 0) {
+            tear(s, s.home, plane(s, true), rnd, progress);
+            tear(s, s.other, plane(s, false), rnd, progress);
+        }
+        s.debris.removeIf(d -> {
+            boolean gone = !d.isAlive() || d.getY() > plane(s, d.getWorld() == s.home) - 1.5;
+            if (gone) d.discard();
+            return gone;
+        });
         // invaders, dropping out of the other world
         s.invaders.removeIf(u -> { var e = s.home.getEntity(u); return e == null || !e.isAlive(); });
         if (s.age % 160 == 40 && s.invaders.size() < 10) {

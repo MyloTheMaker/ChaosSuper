@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.177]
+### Changed
+- **Incursions fill the whole sky** (with Immersive Portals): the portal is now 2048 blocks across, so the other world covers everything overhead instead of a patch above the point. The calls were checked against Immersive Portals 6.0.6 for 1.21.1.
+- **Incursions do real, lasting damage** to both worlds:
+  - **The bleed is permanent**, and it runs both ways: the other world's ground spreads into yours and yours into theirs, faster as the countdown runs.
+  - **Land tears loose**: blocks rip out of the ground and float up into the other world, gone for good. It starts near the point and spreads out to 64 blocks, faster and faster.
+  - **If it isn't sealed, the worlds collide**: within 40 blocks of the point, each world's land is smashed into the other's, with explosions and fire on both sides (on top of the blast that hits everyone nearby).
+  - Sealing it stops the damage, but the scars stay.
+  - Gamerule `chaossuperIncursionDamage` (on by default): turn it off and incursions put every block back when they end, as before.
+
 ## [1.9.176]
 ### Changed
 - **Incursions show the actual other world** when **Immersive Portals** is installed. Over the incursion point a real, see-through portal opens into the other world, turned upside down: its real land, with its mobs, players and everything else moving in it, rendered live. It sinks closer as the countdown runs. Fly or climb up into it and you pass straight through, seamlessly. From the other side, your world hangs above them the same way.
