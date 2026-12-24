@@ -385,6 +385,7 @@ public final class BoostClient {
                 case ORANGE_ROCKET -> { p.setVelocity(p.getVelocity().x * 0.3, 2.4, p.getVelocity().z * 0.3); launchedAt = p.age; }
                 case FLAME_SHIELD, AQUA_SHIELD, THUNDER_SHIELD -> { shieldType = sh; shieldUntil = p.age + 600; }
                 case PINK_SPIKES -> spikesUntil = p.age + 160;
+                case NANO_BLADE -> { if (!dev.chaossuper.exo.ExoSuit.suited(p)) break; p.setVelocity(f.x * 1.7, p.getVelocity().y, f.z * 1.7); HeroPoses.start(p.getId(), HeroPoses.TRICK); }
                 case LOOP_KICK, TAIL_SWIPE -> HeroPoses.start(p.getId(), HeroPoses.TRICK_KICK);
                 case HAMMER_SPIN, SPIN_SLASH -> HeroPoses.start(p.getId(), HeroPoses.TRICK);
                 default -> {}

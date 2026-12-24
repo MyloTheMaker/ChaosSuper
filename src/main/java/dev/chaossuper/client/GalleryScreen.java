@@ -42,7 +42,7 @@ public class GalleryScreen extends Screen {
         if (java.util.List.of(AnimPlayer.EVENTS).contains(slot)) return "Events";
         if (slot.startsWith("ab_")) return "Abilities";
         if (slot.equals("aura")) return "Emotes";
-        if (slot.startsWith("swing")) return "Events";
+        if (slot.startsWith("swing") || slot.equals("suit_fly")) return "Events";
         return slot.startsWith("emote") ? "Emotes" : "Super";
     }
 

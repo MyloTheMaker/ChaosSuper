@@ -3,6 +3,36 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.171]
+### Added
+- **Exo Suits**: powered armor suits. Craft a **Suit Core** (a Chaos Shard ringed with materials) and press **I** (or use the core) to suit up. The suit assembles onto you piece by piece, boots first, with sparks flying in and a "MK III CRIMSON - ONLINE" title card. Your own armor is stored safely and comes back when you press I again. Suit pieces can't be taken off or dropped; die in the suit and your own armor goes back on first.
+  - **Flight**: jump in mid-air to take off. Hold jump to climb, sneak to sink, let go to hover, walk forward to fly where you look, and sprint for full thrust (with a flat-out superhero flight pose). Flame thrusters show on your boots (and palms at speed) for everyone. Flying drains suit power, which refills on the ground.
+  - **Helmet HUD** (first person): corner brackets, compass heading, altitude, speed, flight state, suit power and health, plus a target lock showing what you're looking at (name, health, distance).
+  - Night vision and no fall damage while suited.
+  - **6 marks**:
+    - Mk I **Forge**: jump jets only, Resistance.
+    - Mk II **Argent**: silver, flight.
+    - Mk III **Crimson**: red and gold, fast flight.
+    - Mk IV **Phantom**: stealth; sneak to cloak and make mobs lose track of you.
+    - Mk V **Bastion**: heavy; Resistance II and Strength, slow flight.
+    - Mk VI **Nano**: deploys near-instantly, the fastest flight, Regeneration.
+- **Suit weapons** for the ability loadout (they need a suit on):
+  - **Repulsor**: a palm blast.
+  - **Unibeam**: a huge chest beam that LAUNCHES.
+  - **Micro Missiles**: 4-8 homing missiles from your shoulders.
+  - **Nano Blade**: a dash slash.
+- **New powers** for the loadout:
+  - **Storm Call**: lightning on up to 4 enemies.
+  - **Gravity Well**: a vortex that drags enemies in, then implodes.
+  - **Ice Prison**: freezes a target solid (SLOWED).
+  - **Shadow Step**: teleport behind a target and strike.
+  - **Force Dome**: shoves enemies away, turns projectiles back, and cuts the damage you take.
+- All 9 come with built-in animations, plus a new "Suit flight" animation slot.
+### Changed
+- The ability picker now has pages, so it fits any screen.
+### Note
+- The suit and cores use placeholder textures (dyed leather armor and firework stars) until the proper sprites.
+
 ## [1.9.170]
 ### Added
 - **Dual-wield Swing Lines**:

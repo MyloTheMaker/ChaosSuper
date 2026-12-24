@@ -54,7 +54,16 @@ public final class Loadout {
         PSYCHOKINESIS("Psychokinesis", "Sonic '06", "Hold to lift everything in front of you (LAUNCHED), let go to hurl it where you look.", true, 60, -1),
         HAMMER_SPIN("Hammer Spin", "Sonic Heroes", "Amy's whirling hammer: knocks everything far away and LAUNCHES it.", false, 40, 33),
         TAIL_SWIPE("Tail Swipe", "Adventure", "Tails' quick spin: knocks enemies back and swats arrows and other projectiles back.", false, 12, 34),
-        PINK_SPIKES("Pink Spikes", "Colors", "8s: spikes hurt whatever touches you, and you cling to walls (hold jump to climb).", false, 500, 35);
+        PINK_SPIKES("Pink Spikes", "Colors", "8s: spikes hurt whatever touches you, and you cling to walls (hold jump to climb).", false, 500, 35),
+        REPULSOR("Repulsor", "Exo Suit", "A palm blast that hits hard and knocks back. Needs an Exo Suit on.", false, 8, 41),
+        UNIBEAM("Unibeam", "Exo Suit", "A huge chest beam through everything in a line; LAUNCHES. Needs an Exo Suit on.", false, 220, 42),
+        MICRO_MISSILES("Micro Missiles", "Exo Suit", "4-8 homing missiles at the nearest enemies in front. Needs an Exo Suit on.", false, 200, 43),
+        NANO_BLADE("Nano Blade", "Exo Suit", "Dash forward and slash with a nano-forged blade. Needs an Exo Suit on.", false, 20, 44),
+        STORM_CALL("Storm Call", "Powers", "Lightning strikes up to 4 enemies in front of you and sets them alight.", false, 110, 45),
+        GRAVITY_WELL("Gravity Well", "Powers", "A vortex where you look drags enemies in for 3s, then implodes and LAUNCHES them.", false, 300, 46),
+        ICE_PRISON("Ice Prison", "Powers", "Freeze the enemy you look at solid for 5s (SLOWED: takes 30% more).", false, 110, 47),
+        SHADOW_STEP("Shadow Step", "Powers", "Teleport behind the enemy you look at and strike.", false, 70, 48),
+        FORCE_DOME("Force Dome", "Powers", "6s: a dome that shoves enemies away and turns projectiles back; you take much less damage.", false, 500, 49);
 
         public final String title, game, desc;
         public final boolean hold;

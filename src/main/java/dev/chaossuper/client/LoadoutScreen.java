@@ -9,6 +9,8 @@ import net.minecraft.util.Formatting;
 
 /** Pick the three abilities for your three ability keys. Click a slot, then an ability. */
 public class LoadoutScreen extends Screen {
+    private static int page = 0;
+
     private final Screen parent;
     private int selected;
 
@@ -31,9 +33,15 @@ public class LoadoutScreen extends Screen {
             addDrawableChild(b);
         }
         var all = Loadout.Ability.values();
-        for (int i = 0; i < all.length; i++) {
+        int rows = Math.max(3, (height - 64 - 34) / 21), per = rows * 4, pages = (all.length + per - 1) / per;
+        page = Math.min(page, pages - 1);
+        if (pages > 1) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("<"), bb -> { page = (page + pages - 1) % pages; clearAndInit(); }).dimensions(cx - 230, height - 28, 20, 20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal(">"), bb -> { page = (page + 1) % pages; clearAndInit(); }).dimensions(cx + 210, height - 28, 20, 20).build());
+        }
+        for (int i = page * per; i < Math.min(all.length, (page + 1) * per); i++) {
             var a = all[i];
-            int col = i % 4, row = i / 4;
+            int col = (i - page * per) % 4, row = (i - page * per) / 4;
             int inSlot = -1;
             for (int s = 0; s < 3; s++) if (Loadout.slot(s) == a) inSlot = s;
             Text label = Text.literal(a.title + (inSlot >= 0 ? "  [" + Loadout.KEYS[inSlot].getBoundKeyLocalizedText().getString() + "]" : ""))

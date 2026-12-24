@@ -82,6 +82,10 @@ public final class MoreAbilities {
     }
 
     /** Called by the boost moves so their knock-ups count. */
+    public static void slow(Entity e, int ticks) {
+        SLOWED.put(e, e.getWorld().getTime() + ticks);
+    }
+
     public static void launch(Entity e) {
         LAUNCHED.put(e, e.getWorld().getTime() + 40);
     }
@@ -397,7 +401,7 @@ public final class MoreAbilities {
                 burst(w, mid, dust(0xFF50C0, 1.5f), 40, 0.6);
                 sound(p, SoundEvents.BLOCK_POINTED_DRIPSTONE_PLACE, 1.2f);
             }
-            default -> {}
+            default -> dev.chaossuper.exo.ExtraPowers.move(p, kind);
         }
     }
 

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "chaossuper:exo_helmet",
+    "chaossuper:exo_chestplate",
+    "chaossuper:exo_leggings",
+    "chaossuper:exo_boots"
+  ]
+}

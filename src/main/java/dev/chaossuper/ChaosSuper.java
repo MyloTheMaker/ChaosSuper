@@ -86,6 +86,8 @@ public class ChaosSuper implements ModInitializer {
         dev.chaossuper.sonic.BoostMoves.init();
         dev.chaossuper.sonic.AuraFarm.init();
         dev.chaossuper.gear.WebLine.init();
+        dev.chaossuper.exo.ExoSuit.init();
+        dev.chaossuper.exo.ExtraPowers.init();
         dev.chaossuper.sonic.MoreAbilities.init();
         dev.chaossuper.power.FormAbilities.init();
         dev.chaossuper.artifact.MetalVirus.init();

@@ -176,6 +176,15 @@ public final class ModItems {
         };
     }
 
+    public static final Item EXO_HELMET = add("exo_helmet", new dev.chaossuper.exo.ExoArmorItem(net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings().maxCount(1)));
+    public static final Item EXO_CHESTPLATE = add("exo_chestplate", new dev.chaossuper.exo.ExoArmorItem(net.minecraft.item.ArmorItem.Type.CHESTPLATE, new Item.Settings().maxCount(1)));
+    public static final Item EXO_LEGGINGS = add("exo_leggings", new dev.chaossuper.exo.ExoArmorItem(net.minecraft.item.ArmorItem.Type.LEGGINGS, new Item.Settings().maxCount(1)));
+    public static final Item EXO_BOOTS = add("exo_boots", new dev.chaossuper.exo.ExoArmorItem(net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings().maxCount(1)));
+    public static final Item[] SUIT_CORES = new Item[6];
+    static {
+        for (int i = 0; i < 6; i++)
+            SUIT_CORES[i] = add("suit_core_mk" + (i + 1), new dev.chaossuper.exo.SuitCoreItem(i, new Item.Settings().maxCount(1).rarity(i >= 4 ? Rarity.EPIC : Rarity.RARE)));
+    }
     public static final Item GRAPPLE_GUN = add("grapple_gun", new dev.chaossuper.gear.GrappleItem(new Item.Settings().maxDamage(250)));
     public static final Item KNIGHTS_BLADE = add("knights_blade", new dev.chaossuper.gear.KnightBladeItem(new Item.Settings().rarity(Rarity.RARE)));
 

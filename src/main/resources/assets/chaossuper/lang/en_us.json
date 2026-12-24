@@ -1179,5 +1179,16 @@
   "key.chaossuper.aura": "Aura farm (moving: release, sneak: change aura)",
   "key.chaossuper.web_main": "Swing line: main hand",
   "key.chaossuper.web_off": "Swing line: off hand",
+  "item.chaossuper.exo_helmet": "Exo Suit Helmet",
+  "item.chaossuper.exo_chestplate": "Exo Suit Chestplate",
+  "item.chaossuper.exo_leggings": "Exo Suit Leggings",
+  "item.chaossuper.exo_boots": "Exo Suit Boots",
+  "item.chaossuper.suit_core_mk1": "Suit Core Mk I (Forge)",
+  "item.chaossuper.suit_core_mk2": "Suit Core Mk II (Argent)",
+  "item.chaossuper.suit_core_mk3": "Suit Core Mk III (Crimson)",
+  "item.chaossuper.suit_core_mk4": "Suit Core Mk IV (Phantom)",
+  "item.chaossuper.suit_core_mk5": "Suit Core Mk V (Bastion)",
+  "item.chaossuper.suit_core_mk6": "Suit Core Mk VI (Nano)",
+  "key.chaossuper.suit": "Suit up / down",
   "key.chaossuper.emote": "Emotes"
 }

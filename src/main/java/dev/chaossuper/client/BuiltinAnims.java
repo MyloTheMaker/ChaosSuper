@@ -317,6 +317,21 @@ public final class BuiltinAnims {
         ab(Loadout.Ability.HAMMER_SPIN, spin("hammer_twirl", 0.5f).r("rightarm", 0, 90, 0, 0).r("leftarm", 0, 90, 0, 0), hammer("smash"));
         ab(Loadout.Ability.TAIL_SWIPE, spin("tail_spin", 0.35f), swipe("swat"));
         ab(Loadout.Ability.PINK_SPIKES, guard("spike_curl"), ball("spike_ball", 0.2f));
+        ab(Loadout.Ability.REPULSOR, point("palm_blast").r("rightarm", 0.15f, 90, 0, 0, 0.3f, 100, 0, 0, 0.8f, 0, 0, 0), cast("two_hands", 0.6f, false));
+        ab(Loadout.Ability.UNIBEAM, new B("chest_out", 1f, false).r("rightarm", 0, 0, 0, 0, 0.2f, -40, 0, 40, 0.8f, -40, 0, 40, 1, 0, 0, 0)
+                .r("leftarm", 0, 0, 0, 0, 0.2f, -40, 0, -40, 0.8f, -40, 0, -40, 1, 0, 0, 0).r("body", 0, 0, 0, 0, 0.2f, -15, 0, 0, 1, 0, 0, 0).r("head", 0, 0, 0, 0, 0.2f, -15, 0, 0, 1, 0, 0, 0),
+            charge("brace"));
+        ab(Loadout.Ability.MICRO_MISSILES, cast("shoulders_up", 0.8f, true), hold("launch_stance", false));
+        ab(Loadout.Ability.NANO_BLADE, swipe("blade_slash"), roundhouse("spin_cut"));
+        ab(Loadout.Ability.STORM_CALL, cast("call_lightning", 1f, true), point("strike"));
+        ab(Loadout.Ability.GRAVITY_WELL, hold("pull", false), cast("crush", 0.8f, false));
+        ab(Loadout.Ability.ICE_PRISON, point("freeze"), cast("frost_wave", 0.7f, false));
+        ab(Loadout.Ability.SHADOW_STEP, snap("vanish"), swipe("backstab"));
+        ab(Loadout.Ability.FORCE_DOME, shieldPose("dome", "minecraft:end_rod"), guard("barrier"));
+        // suit flight, flat out
+        add("suit_fly", new B("thrust", 1f, true).r("root", 0, -75, 0, 0).r("head", 0, 65, 0, 0).r("rightarm", 0, 15, 0, 12).r("leftarm", 0, 15, 0, -12)
+                .r("rightleg", 0, -3, 0, 2, 0.5f, 3, 0, 2, 1, -3, 0, 2).r("leftleg", 0, 3, 0, -2, 0.5f, -3, 0, -2, 1, 3, 0, -2),
+            superman("one_fist"));
         // swinging on a line, and letting go
         add("swing", new B("one_arm", 1.2f, true).r("rightarm", 0, 172, 0, -8).r("leftarm", 0, 30, 0, -45).r("body", 0, -8, 0, 0)
                 .r("rightleg", 0, 55, 0, 4, 0.6f, 70, 0, 4, 1.2f, 55, 0, 4).r("leftleg", 0, 15, 0, -4, 0.6f, 5, 0, -4, 1.2f, 15, 0, -4).r("head", 0, 15, 0, 0),

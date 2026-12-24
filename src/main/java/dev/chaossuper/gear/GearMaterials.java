@@ -42,6 +42,21 @@ public final class GearMaterials {
     public static final RegistryEntry<ArmorMaterial> CHAOS_ARMOR = armor("chaos_shard", 3, 7, 9, 3, 18, 2.5f, 0.05f);
     public static final RegistryEntry<ArmorMaterial> AIR_SHOES = armor("air_shoes", 2, 0, 0, 0, 12, 0f, 0f);
 
+    /** Exo Suit pieces: netherite-tough, drawn with the (dyeable) leather layers so each mark gets its own colours. */
+    public static final RegistryEntry<ArmorMaterial> EXO;
+    static {
+        EnumMap<ArmorItem.Type, Integer> def = new EnumMap<>(ArmorItem.Type.class);
+        def.put(ArmorItem.Type.BOOTS, 3);
+        def.put(ArmorItem.Type.LEGGINGS, 6);
+        def.put(ArmorItem.Type.CHESTPLATE, 8);
+        def.put(ArmorItem.Type.HELMET, 3);
+        def.put(ArmorItem.Type.BODY, 8);
+        EXO = Registry.registerReference(Registries.ARMOR_MATERIAL, ChaosSuper.id("exo"), new ArmorMaterial(def, 0,
+            SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, () -> Ingredient.EMPTY,
+            List.of(new ArmorMaterial.Layer(net.minecraft.util.Identifier.ofVanilla("leather"), "", true),
+                new ArmorMaterial.Layer(net.minecraft.util.Identifier.ofVanilla("leather"), "_overlay", false)), 3f, 0.1f));
+    }
+
     private static RegistryEntry<ArmorMaterial> armor(String name, int feet, int legs, int chest, int head, int ench, float toughness, float kb) {
         EnumMap<ArmorItem.Type, Integer> def = new EnumMap<>(ArmorItem.Type.class);
         def.put(ArmorItem.Type.BOOTS, feet);

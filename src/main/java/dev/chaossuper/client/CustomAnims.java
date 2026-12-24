@@ -49,6 +49,7 @@ public final class CustomAnims {
         ALL.add("aura");
         ALL.add("swing");
         ALL.add("swing_release");
+        ALL.add("suit_fly");
     }
     private static final String[] BONES = {"head", "body", "rightarm", "leftarm", "rightleg", "leftleg"};
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
