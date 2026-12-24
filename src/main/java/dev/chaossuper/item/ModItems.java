@@ -129,7 +129,7 @@ public final class ModItems {
     public static final Item RED_ENVELOPE = add("red_envelope", new dev.chaossuper.festive.Holidays.RedEnvelope(new Item.Settings()));
     public static final Item LOVE_LETTER = add("love_letter", new dev.chaossuper.festive.Holidays.LoveLetter(new Item.Settings()));
     public static final Item FOUR_LEAF_CLOVER = add("four_leaf_clover", new dev.chaossuper.festive.Holidays.Clover(new Item.Settings()));
-    public static final Item SPARKLER = add("sparkler", new dev.chaossuper.festive.Holidays.Sparkler(new Item.Settings().maxCount(1)));
+    public static final Item SPARKLER = add("sparkler", new dev.chaossuper.festive.Holidays.Sparkler(new Item.Settings().maxCount(16)));
     public static final Item CHILI_DOG = add("chili_dog", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
         .nutrition(8).saturationModifier(0.8f)
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f).build())));
