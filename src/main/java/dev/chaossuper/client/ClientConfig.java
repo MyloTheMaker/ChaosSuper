@@ -50,6 +50,7 @@ public final class ClientConfig {
         public int exoBody = -1, exoTrim = -1;
         public String exoSkin = "";
         public boolean festiveSnow = true, classicHud = false, holidayFx = true;
+        public int catFur = 0x0E1018, catRim = 0x3CD7FF, catAccent = 0xFF3C9A, catFlags = 15;
         public int auraStyle = 0, auraPose = 0;
         public boolean auraCam = true, auraBars = true, auraSound = true, auraHud = true;
         public boolean windSound = true;

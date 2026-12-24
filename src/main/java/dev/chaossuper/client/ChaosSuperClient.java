@@ -361,6 +361,13 @@ public class ChaosSuperClient implements ClientModInitializer {
         WorldUploadClient.register();
         ManiaClient.register();
         HolidayClient.register();
+        CatClient.register();
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
+            net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("catform").executes(c -> {
+                var mc = net.minecraft.client.MinecraftClient.getInstance();
+                mc.send(() -> mc.setScreen(new CatFormScreen()));
+                return 1;
+            })));
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("classichud").executes(c -> { ManiaClient.toggle(); return 1; })));
         dev.chaossuper.exo.SuitStation.opener = () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new SuitStationScreen());
@@ -397,6 +404,7 @@ public class ChaosSuperClient implements ClientModInitializer {
                 helper.register(new SuperAuraFeature(pr));
                 helper.register(new SnowboardFeature(pr));
                 helper.register(new SuitSkinClient.Feature(pr));
+                helper.register(new CatClient.Feature(pr));
             }
         });
     }

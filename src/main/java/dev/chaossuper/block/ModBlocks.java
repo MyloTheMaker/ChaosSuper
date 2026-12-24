@@ -107,6 +107,8 @@ public final class ModBlocks {
         .nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.WOOL)), true);
     public static final Block HUNT_EGG = add("hunt_egg", new dev.chaossuper.festive.Holidays.HuntEgg(AbstractBlock.Settings.create().strength(0.2f)
         .nonOpaque().noCollision().sounds(net.minecraft.sound.BlockSoundGroup.CALCITE)), true);
+    public static final Block YARN_BALL = add("yarn_ball", new dev.chaossuper.oc.CatForm.YarnBall(AbstractBlock.Settings.create().strength(0.6f)
+        .nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.WOOL)), false);
     public static final Block INCURSION_ANCHOR = add("incursion_anchor", new dev.chaossuper.multiverse.IncursionAnchor(metal().strength(5f, 1200f).luminance(s -> 10)), false);
     public static final Block SUIT_STATION = add("suit_station", new dev.chaossuper.exo.SuitStation(metal().strength(3f, 9f).luminance(s -> 8)), false);
     public static final Block SKY_PROJECTOR = add("sky_projector", new dev.chaossuper.level.SkyProjector.ProjectorBlock(metal().strength(3f, 9f).luminance(s -> 10)), false);

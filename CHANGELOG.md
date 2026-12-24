@@ -3,6 +3,18 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.186]
+### Added: Cat Form
+Play as a cat. `/catform` (or bind "Cat form: settings") opens it. Turn it on, pick colours (it starts in black fur with cyan rim light and pink eyes), choose which parts show, and save. Everyone sees it.
+- **The look**: cat **ears** (with inner ears in your accent colour), a long **tail** that droops and curls, sways when you're still and swishes when you move, **glowing eyes**, **rim-light** edges along the ears and tail, and soft **light orbs** drifting around you.
+- **Cat eyes**: night vision. **Land on your feet**: no fall damage.
+- **Pounce**: sneak and jump to leap forward. **Climb**: hold jump against a wall.
+- **Purr**: sneak and keep still to purr and slowly heal.
+- **Nine lives**: a fatal hit leaves you on one heart instead, nine times a day (refilled each morning).
+- **Creepers back off** (and won't go off) and **phantoms leave you alone**, like with real cats. A little extra jump, too.
+- **Meow**: press `;`.
+- **Yarn ball** (string and magenta wool): a big ball of yarn to sit on. Use it to sit, sneak to get up.
+
 ## [1.9.185]
 ### Fixed
 - **The animation template has a root bone**: every bone in the exported template (`/chaosstyle template`, or Style > Animations > Export template) now sits inside a `root` bone. Rotate, move or scale it to move the whole player. Its pivot is where the game turns the player (halfway up), so what you see in Blockbench is what you get in game. Re-export the template to get it, and wrap your bones in a group named `root` to add it to an existing project (`player`, `whole` and `all` work too).
