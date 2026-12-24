@@ -15,6 +15,30 @@
    "tags": "jump, happy, example",
    "description": "Arms up and a little hop: a second example.",
    "file": "animations/victory/jump_for_joy_by_ChaosSuper.animation.json"
+  },
+  {
+   "name": "victory.jojo_pose",
+   "slot": "victory",
+   "author": "Kabes0",
+   "tags": "",
+   "description": "",
+   "file": "animations/victory/jojo_pose_by_Kabes0.animation.json"
+  },
+  {
+   "name": "aura.jojo_pose",
+   "slot": "aura",
+   "author": "Kabes0",
+   "tags": "",
+   "description": "",
+   "file": "animations/aura/jojo_pose_by_Kabes0.animation.json"
+  },
+  {
+   "name": "transform.lend_me_your_power",
+   "slot": "transform",
+   "author": "Kabes0",
+   "tags": "",
+   "description": "",
+   "file": "animations/transform/lend_me_your_power_by_Kabes0.animation.json"
   }
  ]
 }

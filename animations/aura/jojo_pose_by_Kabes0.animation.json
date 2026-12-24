@@ -1,0 +1,149 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.chaossuper.aura.jojo_pose": {
+   "name": "aura.jojo_pose",
+   "loop": false,
+   "animation_length": 3.0,
+   "chaossuper": {
+    "speed": 1.0,
+    "blend_in": 0.1,
+    "blend_out": 0.15
+   },
+   "bones": {
+    "body": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        191.54,
+        -64.41,
+        -493.26
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        -8.31,
+        -6.76,
+        -0.41
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        12.45,
+        -55.18,
+        -10.75
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        -7.11,
+        -5.42,
+        -0.61
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "leftarm": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -69.3,
+        -73.89,
+        227.87
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        5.39,
+        -4.55,
+        -3.67
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "leftleg": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        11.57,
+        -31.96,
+        -64.23
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        4.81,
+        -4.04,
+        -2.86
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "rightarm": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -325.92,
+        -36.93,
+        253.72
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        -9.99,
+        -7.78,
+        5.51
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "rightleg": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -122.98,
+        -83.31,
+        126.62
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        1.5,
+        0.26,
+        2.97
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    }
+   }
+  }
+ }
+}
