@@ -27,18 +27,21 @@ import java.util.Map;
 public final class SwingClient {
     private SwingClient() {}
 
-    private static Vec3d anchor;
+    /** The anchor, then each corner the line has caught on; you swing around the last one. */
+    private static final java.util.List<Vec3d> PTS = new java.util.ArrayList<>();
+    private static Vec3d anchor; // = the last point (the pivot you're swinging round), null when not swinging
+    /** The whole line's length; the free part is this minus the caught segments. */
     private static double length;
     private static int age;
     /** entityId -> anchor, for everyone else's lines. */
-    private static final Map<Integer, Vec3d> OTHERS = new HashMap<>();
+    private static final Map<Integer, java.util.List<Vec3d>> OTHERS = new HashMap<>();
 
     public static void register() {
         GrappleItem.clientStart = SwingClient::start;
         GrappleItem.clientTick = SwingClient::tick;
         GrappleItem.clientStop = SwingClient::stop;
         ClientPlayNetworking.registerGlobalReceiver(WebLine.WebPayload.ID, (p, ctx) -> {
-            if (p.on()) OTHERS.put(p.entityId(), new Vec3d(p.x(), p.y(), p.z()));
+            if (p.on() && !p.points().isEmpty()) OTHERS.put(p.entityId(), p.points());
             else OTHERS.remove(p.entityId());
         });
         WorldRenderEvents.AFTER_ENTITIES.register(SwingClient::render);
@@ -86,30 +89,82 @@ public final class SwingClient {
             return;
         }
         anchor = a;
+        PTS.clear();
+        PTS.add(a);
         length = Math.max(3, a.distanceTo(p.getEyePos()) * 0.9);
         age = 0;
         p.playSound(SoundEvents.ENTITY_FISHING_BOBBER_THROW, 1f, 1.7f);
         p.playSound(SoundEvents.BLOCK_SLIME_BLOCK_PLACE, 0.5f, 1.6f);
-        ClientPlayNetworking.send(new WebLine.WebPayload(0, true, a.x, a.y, a.z));
+        sync();
         AnimPlayer.ensure("swing");
         AnimPlayer.trigger("swing", true);
+    }
+
+    private static void sync() {
+        ClientPlayNetworking.send(new WebLine.WebPayload(0, true, new java.util.ArrayList<>(PTS)));
+    }
+
+    /** The caught part of the line: anchor to the last corner, through every corner. */
+    private static double caught() {
+        double l = 0;
+        for (int i = 1; i < PTS.size(); i++) l += PTS.get(i - 1).distanceTo(PTS.get(i));
+        return l;
+    }
+
+    /**
+     * Snagging: if a block's in the way between you and the pivot, the line catches on it (a new corner, just off the
+     * block's surface). If you can see the corner before again, it unwraps.
+     */
+    private static void wrap(PlayerEntity p, Vec3d eye) {
+        boolean changed = false;
+        // unwrap first (only ever the latest corner, and only once it's clearly free)
+        while (PTS.size() > 1) {
+            Vec3d prev = PTS.get(PTS.size() - 2);
+            Vec3d dir = prev.subtract(eye);
+            double d = dir.length();
+            if (d < 0.5 || ray(p, eye, dir.multiply(1 / d), d - 0.35) != null) break;
+            PTS.remove(PTS.size() - 1);
+            changed = true;
+        }
+        Vec3d pivot = PTS.get(PTS.size() - 1);
+        Vec3d dir = pivot.subtract(eye);
+        double d = dir.length();
+        if (d > 0.8 && PTS.size() < 20) {
+            BlockHitResult h = ray(p, eye, dir.multiply(1 / d), d - 0.4);
+            if (h != null) {
+                // nudge the corner off the face it hit, and a touch back towards you, so it sits on the edge
+                Vec3d n = Vec3d.of(h.getSide().getVector());
+                Vec3d corner = h.getPos().add(n.multiply(0.12)).add(eye.subtract(h.getPos()).normalize().multiply(0.05));
+                if (corner.squaredDistanceTo(pivot) > 0.09) {
+                    PTS.add(corner);
+                    changed = true;
+                    p.playSound(SoundEvents.BLOCK_WOOL_STEP, 0.4f, 1.6f);
+                }
+            }
+        }
+        anchor = PTS.get(PTS.size() - 1);
+        if (changed) sync();
     }
 
     private static void tick(PlayerEntity p) {
         if (!local(p) || anchor == null) return;
         age++;
-        Vec3d eye = p.getEyePos();
+        Vec3d eye0 = p.getEyePos();
+        if (age > 3) wrap(p, eye0);
+        Vec3d eye = eye0;
         Vec3d d = anchor.subtract(eye);
         double dist = d.length();
-        if (dist > 90) { stop(p, 99); return; }
+        if (dist + caught() > 120) { stop(p, 99); return; }
         Vec3d dir = d.multiply(1 / dist);
         Vec3d v = p.getVelocity();
         // reel: always a little (keeps the arc lively, like the games), hard while sneaking
-        length = Math.max(2.5, length - (p.isSneaking() ? 0.7 : 0.06));
-        if (dist > length) {
+        double fixed = caught();
+        length = Math.max(fixed + 2.5, length - (p.isSneaking() ? 0.7 : 0.06));
+        double free = length - fixed;
+        if (dist > free) {
             double out = v.dotProduct(dir);
-            if (out < 0) v = v.subtract(dir.multiply(out)); // the line catches you: no moving away from the anchor
-            v = v.add(dir.multiply(Math.min(0.5, (dist - length) * 0.25)));
+            if (out < 0) v = v.subtract(dir.multiply(out)); // the line catches you: no moving away from the pivot
+            v = v.add(dir.multiply(Math.min(0.5, (dist - free) * 0.25)));
         }
         if (p.isOnGround()) v = v.add(dir.multiply(0.2)).add(0, 0.25, 0); // lifts you off the ground
         // steer: push along where you look, flattened, a bit stronger at the bottom of the arc
@@ -144,7 +199,8 @@ public final class SwingClient {
         AnimPlayer.release("swing");
         p.setVelocity(v);
         anchor = null;
-        ClientPlayNetworking.send(new WebLine.WebPayload(0, false, 0, 0, 0));
+        PTS.clear();
+        ClientPlayNetworking.send(new WebLine.WebPayload(0, false, java.util.List.of()));
     }
 
     // ------------------------------------------------------------------ the lines
@@ -164,11 +220,18 @@ public final class SwingClient {
                 Vec3d up = right.crossProduct(f).normalize();
                 from = cam.add(f.multiply(0.5)).add(right.multiply(0.28)).add(up.multiply(-0.2));
             } else from = hand(mc.player, td);
-            line(vc, m, cam, from, anchor, age + td);
+            poly(vc, m, cam, from, PTS, age + td);
         }
         for (var e : OTHERS.entrySet()) {
-            if (mc.world.getEntityById(e.getKey()) instanceof PlayerEntity o) line(vc, m, cam, hand(o, td), e.getValue(), 20);
+            if (mc.world.getEntityById(e.getKey()) instanceof PlayerEntity o) poly(vc, m, cam, hand(o, td), e.getValue(), 20);
         }
+    }
+
+    /** Hand to the last corner (shooting out at first), then corner to corner back to the anchor. */
+    private static void poly(VertexConsumer vc, Matrix4f m, Vec3d cam, Vec3d hand, java.util.List<Vec3d> pts, float age) {
+        if (pts.isEmpty()) return;
+        line(vc, m, cam, hand, pts.get(pts.size() - 1), age);
+        for (int i = pts.size() - 1; i > 0; i--) line(vc, m, cam, pts.get(i), pts.get(i - 1), 99);
     }
 
     private static Vec3d hand(PlayerEntity p, float td) {

@@ -18,11 +18,23 @@ import java.util.UUID;
 public final class WebLine {
     private WebLine() {}
 
-    public record WebPayload(int entityId, boolean on, double x, double y, double z) implements CustomPayload {
+    /** points: the anchor first, then every corner the line has caught on, in order. */
+    public record WebPayload(int entityId, boolean on, java.util.List<net.minecraft.util.math.Vec3d> points) implements CustomPayload {
         public static final Id<WebPayload> ID = new Id<>(ChaosSuper.id("web_line"));
         public static final PacketCodec<RegistryByteBuf, WebPayload> CODEC = PacketCodec.of(
-            (v, b) -> { b.writeVarInt(v.entityId); b.writeBoolean(v.on); b.writeDouble(v.x); b.writeDouble(v.y); b.writeDouble(v.z); },
-            b -> new WebPayload(b.readVarInt(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readDouble()));
+            (v, b) -> {
+                b.writeVarInt(v.entityId); b.writeBoolean(v.on);
+                int n = Math.min(v.points.size(), 24);
+                b.writeVarInt(n);
+                for (int i = 0; i < n; i++) { var p = v.points.get(i); b.writeDouble(p.x); b.writeDouble(p.y); b.writeDouble(p.z); }
+            },
+            b -> {
+                int id = b.readVarInt(); boolean on = b.readBoolean();
+                int n = Math.min(b.readVarInt(), 24);
+                var l = new java.util.ArrayList<net.minecraft.util.math.Vec3d>(n);
+                for (int i = 0; i < n; i++) l.add(new net.minecraft.util.math.Vec3d(b.readDouble(), b.readDouble(), b.readDouble()));
+                return new WebPayload(id, on, l);
+            });
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
@@ -38,9 +50,9 @@ public final class WebLine {
         PayloadTypeRegistry.playS2C().register(WebPayload.ID, WebPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(WebPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
             ServerPlayerEntity p = ctx.player();
-            if (pl.on() && p.getPos().squaredDistanceTo(pl.x(), pl.y(), pl.z()) > 90 * 90) return;
+            for (var pt : pl.points()) if (p.getPos().squaredDistanceTo(pt) > 100 * 100) return;
             swinging(p);
-            WebPayload out = new WebPayload(p.getId(), pl.on(), pl.x(), pl.y(), pl.z());
+            WebPayload out = new WebPayload(p.getId(), pl.on(), pl.points());
             for (ServerPlayerEntity o : p.getServerWorld().getPlayers(o -> o != p && o.squaredDistanceTo(p) < 160 * 160))
                 if (ServerPlayNetworking.canSend(o, WebPayload.ID)) ServerPlayNetworking.send(o, out);
         }));

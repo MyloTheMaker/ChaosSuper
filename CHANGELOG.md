@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.169]
+### Added
+- **Swing Line ropes catch on blocks**: if a block gets between you and your anchor, the line snags on its corner and you swing around that corner instead, with the right amount of rope left. Swing back to where you can see the previous corner and it unwraps. Wrap round pillars, swing under overhangs, slingshot around buildings. It handles up to 20 corners, other players see the bent line, and a tap-zip goes to the nearest corner.
+
 ## [1.9.168]
 ### Changed
 - **The Grapple Gun is now the Swing Line**: a proper swinging line.
