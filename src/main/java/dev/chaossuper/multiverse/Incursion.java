@@ -109,6 +109,10 @@ public final class Incursion {
         final Map<UUID, Long> hitCool = new HashMap<>();
         final List<FallingBlockEntity> debris = new ArrayList<>();
         final Map<UUID, Viewer> viewers = new HashMap<>();
+        /** Chunks of the far world's ground falling onto this one: {entity, last x, y, z}. */
+        final List<Object[]> meteors = new ArrayList<>();
+        UUID herald;
+        boolean heraldCame;
     }
 
     private static State S;
@@ -406,6 +410,9 @@ public final class Incursion {
         if (!damages(s)) for (var e : s.changed.entrySet()) e.getKey().world().setBlockState(e.getKey().pos(), e.getValue());
         s.changed.clear();
         if (s.home.getBlockState(s.core).isOf(Blocks.CRYING_OBSIDIAN)) s.home.setBlockState(s.core, s.coreWas);
+        for (Object[] m : s.meteors) ((FallingBlockEntity) m[0]).discard();
+        s.meteors.clear();
+        if (s.herald != null) { var h = s.home.getEntity(s.herald); if (h != null) h.discard(); }
         for (UUID u : s.invaders) {
             var e = s.home.getEntity(u);
             if (e != null) e.discard();
@@ -465,6 +472,7 @@ public final class Incursion {
         ServerWorld f = far(s, w);
         double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * 48;
         int x = (int) (around.x + Math.cos(a) * d), z = (int) (around.z + Math.sin(a) * d), mz = mirrorZ(s, z);
+        if (IncursionAnchor.held(w, x, z)) return;
         if (!f.getChunkManager().isChunkLoaded(x >> 4, mz >> 4) || !w.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return;
         BlockPos fp = new BlockPos(x, f.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, mz) - 1, mz);
         BlockState st = f.getBlockState(fp);
@@ -482,7 +490,7 @@ public final class Incursion {
         if (s.debris.size() > 240) return;
         double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * 40;
         int x = (int) (around.x + Math.cos(a) * d), z = (int) (around.z + Math.sin(a) * d);
-        if (!w.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return;
+        if (!w.getChunkManager().isChunkLoaded(x >> 4, z >> 4) || IncursionAnchor.held(w, x, z)) return;
         BlockPos at = new BlockPos(x, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         BlockState st = w.getBlockState(at);
         if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity() || st.getHardness(w, at) < 0 || (w == s.home && at.equals(s.core))) return;
@@ -504,7 +512,7 @@ public final class Incursion {
         for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) {
             if (dx * dx + dz * dz > rad * rad || rnd.nextInt(3) == 0) continue;
             int x = cx + dx, z = cz + dz, mz = mirrorZ(s, z);
-            if (!w.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+            if (!w.getChunkManager().isChunkLoaded(x >> 4, z >> 4) || IncursionAnchor.held(w, x, z)) continue;
             f.getChunk(x >> 4, mz >> 4);
             int ty = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), fy = f.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, mz);
             int depth = 2 + rnd.nextInt(5);
@@ -519,8 +527,28 @@ public final class Incursion {
         for (int i = 0; i < 6; i++) {
             double a = rnd.nextDouble() * Math.PI * 2, d = rnd.nextDouble() * rad;
             int x = (int) (cx + Math.cos(a) * d), z = (int) (cz + Math.sin(a) * d);
+            if (IncursionAnchor.held(w, x, z)) continue;
             w.createExplosion(null, x + 0.5, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 5f + rnd.nextFloat() * 3, true, World.ExplosionSourceType.TNT);
         }
+    }
+
+    /** A lump of the far world's ground near (above) this player, falling: it lands as a block, with a bang. */
+    private static void meteor(State s, ServerPlayerEntity p, Random rnd) {
+        ServerWorld w = p.getServerWorld(), f = far(s, w);
+        int x = p.getBlockX() + rnd.nextBetween(-28, 28), z = p.getBlockZ() + rnd.nextBetween(-28, 28), mz = mirrorZ(s, z);
+        if (IncursionAnchor.held(w, x, z) || !f.getChunkManager().isChunkLoaded(x >> 4, mz >> 4)) return;
+        BlockPos fp = new BlockPos(x, f.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, mz) - 1, mz);
+        BlockState st = f.getBlockState(fp);
+        if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity() || st.getHardness(f, fp) < 0) return;
+        int y = (int) Math.min(groundAbove(s, w, x, z) - 2, p.getY() + 50);
+        BlockPos at = new BlockPos(x, y, z);
+        if (y <= w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z) + 4 || !w.getBlockState(at).isAir()) return;
+        w.setBlockState(at, st);
+        var fb = FallingBlockEntity.spawnFromBlock(w, at, st);
+        fb.dropItem = false;
+        fb.setVelocity(rnd.nextGaussian() * 0.1, -0.6, rnd.nextGaussian() * 0.1);
+        s.meteors.add(new Object[]{fb, fb.getX(), fb.getY(), fb.getZ()});
+        w.spawnParticles(ParticleTypes.REVERSE_PORTAL, x + 0.5, y + 0.5, z + 0.5, 20, 0.4, 0.4, 0.4, 0.2);
     }
 
     // ------------------------------------------------------------------ ticking
@@ -602,6 +630,60 @@ public final class Incursion {
                 s.invaders.add(m.getUuid());
             }
         }
+        // meteors: lumps of the far world's ground falling out of the sky near people (with damage on)
+        if (damages(s) && s.age % Math.max(20, 120 - (int) (progress * 100)) == 0) for (ServerPlayerEntity p : players) meteor(s, p, rnd);
+        for (var it = s.meteors.iterator(); it.hasNext(); ) {
+            Object[] m = it.next();
+            FallingBlockEntity fb = (FallingBlockEntity) m[0];
+            if (fb.isAlive() && fb.age < 400) { m[1] = fb.getX(); m[2] = fb.getY(); m[3] = fb.getZ(); continue; }
+            it.remove();
+            ServerWorld w = (ServerWorld) fb.getWorld();
+            if (!IncursionAnchor.held(w, (int) (double) m[1], (int) (double) m[3]))
+                w.createExplosion(null, (double) m[1], (double) m[2], (double) m[3], 1.8f, false, World.ExplosionSourceType.TNT);
+        }
+        // lightning crackles in the sky around people
+        if (s.age % 50 == 0) for (ServerPlayerEntity p : players) {
+            if (rnd.nextFloat() > 0.25f + progress * 0.5f) continue;
+            var bolt = EntityType.LIGHTNING_BOLT.create(p.getServerWorld());
+            if (bolt == null) continue;
+            double a = rnd.nextDouble() * Math.PI * 2, d = 24 + rnd.nextDouble() * 40;
+            int x = (int) (p.getX() + Math.cos(a) * d), z = (int) (p.getZ() + Math.sin(a) * d);
+            bolt.setCosmetic(true);
+            bolt.refreshPositionAfterTeleport(x, p.getServerWorld().getTopY(Heightmap.Type.MOTION_BLOCKING, x, z), z);
+            p.getServerWorld().spawnEntity(bolt);
+        }
+        // the Herald: halfway through, something big comes through
+        if (!s.heraldCame && progress >= 0.5f) {
+            s.heraldCame = true;
+            var m = EntityType.RAVAGER.create(s.home);
+            if (m != null) {
+                double x = s.core.getX() + rnd.nextBetween(-8, 8), z = s.core.getZ() + rnd.nextBetween(-8, 8);
+                m.refreshPositionAndAngles(x, s.home.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) x, (int) z) + 20, z, 0, 0);
+                m.initialize(s.home, s.home.getLocalDifficulty(m.getBlockPos()), SpawnReason.EVENT, null);
+                var hp = m.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+                if (hp != null) hp.setBaseValue(300);
+                m.setHealth(300);
+                m.setCustomName(Text.literal("Herald of " + s.name).withColor(s.color));
+                m.setCustomNameVisible(true);
+                m.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 200, 0));
+                m.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 60 * 30, 0));
+                m.addCommandTag("chaossuper_herald");
+                s.home.spawnEntity(m);
+                s.herald = m.getUuid();
+                for (ServerPlayerEntity p : players)
+                    dev.chaossuper.hero.HeroMoments.send(p, dev.chaossuper.hero.HeroMoments.CARD, "THE HERALD", "something came through. Kill it to seal 30%", s.color);
+                s.home.playSound(null, s.core, SoundEvents.ENTITY_RAVAGER_ROAR, SoundCategory.HOSTILE, 3f, 0.6f);
+            }
+        }
+        // anchors: each (up to 4) helps seal it, and shines up into the sky
+        if (s.age % 20 == 0) {
+            int n = 0;
+            for (BlockPos a : IncursionAnchor.in(s.home)) {
+                if (n++ >= 4) break;
+                s.seal = Math.min(100, s.seal + 0.06f);
+                s.home.spawnParticles(ParticleTypes.END_ROD, a.getX() + 0.5, a.getY() + 1.5, a.getZ() + 0.5, 8, 0.1, 2, 0.1, 0.02);
+            }
+        }
         // the core pulses
         if (s.age % 3 == 0)
             s.home.spawnParticles(ParticleTypes.REVERSE_PORTAL, s.core.getX() + 0.5, s.core.getY() + 1.2, s.core.getZ() + 0.5, 3, 0.3, 0.4, 0.3, 0.05);
@@ -617,6 +699,10 @@ public final class Incursion {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop(server, false, true));
         ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
             State s = S;
+            if (s != null && e.getCommandTags().contains("chaossuper_herald") && e.getUuid().equals(s.herald)) {
+                s.seal = Math.min(100, s.seal + 30);
+                s.home.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, e.getX(), e.getY() + 1, e.getZ(), 2, 1, 1, 1, 0);
+            }
             if (s != null && e.getCommandTags().contains("chaossuper_invader") && s.invaders.remove(e.getUuid())) {
                 s.seal = Math.min(100, s.seal + 6);
                 s.home.spawnParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY() + 1, e.getZ(), 30, 0.3, 0.6, 0.3, 0.3);

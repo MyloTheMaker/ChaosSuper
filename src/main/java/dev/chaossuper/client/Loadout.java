@@ -63,7 +63,11 @@ public final class Loadout {
         GRAVITY_WELL("Gravity Well", "Powers", "A vortex where you look drags enemies in for 3s, then implodes and LAUNCHES them.", false, 300, 46),
         ICE_PRISON("Ice Prison", "Powers", "Freeze the enemy you look at solid for 5s (SLOWED: takes 30% more).", false, 110, 47),
         SHADOW_STEP("Shadow Step", "Powers", "Teleport behind the enemy you look at and strike.", false, 70, 48),
-        FORCE_DOME("Force Dome", "Powers", "6s: a dome that shoves enemies away and turns projectiles back; you take much less damage.", false, 500, 49);
+        FORCE_DOME("Force Dome", "Powers", "6s: a dome that shoves enemies away and turns projectiles back; you take much less damage.", false, 500, 49),
+        DROP_DASH("Drop Dash", "Sonic Mania", "In the air: curl up and charge, and the moment you land you blast off (longer fall, more speed).", false, 30),
+        PEEL_OUT("Peel Out", "Sonic CD", "Feet a blur: burst straight to top speed.", false, 80),
+        LIGHT_DASH("Light Dash", "Sonic Adventure", "Zip along a trail of rings near you, collecting them as you go.", false, 40),
+        WALL_JUMP("Wall Jump", "Sonic Colors", "In the air against a wall: kick off it, up and away.", false, 8);
 
         public final String title, game, desc;
         public final boolean hold;

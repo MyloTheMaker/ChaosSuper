@@ -3,6 +3,23 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.181]
+### Added: incursion pack
+- **Meteors**: lumps of the other world's ground fall out of the sky near players and land with a bang. They come faster as the worlds close in.
+- **Incursion Anchor** (crying obsidian, amethyst, a Chaos Shard): holds the land within 24 blocks still. No bleed, tearing or meteors there, and a collision spares it. Each anchor (up to 4) also slowly helps seal the incursion and shines a beam into the sky.
+- **The Herald**: halfway through, something big comes through near the core, a 300-health ravager. Kill it to seal 30%.
+- **The sky changes**: fog and sky take on the other world's colour more and more as it closes in, and lightning crackles across the land around players.
+### Added: Christmas pack
+- **Presents**: craft or find them, then use one to unwrap it for rings, candy canes, cookies, chili dogs, Chaos Shards, maybe a Prism Shard or a diamond. On **Christmas Eve and Christmas Day** presents fall out of the sky near everyone now and then.
+- **Candy canes** (sugar and red dye): a quick snack for Speed II and Jump Boost.
+- **The festive season** (December 1st to January 6th): snow drifts down around you, running fast kicks up a snowy trail (`festiveSnow` in the config), and rings jingle when you collect them.
+### Added: Sonic pack
+- **Drop Dash** (Sonic Mania): arm it in the air and you blast off the moment you land. A longer fall gives more speed.
+- **Peel Out** (Sonic CD): burst straight to top speed.
+- **Light Dash** (Sonic Adventure): zip along a trail of rings near you, collecting them as you go.
+- **Wall Jump** (Sonic Colors): in the air against a wall, kick off it, up and away.
+- **Star Posts**: run past one and it lights up and becomes your respawn point.
+
 ## [1.9.180]
 ### Changed
 - **Incursions are world-wide.** The other world fills the whole sky everywhere, not just over one spot. Each player is streamed the other world's land (17x17 chunks, or their view distance) and creatures around wherever they are. Its chunks load and generate in the background as you move, closest first, and land left far behind is dropped. It hangs over the whole world, its sea level high in the sky at first and sinking toward the ground as the countdown runs, its mountains hanging lowest.

@@ -254,6 +254,14 @@ public final class IncursionClient {
 
     // ------------------------------------------------------------------ ticking: the seam, and the creatures
 
+    /** The sky and fog take on the other world's colour as it closes in: {r, g, b, weight}, or null. */
+    public static float[] tint() {
+        var mc = MinecraftClient.getInstance();
+        if (!here(mc)) return null;
+        int c = view.color();
+        return new float[]{(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 0.15f + 0.45f * progress};
+    }
+
     private static boolean here(MinecraftClient mc) {
         return view != null && mc.world != null && mc.world.getRegistryKey().getValue().toString().equals(view.dim());
     }

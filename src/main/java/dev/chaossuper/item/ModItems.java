@@ -82,6 +82,10 @@ public final class ModItems {
     public static final Item SNOWBOARD = add("snowboard", new dev.chaossuper.sonic.SnowboardItem(new Item.Settings().maxCount(1)));
     public static final Item WARP_LINKER = add("warp_linker", new dev.chaossuper.sonic.WarpLinkerItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item EMERALD_RADAR = add("emerald_radar", new Item(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item CANDY_CANE = add("candy_cane", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(2).saturationModifier(0.3f).alwaysEdible().snack()
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 300, 1), 1f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.JUMP_BOOST, 300, 0), 1f).build())));
     public static final Item CHILI_DOG = add("chili_dog", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
         .nutrition(8).saturationModifier(0.8f)
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f).build())));

@@ -334,6 +334,10 @@ public final class BuiltinAnims {
         ab(Loadout.Ability.GRAVITY_WELL, hold("pull", false), cast("crush", 0.8f, false));
         ab(Loadout.Ability.ICE_PRISON, point("freeze"), cast("frost_wave", 0.7f, false));
         ab(Loadout.Ability.SHADOW_STEP, snap("vanish"), swipe("backstab"));
+        ab(Loadout.Ability.DROP_DASH, ball("charge_ball", 0.15f), ball("spin_drop", 0.25f));
+        ab(Loadout.Ability.PEEL_OUT, dashLean("figure_eight"), charge("rev_up"));
+        ab(Loadout.Ability.LIGHT_DASH, superman("light_streak"), dashLean("glide"));
+        ab(Loadout.Ability.WALL_JUMP, flip("kick_off", 0.5f, true), sideHop("spring_off", 1));
         ab(Loadout.Ability.FORCE_DOME, shieldPose("dome", "minecraft:end_rod"), guard("barrier"));
         // suit flight, flat out
         add("suit_fly", new B("thrust", 1f, true).r("root", 0, -75, 0, 0).r("head", 0, 65, 0, 0).r("rightarm", 0, 15, 0, 12).r("leftarm", 0, 15, 0, -12)

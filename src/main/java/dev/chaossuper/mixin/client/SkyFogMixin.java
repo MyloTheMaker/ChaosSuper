@@ -18,6 +18,13 @@ public abstract class SkyFogMixin {
 
     @Inject(method = "render", at = @At("TAIL"), require = 0)
     private static void chaossuper$projectedFog(CallbackInfo ci) {
+        float[] t = dev.chaossuper.client.IncursionClient.tint();
+        if (t != null) {
+            red = MathHelper.lerp(t[3], red, t[0]);
+            green = MathHelper.lerp(t[3], green, t[1]);
+            blue = MathHelper.lerp(t[3], blue, t[2]);
+            RenderSystem.clearColor(red, green, blue, 0f);
+        }
         float[] h = dev.chaossuper.client.SkyClient.horizon();
         if (h == null) return;
         float w = dev.chaossuper.client.SkyClient.weight();

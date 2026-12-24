@@ -65,6 +65,8 @@
     "chaossuper:egg_warp_pad",
     "chaossuper:sky_projector",
     "chaossuper:suit_station",
-    "chaossuper:universe_forge"
+    "chaossuper:universe_forge",
+    "chaossuper:incursion_anchor",
+    "chaossuper:star_post"
   ]
 }

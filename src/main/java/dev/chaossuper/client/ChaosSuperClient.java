@@ -357,6 +357,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         SuitSkinClient.register();
         IncursionClient.register();
         UniverseClient.register();
+        SonicExtras.register();
         dev.chaossuper.exo.SuitStation.opener = () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new SuitStationScreen());
         ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(BoostClient::tick)::accept);
         dev.chaossuper.client.fx.WindFx.register();

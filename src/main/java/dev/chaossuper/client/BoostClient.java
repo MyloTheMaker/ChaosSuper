@@ -387,6 +387,10 @@ public final class BoostClient {
                 case PINK_SPIKES -> spikesUntil = p.age + 160;
                 case NANO_BLADE -> { if (!dev.chaossuper.exo.ExoSuit.suited(p)) break; p.setVelocity(f.x * 1.7, p.getVelocity().y, f.z * 1.7); HeroPoses.start(p.getId(), HeroPoses.TRICK); }
                 case LOOP_KICK, TAIL_SWIPE -> HeroPoses.start(p.getId(), HeroPoses.TRICK_KICK);
+                case DROP_DASH -> { if (ground || !SonicExtras.armDropDash(p)) continue; }
+                case PEEL_OUT -> SonicExtras.peelOut(p, ground);
+                case LIGHT_DASH -> { if (!SonicExtras.lightDash(p)) continue; }
+                case WALL_JUMP -> { if (ground || !SonicExtras.wallJump(p)) continue; }
                 case HAMMER_SPIN, SPIN_SLASH -> HeroPoses.start(p.getId(), HeroPoses.TRICK);
                 default -> {}
             }

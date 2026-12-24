@@ -1,17 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "pattern": [
-    "L",
-    "I",
-    "I"
+    " L ",
+    " I ",
+    " I "
   ],
   "key": {
     "L": {
-      "item": "minecraft:light_blue_stained_glass"
+      "item": "minecraft:glowstone_dust"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "item": "minecraft:lapis_lazuli"
     }
   },
   "result": {

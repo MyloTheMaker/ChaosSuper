@@ -1,10 +1,10 @@
 {
   "variants": {
-    "active=false": {
-      "model": "chaossuper:block/star_post_off"
+    "lit=false": {
+      "model": "chaossuper:block/star_post"
     },
-    "active=true": {
-      "model": "chaossuper:block/star_post_on"
+    "lit=true": {
+      "model": "chaossuper:block/star_post_lit"
     }
   }
 }

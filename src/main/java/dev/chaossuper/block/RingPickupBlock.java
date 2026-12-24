@@ -81,5 +81,6 @@ public class RingPickupBlock extends BlockWithEntity {
         RESPAWN.add(new Respawn(world.getRegistryKey(), pos.toImmutable(), world.getTime() + 20 * 60));
         ((ServerWorld) world).spawnParticles(ParticleTypes.WAX_OFF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.2);
         world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.PLAYERS, 0.6f, 2f);
+        if (dev.chaossuper.festive.Festive.season()) world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.PLAYERS, 0.5f, 1.5f + world.getRandom().nextFloat() * 0.4f);
     }
 }
