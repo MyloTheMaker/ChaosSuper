@@ -18,7 +18,8 @@ as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 - **Peel Out** (Sonic CD): burst straight to top speed.
 - **Light Dash** (Sonic Adventure): zip along a trail of rings near you, collecting them as you go.
 - **Wall Jump** (Sonic Colors): in the air against a wall, kick off it, up and away.
-- **Star Posts**: run past one and it lights up and becomes your respawn point.
+### Added
+- **Admins can import a world from their own computer** on a server: in the Universe Forge, "Import a world from this computer..." lists the worlds in your own saves folder. Pick one, pick its land (overworld, nether or end) and a name, and upload. Your game sends its land files to the server in the background with a progress bar (you can keep playing or cancel), and the server turns it into a universe in a free slot and gives you its key. Admins only, up to 2 GB per world.
 
 ## [1.9.180]
 ### Changed

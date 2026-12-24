@@ -377,13 +377,30 @@ public final class Universes {
         if (src == null) return "No world folder called \"" + folderName + "\" in chaossuper_imports/ (or saves/).";
         java.nio.file.Path from = switch (dim) { case "nether" -> src.resolve("DIM-1"); case "end" -> src.resolve("DIM1"); default -> src; };
         if (!java.nio.file.Files.isDirectory(from.resolve("region"))) return "That world has no " + dim + " land to import (no region folder).";
-        int slot = -1;
-        for (int i = 0; i < SLOTS; i++) if (unused(s, i)) { slot = i; break; }
-        if (slot < 0) return "No unused universe slot is left (imports need a slot that's never been visited).";
-        int sl = slot;
-        IMPORTING.add(sl);
-        java.nio.file.Path to = folder(s, sl);
+        int sl = reserve(s);
+        if (sl < 0) return "No unused universe slot is left (imports need a slot that's never been visited).";
         String title = name == null || name.isBlank() ? folderName : name;
+        copyIn(by, sl, from, title, folderName + " (" + dim + ")", null);
+        return "Importing " + folderName + " (" + dim + ") into universe slot " + (sl + 1) + "...";
+    }
+
+    /** Claims a never-visited slot for an import (-1: none left). */
+    static int reserve(MinecraftServer s) {
+        for (int i = 0; i < SLOTS; i++) if (unused(s, i)) { IMPORTING.add(i); return i; }
+        return -1;
+    }
+
+    static void unreserve(int slot) {
+        IMPORTING.remove(slot);
+    }
+
+    /**
+     * Copies a world folder's land (region, entities, poi) into the reserved slot in the background, then registers it
+     * and hands `by` its key. `cleanup` (may be null) runs afterwards (deleting an upload's staging folder).
+     */
+    static void copyIn(ServerPlayerEntity by, int sl, java.nio.file.Path from, String title, String sourceLabel, Runnable cleanup) {
+        MinecraftServer s = by.getServer();
+        java.nio.file.Path to = folder(s, sl);
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {
                 for (String sub : List.of("region", "entities", "poi")) {
@@ -402,6 +419,7 @@ public final class Universes {
             }
         }).whenComplete((v, err) -> s.execute(() -> {
             IMPORTING.remove(sl);
+            if (cleanup != null) cleanup.run();
             if (err != null) {
                 ChaosSuper.LOGGER.warn("Universe import failed", err);
                 by.sendMessage(Text.literal("The import failed: " + err.getMessage()));
@@ -410,7 +428,7 @@ public final class Universes {
             NbtCompound set = new NbtCompound();
             set.putString("name", title.substring(0, Math.min(32, title.length())));
             set.putBoolean("imported", true);
-            set.putString("source", folderName + " (" + dim + ")");
+            set.putString("source", sourceLabel);
             set.putFloat("gravity", 1f);
             set.putInt("color", 0x40C0FF);
             set.putString("maker", by.getName().getString());
@@ -420,9 +438,8 @@ public final class Universes {
             d.markDirty();
             broadcast(s);
             by.giveItemStack(key(sl, set));
-            by.sendMessage(Text.literal("Imported " + folderName + " as the universe \"" + set.getString("name") + "\" (slot " + (sl + 1) + "). Here's its key."));
+            by.sendMessage(Text.literal("Imported " + sourceLabel + " as the universe \"" + set.getString("name") + "\" (slot " + (sl + 1) + "). Here's its key."));
         }));
-        return "Importing " + folderName + " (" + dim + ") into universe slot " + (sl + 1) + "...";
     }
 
     public static List<String> describe(MinecraftServer s) {

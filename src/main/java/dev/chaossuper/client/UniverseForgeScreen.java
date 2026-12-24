@@ -61,6 +61,9 @@ public class UniverseForgeScreen extends Screen {
             addDrawableChild(ButtonWidget.builder(Text.literal("Make a new universe...").formatted(Formatting.LIGHT_PURPLE), b -> { making = true; init(); })
                 .dimensions(cx - 100, height - 52, 200, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close()).dimensions(cx - 50, height - 28, 100, 20).build());
+            if (client.player != null && client.player.hasPermissionLevel(2))
+                addDrawableChild(ButtonWidget.builder(Text.literal("Import a world from this computer...").formatted(Formatting.AQUA), b -> client.setScreen(new WorldUploadScreen(this)))
+                    .dimensions(cx - 100, height - 76, 200, 20).build());
             return;
         }
         int x = cx - 154, y = 34;
