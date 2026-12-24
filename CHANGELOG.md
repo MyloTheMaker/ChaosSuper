@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.167]
+### Added
+- **Aura farming** (key **U**): stand still and strike your aura pose while your aura roars up around you. You get rising columns, twin spirals, flicking sparks, and a heartbeat shockwave every few seconds that chips the ground. The camera slowly orbits you with letterbox bars and a big title card.
+- **10 auras**: Golden, Shadow, Thunder, Inferno, Frost, Chaos, Divine, Hurricane, Emerald and Sakura. Sneak + U cycles through them. Everyone nearby sees your aura.
+- **Aura score**: you farm aura points every second you hold it, plus 60 a second for every player actually looking at you. A streak bonus builds over a minute, and Super multiplies it by 1.7. "+aura" popups appear as it climbs. Getting hit mid-farm costs aura ("-500 aura"). Moving ends the farm. `/aura` shows your total and the top farmers online.
+- **6 aura poses**: arms crossed, hands in pockets, power stance, over the shoulder, levitate, palm raised. There's a new "Aura pose" animation slot, so any custom or gallery animation can be your pose.
+- **Aura farming screen** (Look tab): pick the aura and pose, and toggle the orbit camera, letterbox, sounds and the aura counter.
+
 ## [1.9.166]
 ### Added
 - **Built-in animations**: 2-3 ready-made animations for every move, event, ability and emote slot (over 130 in total): breathing and looking-around idles, swagger and hands-behind walks, ninja and classic sprints, spin jumps, skydives, freestyle swimming, hero landings, uppercuts, ninja-lean and superman Boosts, cannonball Stomps, flips and corkscrews for Tricks, shield bursts with particles, spear throws, hammer smashes, drills, waves, dances, breakdancing, bows, cheers, claps, flexes, facepalms and more. They use rotation, position, scale, sounds and particles, and show up first in each slot's list (marked with *).
