@@ -3,6 +3,22 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.174]
+### Added
+- **Custom suit textures** at the Suit Station: wear your suit as any 64x64 picture in player-skin layout, drawn over your whole body (sleeves and jacket layer included) instead of the standard plating. Everyone sees it.
+  - Two designs come built in: **White Spartan (amber visor)** and **Cyber Mech (red visor)**.
+  - **Import your own**: put PNGs in `config/chaossuper/suits` (the station's "Open folder" button), reopen the station, pick one and save.
+  - The fold-on plates and the Nano spread use your texture too.
+- **Incursions**: another Earth (one of the Shatterverse shards) collides with yours.
+  - **You can see it**: over the incursion point the other world hangs **upside down**, its real blocks (its ground, hills, trees, buildings), facing yours. It sinks closer as the countdown runs, with sparks along the seam and a low rumble.
+  - **Fly or climb up into it and you fall into that world**, landing on its ground. From there your own world hangs above you, and going up brings you back.
+  - **The bleed**: its ground spreads into yours outward from the point.
+  - **Invaders** drop down out of it.
+  - **Seal it before they touch**: kill invaders (6% each) and strike the crying-obsidian core (it can't be broken). Seal it for 5 levels and a Prism Shard each. Fail and the worlds collide: a blast that hurts and launches everyone nearby.
+  - A countdown boss bar (with a darkened sky) shows time left and how sealed it is.
+  - **Nothing is permanent**: every block it changed goes back when it ends, even if the server stops mid-incursion.
+  - Happens on its own now and then (gamerule `chaossuperIncursions`, on by default), or `/chaossuper incursion start [seconds]` and `/chaossuper incursion stop`.
+
 ## [1.9.173]
 ### Changed
 - **Suits fold onto you like mechanical armor**: every piece is a set of plates (in your suit's actual textures and colours) that swing shut onto your body on their hinges, one after another. Boots go on first, then leggings, chest and arms, and finally the helmet closing up over your head. Suiting down, they swing open and fold away, helmet first. You hold still while it happens, and everyone nearby sees it.

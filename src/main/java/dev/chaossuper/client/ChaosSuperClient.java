@@ -354,6 +354,8 @@ public class ChaosSuperClient implements ClientModInitializer {
         SwingClient.register();
         ExoClient.register();
         AssemblyFx.register();
+        SuitSkinClient.register();
+        IncursionClient.register();
         dev.chaossuper.exo.SuitStation.opener = () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new SuitStationScreen());
         ClientTickEvents.START_CLIENT_TICK.register(GravityFrames.local(BoostClient::tick)::accept);
         dev.chaossuper.client.fx.WindFx.register();
@@ -387,6 +389,7 @@ public class ChaosSuperClient implements ClientModInitializer {
                 helper.register(new RobotBodyFeature(pr));
                 helper.register(new SuperAuraFeature(pr));
                 helper.register(new SnowboardFeature(pr));
+                helper.register(new SuitSkinClient.Feature(pr));
             }
         });
     }

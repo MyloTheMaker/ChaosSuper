@@ -58,6 +58,23 @@ public final class SuperCommands {
                     net.minecraft.util.math.Vec3d.ZERO, pl.getYaw(), pl.getPitch(), net.minecraft.world.TeleportTarget.NO_OP));
                 return 1;
             }))
+            .then(CommandManager.literal("incursion").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("start").executes(c -> {
+                    var p = c.getSource().getPlayerOrThrow();
+                    String msg = dev.chaossuper.multiverse.Incursion.start(p, null, 900);
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(msg), true);
+                    return 1;
+                }).then(CommandManager.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(60, 7200)).executes(c -> {
+                    var p = c.getSource().getPlayerOrThrow();
+                    String msg = dev.chaossuper.multiverse.Incursion.start(p, null, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "seconds"));
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(msg), true);
+                    return 1;
+                })))
+                .then(CommandManager.literal("stop").executes(c -> {
+                    dev.chaossuper.multiverse.Incursion.stop(c.getSource().getServer(), true, true);
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Incursion stopped."), true);
+                    return 1;
+                })))
             .then(CommandManager.literal("rift").requires(s -> s.hasPermissionLevel(2))
                 .executes(c -> { dev.chaossuper.sonic.Showcase.openRift(c.getSource().getPlayerOrThrow()); return 1; }))
             .then(CommandManager.literal("storm").requires(s -> s.hasPermissionLevel(2))

@@ -18,7 +18,8 @@
     "LookLockMixin",
     "SkyMixin",
     "SkyFogMixin",
-    "BossBarHudAccessor"
+    "BossBarHudAccessor",
+    "ArmorFeatureMixin"
   ],
   "injectors": {
     "defaultRequire": 1

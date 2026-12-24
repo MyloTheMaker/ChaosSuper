@@ -109,8 +109,9 @@ public final class AssemblyFx {
             ms.translate(0, -1.501f, 0);
             ms.scale(1 / 16f, 1 / 16f, 1 / 16f);
             int light = WorldRenderer.getLightmapCoordinates(mc.world, p.getBlockPos());
-            if (ExoSuit.MARKS[f.mark()].nano()) nano(ctx, ms, f, t, light);
-            else plates(ctx, ms, f, t, light);
+            Identifier skin = SuitSkinClient.texture(p);
+            if (ExoSuit.MARKS[f.mark()].nano()) nano(ctx, ms, f, t, light, skin);
+            else plates(ctx, ms, f, t, light, skin);
             ms.pop();
         }
     }
@@ -122,7 +123,7 @@ public final class AssemblyFx {
         return 1 + c3 * (float) Math.pow(x - 1, 3) + c1 * (float) Math.pow(x - 1, 2);
     }
 
-    private static void plates(WorldRenderContext ctx, MatrixStack ms, Fx f, float t, int light) {
+    private static void plates(WorldRenderContext ctx, MatrixStack ms, Fx f, float t, int light, Identifier skin) {
         int step = ExoSuit.MARKS[f.mark()].stepTicks();
         for (Part part : PARTS) {
             // suiting up, piece k folds on during [k*step, (k+1)*step], then the real armor appears.
@@ -131,8 +132,10 @@ public final class AssemblyFx {
             if (f.dir() > 0) local = (t - part.piece() * step) / step;
             else local = (t - (4 - part.piece()) * step) / step;
             if (local < 0 || local >= 1) continue;
-            VertexConsumer vc = ctx.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(part.layer2() ? L2 : L1));
-            int col = part.piece() == 3 ? f.trim() : f.body();
+            if (skin != null && part.layer2()) continue;
+            VertexConsumer vc = ctx.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(skin != null ? skin : part.layer2() ? L2 : L1));
+            int col = skin != null ? 0xFFFFFF : part.piece() == 3 ? f.trim() : f.body();
+            float texH = skin != null ? 64f : 32f;
             List<float[][]> faces = faces(part);
             for (int i = 0; i < faces.size(); i++) {
                 float[][] q = faces.get(i);
@@ -140,7 +143,7 @@ public final class AssemblyFx {
                 float p = MathHelper.clamp(local * 1.6f - i * 0.1f, 0, 1);
                 float closed = f.dir() > 0 ? easeOutBack(p) : 1 - p * p;
                 float shrink = f.dir() > 0 ? 1 : MathHelper.clamp((1 - p) * 2.5f, 0, 1);
-                plate(ms, vc, q, part, 1 - closed, shrink, col, light);
+                plate(ms, vc, q, part, 1 - closed, shrink, col, light, texH);
             }
         }
     }
@@ -173,7 +176,7 @@ public final class AssemblyFx {
     }
 
     /** One plate, swung `open` (0 shut .. 1 wide open, 115 degrees and pushed out) about its hinge, shrunk toward the hinge. */
-    private static void plate(MatrixStack ms, VertexConsumer vc, float[][] q, Part part, float open, float shrink, int col, int light) {
+    private static void plate(MatrixStack ms, VertexConsumer vc, float[][] q, Part part, float open, float shrink, int col, int light, float texH) {
         if (shrink <= 0.01f) return;
         Vec3d a = new Vec3d(q[6][0], q[6][1], q[6][2]), b = new Vec3d(q[7][0], q[7][1], q[7][2]);
         Vec3d axis = b.subtract(a).normalize();
@@ -195,21 +198,22 @@ public final class AssemblyFx {
             p = mid.add(p.subtract(mid).multiply(shrink));
             p = rot(p, a, axis, ang).add(push);
             vc.vertex(e.getPositionMatrix(), (float) p.x, (float) p.y, (float) p.z).color(r, g, bl, 255)
-                .texture(tex[i][0] / 64f, tex[i][1] / 32f).overlay(OverlayTexture.DEFAULT_UV).light(light)
+                .texture(tex[i][0] / 64f, tex[i][1] / texH).overlay(OverlayTexture.DEFAULT_UV).light(light)
                 .normal(e, (float) nn.x, (float) nn.y, (float) nn.z);
         }
     }
 
     // ------------------------------------------------------------------ nano: pixel by pixel from the reactor
 
-    private static void nano(WorldRenderContext ctx, MatrixStack ms, Fx f, float t, int light) {
+    private static void nano(WorldRenderContext ctx, MatrixStack ms, Fx f, float t, int light, Identifier skin) {
         float total = ExoSuit.MARKS[f.mark()].stepTicks() - 4;     // done spreading a few ticks before the real suit appears
         Vec3d reactor = new Vec3d(0, 3, -3);
         var e = ms.peek();
         for (Part part : PARTS) {
-            if (part.layer2() && part.piece() == 1 && part.w() == 8) continue; // the waist's hidden under the chest
-            VertexConsumer vc = ctx.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(part.layer2() ? L2 : L1));
-            int col = part.piece() == 3 ? f.trim() : f.body();
+            if (part.layer2() && (skin != null || part.piece() == 1 && part.w() == 8)) continue; // the waist's hidden under the chest
+            VertexConsumer vc = ctx.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(skin != null ? skin : part.layer2() ? L2 : L1));
+            int col = skin != null ? 0xFFFFFF : part.piece() == 3 ? f.trim() : f.body();
+            float texH = skin != null ? 64f : 32f;
             for (float[][] q : faces(part)) {
                 float[] uv = q[4];
                 int tw = (int) (uv[2] - uv[0]), th = (int) (uv[3] - uv[1]);
@@ -218,7 +222,7 @@ public final class AssemblyFx {
                 Vec3d dv = new Vec3d(q[3][0] - q[0][0], q[3][1] - q[0][1], q[3][2] - q[0][2]).multiply(1.0 / th);
                 for (int px = 0; px < tw; px++) for (int py = 0; py < th; py++) {
                     int tx = (int) uv[0] + px, ty = (int) uv[1] + py;
-                    if (!solid(part.layer2(), tx, ty)) continue;
+                    if (skin == null && !solid(part.layer2(), tx, ty)) continue;
                     Vec3d c = o.add(du.multiply(px + 0.5)).add(dv.multiply(py + 0.5));
                     float jitter = ((tx * 73856093 ^ ty * 19349663 ^ part.piece() * 83492791) & 255) / 255f * 2.5f;
                     float reveal = (float) (c.distanceTo(reactor) / 26.0) * total + jitter;
@@ -230,7 +234,7 @@ public final class AssemblyFx {
                     float s = front ? 0.5f + age * 0.2f : 1f;
                     Vec3d hu = du.multiply(0.5 * s), hv = dv.multiply(0.5 * s);
                     Vec3d[] corners = {c.subtract(hu).subtract(hv), c.add(hu).subtract(hv), c.add(hu).add(hv), c.subtract(hu).add(hv)};
-                    float u0 = tx / 64f, v0 = ty / 32f, u1 = (tx + 1) / 64f, v1 = (ty + 1) / 32f;
+                    float u0 = tx / 64f, v0 = ty / texH, u1 = (tx + 1) / 64f, v1 = (ty + 1) / texH;
                     float[][] tuv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
                     for (int i = 0; i < 4; i++)
                         vc.vertex(e.getPositionMatrix(), (float) corners[i].x, (float) corners[i].y, (float) corners[i].z).color(cr, cg, cb, 255)

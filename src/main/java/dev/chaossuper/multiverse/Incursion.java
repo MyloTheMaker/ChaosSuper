@@ -1,0 +1,424 @@
+package dev.chaossuper.multiverse;
+
+import dev.chaossuper.ChaosSuper;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.boss.BossBar;
+import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.TeleportTarget;
+import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Incursions: another Earth (a shard of the Shatterverse, or a universe someone made) collides with yours.
+ * Above the incursion point you can see it, the real thing, hanging upside down, its ground facing yours, coming
+ * closer as the countdown runs out. Climb or fly up into it and you fall into that world (and from there, the
+ * same back). Its land bleeds into yours, invaders drop out of it, and a core of crying obsidian anchors it.
+ * Seal it before the worlds touch: kill invaders and strike the core. Fail and they collide.
+ * Nothing is permanent: when it ends, every block it changed goes back.
+ */
+public final class Incursion {
+    private Incursion() {}
+
+    public static final GameRules.Key<GameRules.BooleanRule> NATURAL = GameRuleRegistry.register("chaossuperIncursions",
+        GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
+
+    public static final int R = 24, DEPTH = 6;
+
+    /** One side of an incursion, as seen from the other: the blocks of the other world near the point. */
+    record Snapshot(List<BlockState> palette, int[] entries, int maxTop, int[] tops, BlockState[] surface) {}
+
+    /** A world that can collide with yours: a shard, or a made universe. */
+    public record Other(ServerWorld world, String name, int color) {}
+
+    /** Extra worlds that can take part (made universes register here). */
+    public static final List<java.util.function.Function<MinecraftServer, List<Other>>> SOURCES = new ArrayList<>();
+
+    private static final class State {
+        ServerWorld home, other;
+        String name;
+        int color;
+        BlockPos point;
+        int total, age;
+        float seal;
+        Snapshot ofOther, ofHome;
+        ServerBossBar bar;
+        BlockPos core;
+        BlockState coreWas;
+        final Map<BlockPos, BlockState> changed = new HashMap<>();
+        final Set<UUID> invaders = new HashSet<>();
+        final Map<UUID, Long> hitCool = new HashMap<>();
+    }
+
+    private static State S;
+
+    public static boolean active() {
+        return S != null;
+    }
+
+    // ------------------------------------------------------------------ network
+
+    /** The other world as seen from `dim`: where, how high it hangs (plane), and its blocks. */
+    public record ViewPayload(boolean on, String dim, String name, int color, int cx, int cz, float plane, float progress, float seal,
+                              int[] palette, int[] entries) implements CustomPayload {
+        public static final Id<ViewPayload> ID = new Id<>(ChaosSuper.id("incursion_view"));
+        public static final PacketCodec<RegistryByteBuf, ViewPayload> CODEC = PacketCodec.of(
+            (v, b) -> {
+                b.writeBoolean(v.on); b.writeString(v.dim); b.writeString(v.name); b.writeInt(v.color); b.writeInt(v.cx); b.writeInt(v.cz);
+                b.writeFloat(v.plane); b.writeFloat(v.progress); b.writeFloat(v.seal); b.writeIntArray(v.palette); b.writeIntArray(v.entries);
+            },
+            b -> new ViewPayload(b.readBoolean(), b.readString(), b.readString(), b.readInt(), b.readInt(), b.readInt(),
+                b.readFloat(), b.readFloat(), b.readFloat(), b.readIntArray(), b.readIntArray()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public record TickPayload(float plane, float progress, float seal) implements CustomPayload {
+        public static final Id<TickPayload> ID = new Id<>(ChaosSuper.id("incursion_tick"));
+        public static final PacketCodec<RegistryByteBuf, TickPayload> CODEC = PacketCodec.of(
+            (v, b) -> { b.writeFloat(v.plane); b.writeFloat(v.progress); b.writeFloat(v.seal); },
+            b -> new TickPayload(b.readFloat(), b.readFloat(), b.readFloat()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    // ------------------------------------------------------------------ sampling
+
+    private static BlockState display(BlockState s) {
+        if (s.getFluidState().isOf(net.minecraft.fluid.Fluids.WATER) && s.isOf(Blocks.WATER)) return Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState();
+        if (s.isOf(Blocks.LAVA)) return Blocks.MAGMA_BLOCK.getDefaultState();
+        return s;
+    }
+
+    private static Snapshot sample(ServerWorld w, int cx, int cz) {
+        int n = 2 * R + 1;
+        int[] tops = new int[n * n];
+        BlockState[] surface = new BlockState[n * n];
+        for (int x = cx - R - 16; x <= cx + R + 16; x += 16) for (int z = cz - R - 16; z <= cz + R + 16; z += 16) {
+            var c = w.getChunk(x >> 4, z >> 4);
+            Shatterverse.prepare(w, c);
+        }
+        int maxTop = w.getBottomY();
+        for (int dx = 0; dx < n; dx++) for (int dz = 0; dz < n; dz++) {
+            int t = w.getTopY(Heightmap.Type.WORLD_SURFACE, cx - R + dx, cz - R + dz) - 1;
+            tops[dx * n + dz] = t;
+            surface[dx * n + dz] = w.getBlockState(new BlockPos(cx - R + dx, t, cz - R + dz));
+            maxTop = Math.max(maxTop, t);
+        }
+        List<BlockState> palette = new ArrayList<>();
+        Map<BlockState, Integer> idx = new HashMap<>();
+        List<Integer> entries = new ArrayList<>();
+        BlockPos.Mutable m = new BlockPos.Mutable();
+        for (int dx = 0; dx < n; dx++) for (int dz = 0; dz < n; dz++) {
+            int t = tops[dx * n + dz];
+            for (int d = 0; d < DEPTH; d++) {
+                int y = t - d;
+                BlockState s = w.getBlockState(m.set(cx - R + dx, y, cz - R + dz));
+                if (s.isAir()) continue;
+                boolean exposed = d == 0;
+                if (!exposed) for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int ox = dx + o[0], oz = dz + o[1];
+                    if (ox < 0 || oz < 0 || ox >= n || oz >= n || tops[ox * n + oz] < y) { exposed = true; break; }
+                }
+                if (!exposed) continue;
+                BlockState ds = display(s);
+                int pi = idx.computeIfAbsent(ds, k -> { palette.add(k); return palette.size() - 1; });
+                entries.add(dx | dz << 6 | d << 12 | pi << 16);
+            }
+        }
+        return new Snapshot(palette, entries.stream().mapToInt(Integer::intValue).toArray(), maxTop, tops, surface);
+    }
+
+    /** How high the other world hangs above this one (its ground's underside). */
+    private static float plane(State s, boolean fromHome) {
+        float gap = 4 + 150 * (1 - Math.min(1f, s.age / (float) s.total));
+        return (fromHome ? s.ofHome.maxTop() : s.ofOther.maxTop()) + gap;
+    }
+
+    private static ViewPayload view(State s, boolean fromHome) {
+        Snapshot sn = fromHome ? s.ofOther : s.ofHome;
+        int[] pal = sn.palette().stream().mapToInt(Block::getRawIdFromState).toArray();
+        String dim = (fromHome ? s.home : s.other).getRegistryKey().getValue().toString();
+        return new ViewPayload(true, dim, s.name, s.color, s.point.getX(), s.point.getZ(), plane(s, fromHome), s.age / (float) s.total, s.seal, pal, sn.entries());
+    }
+
+    private static boolean near(ServerPlayerEntity p, State s, double r) {
+        return (p.getWorld() == s.home || p.getWorld() == s.other) && Math.abs(p.getX() - s.point.getX()) < r && Math.abs(p.getZ() - s.point.getZ()) < r;
+    }
+
+    private static void sendView(ServerPlayerEntity p, State s) {
+        if (!ServerPlayNetworking.canSend(p, ViewPayload.ID)) return;
+        if (s == null) { ServerPlayNetworking.send(p, new ViewPayload(false, "", "", 0, 0, 0, 0, 0, 0, new int[0], new int[0])); return; }
+        ServerPlayNetworking.send(p, view(s, p.getWorld() == s.home));
+    }
+
+    // ------------------------------------------------------------------ start, stop
+
+    public static List<Other> candidates(MinecraftServer server) {
+        List<Other> out = new ArrayList<>();
+        for (Shatterverse.Shard sh : Shatterverse.Shard.values()) {
+            ServerWorld w = server.getWorld(sh.key);
+            if (w != null) out.add(new Other(w, sh.title().getString(), sh.color.getColorValue() == null ? 0xB050FF : sh.color.getColorValue()));
+        }
+        for (var src : SOURCES) out.addAll(src.apply(server));
+        return out;
+    }
+
+    /** Starts an incursion near this player, with `with` (null: a random world). Returns a message. */
+    public static String start(ServerPlayerEntity near, Other with, int seconds) {
+        if (S != null) return "An incursion is already happening.";
+        ServerWorld home = near.getServerWorld();
+        List<Other> all = candidates(home.getServer());
+        all.removeIf(o -> o.world() == home);
+        if (with == null) {
+            if (all.isEmpty()) return "There's no other world to collide with.";
+            with = all.get(near.getRandom().nextInt(all.size()));
+        }
+        double a = near.getRandom().nextDouble() * Math.PI * 2, d = near.getRandom().nextBetween(40, 90);
+        int x = (int) (near.getX() + Math.cos(a) * d), z = (int) (near.getZ() + Math.sin(a) * d);
+        State s = new State();
+        s.home = home;
+        s.other = with.world();
+        s.name = with.name();
+        s.color = with.color();
+        s.total = Math.max(60, seconds) * 20;
+        s.ofHome = sample(home, x, z);
+        s.ofOther = sample(with.world(), x, z);
+        int ty = home.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        s.point = new BlockPos(x, ty, z);
+        s.core = s.point;
+        s.coreWas = home.getBlockState(s.core);
+        home.setBlockState(s.core, Blocks.CRYING_OBSIDIAN.getDefaultState());
+        s.bar = new ServerBossBar(Text.literal(""), BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10);
+        s.bar.setThickenFog(true);
+        s.bar.setDarkenSky(true);
+        S = s;
+        for (ServerPlayerEntity p : home.getServer().getPlayerManager().getPlayerList()) {
+            if (!near(p, s, 400)) continue;
+            sendView(p, s);
+            dev.chaossuper.hero.HeroMoments.send(p, dev.chaossuper.hero.HeroMoments.CARD, "INCURSION", s.name + " is colliding with this world", s.color);
+            p.playSoundToPlayer(SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 0.8f, 0.5f);
+        }
+        return "Incursion with " + s.name + " at " + x + ", " + z + ".";
+    }
+
+    private static void restore(State s) {
+        for (var e : s.changed.entrySet()) s.home.setBlockState(e.getKey(), e.getValue());
+        s.changed.clear();
+        if (s.home.getBlockState(s.core).isOf(Blocks.CRYING_OBSIDIAN)) s.home.setBlockState(s.core, s.coreWas);
+        for (UUID u : s.invaders) {
+            var e = s.home.getEntity(u);
+            if (e != null) e.discard();
+        }
+    }
+
+    public static void stop(MinecraftServer server, boolean sealed, boolean quiet) {
+        State s = S;
+        if (s == null) return;
+        S = null;
+        restore(s);
+        s.bar.clearPlayers();
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            sendView(p, null);
+            if (quiet || !near(p, s, 300)) continue;
+            if (sealed) {
+                dev.chaossuper.hero.HeroMoments.send(p, dev.chaossuper.hero.HeroMoments.CARD, "INCURSION SEALED", "the worlds drift apart", s.color);
+                p.addExperienceLevels(5);
+                p.giveItemStack(new ItemStack(dev.chaossuper.item.ModItems.PRISM_SHARD));
+                p.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1f, 1f);
+            } else {
+                dev.chaossuper.hero.HeroMoments.send(p, dev.chaossuper.hero.HeroMoments.CARD, "THE WORLDS COLLIDED", s.name, 0xFF3030);
+                if (near(p, s, 80)) {
+                    p.damage(p.getDamageSources().magic(), 16);
+                    p.addVelocity(0, 1.6, 0);
+                    p.velocityModified = true;
+                }
+                p.playSoundToPlayer(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1.5f, 0.4f);
+                if (p.getWorld() instanceof ServerWorld w)
+                    w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, p.getX(), p.getY() + 3, p.getZ(), 6, 6, 3, 6, 0);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ crossing over
+
+    /** Up into the other world: you come out above its ground and fall onto it. */
+    private static void cross(ServerPlayerEntity p, State s, boolean toOther) {
+        ServerWorld to = toOther ? s.other : s.home;
+        int x = (int) Math.floor(p.getX()), z = (int) Math.floor(p.getZ());
+        to.getChunk(x >> 4, z >> 4);
+        int y = to.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) + 10;
+        if (toOther && Shatterverse.of(p.getWorld()) == null && p.getAttached(Shatterverse.HOME) == null)
+            p.setAttached(Shatterverse.HOME, new Shatterverse.Home(p.getWorld().getRegistryKey().getValue(), p.getX(), p.getY() - 20, p.getZ()));
+        ((ServerWorld) p.getWorld()).spawnParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.8, 0.4, 0.4);
+        p.teleportTo(new TeleportTarget(to, new Vec3d(p.getX(), y, p.getZ()), new Vec3d(0, -0.3, 0), p.getYaw(), 40, TeleportTarget.NO_OP));
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 50, 0, false, false, true));
+        p.fallDistance = 0;
+        to.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.PLAYERS, 0.6f, 1.6f);
+        sendView(p, s);
+    }
+
+    // ------------------------------------------------------------------ ticking
+
+    private static EntityType<? extends MobEntity> invaderType(State s, int i) {
+        return switch (Math.floorMod(s.name.hashCode() + i, 5)) {
+            case 0 -> EntityType.VINDICATOR;
+            case 1 -> EntityType.HUSK;
+            case 2 -> EntityType.STRAY;
+            case 3 -> EntityType.DROWNED;
+            default -> EntityType.ZOMBIE;
+        };
+    }
+
+    private static void tick(MinecraftServer server) {
+        State s = S;
+        if (s == null) {
+            // now and then, on its own
+            if (server.getTicks() % 6000 == 0 && server.getOverworld().getGameRules().getBoolean(NATURAL)) {
+                var ps = server.getOverworld().getPlayers(p -> !p.isSpectator());
+                if (!ps.isEmpty() && server.getOverworld().getRandom().nextFloat() < 0.08f)
+                    start(ps.get(server.getOverworld().getRandom().nextInt(ps.size())), null, 900);
+            }
+            return;
+        }
+        s.age++;
+        float progress = s.age / (float) s.total;
+        if (s.seal >= 100) { stop(server, true, false); return; }
+        if (s.age >= s.total) { stop(server, false, false); return; }
+        var rnd = s.home.getRandom();
+        // the boss bar, and who sees what
+        if (s.age % 20 == 1) {
+            int left = (s.total - s.age) / 20;
+            s.bar.setName(Text.literal("INCURSION: " + s.name + "  " + left / 60 + ":" + String.format("%02d", left % 60) + "   Sealed " + Math.round(s.seal) + "%").withColor(s.color));
+            s.bar.setPercent(1 - progress);
+            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                boolean in = near(p, s, 256);
+                if (in) s.bar.addPlayer(p); else s.bar.removePlayer(p);
+                if (in && ServerPlayNetworking.canSend(p, TickPayload.ID))
+                    ServerPlayNetworking.send(p, new TickPayload(plane(s, p.getWorld() == s.home), progress, s.seal));
+            }
+        }
+        // crossing over (and the view following you between worlds)
+        if (s.age % 4 == 0) for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (!near(p, s, R) || p.isSpectator()) continue;
+            boolean atHome = p.getWorld() == s.home;
+            if (p.getY() + p.getHeight() >= plane(s, atHome) - 0.6) cross(p, s, atHome);
+        }
+        // the bleed: its ground, replacing yours, spreading out from the point
+        if (s.age % 6 == 0) {
+            int n = 2 * R + 1;
+            double r = 3 + (R - 3) * progress;
+            double a = rnd.nextDouble() * Math.PI * 2, d = Math.sqrt(rnd.nextDouble()) * r;
+            int dx = (int) Math.round(Math.cos(a) * d), dz = (int) Math.round(Math.sin(a) * d);
+            int i = (dx + R) * n + (dz + R);
+            if (i >= 0 && i < n * n) {
+                BlockState theirs = s.ofOther.surface()[i];
+                int x = s.point.getX() + dx, z = s.point.getZ() + dz;
+                BlockPos at = new BlockPos(x, s.home.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+                BlockState mine = s.home.getBlockState(at);
+                if (theirs != null && !theirs.isAir() && theirs.getFluidState().isEmpty() && theirs.isFullCube(s.other, BlockPos.ORIGIN)
+                    && mine.isFullCube(s.home, at) && !at.equals(s.core) && !mine.hasBlockEntity()) {
+                    s.changed.putIfAbsent(at.toImmutable(), mine);
+                    s.home.setBlockState(at, theirs);
+                    s.home.spawnParticles(ParticleTypes.REVERSE_PORTAL, x + 0.5, at.getY() + 1.1, z + 0.5, 6, 0.3, 0.2, 0.3, 0.02);
+                }
+            }
+        }
+        // invaders, dropping out of the other world
+        s.invaders.removeIf(u -> { var e = s.home.getEntity(u); return e == null || !e.isAlive(); });
+        if (s.age % 160 == 40 && s.invaders.size() < 10) {
+            for (int k = 0; k < 2; k++) {
+                MobEntity m = invaderType(s, rnd.nextInt(5)).create(s.home);
+                if (m == null) continue;
+                double x = s.point.getX() + rnd.nextBetween(-R + 4, R - 4) + 0.5, z = s.point.getZ() + rnd.nextBetween(-R + 4, R - 4) + 0.5;
+                m.refreshPositionAndAngles(x, plane(s, true) - 2, z, rnd.nextFloat() * 360, 0);
+                m.initialize(s.home, s.home.getLocalDifficulty(m.getBlockPos()), SpawnReason.EVENT, null);
+                m.setCustomName(Text.literal(s.name + " invader").withColor(s.color));
+                m.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 400, 0));
+                m.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 400, 0));
+                m.addCommandTag("chaossuper_invader");
+                s.home.spawnEntity(m);
+                s.invaders.add(m.getUuid());
+            }
+        }
+        // the seam: sparks where the worlds meet, and the core pulsing
+        if (s.age % 3 == 0) {
+            float pl = plane(s, true);
+            s.home.spawnParticles(ParticleTypes.PORTAL, s.point.getX() + rnd.nextBetween(-R, R), pl - 0.5, s.point.getZ() + rnd.nextBetween(-R, R), 6, 2, 0.2, 2, 0.4);
+            s.home.spawnParticles(ParticleTypes.REVERSE_PORTAL, s.core.getX() + 0.5, s.core.getY() + 1.2, s.core.getZ() + 0.5, 3, 0.3, 0.4, 0.3, 0.05);
+        }
+        if (s.age % 100 == 0) s.home.playSound(null, s.core, SoundEvents.BLOCK_BEACON_AMBIENT, SoundCategory.HOSTILE, 2f, 0.5f);
+    }
+
+    public static void init() {
+        PayloadTypeRegistry.playS2C().register(ViewPayload.ID, ViewPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TickPayload.ID, TickPayload.CODEC);
+        ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop(server, false, true));
+        ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
+            State s = S;
+            if (s != null && e.getCommandTags().contains("chaossuper_invader") && s.invaders.remove(e.getUuid())) {
+                s.seal = Math.min(100, s.seal + 6);
+                s.home.spawnParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY() + 1, e.getZ(), 30, 0.3, 0.6, 0.3, 0.3);
+            }
+        });
+        // strike the core to push the worlds apart (it can't be broken)
+        AttackBlockCallback.EVENT.register((p, w, hand, pos, dir) -> {
+            State s = S;
+            if (s == null || w != s.home || !pos.equals(s.core)) return ActionResult.PASS;
+            if (!w.isClient) {
+                long now = s.home.getTime();
+                if (s.hitCool.getOrDefault(p.getUuid(), 0L) <= now) {
+                    s.hitCool.put(p.getUuid(), now + 6);
+                    s.seal = Math.min(100, s.seal + 0.8f);
+                    s.home.spawnParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.3);
+                    s.home.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.PLAYERS, 1f, 0.6f);
+                }
+            }
+            return ActionResult.FAIL;
+        });
+        PlayerBlockBreakEvents.BEFORE.register((w, p, pos, st, be) -> S == null || w != S.home || !pos.equals(S.core));
+    }
+
+    /** Called when a player changes world or joins: the right view for where they are. */
+    public static void refresh(ServerPlayerEntity p) {
+        if (S != null && near(p, S, 400)) sendView(p, S);
+        else sendView(p, null);
+    }
+}

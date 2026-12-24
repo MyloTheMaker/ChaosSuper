@@ -18,12 +18,27 @@ public class SuitStationScreen extends Screen {
     private static final int[] PALETTE = {0xB0161E, 0xE8B030, 0xC8CCD4, 0x707378, 0x1A1C22, 0x3A5CFF, 0x1E7A3A, 0x6A2AB0,
         0xF06A1A, 0x18B8C8, 0xF0F0F0, 0x8A5A2A, 0xE0407A, 0x2A3A6A, 0xD8C890, 0x40E080};
     private int body, trim;
+    /** Texture choices: "" (plating), the built-ins, then PNGs in config/chaossuper/suits. */
+    private final java.util.List<String[]> textures = new java.util.ArrayList<>();
+    private int texIndex;
+    private String note = "";
+    static final java.nio.file.Path DIR = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("chaossuper/suits");
     private TextFieldWidget bodyHex, trimHex;
 
     public SuitStationScreen() {
         super(Text.literal("Suit Station"));
         body = ClientConfig.v.exoBody;
         trim = ClientConfig.v.exoTrim;
+        textures.add(new String[]{"", "Standard plating (uses your colours)"});
+        for (var e : SuitSkinClient.BUILTIN.entrySet()) textures.add(new String[]{e.getKey(), (String) e.getValue()[0]});
+        try {
+            java.nio.file.Files.createDirectories(DIR);
+            try (var s = java.nio.file.Files.list(DIR)) {
+                s.filter(p -> p.toString().toLowerCase().endsWith(".png")).sorted()
+                    .forEach(p -> textures.add(new String[]{"custom:" + p.getFileName(), p.getFileName().toString()}));
+            }
+        } catch (Exception ignored) {}
+        for (int i = 0; i < textures.size(); i++) if (textures.get(i)[0].equals(ClientConfig.v.exoSkin)) texIndex = i;
     }
 
     @Override
@@ -32,6 +47,11 @@ public class SuitStationScreen extends Screen {
         int x = width / 2 - 150, y = height / 2 - 70;
         row(x, y, true);
         row(x, y + 70, false);
+        addDrawableChild(ButtonWidget.builder(Text.literal("Texture: " + textures.get(texIndex)[1]), b -> { texIndex = (texIndex + 1) % textures.size(); note = ""; init(); })
+            .dimensions(x, y + 124, 220, 20).tooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.literal(
+                "Your own: put a 64x64 PNG in player-skin layout in config/chaossuper/suits (Open folder), then reopen this screen."))).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Open folder"), b -> net.minecraft.util.Util.getOperatingSystem().open(DIR.toFile()))
+            .dimensions(x + 224, y + 124, 76, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Save design").formatted(Formatting.GREEN), b -> save()).dimensions(width / 2 - 100, y + 150, 98, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), b -> close()).dimensions(width / 2 + 2, y + 150, 98, 20).build());
     }
@@ -59,10 +79,23 @@ public class SuitStationScreen extends Screen {
     }
 
     private void save() {
+        String id = textures.get(texIndex)[0];
+        byte[] png = new byte[0];
+        if (id.startsWith("custom:")) {
+            try {
+                png = java.nio.file.Files.readAllBytes(DIR.resolve(id.substring(7)));
+                var img = net.minecraft.client.texture.NativeImage.read(png);
+                boolean ok = img.getWidth() == 64 && img.getHeight() == 64;
+                img.close();
+                if (!ok || png.length > dev.chaossuper.exo.SuitSkins.MAX_PNG) { note = "That texture needs to be a 64x64 PNG (skin layout), under 32 KB."; return; }
+            } catch (Exception e) { note = "Couldn't read that file."; return; }
+        }
         ClientConfig.v.exoBody = body;
         ClientConfig.v.exoTrim = trim;
+        ClientConfig.v.exoSkin = id;
         ClientConfig.save();
         ClientPlayNetworking.send(new ExoSuit.DesignPayload(body, trim));
+        ClientPlayNetworking.send(new dev.chaossuper.exo.SuitSkins.SkinPayload(0, id, png));
         close();
     }
 
@@ -79,6 +112,7 @@ public class SuitStationScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("SUIT STATION").formatted(Formatting.GOLD, Formatting.BOLD), width / 2, y - 26, 0xFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, "Your colours, for whichever Suit Core you use. Saved designs repaint a suit you're wearing.", width / 2, y - 14, 0xAAAAAA);
         ctx.drawTextWithShadow(textRenderer, "Body" + (body < 0 ? " (mark's own)" : ""), x, y, 0xFFFFFF);
+        if (!note.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, note, width / 2, y + 174, 0xFF6060);
         ctx.drawTextWithShadow(textRenderer, "Trim / helmet" + (trim < 0 ? " (mark's own)" : ""), x, y + 70, 0xFFFFFF);
         // preview: the four pieces, big, using Crimson's colours for whichever is left as the mark's own
         int b = body < 0 ? ExoSuit.MARKS[2].color() : body, t = trim < 0 ? ExoSuit.MARKS[2].trim() : trim;
