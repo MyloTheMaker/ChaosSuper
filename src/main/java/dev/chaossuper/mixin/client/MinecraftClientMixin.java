@@ -16,16 +16,16 @@ public abstract class MinecraftClientMixin {
         if (PilotClient.active()) {
             PilotClient.attack();
             cir.setReturnValue(false);
-        }
+        } else if (dev.chaossuper.client.SwingClient.blocksAttack()) cir.setReturnValue(false);
     }
 
     @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
     private void chaossuper$pilotUse(CallbackInfo ci) {
-        if (PilotClient.active()) ci.cancel();
+        if (PilotClient.active() || dev.chaossuper.client.SwingClient.blocksUse()) ci.cancel();
     }
 
     @Inject(method = "handleBlockBreaking", at = @At("HEAD"), cancellable = true)
     private void chaossuper$pilotMine(boolean breaking, CallbackInfo ci) {
-        if (PilotClient.active()) ci.cancel();
+        if (PilotClient.active() || dev.chaossuper.client.SwingClient.blocksAttack()) ci.cancel();
     }
 }

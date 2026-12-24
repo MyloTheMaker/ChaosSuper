@@ -19,26 +19,27 @@ public final class WebLine {
     private WebLine() {}
 
     /** points: the anchor first, then every corner the line has caught on, in order. */
-    public record WebPayload(int entityId, boolean on, java.util.List<net.minecraft.util.math.Vec3d> points) implements CustomPayload {
+    public record WebPayload(int entityId, int hand, boolean on, java.util.List<net.minecraft.util.math.Vec3d> points) implements CustomPayload {
         public static final Id<WebPayload> ID = new Id<>(ChaosSuper.id("web_line"));
         public static final PacketCodec<RegistryByteBuf, WebPayload> CODEC = PacketCodec.of(
             (v, b) -> {
-                b.writeVarInt(v.entityId); b.writeBoolean(v.on);
+                b.writeVarInt(v.entityId); b.writeVarInt(v.hand); b.writeBoolean(v.on);
                 int n = Math.min(v.points.size(), 24);
                 b.writeVarInt(n);
                 for (int i = 0; i < n; i++) { var p = v.points.get(i); b.writeDouble(p.x); b.writeDouble(p.y); b.writeDouble(p.z); }
             },
             b -> {
-                int id = b.readVarInt(); boolean on = b.readBoolean();
+                int id = b.readVarInt(); int hand = b.readVarInt() & 1; boolean on = b.readBoolean();
                 int n = Math.min(b.readVarInt(), 24);
                 var l = new java.util.ArrayList<net.minecraft.util.math.Vec3d>(n);
                 for (int i = 0; i < n; i++) l.add(new net.minecraft.util.math.Vec3d(b.readDouble(), b.readDouble(), b.readDouble()));
-                return new WebPayload(id, on, l);
+                return new WebPayload(id, hand, on, l);
             });
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
     private static final Map<UUID, Long> LAST = new HashMap<>();
+    private static final Map<UUID, boolean[]> ACTIVE = new HashMap<>();
 
     static void swinging(ServerPlayerEntity p) {
         LAST.put(p.getUuid(), p.getServerWorld().getTime());
@@ -52,7 +53,16 @@ public final class WebLine {
             ServerPlayerEntity p = ctx.player();
             for (var pt : pl.points()) if (p.getPos().squaredDistanceTo(pt) > 100 * 100) return;
             swinging(p);
-            WebPayload out = new WebPayload(p.getId(), pl.on(), pl.points());
+            // a fresh line costs a point of durability on the Swing Line in that hand
+            boolean[] act = ACTIVE.computeIfAbsent(p.getUuid(), k -> new boolean[2]);
+            if (pl.on() && !act[pl.hand()]) {
+                var hand = pl.hand() == 0 ? net.minecraft.util.Hand.MAIN_HAND : net.minecraft.util.Hand.OFF_HAND;
+                var st = p.getStackInHand(hand);
+                if (!(st.getItem() instanceof GrappleItem)) return;
+                st.damage(1, p, hand == net.minecraft.util.Hand.MAIN_HAND ? net.minecraft.entity.EquipmentSlot.MAINHAND : net.minecraft.entity.EquipmentSlot.OFFHAND);
+            }
+            act[pl.hand()] = pl.on();
+            WebPayload out = new WebPayload(p.getId(), pl.hand(), pl.on(), pl.points());
             for (ServerPlayerEntity o : p.getServerWorld().getPlayers(o -> o != p && o.squaredDistanceTo(p) < 160 * 160))
                 if (ServerPlayNetworking.canSend(o, WebPayload.ID)) ServerPlayNetworking.send(o, out);
         }));

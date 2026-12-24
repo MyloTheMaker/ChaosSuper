@@ -1017,7 +1017,7 @@
   "tooltip.chaossuper.emerald_radar": "Use to point toward the nearest Chaos Emerald.",
   "tooltip.chaossuper.rail_wrench": "Links Rail Posts into grind rails.\nUse on posts in order to bend a rail between them.",
   "tooltip.chaossuper.sonic_guide": "The in-game guide to everything in ChaosSuper.",
-  "tooltip.chaossuper.grapple_gun": "Hold to swing (aim assist finds an anchor). Let go to fling, tap to zip, sneak to reel in.",
+  "tooltip.chaossuper.grapple_gun": "Hold use to swing. Works in either hand; one in each hand = two lines (right mouse / left mouse). Let go to fling, tap to zip, sneak to reel in.",
   "tooltip.chaossuper.knights_blade": "Kills fill your Soul gauge.\nUse: Soul Dash. Crouch + use at 10 souls: Soul Surge.",
   "tooltip.chaossuper.chili_dog": "Food. A quick boost of speed.",
   "tooltip.chaossuper.yellow_spring": "Bounces you up. Place it on a wall to launch sideways.",
@@ -1176,6 +1176,8 @@
   "key.chaossuper.ability1": "Ability 1",
   "key.chaossuper.ability2": "Ability 2",
   "key.chaossuper.ability3": "Ability 3",
-  "key.chaossuper.aura": "Aura farm (sneak: change aura)",
+  "key.chaossuper.aura": "Aura farm (moving: release, sneak: change aura)",
+  "key.chaossuper.web_main": "Swing line: main hand",
+  "key.chaossuper.web_off": "Swing line: off hand",
   "key.chaossuper.emote": "Emotes"
 }

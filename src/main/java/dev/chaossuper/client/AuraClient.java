@@ -49,6 +49,7 @@ public final class AuraClient {
     private static final Map<Integer, int[]> FARMERS = new HashMap<>();
     private static long total;
     private static int watchers, streak;
+    private static float charge;
     private static final List<Object[]> POPUPS = new ArrayList<>(); // text, colour, time
     private static float bars;
     private static int ticks;
@@ -67,6 +68,7 @@ public final class AuraClient {
             total = p.total();
             watchers = p.watchers();
             streak = p.streak();
+            charge = p.charge();
             if (p.gain() != 0) POPUPS.add(new Object[]{(p.gain() > 0 ? "+" : "") + String.format("%,d", p.gain()) + " aura",
                 p.gain() > 0 ? COLORS[ClientConfig.v.auraStyle % COLORS.length] : 0xFF3030, System.currentTimeMillis()});
             if (p.gain() < 0 && MinecraftClient.getInstance().player != null)
@@ -135,7 +137,12 @@ public final class AuraClient {
                     FARMERS.put(mc.player.getId(), new int[]{ClientConfig.v.auraStyle, ticks});
                 }
             } else if (on) end(true);
-            else start();
+            else if (charge >= 20 && (mc.player.input.movementForward != 0 || mc.player.input.movementSideways != 0 || !mc.player.isOnGround())) {
+                // moving or in the air: unleash it
+                ClientPlayNetworking.send(new AuraFarm.ReleasePayload());
+                AnimPlayer.ensure("emote5");
+                AnimPlayer.trigger("emote5", false);
+            } else start();
         }
         if (on && (mc.player.input.movementForward != 0 || mc.player.input.movementSideways != 0 || mc.player.input.jumping)) end(true);
         POPUPS.removeIf(o -> System.currentTimeMillis() - (long) o[2] > 1800);
@@ -171,7 +178,7 @@ public final class AuraClient {
         float ramp = Math.min(1f, age / 60f);
         double x = p.getX(), y = p.getY(), z = p.getZ();
         // the rising column
-        int n = 2 + (int) (4 * ramp);
+        int n = 2 + (int) (4 * ramp) + (p == mc.player ? AuraFarm.rank(total) : 0);
         for (int i = 0; i < n; i++) {
             double a = r.nextDouble() * Math.PI * 2, d = 0.3 + r.nextDouble() * 0.5;
             w.addParticle(dust(col, 0.8f + r.nextFloat() * 0.8f), x + Math.cos(a) * d, y + r.nextDouble() * 0.4, z + Math.sin(a) * d, 0, 0.15 + r.nextDouble() * 0.2, 0);
@@ -216,6 +223,12 @@ public final class AuraClient {
         return new double[]{yaw, pitch, cam.x, cam.y, cam.z};
     }
 
+    private static void sub0(DrawContext ctx, net.minecraft.client.font.TextRenderer tr, int w, int cy) {
+        int r = AuraFarm.rank(total);
+        ctx.drawCenteredTextWithShadow(tr, AuraFarm.RANKS[r].toUpperCase() + (r + 1 < AuraFarm.RANK_AT.length
+            ? "  (next: " + String.format("%,d", AuraFarm.RANK_AT[r + 1]) + ")" : ""), w / 2, cy - 12, 0xDDDDDD);
+    }
+
     private static void hud(DrawContext ctx) {
         var mc = MinecraftClient.getInstance();
         if (mc.options.hudHidden && !on) return;
@@ -228,9 +241,17 @@ public final class AuraClient {
             ctx.fillGradient(0, b, w, b + 40, a << 24, 0);
             ctx.fillGradient(0, h - b - 40, w, h - b, 0, a << 24);
         }
-        if (!ClientConfig.v.auraHud || (!on && POPUPS.isEmpty())) return;
         var tr = mc.textRenderer;
         int col = COLORS[ClientConfig.v.auraStyle % COLORS.length];
+        if (ClientConfig.v.auraHud && charge > 0 && !mc.options.hudHidden) {
+            // the charge bar, just above the hotbar
+            int bw = 90, bx = w / 2 - bw / 2, by = h - 58;
+            ctx.fill(bx - 1, by - 1, bx + bw + 1, by + 4, 0xA0000000);
+            ctx.fill(bx, by, bx + (int) (bw * charge / 100f), by + 3, 0xFF000000 | col);
+            String lbl = "AURA " + Math.round(charge) + "%" + (charge >= 20 && !on ? "  \u2022  U while moving: RELEASE" : "");
+            ctx.drawCenteredTextWithShadow(tr, lbl, w / 2, by - 10, charge >= 20 ? col : 0xAAAAAA);
+        }
+        if (!ClientConfig.v.auraHud || (!on && POPUPS.isEmpty())) return;
         int cy = h - (int) (h * 0.11f * bars) - 58;
         if (on) {
             long el = System.currentTimeMillis() - startMs;
@@ -248,6 +269,7 @@ public final class AuraClient {
             ctx.getMatrices().scale(2, 2, 1);
             ctx.drawCenteredTextWithShadow(tr, Text.literal("AURA " + String.format("%,d", total)).formatted(net.minecraft.util.Formatting.BOLD), 0, 0, col);
             ctx.getMatrices().pop();
+            sub0(ctx, tr, w, cy);
             String sub = (watchers > 0 ? watchers + (watchers == 1 ? " person" : " people") + " watching  \u2022  " : "nobody's watching  \u2022  ") + streak + "s streak";
             ctx.drawCenteredTextWithShadow(tr, sub, w / 2, cy + 20, watchers > 0 ? 0xFFFFFF : 0x999999);
         }

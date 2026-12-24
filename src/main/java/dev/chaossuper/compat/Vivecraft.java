@@ -16,7 +16,7 @@ public final class Vivecraft {
 
     public static final boolean LOADED = FabricLoader.getInstance().isModLoaded("vivecraft");
     private static Object api;
-    private static Method isVR, getPose, mainHand, dir, pos, clientActive;
+    private static Method isVR, getPose, mainHand, offHand, dir, pos, clientActive;
     private static boolean tried;
 
     private static void setup() {
@@ -30,6 +30,7 @@ public final class Vivecraft {
             getPose = c.getMethod("getVRPose", PlayerEntity.class);
             Class<?> pose = getPose.getReturnType();
             mainHand = pose.getMethod("getMainHand");
+            try { offHand = pose.getMethod("getOffHand"); } catch (Throwable ignored) {}
             Class<?> part = mainHand.getReturnType();
             dir = part.getMethod("getDir");
             pos = part.getMethod("getPos");
@@ -75,6 +76,19 @@ public final class Vivecraft {
             Object pose = getPose.invoke(api, p);
             Object hand = pose == null ? null : mainHand.invoke(pose);
             return hand == null ? null : (Vec3d) pos.invoke(hand);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** A VR player's hand (off = the off hand): {position, direction}, or null if not in VR or unknown. */
+    public static Vec3d[] hand(PlayerEntity p, boolean off) {
+        if (!isVR(p)) return null;
+        try {
+            Object pose = getPose.invoke(api, p);
+            Method m = off ? offHand : mainHand;
+            Object hand = pose == null || m == null ? null : m.invoke(pose);
+            return hand == null ? null : new Vec3d[]{(Vec3d) pos.invoke(hand), ((Vec3d) dir.invoke(hand)).normalize()};
         } catch (Throwable t) {
             return null;
         }

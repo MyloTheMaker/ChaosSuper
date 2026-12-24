@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.170]
+### Added
+- **Dual-wield Swing Lines**:
+  - The Swing Line now works in the off hand too. With one in each hand you get **two lines at once**: right mouse fires the main-hand line, left mouse the off-hand one. Swing off one while the other catches, or hang between two buildings.
+  - Each line aims a little toward its own side, wraps on blocks separately, and shows from the correct hand.
+  - **VR**: each line fires from and aims with its own controller (via Vivecraft's API).
+  - Two new bindable keys ("Swing line: main hand / off hand") for custom buttons or controller bindings. `webSwapButtons` in the config swaps the mouse buttons.
+  - While holding Swing Lines, the buttons won't open doors or mine blocks by accident.
+- **Aura now has a use**:
+  - **Aura Charge**: farming fills it (1.5% a second, +3% per player watching). While you have charge you're **Aura'd up**: Speed, Strength (II above 60%) and Resistance, and hostile mobs nearby are **intimidated** (Weakness and Slowness). The charge fades over about 3 minutes, and getting hit while farming halves it.
+  - **Aura Release**: press U while moving or in the air with at least 20% charge. It's a shockwave that spends all your charge to hurt, fling and launch everything around you (bigger and stronger the more charge you had), with a cheer animation, a sonic boom and a title card. Launched mobs take the usual combo bonus from your abilities.
+  - **Aura ranks** from lifetime points: Aura (1k), Big Aura (10k), Main Character (50k), Final Boss (250k) and Infinite Aura (1M). Each rank makes your aura denser and your releases 8% stronger, and ranking up gets a title card. `/aura` shows ranks.
+  - A charge bar above the hotbar shows when you can release.
+
 ## [1.9.169]
 ### Added
 - **Swing Line ropes catch on blocks**: if a block gets between you and your anchor, the line snags on its corner and you swing around that corner instead, with the right amount of rope left. Swing back to where you can see the previous corner and it unwraps. Wrap round pillars, swing under overhangs, slingshot around buildings. It handles up to 20 corners, other players see the bent line, and a tap-zip goes to the nearest corner.
