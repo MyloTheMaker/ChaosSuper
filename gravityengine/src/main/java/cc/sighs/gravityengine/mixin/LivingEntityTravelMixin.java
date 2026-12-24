@@ -93,6 +93,11 @@ public abstract class LivingEntityTravelMixin {
             @Share("friction") LocalFloatRef friction,
             @Share("groundInput") LocalRef<Vec3> groundInput) {
         LivingEntity entity = (LivingEntity) (Object) this;
+        // Vanilla holds entities still in chunks the client hasn't received yet; custom gravity skipped that.
+        if (entity.level().isClientSide && !entity.level().hasChunkAt(entity.blockPosition())) {
+            entity.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         Vec3 previousContribution = gravityengine$travelContribution;
         gravityengine$travelContribution = null;
         try (var context = LivingGravityIntegration.openTravel(entity, input);

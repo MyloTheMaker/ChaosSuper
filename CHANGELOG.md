@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.187]
+### Fixed
+- Players no longer spawn inside the ground after switching dimensions or teleporting far. The gravity engine had disabled vanilla's hold in chunks that haven't loaded yet, so you fell through terrain before it arrived; you now wait in place until the chunk loads, like vanilla.
+
 ## [1.9.186]
 ### Added: Cat Form
 Play as a cat. `/catform` (or bind "Cat form: settings") opens it. Turn it on, pick colours (it starts in black fur with cyan rim light and pink eyes), choose which parts show, and save. Everyone sees it.
