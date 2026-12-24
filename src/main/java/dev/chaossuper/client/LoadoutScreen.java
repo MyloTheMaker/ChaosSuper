@@ -33,7 +33,7 @@ public class LoadoutScreen extends Screen {
         var all = Loadout.Ability.values();
         for (int i = 0; i < all.length; i++) {
             var a = all[i];
-            int col = i % 3, row = i / 3;
+            int col = i % 4, row = i / 4;
             int inSlot = -1;
             for (int s = 0; s < 3; s++) if (Loadout.slot(s) == a) inSlot = s;
             Text label = Text.literal(a.title + (inSlot >= 0 ? "  [" + Loadout.KEYS[inSlot].getBoundKeyLocalizedText().getString() + "]" : ""))
@@ -46,7 +46,7 @@ public class LoadoutScreen extends Screen {
                 ClientConfig.save();
                 selected = (selected + 1) % 3;
                 clearAndInit();
-            }).dimensions(cx - 189 + col * 128, 68 + row * 22, 122, 20)
+            }).dimensions(cx - 206 + col * 104, 64 + row * 21, 100, 20)
                 .tooltip(Tooltip.of(Text.literal(a.title + " (" + a.game + ")\n" + a.desc + (a.hold ? "\nHold the key." : "")))).build();
             addDrawableChild(b);
         }

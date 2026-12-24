@@ -106,9 +106,11 @@ public final class BoostMoves {
                     w.spawnParticles(ParticleTypes.CLOUD, p.getX() + Math.cos(a) * 1.5, p.getY() + 0.1, p.getZ() + Math.sin(a) * 1.5, 1, Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2, 0.2);
                 }
                 w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_IRON_GOLEM_ATTACK, SoundCategory.PLAYERS, 1f, 0.7f);
-                for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(3, 1, 3), e -> e != p && e.isAlive() && !(e instanceof PlayerEntity))) {
-                    e.damage(w.getDamageSources().playerAttack(p), 6);
+                double sr = MoreAbilities.shield(p) == MoreAbilities.AQUA ? 5 : 3; // the Aqua Shield makes stomps and bounces splash wider
+                for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(sr, 1, sr), e -> e != p && e.isAlive() && !(e instanceof PlayerEntity))) {
+                    MoreAbilities.hit(p, e, 6, 1.5f);
                     e.addVelocity(0, 0.5, 0);
+                    MoreAbilities.launch(e);
                 }
             }
             case 3 -> { // cyloop
@@ -119,7 +121,8 @@ public final class BoostMoves {
                 int hit = 0;
                 for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(c, c).expand(r, 4, r), e -> e != p && e.isAlive() && !(e instanceof PlayerEntity)
                     && e.getPos().subtract(c).horizontalLength() <= r)) {
-                    e.damage(w.getDamageSources().playerAttack(p), 8);
+                    MoreAbilities.hit(p, e, 8, 1.5f);
+                    MoreAbilities.launch(e);
                     e.setVelocity(0, 0.9, 0);
                     e.velocityModified = true;
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 1));
@@ -166,7 +169,8 @@ public final class BoostMoves {
                 int n = 0;
                 for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(from, to).expand(1.2), e -> e != p && e.isAlive() && !(e instanceof PlayerEntity))) {
                     if (n >= 3 || e.getBoundingBox().expand(0.8).raycast(from, to).isEmpty()) continue;
-                    e.damage(w.getDamageSources().playerAttack(p), dev.chaossuper.power.SuperForms.isActive(p) ? 11 : 6);
+                    MoreAbilities.hit(p, e, 6, 1.5f);
+                    MoreAbilities.mark(e);
                     e.takeKnockback(0.6, -dir.x, -dir.z);
                     n++;
                 }
@@ -189,7 +193,7 @@ public final class BoostMoves {
                         Vec3d q = from2.lerp(to2, k / 12.0);
                         w.spawnParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0, 0, 0, 0);
                     }
-                    next.damage(w.getDamageSources().playerAttack(p), dev.chaossuper.power.SuperForms.isActive(p) ? 16 : 9);
+                    MoreAbilities.hit(p, next, 9, 1.5f);
                     w.spawnParticles(ParticleTypes.FLASH, to2.x, to2.y, to2.z, 1, 0, 0, 0, 0);
                     at = to2;
                     last = next;
@@ -215,13 +219,14 @@ public final class BoostMoves {
                     Vec3d swirl = new Vec3d(-d.z, 0, d.x).normalize().multiply(0.4);
                     e.setVelocity(swirl.x, 1.0, swirl.z);
                     e.velocityModified = true;
-                    e.damage(w.getDamageSources().playerAttack(p), dev.chaossuper.power.SuperForms.isActive(p) ? 9 : 4);
+                    MoreAbilities.hit(p, e, 4, 1.5f);
+                    MoreAbilities.launch(e);
                 }
                 p.addVelocity(0, 0.5, 0);
                 p.velocityModified = true;
                 w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_BREEZE_WIND_BURST.value(), SoundCategory.PLAYERS, 1.4f, 0.7f);
             }
-            default -> {}
+            default -> MoreAbilities.move(p, m.kind(), new Vec3d(m.x(), m.y(), m.z()), m.r());
         }
     }
 

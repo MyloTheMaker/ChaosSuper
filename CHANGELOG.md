@@ -3,6 +3,41 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.164]
+
+### Added
+**25 more abilities, built to combo.** There are now 40 to pick 3 from.
+
+**How the combos work**
+- **LAUNCHED:** anything knocked into the air takes 50% more from every ability while it's up. Grand Slam and Spin
+  Slash do double to it, and Spin Slash holds it up there longer. Launchers: Loop Kick, Wild Rush, Hammer Spin,
+  Psychokinesis and Grand Slam, plus Cyloop, Blue Tornado, Stomp and Bounce.
+- **MARKED** (glowing): Ring Toss, Sonic Wind, Spin Slash and Sonic Boom mark enemies. Chaos Spear and Chaos Snap hit
+  marked enemies for double, then burst the mark on everything nearby.
+- **SLOWED:** Time Break slows everything near you, and slowed enemies take 30% more.
+- **Phantom Rush:** every ability hits 40% harder for 8 seconds.
+- **Shields** (Sonic 3 & Knuckles): each absorbs one hit and changes your other moves. Press the shield's key again in
+  midair for its action, like the originals.
+  - **Flame:** your ability hits set enemies alight, and you're fire-proof. Midair action: Fire Dash.
+  - **Aqua:** Stomp and Bounce splash wider, and you breathe underwater. Midair action: Bubble Bounce.
+  - **Thunder:** pulls rings to you and zaps whoever hits you. Midair action: Thunder Jump.
+- **Launches:** Spring Jump and Orange Rocket count as launches for Trick Combos.
+- **Speed:** Spin Attack and Wild Rush hit harder the faster you're going.
+- **Super:** makes every ability stronger.
+
+**The new abilities**
+- **Classic:** Spin Attack (Sonic 1), Insta-Shield (S3K), Flame, Aqua and Thunder Shields (S3K).
+- **Shadow and friends:** Chaos Spear (Adventure 2), Chaos Snap (Shadow the Hedgehog), Ring Toss and Sonic Wind (Sonic
+  Battle), Ring Burst and Hammer Spin (Heroes), and Tail Swipe (Adventure), which also swats projectiles back.
+- **Frontiers:** Phantom Rush, Grand Slam, Loop Kick, Spin Slash and Wild Rush.
+- **Wisps (Colors):** Spring Jump, Cyan Laser, Orange Rocket, Yellow Drill, Purple Frenzy (kills make it last longer)
+  and Pink Spikes (spike aura, and you cling to walls).
+- **Sonic '06:** Time Break, and Psychokinesis (hold to lift enemies, let go to hurl them).
+- Boost, Homing Attack, Stomp, Bounce, Cyloop, Sonic Boom, Light Speed Attack and Blue Tornado now use these combo
+  rules too.
+- The loadout screen lays the 40 abilities out in four columns, and there's a new Guide page, "Ability combos", with
+  example chains.
+
 ## [1.9.163]
 
 ### Changed

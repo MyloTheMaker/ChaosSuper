@@ -29,18 +29,50 @@ public final class Loadout {
         QUICK_STEP("Quick Step", "Unleashed", "Hop a lane to the side: hold left or right as you press it (right if neither).", false, 8),
         SLIDE("Slide", "Generations", "Hold while moving to slide low along the ground without losing speed.", true, 0),
         BOUNCE("Bounce", "Adventure 2", "In midair: slam down and spring back up, higher each time (three in a row).", false, 0),
-        TRICKS("Trick Combos", "Rush", "After a spring or launch, press it in midair to flip: TRICK!, GREAT!, AMAZING! Each refills the boost gauge.", false, 0);
+        TRICKS("Trick Combos", "Rush", "After a spring or launch, press it in midair to flip: TRICK!, GREAT!, AMAZING! Each refills the boost gauge.", false, 0),
+        SPIN_ATTACK("Spin Attack", "Sonic 1", "A rolling dash forward; hits harder the faster you're going.", false, 12, 10),
+        INSTA_SHIELD("Insta-Shield", "Sonic 3 & Knuckles", "A split-second flash: you can't be hurt, and it hits everything right round you.", false, 20, 11),
+        FLAME_SHIELD("Flame Shield", "Sonic 3 & Knuckles", "30s: absorbs a hit, fire-proof, your ability hits set enemies alight. Press again in midair: Fire Dash.", false, 900, 12),
+        AQUA_SHIELD("Aqua Shield", "Sonic 3 & Knuckles", "30s: absorbs a hit, breathe underwater, Stomp/Bounce splash wider. Press again in midair: Bubble Bounce.", false, 900, 13),
+        THUNDER_SHIELD("Thunder Shield", "Sonic 3 & Knuckles", "30s: absorbs a hit (and zaps the attacker), pulls rings to you. Press again in midair: Thunder Jump.", false, 900, 14),
+        RING_TOSS("Ring Toss", "Sonic Battle", "Throw 3 rings that seek out and MARK the nearest enemies (costs rings).", false, 15, 15),
+        CHAOS_SPEAR("Chaos Spear", "Adventure 2", "Spears at up to 4 enemies, MARKED ones first: double damage to them, and the mark bursts.", false, 30, 16),
+        CHAOS_SNAP("Chaos Snap", "Shadow the Hedgehog", "Warp behind the nearest enemy (MARKED first) and strike; bursts the mark.", false, 40, 17),
+        SPRING_JUMP("Spring Jump", "Colors", "Launch straight up off the ground: counts as a launch for Trick Combos and air moves.", false, 30, 18),
+        PHANTOM_RUSH("Phantom Rush", "Frontiers", "Every ability hits 40% harder for 8 seconds.", false, 600, 19),
+        GRAND_SLAM("Grand Slam", "Frontiers", "In midair: a huge slam. Double damage to LAUNCHED enemies, and it launches the rest.", false, 30, -1),
+        LOOP_KICK("Loop Kick", "Frontiers", "Kick one enemy high into the air: LAUNCHED (takes more from everything). The combo starter.", false, 20, 21),
+        SPIN_SLASH("Spin Slash", "Frontiers", "A circle of cuts that MARKS; double to LAUNCHED enemies, and holds them in the air.", false, 15, 22),
+        WILD_RUSH("Wild Rush", "Frontiers", "Dash through everything ahead and LAUNCH it; harder the faster you're going.", false, 50, 23),
+        SONIC_WIND("Sonic Wind", "Sonic Battle", "A whirlwind ahead that drags enemies together and MARKS them.", false, 30, 24),
+        RING_BURST("Ring Burst", "Sonic Heroes", "Spend up to 30 rings on a blast that grows with what you spend.", false, 60, 25),
+        CYAN_LASER("Cyan Laser", "Colors", "Become a beam: dash where you look, blasting everything in a long line.", false, 80, 26),
+        ORANGE_ROCKET("Orange Rocket", "Colors", "Blast straight up, very high: a launch for Trick Combos and Grand Slam.", false, 60, 27),
+        YELLOW_DRILL("Yellow Drill", "Colors", "Bore a tunnel ahead, hitting whatever's in it.", false, 40, 28),
+        PURPLE_FRENZY("Purple Frenzy", "Colors", "6s: devour everything you touch. Every kill makes it last longer.", false, 700, 29),
+        TIME_BREAK("Time Break", "Sonic '06", "Everything near you slows to a crawl for 5s and is SLOWED (takes 30% more).", false, 500, 30),
+        PSYCHOKINESIS("Psychokinesis", "Sonic '06", "Hold to lift everything in front of you (LAUNCHED), let go to hurl it where you look.", true, 60, -1),
+        HAMMER_SPIN("Hammer Spin", "Sonic Heroes", "Amy's whirling hammer: knocks everything far away and LAUNCHES it.", false, 40, 33),
+        TAIL_SWIPE("Tail Swipe", "Adventure", "Tails' quick spin: knocks enemies back and swats arrows and other projectiles back.", false, 12, 34),
+        PINK_SPIKES("Pink Spikes", "Colors", "8s: spikes hurt whatever touches you, and you cling to walls (hold jump to climb).", false, 500, 35);
 
         public final String title, game, desc;
         public final boolean hold;
         public final int cooldown;
+        /** The server move it sends when pressed (-1: handled specially). */
+        public final int kind;
 
         Ability(String title, String game, String desc, boolean hold, int cooldown) {
+            this(title, game, desc, hold, cooldown, -1);
+        }
+
+        Ability(String title, String game, String desc, boolean hold, int cooldown, int kind) {
             this.title = title;
             this.game = game;
             this.desc = desc;
             this.hold = hold;
             this.cooldown = cooldown;
+            this.kind = kind;
         }
     }
 

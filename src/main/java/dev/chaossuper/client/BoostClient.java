@@ -298,6 +298,9 @@ public final class BoostClient {
             }
         }
 
+        // ---- the twenty-five combo abilities
+        more(mc, p, on, ground, jump);
+
         // ---- Double Jump
         if (ground) doubleJumped = false;
         if (on && !ground && !doubleJumped && Loadout.pressed(Loadout.Ability.DOUBLE_JUMP) && !p.isClimbing() && !p.isTouchingWater()) {
@@ -314,6 +317,85 @@ public final class BoostClient {
         wasSneak = sneak;
         wasJump = jump;
         wasGround = ground;
+    }
+
+    private static int shieldType;
+    private static long shieldUntil;
+    private static boolean shieldUsed, grandSlam, bubble;
+    private static long spikesUntil;
+
+    private static void more(MinecraftClient mc, ClientPlayerEntity p, boolean on, boolean ground, boolean jump) {
+        if (ground) shieldUsed = false;
+        if (bubble && ground) { // bubble bounce: land, splash, spring back up
+            bubble = false;
+            ClientPlayNetworking.send(new BoostMoves.MovePayload(2, 0, 0, 0, 0));
+            p.setVelocity(p.getVelocity().x, 1.05, p.getVelocity().z);
+            p.playSound(SoundEvents.BLOCK_BUBBLE_COLUMN_BUBBLE_POP, 1f, 0.8f);
+        }
+        if (grandSlam && ground) {
+            grandSlam = false;
+            ClientPlayNetworking.send(new BoostMoves.MovePayload(20, 0, 0, 0, 0));
+            dev.chaossuper.client.fx.SonicFx.shake(1.1f);
+            dev.chaossuper.client.fx.Visuals.impact(0xFFFFFF);
+            p.fallDistance = 0;
+        }
+        if (grandSlam || bubble) p.fallDistance = 0;
+        // pink spikes: cling to walls
+        if (p.age < spikesUntil && !ground && p.horizontalCollision) {
+            Vec3d v = p.getVelocity();
+            p.setVelocity(v.x, jump ? 0.3 : Math.max(v.y, -0.04), v.z);
+            p.fallDistance = 0;
+        }
+        if (!on) return;
+        double speed = p.getVelocity().horizontalLength();
+        for (Loadout.Ability a : Loadout.Ability.values()) {
+            if (a.ordinal() < Loadout.Ability.SPIN_ATTACK.ordinal()) continue;
+            if (a == Loadout.Ability.PSYCHOKINESIS) {
+                if (Loadout.pressed(a) && Loadout.ready(a)) { Loadout.used(a); send(31, 0); }
+                if (Loadout.released(a)) send(32, 0);
+                continue;
+            }
+            if (!Loadout.pressed(a)) continue;
+            // a shield that's up: its midair action instead
+            int sh = a == Loadout.Ability.FLAME_SHIELD ? 1 : a == Loadout.Ability.AQUA_SHIELD ? 2 : a == Loadout.Ability.THUNDER_SHIELD ? 3 : 0;
+            if (sh != 0 && shieldType == sh && p.age < shieldUntil) {
+                if (ground || shieldUsed) continue;
+                shieldUsed = true;
+                Vec3d f = forward(p);
+                switch (sh) {
+                    case 1 -> { p.setVelocity(f.x * 1.9, 0.05, f.z * 1.9); send(40, 0); boostFx(mc, p, true); }
+                    case 2 -> { p.setVelocity(p.getVelocity().x * 0.3, -2.0, p.getVelocity().z * 0.3); bubble = true; }
+                    case 3 -> { p.setVelocity(p.getVelocity().x, 0.95, p.getVelocity().z); p.playSound(SoundEvents.ITEM_TRIDENT_RIPTIDE_1.value(), 0.8f, 1.6f); }
+                }
+                continue;
+            }
+            if (!Loadout.ready(a)) continue;
+            Vec3d f = forward(p);
+            switch (a) {
+                case SPIN_ATTACK -> { p.setVelocity(f.x * Math.max(1.4, speed), p.getVelocity().y, f.z * Math.max(1.4, speed)); HeroPoses.start(p.getId(), HeroPoses.TRICK); }
+                case SPRING_JUMP -> { if (!ground) continue; p.setVelocity(p.getVelocity().x, 1.45, p.getVelocity().z); launchedAt = p.age; }
+                case GRAND_SLAM -> {
+                    if (ground) continue;
+                    grandSlam = true;
+                    p.setVelocity(p.getVelocity().x * 0.2, -2.4, p.getVelocity().z * 0.2);
+                    HeroPoses.start(p.getId(), HeroPoses.TRICK_KICK);
+                }
+                case WILD_RUSH -> p.setVelocity(f.x * 2.0, 0.1, f.z * 2.0);
+                case CYAN_LASER -> { Vec3d d = dev.chaossuper.space.GravityLink.look(p, 1f).multiply(2.6); p.setVelocity(d); }
+                case ORANGE_ROCKET -> { p.setVelocity(p.getVelocity().x * 0.3, 2.4, p.getVelocity().z * 0.3); launchedAt = p.age; }
+                case FLAME_SHIELD, AQUA_SHIELD, THUNDER_SHIELD -> { shieldType = sh; shieldUntil = p.age + 600; }
+                case PINK_SPIKES -> spikesUntil = p.age + 160;
+                case LOOP_KICK, TAIL_SWIPE -> HeroPoses.start(p.getId(), HeroPoses.TRICK_KICK);
+                case HAMMER_SPIN, SPIN_SLASH -> HeroPoses.start(p.getId(), HeroPoses.TRICK);
+                default -> {}
+            }
+            Loadout.used(a);
+            if (a.kind >= 0) send(a.kind, (float) speed);
+        }
+    }
+
+    private static void send(int kind, float r) {
+        ClientPlayNetworking.send(new BoostMoves.MovePayload(kind, 0, 0, 0, r));
     }
 
     private static void boostFx(MinecraftClient mc, ClientPlayerEntity p, boolean start) {

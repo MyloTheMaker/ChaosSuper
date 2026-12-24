@@ -71,6 +71,13 @@ public class GuideScreen extends Screen {
             + "(hold left or right as you press it), Slide (hold), Homing Attack, Stomp, Bounce, Trick Combos (after a spring, press it in "
             + "midair), Cyloop (hold and run a loop), Parry, Sonic Boom, Light Speed Attack (hold to charge), Blue Tornado, Drift (hold) "
             + "and Double Jump."),
+        new Page("Ability combos", "Abilities feed each other. LAUNCHED enemies (Loop Kick, Cyloop, Blue Tornado, Stomp, Bounce, Wild Rush, Hammer "
+            + "Spin, Psychokinesis) take 50% more from everything; Grand Slam and Spin Slash do double to them, and Spin Slash holds them up. "
+            + "MARKED (glowing) enemies (Ring Toss, Sonic Boom, Sonic Wind, Spin Slash) take double from Chaos Spear and Chaos Snap, which "
+            + "burst the mark on everything nearby. Time Break SLOWS enemies (+30%). Phantom Rush powers everything up for 8s. Shields: "
+            + "Flame sets your hits alight, Aqua widens Stomp and Bounce, Thunder pulls rings and zaps attackers; press a shield again in "
+            + "midair for Fire Dash, Bubble Bounce or Thunder Jump. Spring Jump and Orange Rocket count as launches for Trick Combos. Spin "
+            + "Attack and Wild Rush hit harder the faster you go. Try: Loop Kick, Spin Slash, Grand Slam. Or: Ring Toss, Chaos Snap."),
         new Page("Levels & tracks", "Menu > Level Select lists every level on the server; Play warps you to its start and runs the act clock. "
             + "Build 2D levels in the 2D Level Editor (classic side-on, A/D and jump), or make 3D ones with /chaossuper level. An S rank earns a "
             + "Chaos Shard, and an S with 50+ rings a Chaos Drive. Track blocks carry you at boost speed (faster while Super); double-tap left "
