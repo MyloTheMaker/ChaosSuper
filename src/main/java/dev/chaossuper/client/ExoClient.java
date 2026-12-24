@@ -24,8 +24,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Exo Suit, client side: the suit key (I), flight, thrusters, and the helmet HUD.
- * Flight: jump in mid-air to take off. Hold jump to climb, sneak to sink, let go of both to hover. Walk forward to
- * fly where you look; sprint for full thrust. Flying drains suit power, standing (or hovering still) refills it.
+ * Flight is Super flight (double-tap jump; sprint to thrust), at each mark's speed. Power is for the Mk I's jump jets.
  * The Mk I only has jump jets: hold jump in the air for a boost while power lasts.
  */
 public final class ExoClient {
@@ -55,7 +54,7 @@ public final class ExoClient {
         // everyone's thrusters
         for (PlayerEntity o : mc.world.getPlayers()) if (ExoSuit.suited(o) && !o.isOnGround() && !o.isTouchingWater()
                 && (o == p ? flying || (mc.options.jumpKey.isPressed() && power > 0) : o.getVelocity().y > -0.6)) thrusters(mc, o);
-        if (!ExoSuit.suited(p) || p.getAbilities().flying) {
+        if (!ExoSuit.suited(p)) {
             flying = false;
             power = Math.min(100, power + 0.5f);
             anim(false);
@@ -64,7 +63,7 @@ public final class ExoClient {
         ExoSuit.Mark m = ExoSuit.MARKS[ExoSuit.markOf(p)];
         boolean jump = mc.options.jumpKey.isPressed(), sneak = mc.options.sneakKey.isPressed(), fwd = mc.player.input.movementForward > 0,
             sprint = mc.options.sprintKey.isPressed() || p.isSprinting();
-        if (p.isOnGround() || p.isTouchingWater() || p.isClimbing()) {
+        if ((p.isOnGround() || p.isTouchingWater() || p.isClimbing()) && !p.getAbilities().flying) {
             flying = false;
             power = Math.min(100, power + 0.8f);
             anim(false);
@@ -72,34 +71,16 @@ public final class ExoClient {
         }
         Vec3d v = p.getVelocity();
         if (!m.flight()) {
-            // jump jets
+            // Mk I: jump jets
             if (jump && power > 0) { v = new Vec3d(v.x * 1.02, Math.min(v.y + 0.12, 0.5), v.z * 1.02); power -= 1.2f; p.fallDistance = 0; }
             p.setVelocity(v);
             return;
         }
-        if (!flying && mc.options.jumpKey.wasPressed() && power > 5) flying = true;
-        if (!flying) return;
-        if (power <= 0) { flying = false; anim(false); return; }
-        double vy = jump ? Math.min(v.y + 0.11, 0.8) : sneak ? Math.max(v.y - 0.09, -0.9) : v.y * 0.7 + 0.02;
-        Vec3d h = new Vec3d(v.x, 0, v.z);
-        if (fwd) {
-            Vec3d look = p.getRotationVec(1f);
-            float thrust = sprint ? 0.16f : 0.07f;
-            float cap = sprint ? m.cap() : m.cap() * 0.45f;
-            Vec3d t = look.multiply(thrust);
-            h = h.add(t.x, 0, t.z);
-            vy += t.y * 0.8;
-            if (h.length() > cap) h = h.normalize().multiply(cap);
-            power -= sprint ? 0.32f : 0.14f;
-        } else {
-            h = h.multiply(0.88);
-            power -= jump ? 0.2f : 0.03f;
-        }
-        p.setVelocity(h.x, vy, h.z);
-        p.fallDistance = 0;
-        anim(fwd && sprint && h.length() > 0.6);
-        if (p.age % 5 == 0) p.playSound(SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, 0.35f, 0.5f + (float) h.length() * 0.3f);
-        if (p.age % 9 == 0) p.playSound(SoundEvents.ENTITY_BLAZE_BURN, 0.12f, 1.6f);
+        // flight marks fly with Super flight (double-tap jump), see SuperMovement
+        flying = p.getAbilities().flying;
+        anim(flying && SuperMovement.boosting && v.horizontalLength() > 0.6);
+        if (flying && p.age % 6 == 0) p.playSound(SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, 0.3f, 0.5f + (float) v.length() * 0.3f);
+        if (flying && p.age % 10 == 0) p.playSound(SoundEvents.ENTITY_BLAZE_BURN, 0.1f, 1.6f);
     }
 
     /** The superhero flight pose while thrusting flat out. */

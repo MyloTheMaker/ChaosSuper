@@ -47,6 +47,7 @@ public final class ClientConfig {
         public boolean cinematicCamera = true;
         public boolean windStreaks = true;
         public boolean webSwapButtons = false, exoHud = true;
+        public int exoBody = -1, exoTrim = -1;
         public int auraStyle = 0, auraPose = 0;
         public boolean auraCam = true, auraBars = true, auraSound = true, auraHud = true;
         public boolean windSound = true;

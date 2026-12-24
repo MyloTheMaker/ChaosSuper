@@ -107,6 +107,25 @@ public final class SuperMovement {
             p.setVelocity(flyVel);
             return;
         }
+        if ((f == null || !f.active()) && p.getAbilities().flying && dev.chaossuper.exo.ExoSuit.suited(p) && ClientConfig.v.dynamicFlight) {
+            // an Exo Suit: Super flight, at the mark's speed (sprint for full thrust)
+            float cap = dev.chaossuper.exo.ExoSuit.MARKS[dev.chaossuper.exo.ExoSuit.markOf(p)].cap();
+            boosting = mc.options.sprintKey.isPressed() && in.movementForward > 0;
+            double max = boosting ? cap * 0.6 : cap * 0.3;
+            Vec3d look = p.getRotationVec(1f), left = left(p);
+            Vec3d target = look.multiply(in.movementForward * max).add(left.multiply(in.movementSideways * max * 0.7));
+            if (in.jumping) target = target.add(0, max * 0.55, 0);
+            if (in.sneaking) target = target.add(0, -max * 0.55, 0);
+            boolean steering = in.movementForward != 0 || in.movementSideways != 0 || in.jumping || in.sneaking;
+            double a = steering ? MathHelper.clamp(ClientConfig.v.flightResponsiveness, 0.04f, 0.4f) : 0.07;
+            if (boosting) a *= 0.8;
+            flyVel = flyVel.add(target.subtract(flyVel).multiply(a));
+            if (p.horizontalCollision) flyVel = new Vec3d(flyVel.x * 0.4, flyVel.y, flyVel.z * 0.4);
+            if (p.verticalCollision) flyVel = new Vec3d(flyVel.x, flyVel.y * 0.3, flyVel.z);
+            if (flyVel.lengthSquared() < 1e-5) flyVel = Vec3d.ZERO;
+            p.setVelocity(flyVel);
+            return;
+        }
         if (f == null || !f.active()) {
             boosting = false;
             personality(mc, p, in, jumpPressed);

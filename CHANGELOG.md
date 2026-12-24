@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.173]
+### Changed
+- **Suits fold onto you like mechanical armor**: every piece is a set of plates (in your suit's actual textures and colours) that swing shut onto your body on their hinges, one after another. Boots go on first, then leggings, chest and arms, and finally the helmet closing up over your head. Suiting down, they swing open and fold away, helmet first. You hold still while it happens, and everyone nearby sees it.
+- **The Nano suit spreads over you pixel by pixel** from the chest reactor, with a glowing front washing over your body, then pours back into the reactor when you suit down.
+- **Suit flight is Super flight**: double-tap jump to fly, with the same smooth steering, hover and climb/sink as Super flight. Sprint for full thrust, at each mark's own top speed. Thrusters, flight sounds and the flat-out flight pose still show. The Mk I keeps its jump jets.
+- Boots now only cover the lower leg (they were hiding the leggings).
+### Added
+- **Suit Station** (iron, glass and a Chaos Shard): design your suit's body and trim colours from a palette or any hex colour, or keep each mark's own, with a live preview of all four pieces. Your design applies to every Suit Core you use and repaints a suit you're wearing straight away.
+
 ## [1.9.172]
 ### Fixed
 - **Suit flight looked like flying backwards**: the flat-out flight pose (and the other built-in animations that tilt the whole body: superhero, skydive, swimming, drill and others) tipped you onto your back instead of face-forward. Every built-in animation now tilts the right way.

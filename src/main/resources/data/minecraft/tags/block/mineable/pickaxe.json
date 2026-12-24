@@ -63,6 +63,7 @@
     "chaossuper:chaos_generator",
     "chaossuper:egg_turret",
     "chaossuper:egg_warp_pad",
-    "chaossuper:sky_projector"
+    "chaossuper:sky_projector",
+    "chaossuper:suit_station"
   ]
 }

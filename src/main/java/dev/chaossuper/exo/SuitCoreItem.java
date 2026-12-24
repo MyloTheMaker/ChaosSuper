@@ -35,7 +35,7 @@ public class SuitCoreItem extends Item {
         tip.add(Text.literal(m.flight() ? "Flight: up to " + Math.round(m.cap() * 20) + " m/s" : "Jump jets (no full flight)").formatted(Formatting.GRAY));
         if (m.resist() >= 0) tip.add(Text.literal("Armored: Resistance " + ExoSuit.ROMAN[m.resist()]).formatted(Formatting.GRAY));
         if (m.strength() >= 0) tip.add(Text.literal("Servos: Strength " + ExoSuit.ROMAN[m.strength()]).formatted(Formatting.GRAY));
-        if (m.regen()) tip.add(Text.literal("Nanites: Regeneration, near-instant deploy").formatted(Formatting.GRAY));
+        if (m.regen()) tip.add(Text.literal("Nanites: spreads over you in a second, Regeneration").formatted(Formatting.GRAY));
         if (m.stealth()) tip.add(Text.literal("Stealth: sneak to cloak and shake off mobs").formatted(Formatting.GRAY));
         tip.add(Text.literal("Use, or press the suit key (I), to suit up or down.").formatted(Formatting.DARK_GRAY));
     }

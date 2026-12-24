@@ -47,16 +47,75 @@ public final class ExoSuit {
     private ExoSuit() {}
 
     /** stepTicks: ticks between pieces while assembling (the Nano suit is near-instant). resist/strength: effect amp, -1 = none. */
-    public record Mark(String name, int color, int trim, float cap, boolean flight, int resist, int strength, boolean regen, boolean stealth, int stepTicks) {}
+    /**
+     * stepTicks: how long each piece takes to fold on (for Nano: how long the whole suit takes to spread over you).
+     * resist/strength: effect amp, -1 = none. nano: spreads pixel by pixel instead of folding on.
+     */
+    public record Mark(String name, int color, int trim, float cap, boolean flight, int resist, int strength, boolean regen, boolean stealth, int stepTicks, boolean nano) {}
 
     public static final Mark[] MARKS = {
-        new Mark("Forge", 0x707378, 0x9A9EA4, 0.9f, false, 0, -1, false, false, 7),
-        new Mark("Argent", 0xC8CCD4, 0x7E8DA6, 1.8f, true, -1, -1, false, false, 5),
-        new Mark("Crimson", 0xB0161E, 0xE8B030, 2.4f, true, -1, -1, false, false, 5),
-        new Mark("Phantom", 0x1A1C22, 0x3A5CFF, 2.2f, true, -1, -1, false, true, 4),
-        new Mark("Bastion", 0x3E4A3A, 0xA8A060, 1.4f, true, 1, 0, false, false, 7),
-        new Mark("Nano", 0xC81A24, 0xF0C040, 2.8f, true, -1, -1, true, false, 1),
+        new Mark("Forge", 0x707378, 0x9A9EA4, 0.9f, false, 0, -1, false, false, 11, false),
+        new Mark("Argent", 0xC8CCD4, 0x7E8DA6, 1.8f, true, -1, -1, false, false, 9, false),
+        new Mark("Crimson", 0xB0161E, 0xE8B030, 2.4f, true, -1, -1, false, false, 9, false),
+        new Mark("Phantom", 0x1A1C22, 0x3A5CFF, 2.2f, true, -1, -1, false, true, 8, false),
+        new Mark("Bastion", 0x3E4A3A, 0xA8A060, 1.4f, true, 1, 0, false, false, 12, false),
+        new Mark("Nano", 0xC81A24, 0xF0C040, 2.8f, true, -1, -1, true, false, 24, true),
     };
+
+    /** Your own colours from the Suit Station: {body, trim}, -1 = the mark's own. */
+    public static final AttachmentType<int[]> DESIGN = AttachmentRegistry.<int[]>builder()
+        .persistent(com.mojang.serialization.Codec.INT_STREAM.xmap(java.util.stream.IntStream::toArray, java.util.Arrays::stream))
+        .copyOnDeath().buildAndRegister(ChaosSuper.id("exo_design"));
+
+    public static int[] colors(PlayerEntity p, int mark) {
+        int[] d = p.getAttached(DESIGN);
+        Mark m = MARKS[mark];
+        return new int[]{d != null && d.length > 0 && d[0] >= 0 ? d[0] : m.color(), d != null && d.length > 1 && d[1] >= 0 ? d[1] : m.trim()};
+    }
+
+    /** Server to everyone near: someone's suit is folding on (dir 1) or off (-1); clients draw it. */
+    public record AssemblyPayload(int entityId, int mark, int dir, int body, int trim) implements CustomPayload {
+        public static final Id<AssemblyPayload> ID = new Id<>(ChaosSuper.id("exo_assembly"));
+        public static final PacketCodec<RegistryByteBuf, AssemblyPayload> CODEC = PacketCodec.of(
+            (v, b) -> { b.writeVarInt(v.entityId); b.writeVarInt(v.mark); b.writeVarInt(v.dir); b.writeInt(v.body); b.writeInt(v.trim); },
+            b -> new AssemblyPayload(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readInt(), b.readInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Client to server: save your Suit Station colours (-1 = the mark's own). */
+    public record DesignPayload(int body, int trim) implements CustomPayload {
+        public static final Id<DesignPayload> ID = new Id<>(ChaosSuper.id("exo_design"));
+        public static final PacketCodec<RegistryByteBuf, DesignPayload> CODEC = PacketCodec.of(
+            (v, b) -> { b.writeInt(v.body); b.writeInt(v.trim); }, b -> new DesignPayload(b.readInt(), b.readInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    private static void announce(ServerPlayerEntity p, int mark, int dir) {
+        int[] c = colors(p, mark);
+        AssemblyPayload out = new AssemblyPayload(p.getId(), mark, dir, c[0], c[1]);
+        for (ServerPlayerEntity o : p.getServerWorld().getPlayers(o -> o.squaredDistanceTo(p) < 96 * 96))
+            if (ServerPlayNetworking.canSend(o, AssemblyPayload.ID)) ServerPlayNetworking.send(o, out);
+        // hold still while it goes on (or comes off)
+        Mark m = MARKS[mark];
+        int dur = m.nano() ? m.stepTicks() : m.stepTicks() * 4;
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, dur, 4, true, false, false));
+    }
+
+    /** Suit flight is Super flight: the suit grants flying (and takes it back, unless something else gave it). */
+    private static final java.util.Set<UUID> GAVE_FLIGHT = new java.util.HashSet<>();
+
+    private static void flight(ServerPlayerEntity p, boolean on) {
+        var a = p.getAbilities();
+        if (on && !a.allowFlying) {
+            a.allowFlying = true;
+            GAVE_FLIGHT.add(p.getUuid());
+            p.sendAbilitiesUpdate();
+        } else if (!on && GAVE_FLIGHT.remove(p.getUuid()) && !p.isCreative() && !p.isSpectator() && !dev.chaossuper.power.SuperForms.isActive(p)) {
+            a.allowFlying = false;
+            a.flying = false;
+            p.sendAbilitiesUpdate();
+        }
+    }
     public static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI"};
 
     public static final ArmorItem.Type[] TYPES = {ArmorItem.Type.BOOTS, ArmorItem.Type.LEGGINGS, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.HELMET};
@@ -95,7 +154,17 @@ public final class ExoSuit {
     public static void toggle(ServerPlayerEntity p, int mark) {
         if (ASSEMBLY.containsKey(p.getUuid())) return;
         if (p.getAttached(SUIT) != null) {
-            ASSEMBLY.put(p.getUuid(), new int[]{markOf(p), 3, 0, -1});
+            int mk = markOf(p);
+            announce(p, mk, -1);
+            flight(p, false);
+            if (MARKS[mk].nano()) {
+                // the nanites pour back into the core all at once (the client draws them retreating)
+                for (int i = 3; i >= 0; i--) unequip(p, i);
+                p.removeAttached(SUIT);
+                sound(p, SoundEvents.BLOCK_SCULK_SPREAD, 1.6f);
+                return;
+            }
+            ASSEMBLY.put(p.getUuid(), new int[]{mk, 3, 0, -1});
             sound(p, SoundEvents.BLOCK_PISTON_CONTRACT, 1.3f);
             return;
         }
@@ -103,7 +172,8 @@ public final class ExoSuit {
         n.putInt("mark", mark);
         p.setAttached(SUIT, n);
         ASSEMBLY.put(p.getUuid(), new int[]{mark, 0, 0, 1});
-        sound(p, SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.6f);
+        announce(p, mark, 1);
+        sound(p, MARKS[mark].nano() ? SoundEvents.BLOCK_SCULK_SPREAD : SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.6f);
     }
 
     private static void sound(ServerPlayerEntity p, net.minecraft.sound.SoundEvent s, float pitch) {
@@ -118,7 +188,8 @@ public final class ExoSuit {
         if (!old.isEmpty() && !(old.getItem() instanceof ExoArmorItem)) n.put("s" + i, old.copy().encodeAllowEmpty(p.getRegistryManager()));
         p.setAttached(SUIT, n);
         ItemStack piece = new ItemStack(piece(i));
-        piece.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(i == 3 ? m.trim() : m.color(), false));
+        int[] cols = colors(p, mark);
+        piece.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(i == 3 ? cols[1] : cols[0], false));
         NbtCompound tag = new NbtCompound();
         tag.putInt("exo_mark", mark);
         piece.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
@@ -151,6 +222,7 @@ public final class ExoSuit {
 
     /** Takes the whole suit off at once and gives your armor back (death, a missing piece). */
     private static void forceDown(ServerPlayerEntity p) {
+        flight(p, false);
         for (int i = 3; i >= 0; i--) unequip(p, i);
         p.removeAttached(SUIT);
         ASSEMBLY.remove(p.getUuid());
@@ -158,6 +230,21 @@ public final class ExoSuit {
 
     public static void init() {
         PayloadTypeRegistry.playC2S().register(SuitPayload.ID, SuitPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AssemblyPayload.ID, AssemblyPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(DesignPayload.ID, DesignPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(DesignPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
+            ServerPlayerEntity p = ctx.player();
+            p.setAttached(DESIGN, new int[]{pl.body() < 0 ? -1 : pl.body() & 0xFFFFFF, pl.trim() < 0 ? -1 : pl.trim() & 0xFFFFFF});
+            // repaint a suit you're wearing
+            if (p.getAttached(SUIT) != null) {
+                int[] c = colors(p, markOf(p));
+                for (int i = 0; i < 4; i++) {
+                    ItemStack st = p.getEquippedStack(TYPES[i].getEquipmentSlot());
+                    if (st.getItem() instanceof ExoArmorItem) st.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(i == 3 ? c[1] : c[0], false));
+                }
+            }
+            sound(p, SoundEvents.BLOCK_SMITHING_TABLE_USE, 1.2f);
+        }));
         ServerPlayNetworking.registerGlobalReceiver(SuitPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
             ServerPlayerEntity p = ctx.player();
             if (p.getAttached(SUIT) != null) { toggle(p, 0); return; }
@@ -171,6 +258,7 @@ public final class ExoSuit {
         // dying in the suit: your own armor goes back on first, so it drops (or stays, with keepInventory) like normal
         ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amt) -> {
             if (e instanceof ServerPlayerEntity p && p.getAttached(SUIT) != null) forceDown(p);
+            else if (e instanceof ServerPlayerEntity p) GAVE_FLIGHT.remove(p.getUuid());
             return true;
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -181,8 +269,10 @@ public final class ExoSuit {
                     if (++a[2] < m.stepTicks()) continue;
                     a[2] = 0;
                     if (a[3] > 0) {
-                        equip(p, a[0], a[1]++);
+                        if (m.nano()) { while (a[1] < 4) equip(p, a[0], a[1]++); }
+                        else equip(p, a[0], a[1]++);
                         if (a[1] >= 4) {
+                            flight(p, m.flight());
                             ASSEMBLY.remove(p.getUuid());
                             sound(p, SoundEvents.BLOCK_BEACON_ACTIVATE, 1.3f);
                             dev.chaossuper.hero.HeroMoments.send(p, dev.chaossuper.hero.HeroMoments.CARD,
@@ -199,6 +289,7 @@ public final class ExoSuit {
                 for (int i = 0; i < 4; i++) if (!(p.getEquippedStack(TYPES[i].getEquipmentSlot()).getItem() instanceof ExoArmorItem)) whole = false;
                 if (!whole) { forceDown(p); continue; }
                 p.fallDistance = 0;
+                if (MARKS[markOf(p)].flight() && !p.getAbilities().allowFlying) flight(p, true);
                 if (p.age % 40 != 0) continue;
                 Mark m = MARKS[markOf(p)];
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, true, false, false));

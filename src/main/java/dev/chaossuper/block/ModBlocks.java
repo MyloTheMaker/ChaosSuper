@@ -84,6 +84,7 @@ public final class ModBlocks {
     public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.eggman.EggTech.PadEntity> EGG_PAD_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("egg_warp_pad"),
         net.minecraft.block.entity.BlockEntityType.Builder.create(dev.chaossuper.eggman.EggTech.PadEntity::new, EGG_PAD).build(null));
+    public static final Block SUIT_STATION = add("suit_station", new dev.chaossuper.exo.SuitStation(metal().strength(3f, 9f).luminance(s -> 8)), false);
     public static final Block SKY_PROJECTOR = add("sky_projector", new dev.chaossuper.level.SkyProjector.ProjectorBlock(metal().strength(3f, 9f).luminance(s -> 10)), false);
     public static final net.minecraft.block.entity.BlockEntityType<dev.chaossuper.level.SkyProjector.Entity> SKY_PROJECTOR_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, ChaosSuper.id("sky_projector"),
