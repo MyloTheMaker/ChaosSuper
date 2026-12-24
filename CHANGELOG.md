@@ -3,6 +3,17 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.188]
+### Added
+- Habitats: pick where you come from with /habitat (or bind "Habitat: pick"). Each gives perks, passives and a drawback:
+  - Land: +4 hearts' worth of health, faster, knockback resistant, slower hunger.
+  - Aquatic: breathe and see underwater, fast swimming, full-speed underwater mining, rain heals; you drown on land unless you wear a glass block on your head (fish bowl) or stay wet; slower on land.
+  - Sky: no fall damage, higher jumps, glide by sneaking while falling, faster under open sky; less health, weak underground.
+  - Volcanic: immune to fire and lava, fast in lava, stronger in the Nether; water and rain burn, slow in the cold.
+  - Arctic: never freeze, fast on snow and ice, stronger in the cold; heat drains and weakens you, burn longer.
+  - Forest: heal and speed in forests and jungles, sneak to grow nearby crops; weak in deserts, badlands and the Nether, burn longer.
+  - Cave: night vision, Haste and deep-down toughness underground; sunlight weakens and slows you.
+
 ## [1.9.187]
 ### Fixed
 - Players no longer spawn inside the ground after switching dimensions or teleporting far. The gravity engine had disabled vanilla's hold in chunks that haven't loaded yet, so you fell through terrain before it arrived; you now wait in place until the chunk loads, like vanilla.

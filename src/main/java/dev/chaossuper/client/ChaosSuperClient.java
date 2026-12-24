@@ -362,6 +362,13 @@ public class ChaosSuperClient implements ClientModInitializer {
         ManiaClient.register();
         HolidayClient.register();
         CatClient.register();
+        HabitatClient.register();
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
+            net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("habitat").executes(c -> {
+                var mc = net.minecraft.client.MinecraftClient.getInstance();
+                mc.send(() -> mc.setScreen(new HabitatScreen()));
+                return 1;
+            })));
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("catform").executes(c -> {
                 var mc = net.minecraft.client.MinecraftClient.getInstance();
