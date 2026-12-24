@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.178]
+### Fixed
+- **The Barren Shard was extremely laggy.** It dried up lakes and seas by filling their top 12 blocks with red sand. Sand falls, and wherever the water was deeper than that (every ocean and deep lake) it fell into the water below. Every new chunk you explored turned into hundreds of falling-block entities. Dried-up water is now solid red sandstone with a supported skin of red sand on top, and the dunes of its future only use loose sand where something holds it up (sandstone otherwise). Already-explored Barren land stops lagging once the sand that was already falling has settled.
+
 ## [1.9.177]
 ### Changed
 - **Incursions fill the whole sky** (with Immersive Portals): the portal is now 2048 blocks across, so the other world covers everything overhead instead of a patch above the point. The calls were checked against Immersive Portals 6.0.6 for 1.21.1.

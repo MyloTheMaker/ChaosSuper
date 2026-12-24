@@ -205,13 +205,22 @@ final class ShardBuilder {
         boolean dust = time == Shatterverse.FUTURE; // the future: dunes over everything
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int t = top(c, lx, lz);
+            // dried-up seas: the top 12 blocks of water turn to sandstone (loose sand over deep water
+            // used to become thousands of falling blocks), with a skin of red sand on the supported top
+            if (w.getBlockState(m.set(bx + lx, t, bz + lz)).isOf(Blocks.WATER)) {
+                int y = t;
+                while (y > t - 12 && y > w.getBottomY() && !w.getFluidState(m.set(bx + lx, y, bz + lz)).isEmpty()) y--;
+                for (int k = y + 1; k <= t; k++)
+                    set(w, m, bx + lx, k, bz + lz, k == t ? Blocks.AIR.getDefaultState() : k == t - 1 ? Blocks.RED_SAND.getDefaultState() : Blocks.RED_SANDSTONE.getDefaultState());
+                continue;
+            }
             for (int y = t; y > t - 12; y--) {
                 BlockState s = w.getBlockState(m.set(bx + lx, y, bz + lz));
-                if (s.isOf(Blocks.WATER)) set(w, m, bx + lx, y, bz + lz, y == t ? Blocks.AIR.getDefaultState() : Blocks.RED_SAND.getDefaultState());
+                if (s.isOf(Blocks.WATER) || !s.getFluidState().isEmpty()) set(w, m, bx + lx, y, bz + lz, Blocks.RED_SANDSTONE.getDefaultState());
                 else if (s.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) || s.isIn(net.minecraft.registry.tag.BlockTags.LOGS))
                     set(w, m, bx + lx, y, bz + lz, Blocks.AIR.getDefaultState());
-                else if (s.isOf(Blocks.GRASS_BLOCK)) set(w, m, bx + lx, y, bz + lz, dust ? Blocks.SAND.getDefaultState() : Blocks.COARSE_DIRT.getDefaultState());
-                else if (dust && y == t && s.isOf(Blocks.DIRT)) set(w, m, bx + lx, y, bz + lz, Blocks.SAND.getDefaultState());
+                else if (s.isOf(Blocks.GRASS_BLOCK)) set(w, m, bx + lx, y, bz + lz, dust ? supported(w, m, bx + lx, y, bz + lz) : Blocks.COARSE_DIRT.getDefaultState());
+                else if (dust && y == t && s.isOf(Blocks.DIRT)) set(w, m, bx + lx, y, bz + lz, supported(w, m, bx + lx, y, bz + lz));
             }
             if (r.nextInt(40) == 0) {
                 int g = top(c, lx, lz);
@@ -226,6 +235,13 @@ final class ShardBuilder {
             }
             if (r.nextBoolean()) { set(w, m, x + 1, t, z + 1, Blocks.CHEST.getDefaultState()); loot(w, m.set(x + 1, t, z + 1), r); }
         }
+    }
+
+    /** Sand only where something holds it up (else sandstone), so dunes never collapse into falling blocks. */
+    private static BlockState supported(ServerWorld w, BlockPos.Mutable m, int x, int y, int z) {
+        BlockState below = w.getBlockState(m.set(x, y - 1, z));
+        m.set(x, y, z);
+        return below.isSolidBlock(w, m.down()) ? Blocks.SAND.getDefaultState() : Blocks.SANDSTONE.getDefaultState();
     }
 
     // ------------------------------------------------------------------ loot
