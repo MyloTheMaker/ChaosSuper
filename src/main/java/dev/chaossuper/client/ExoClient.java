@@ -62,7 +62,7 @@ public final class ExoClient {
             return;
         }
         ExoSuit.Mark m = ExoSuit.MARKS[ExoSuit.markOf(p)];
-        boolean jump = mc.options.jumpKey.isPressed(), sneak = mc.options.sneakKey.isPressed(), fwd = p.input.movementForward > 0,
+        boolean jump = mc.options.jumpKey.isPressed(), sneak = mc.options.sneakKey.isPressed(), fwd = mc.player.input.movementForward > 0,
             sprint = mc.options.sprintKey.isPressed() || p.isSprinting();
         if (p.isOnGround() || p.isTouchingWater() || p.isClimbing()) {
             flying = false;
