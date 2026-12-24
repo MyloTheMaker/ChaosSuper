@@ -33,7 +33,7 @@ public class LoadoutScreen extends Screen {
         var all = Loadout.Ability.values();
         for (int i = 0; i < all.length; i++) {
             var a = all[i];
-            int col = i % 2, row = i / 2;
+            int col = i % 3, row = i / 3;
             int inSlot = -1;
             for (int s = 0; s < 3; s++) if (Loadout.slot(s) == a) inSlot = s;
             Text label = Text.literal(a.title + (inSlot >= 0 ? "  [" + Loadout.KEYS[inSlot].getBoundKeyLocalizedText().getString() + "]" : ""))
@@ -46,7 +46,7 @@ public class LoadoutScreen extends Screen {
                 ClientConfig.save();
                 selected = (selected + 1) % 3;
                 clearAndInit();
-            }).dimensions(cx - 155 + col * 160, 72 + row * 24, 150, 20)
+            }).dimensions(cx - 189 + col * 128, 68 + row * 22, 122, 20)
                 .tooltip(Tooltip.of(Text.literal(a.title + " (" + a.game + ")\n" + a.desc + (a.hold ? "\nHold the key." : "")))).build();
             addDrawableChild(b);
         }
@@ -64,7 +64,7 @@ public class LoadoutScreen extends Screen {
     public void render(DrawContext ctx, int mx, int my, float delta) {
         super.render(ctx, mx, my, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ABILITY LOADOUT").formatted(Formatting.GOLD, Formatting.BOLD), width / 2, 10, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Pick a slot, then an ability (hover for details). Tricks are always on.").formatted(Formatting.GRAY),
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Pick a slot, then an ability (hover for details).").formatted(Formatting.GRAY),
             width / 2, 21, 0xFFFFFF);
         var a = Loadout.slot(selected);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(a.desc).formatted(Formatting.DARK_AQUA), width / 2, height - 44, 0xFFFFFF);

@@ -19,7 +19,7 @@ import net.minecraft.util.math.RotationAxis;
 public final class HeroPoses {
     private HeroPoses() {}
 
-    public static final int POWER_UP = 100, TRICK = 101, PARRY = 102, TRICK_KICK = 103;
+    public static final int POWER_UP = 100, TRICK = 101, PARRY = 102, TRICK_KICK = 103, SLIDE = 104;
     private record Run(int kind, long at, float len) {}
     private static final Map<Integer, Run> RUNS = new HashMap<>();
 
@@ -33,9 +33,15 @@ public final class HeroPoses {
             case TRICK -> 0.45f;
             case PARRY -> 0.35f;
             case TRICK_KICK -> 0.4f;
+            case SLIDE -> 0.2f;
             default -> 0;
         };
-        if (len > 0) RUNS.put(entity, new Run(kind, System.currentTimeMillis(), len));
+        if (len <= 0) return;
+        Run old = RUNS.get(entity);
+        long now = System.currentTimeMillis();
+        // a held pose (the slide) is kept going rather than restarted every tick
+        if (kind == SLIDE && old != null && old.kind == SLIDE) RUNS.put(entity, new Run(kind, old.at, (now - old.at) / 1000f + len));
+        else RUNS.put(entity, new Run(kind, now, len));
     }
 
     static void tick(MinecraftClient mc) {
@@ -115,6 +121,13 @@ public final class HeroPoses {
                 set(m.leftArm, -0.4f, 0, -0.7f, w);
                 set(m.body, 0, 0.5f * k, 0, w);
             }
+            case SLIDE -> { // feet first, leaning back, one arm out
+                set(m.rightLeg, -1.4f, 0, 0.1f, w);
+                set(m.leftLeg, -1.2f, 0, -0.1f, w);
+                set(m.rightArm, 0.4f, 0, 0.9f, w);
+                set(m.leftArm, -0.3f, 0, -0.5f, w);
+                set(m.head, 0.3f, 0, 0, w);
+            }
             case PARRY -> { // forearm up, braced
                 set(m.rightArm, -1.7f, -0.6f, 0, w);
                 set(m.leftArm, -0.9f, 0.4f, 0, w);
@@ -142,6 +155,10 @@ public final class HeroPoses {
             matrices.translate(0, -0.55 * w * (1 - rise), 0);
         } else if (r.kind == POWER_UP) {
             matrices.translate(0, 0.25 * w * MathHelper.sin(Math.min(1, t / 0.4f) * (float) Math.PI / 2), 0);
+        } else if (r.kind == SLIDE) {
+            float k = Math.min(1, t / 0.05f) * w;
+            matrices.translate(0, -0.55 * k, 0);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-55 * k));
         } else if (r.kind == TRICK) {
             matrices.translate(0, e.getHeight() / 2, 0);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-360 * ease(t / r.len)));

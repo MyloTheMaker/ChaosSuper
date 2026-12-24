@@ -14,17 +14,22 @@ public final class Loadout {
     private Loadout() {}
 
     public enum Ability {
-        BOOST("Boost", "Unleashed / Generations", "Hold: blast forward at top speed through enemies. Uses the boost gauge. Boost in midair to Air Boost, "
-            + "double-tap left/right to Quick Step, crouch to Slide.", true, 0),
+        BOOST("Boost", "Unleashed / Generations / Forces", "Hold: blast forward at top speed, ploughing through enemies (their hits bounce off). "
+            + "Drains the boost gauge; rings, defeats, tricks, parries and Cyloops refill it. Super never runs out.", true, 0),
         HOMING("Homing Attack", "Sonic Adventure", "Lock on and slam into the nearest enemy.", false, 0),
-        STOMP("Stomp", "Unleashed / Adventure 2", "In midair: slam down with a shockwave. Hold jump as you land to Bounce, up to three times.", false, 10),
+        STOMP("Stomp", "Unleashed", "In midair: slam down with a shockwave that knocks enemies up. No fall damage.", false, 10),
         CYLOOP("Cyloop", "Frontiers", "Hold and run a loop round enemies: close it to throw them up and spill rings.", true, 30),
         PARRY("Parry", "Frontiers", "Press right as you're hit to turn it away and stagger the attacker.", false, 20),
         SONIC_BOOM("Sonic Boom", "Frontiers", "Fire a blue crescent that cuts through up to three enemies.", false, 15),
         LIGHT_SPEED("Light Speed Attack", "Adventure 2", "Hold to charge, let go to home through up to five enemies in a row.", true, 60),
         TORNADO("Blue Tornado", "Heroes", "Spin up a cyclone that throws everything round you into the air.", false, 80),
         DRIFT("Drift", "Unleashed", "Hold while running fast to drift: turn hard without losing your speed.", true, 0),
-        DOUBLE_JUMP("Double Jump", "Colors / Lost World", "Jump again in midair (once per jump).", false, 0);
+        DOUBLE_JUMP("Double Jump", "Colors / Lost World", "Jump again in midair (once per jump).", false, 0),
+        AIR_BOOST("Air Boost", "Generations", "In midair: one dash forward. Uses the boost gauge if you have Boost.", false, 0),
+        QUICK_STEP("Quick Step", "Unleashed", "Hop a lane to the side: hold left or right as you press it (right if neither).", false, 8),
+        SLIDE("Slide", "Generations", "Hold while moving to slide low along the ground without losing speed.", true, 0),
+        BOUNCE("Bounce", "Adventure 2", "In midair: slam down and spring back up, higher each time (three in a row).", false, 0),
+        TRICKS("Trick Combos", "Rush", "After a spring or launch, press it in midair to flip: TRICK!, GREAT!, AMAZING! Each refills the boost gauge.", false, 0);
 
         public final String title, game, desc;
         public final boolean hold;

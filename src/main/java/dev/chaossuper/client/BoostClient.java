@@ -22,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Boost-era moves from across the series, on your own client. Each is an ability you put in one of your three
- * loadout slots ({@link Loadout}); tricks are always on.
+ * loadout slots ({@link Loadout}).
  * <ul>
  *   <li><b>Boost</b> (Unleashed / Generations / Forces), hold V: blast forward at top speed, ploughing through
  *   enemies. It drains the <b>boost gauge</b>, which rings, defeats, tricks, parries and Cyloops refill. Super never
@@ -40,7 +40,7 @@ import org.lwjgl.glfw.GLFW;
 public final class BoostClient {
     private BoostClient() {}
 
-    private static boolean doubleJumped;
+    private static boolean doubleJumped, bouncing;
     private static int lsCharge;
     private static float gauge = 100, shownGauge = 100;
     private static boolean boosting, airBoosted, sentBoost, stomping, wasSneak, wasJump, wasGround = true;
@@ -107,11 +107,12 @@ public final class BoostClient {
 
         // ---- boost
         boolean want = on && Loadout.held(Loadout.Ability.BOOST) && (gauge > 0 || superOn());
-        if (want && !ground && !boosting && !airBoosted) { // air boost: one dash forward
+        // ---- Air Boost: one dash forward in midair (uses the gauge if you have Boost, a cooldown if not)
+        if (on && !ground && !airBoosted && Loadout.pressed(Loadout.Ability.AIR_BOOST) && (gauge >= 12 || superOn() || !hasBoost())) {
             airBoosted = true;
             Vec3d f = forward(p).multiply(superOn() ? 2.2 : 1.6);
             p.setVelocity(f.x, Math.max(0.1, p.getVelocity().y * 0.3), f.z);
-            if (!superOn()) gauge = Math.max(0, gauge - 12);
+            if (!superOn() && hasBoost()) gauge = Math.max(0, gauge - 12);
             boostFx(mc, p, true);
         }
         boolean nowBoost = want && ground;
@@ -123,7 +124,6 @@ public final class BoostClient {
             Vec3d f = forward(p);
             Vec3d v = p.getVelocity();
             if (ground) {
-                // slide: crouch to stay low (the boost carries on)
                 double sp = Math.max(speed, Math.sqrt(v.x * v.x + v.z * v.z) * 0.98);
                 p.setVelocity(f.x * sp, v.y, f.z * sp);
             }
@@ -133,26 +133,44 @@ public final class BoostClient {
                 int col = superOn() ? SuperAuraFeature.formColor(ClientState.local(), p.age) : 0x7FDBFF;
                 mc.world.addParticle(new DustParticleEffect(Vec3d.unpackRgb(col).toVector3f(), 1.4f), c.x, c.y, c.z, f.x * 0.2, 0, f.z * 0.2);
             }
-            // quick step: double-tap left or right while boosting
-            boolean[] side = {mc.options.leftKey.isPressed(), mc.options.rightKey.isPressed()};
-            for (int i = 0; i < 2; i++) {
-                if (side[i] && !wasSide[i]) {
-                    if (p.age - lastTap[i] <= 7) {
-                        Vec3d s = new Vec3d(f.z, 0, -f.x).multiply(i == 1 ? -1.1 : 1.1);
-                        p.addVelocity(s.x, 0.08, s.z);
-                        p.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.6f, 1.7f);
-                        lastTap[i] = -100;
-                    } else lastTap[i] = p.age;
-                }
-                wasSide[i] = side[i];
-            }
         } else boostAge = 0;
+
+        // ---- Quick Step: hop a lane to the side you're holding (left or right; right if neither)
+        if (on && Loadout.pressed(Loadout.Ability.QUICK_STEP) && Loadout.ready(Loadout.Ability.QUICK_STEP)) {
+            Loadout.used(Loadout.Ability.QUICK_STEP);
+            Vec3d f = forward(p);
+            boolean left = mc.options.leftKey.isPressed() && !mc.options.rightKey.isPressed();
+            Vec3d s = new Vec3d(f.z, 0, -f.x).multiply(left ? 1.1 : -1.1);
+            p.addVelocity(s.x, 0.08, s.z);
+            p.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.6f, 1.7f);
+            HeroPoses.start(p.getId(), HeroPoses.TRICK_KICK);
+        }
+
+        // ---- Slide: hold while moving to slide low without losing speed
+        if (on && ground && Loadout.held(Loadout.Ability.SLIDE)) {
+            Vec3d v = p.getVelocity();
+            double sp = Math.sqrt(v.x * v.x + v.z * v.z);
+            if (sp > 0.25) {
+                Vec3d dir = new Vec3d(v.x, 0, v.z).normalize().multiply(Math.max(sp * 0.995, Math.min(sp, 0.6)));
+                p.setVelocity(dir.x, v.y, dir.z);
+                HeroPoses.start(p.getId(), HeroPoses.SLIDE);
+                if (p.age % 3 == 0) mc.world.addParticle(net.minecraft.particle.ParticleTypes.CLOUD, p.getX(), p.getY() + 0.05, p.getZ(), -dir.x * 0.1, 0.02, -dir.z * 0.1);
+            }
+        }
         if (boosting != sentBoost) {
             sentBoost = boosting;
             ClientPlayNetworking.send(new BoostMoves.MovePayload(boosting ? 1 : 0, 0, 0, 0, 0));
         }
 
-        // ---- stomp and bounce
+        // ---- Bounce (Adventure 2): slam down and spring back up, higher each time (three in a row)
+        if (on && !ground && Loadout.pressed(Loadout.Ability.BOUNCE) && !stomping && !p.isClimbing() && !p.isTouchingWater()) {
+            stomping = true;
+            bouncing = true;
+            p.setVelocity(p.getVelocity().x * 0.5, -1.8, p.getVelocity().z * 0.5);
+            p.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 0.6f, 1.1f);
+        }
+
+        // ---- Stomp
         if (on && !ground && Loadout.pressed(Loadout.Ability.STOMP) && !stomping && !p.isClimbing() && !p.isTouchingWater() && p.fallDistance >= 0 && mc.world.getBlockState(p.getBlockPos().down(2)).isAir()) {
             stomping = true;
             p.setVelocity(p.getVelocity().x * 0.2, -2.2, p.getVelocity().z * 0.2);
@@ -162,12 +180,13 @@ public final class BoostClient {
             stomping = false;
             ClientPlayNetworking.send(new BoostMoves.MovePayload(2, 0, 0, 0, 0));
             dev.chaossuper.client.fx.SonicFx.shake(0.7f);
-            if (jump && bounces < 3) { // bounce: higher each time
+            if (bouncing && bounces < 3) { // bounce: higher each time
                 bounces++;
                 p.setVelocity(p.getVelocity().x, 0.75 + bounces * 0.18, p.getVelocity().z);
                 p.playSound(SoundEvents.BLOCK_SLIME_BLOCK_FALL, 0.8f, 1.2f + bounces * 0.15f);
                 stomping = false;
             } else bounces = 0;
+            bouncing = false;
             p.fallDistance = 0;
         }
         if (stomping) p.fallDistance = 0;
@@ -179,9 +198,7 @@ public final class BoostClient {
             airBoosted = false;
             if (!stomping && wasGround) bounces = 0;
         }
-        var per = ClientState.personality;
-        boolean noAirMove = per == dev.chaossuper.personality.Personality.NONE || per == dev.chaossuper.personality.Personality.SPEEDY;
-        if (on && !ground && jump && !wasJump && p.age - launchedAt < 40 && tricks < 3 && noAirMove) {
+        if (on && !ground && Loadout.pressed(Loadout.Ability.TRICKS) && p.age - launchedAt < 40 && tricks < 3) {
             tricks++;
             gauge = Math.min(100, gauge + 12);
             gaugeFlash = 10;

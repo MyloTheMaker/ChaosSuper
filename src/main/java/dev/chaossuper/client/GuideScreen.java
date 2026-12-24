@@ -67,9 +67,10 @@ public class GuideScreen extends Screen {
         new Page("Shields & bumpers", "Flame, Bubble and Lightning Shield monitors each take one hit for you. Press jump in midair: "
             + "Flame dashes forward, Bubble slams down and bounces high, Lightning double-jumps. Bumpers fling you away when you touch them."),
         new Page("Abilities", "You have three ability keys (V, B, N by default). Put any ability in each slot in Menu > Abilities > Ability "
-            + "loadout: Boost (hold; drains the boost gauge, which rings, defeats, tricks, parries and Cyloops refill; Air Boost, Quick Step and "
-            + "Slide come with it), Homing Attack, Stomp & Bounce, Cyloop (hold and run a loop), Parry, Sonic Boom, Light Speed Attack (hold to "
-            + "charge), Blue Tornado, Drift (hold) and Double Jump. After a spring, tap jump in midair for Trick combos."),
+            + "loadout: Boost (hold; drains the boost gauge, which rings, defeats, tricks, parries and Cyloops refill), Air Boost, Quick Step "
+            + "(hold left or right as you press it), Slide (hold), Homing Attack, Stomp, Bounce, Trick Combos (after a spring, press it in "
+            + "midair), Cyloop (hold and run a loop), Parry, Sonic Boom, Light Speed Attack (hold to charge), Blue Tornado, Drift (hold) "
+            + "and Double Jump."),
         new Page("Levels & tracks", "Menu > Level Select lists every level on the server; Play warps you to its start and runs the act clock. "
             + "Build 2D levels in the 2D Level Editor (classic side-on, A/D and jump), or make 3D ones with /chaossuper level. An S rank earns a "
             + "Chaos Shard, and an S with 50+ rings a Chaos Drive. Track blocks carry you at boost speed (faster while Super); double-tap left "

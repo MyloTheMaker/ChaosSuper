@@ -3,6 +3,27 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.163]
+
+### Changed
+- **Every move is its own ability now.** Air Boost, Quick Step, Slide, Bounce and Trick Combos no longer come bundled
+  with Boost or Stomp, or always on. Each one takes a slot, so there are **15 abilities** to pick 3 from:
+  - **Boost:** hold to blast forward at top speed through enemies, whose melee bounces off you. It drains the boost
+    gauge, which rings, defeats, tricks, parries and Cyloops refill. Super never runs out.
+  - **Air Boost:** one dash forward in midair. It uses the boost gauge if you also have Boost, and is once per jump
+    otherwise.
+  - **Quick Step:** hop a lane to the side. Hold left or right as you press it (right if neither).
+  - **Slide:** hold while moving to slide low along the ground, feet first, without losing speed.
+  - **Stomp:** slam down in midair with a shockwave that knocks enemies up. No fall damage.
+  - **Bounce:** slam down in midair and spring back up automatically. Press it again in the air to chain up to three
+    bounces, each higher.
+  - **Trick Combos:** after a spring or launch, press it in midair to flip (TRICK!, GREAT!, AMAZING!). Each trick
+    refills the gauge. Tricks have their own key now, so they no longer clash with Clever's flight or Tough's glide,
+    and every personality can use them.
+  - Plus Homing Attack, Cyloop, Parry, Sonic Boom, Light Speed Attack, Blue Tornado, Drift and Double Jump.
+- **The loadout screen** lays the abilities out in three columns. There's a new slide pose, and the Guide page is
+  updated.
+
 ## [1.9.162]
 
 ### Changed
