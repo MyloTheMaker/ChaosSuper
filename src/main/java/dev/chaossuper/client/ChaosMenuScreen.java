@@ -54,6 +54,8 @@ public class ChaosMenuScreen extends Screen {
                 toggle(1, y + 56, "Flight lean", "Lean your whole body into the direction you fly.", () -> c.flightLean, b -> c.flightLean = b);
                 toggle(0, y + 80, "Brilliant gems", "Chaos Emeralds always use the brilliant-cut 3D gem; this uses it for Sol Emeralds, Time Stones, Fractured Emeralds and the Phantom Ruby too.",
                     () -> c.brilliantForAll, b -> c.brilliantForAll = b);
+                addDrawableChild(ButtonWidget.builder(Text.literal("Animation slots (moves, abilities, emotes)...").formatted(Formatting.AQUA), b -> client.setScreen(new AnimSlotsScreen(this)))
+                    .dimensions(col(0), y + 104, 304, 20).tooltip(Tooltip.of(Text.literal("Custom animations for idle, walking, jumping, getting hit, every ability and 8 emotes (key O)."))).build());
                 toggle(1, y + 80, "3D gems in inventory", "Show gems as their 3D models in inventories and the HUD (off: flat sprites).",
                     () -> c.gems3dInInventory, b -> c.gems3dInInventory = b);
             }
@@ -133,6 +135,8 @@ public class ChaosMenuScreen extends Screen {
                     .dimensions(col(0), y + 30, 150, 20).tooltip(Tooltip.of(Text.literal("Design your own Super trail."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Presets"), b -> client.setScreen(new PresetScreen(this)))
                     .dimensions(col(1), y + 30, 150, 20).tooltip(Tooltip.of(Text.literal("Save, share and load whole looks."))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Animation slots..."), b -> client.setScreen(new AnimSlotsScreen(this)))
+                    .dimensions(col(0), y + 78, 150, 20).tooltip(Tooltip.of(Text.literal("Custom animations for moves, events, abilities and emotes."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Animations & themes..."), b -> client.setScreen(new StyleScreen(this)))
                     .dimensions(col(0), y + 54, 150, 20).tooltip(Tooltip.of(Text.literal("Custom animations, the animation and theme galleries."))).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Guide"), b -> client.setScreen(new GuideScreen()))

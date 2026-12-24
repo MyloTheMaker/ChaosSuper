@@ -227,6 +227,7 @@ public final class SuperPoses {
         current = e instanceof PlayerEntity pl ? pl : null;
         currentAge = age;
         if (HeroPoses.apply(m, e, age)) { m.hat.copyTransform(m.head); dev.chaossuper.client.ModelCompat.posed(e); return; }
+        if (AnimPlayer.apply(m, e)) { m.hat.copyTransform(m.head); dev.chaossuper.client.ModelCompat.posed(e); return; }
         if (e instanceof net.minecraft.entity.player.PlayerEntity pl) {
             if (preview(m, pl, age)) { m.hat.copyTransform(m.head); dev.chaossuper.client.ModelCompat.posed(e); return; }
             float t = StyleClient.posing(pl, age - (float) Math.floor(age));
@@ -912,6 +913,7 @@ public final class SuperPoses {
         boolean self = e == net.minecraft.client.MinecraftClient.getInstance().player;
         if (!ClientConfig.v.poses) return;
         HeroPoses.body(e, matrices);
+        AnimPlayer.root(e, matrices);
         if (self && !Float.isNaN(SuperMovement.loopAngle) || !self && GrindClient.mode(e) == dev.chaossuper.level.GrindNet.LOOP) {
             // running a wall or a loop: lean back with the surface, upside down at the top (others see it too)
             float h = e.getHeight() * 0.5f;

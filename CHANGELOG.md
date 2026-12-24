@@ -3,6 +3,39 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.165]
+
+### Added
+**Custom animations everywhere.** The custom animation system now covers far more slots and does far more.
+
+**Over 60 new slots** (Menu > Look > Animation slots, or Create > Animation slots)
+- **Moves**, which loop while you're doing them: idle, walk, sprint, sneak, jump, fall, swim, climb, ride and sleep.
+- **Events**, which play once: hurt, land, attack and use.
+- **Every ability:** one slot each, all 40 (`ab_boost`, `ab_grand_slam`, `ab_chaos_spear`...). The animation plays
+  when you use the ability, and held abilities (Boost, Cyloop, Slide, Drift, Light Speed Attack, Psychokinesis) loop
+  while you hold them.
+- **8 emotes:** press **O** to open the emote menu and play one.
+- The Super slots (transform, homing, fly, run, revert, victory) are still in the Style screen.
+- Ability animations, emotes and events take priority over move animations. Super keeps its own animations. Everyone
+  nearby sees whatever you play.
+
+**A much more powerful format**
+- **Position and scale keyframes** on every bone, not just rotation.
+- **A "root" bone** that moves, turns and scales your whole body, for flips, spins, hovering, growing and shrinking.
+- **Keyframe interpolation:** linear, smooth (catmullrom or bezier) or step. Both Blockbench and Bedrock files work.
+- **Sound and particle keyframes:** Blockbench effect tracks, or Bedrock `sound_effects` and `particle_effects`, using
+  any sound or particle ID.
+- **Options:** loop on or off, plus `"chaossuper": {"speed", "blend_in", "blend_out"}` for playback speed and how
+  smoothly the animation fades in and out.
+
+**Tools**
+- The **Animation slots** screen: tabs for Moves, Events, Abilities and Emotes, click a slot to cycle through your
+  animations, a play button to preview, and a live preview of you.
+- The animations folder now includes **ANIMATION_SLOTS.txt**, which lists every slot, bone, channel and option.
+- Name an animation `slot.anything` (for example `emote1.wave` or `ab_boost.myboost`) to offer it only for that slot.
+  Unprefixed animations are offered everywhere.
+- The server stores up to 80 slots (512 KB) per player.
+
 ## [1.9.164]
 
 ### Added

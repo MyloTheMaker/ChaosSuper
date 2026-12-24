@@ -93,11 +93,14 @@ public final class Loadout {
         return all[Math.floorMod(id, all.length)];
     }
 
-    /** Called once a tick before the moves read the keys. */
+    /** Called once a tick before the moves read the keys. Also plays each ability's custom animation slot. */
     static void poll() {
         for (int i = 0; i < 3; i++) {
             was[i] = now[i];
             now[i] = KEYS[i].isPressed() && MinecraftClient.getInstance().currentScreen == null;
+            Ability a = slot(i);
+            if (now[i] && !was[i] && ready(a)) AnimPlayer.trigger(AnimPlayer.abilitySlot(a), a.hold);
+            if (!now[i] && was[i] && a.hold) AnimPlayer.release(AnimPlayer.abilitySlot(a));
         }
     }
 

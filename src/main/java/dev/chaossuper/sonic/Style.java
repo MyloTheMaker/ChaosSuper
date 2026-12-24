@@ -126,9 +126,22 @@ public final class Style {
     public record AnimPayload(int entityId, String slot, String json) implements CustomPayload {
         public static final Id<AnimPayload> ID = new Id<>(ChaosSuper.id("style_anim"));
         public static final PacketCodec<RegistryByteBuf, AnimPayload> CODEC = PacketCodec.of(
-            (p, b) -> { b.writeVarInt(p.entityId); b.writeString(p.slot, 16); b.writeString(p.json, 24576); },
-            b -> new AnimPayload(b.readVarInt(), b.readString(16), b.readString(24576)));
+            (p, b) -> { b.writeVarInt(p.entityId); b.writeString(p.slot, 32); b.writeString(p.json, 24576); },
+            b -> new AnimPayload(b.readVarInt(), b.readString(32), b.readString(24576)));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Play (or stop) one of a player's custom animation slots now: client to server, and server to everyone near. */
+    public record PlayAnimPayload(int entityId, String slot, boolean on, boolean hold) implements CustomPayload {
+        public static final Id<PlayAnimPayload> ID = new Id<>(ChaosSuper.id("play_anim"));
+        public static final PacketCodec<RegistryByteBuf, PlayAnimPayload> CODEC = PacketCodec.of(
+            (p, b) -> { b.writeVarInt(p.entityId); b.writeString(p.slot, 32); b.writeBoolean(p.on); b.writeBoolean(p.hold); },
+            b -> new PlayAnimPayload(b.readVarInt(), b.readString(32), b.readBoolean(), b.readBoolean()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    private static boolean validSlot(String s) {
+        return s.matches("[a-z0-9_]{1,32}");
     }
 
     /** Each player's uploaded custom animations: slot -> JSON. */
@@ -152,11 +165,25 @@ public final class Style {
         PayloadTypeRegistry.playS2C().register(PosePayload.ID, PosePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(AnimPayload.ID, AnimPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AnimPayload.ID, AnimPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(PlayAnimPayload.ID, PlayAnimPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PlayAnimPayload.ID, PlayAnimPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(PlayAnimPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
+            ServerPlayerEntity p = ctx.player();
+            if (!validSlot(pl.slot())) return;
+            PlayAnimPayload out = new PlayAnimPayload(p.getId(), pl.slot(), pl.on(), pl.hold());
+            for (ServerPlayerEntity o : p.getServerWorld().getPlayers(o -> o != p && o.squaredDistanceTo(p) < 128 * 128))
+                if (ServerPlayNetworking.canSend(o, PlayAnimPayload.ID)) ServerPlayNetworking.send(o, out);
+        }));
         ServerPlayNetworking.registerGlobalReceiver(AnimPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
             ServerPlayerEntity p = ctx.player();
-            if (!java.util.Arrays.asList(SLOTS).contains(pl.slot()) || pl.json().length() > 24576) return;
+            if (!validSlot(pl.slot()) || pl.json().length() > 24576) return;
             NbtCompound n = p.getAttached(ANIMS);
             n = n == null ? new NbtCompound() : n.copy();
+            // at most 80 slots and 512 KB of animations per player
+            if (!pl.json().isEmpty() && !n.contains(pl.slot()) && n.getKeys().size() >= 80) return;
+            int total = 0;
+            for (String k : n.getKeys()) if (!k.equals(pl.slot())) total += n.getString(k).length();
+            if (total + pl.json().length() > 512 * 1024) return;
             if (pl.json().isEmpty()) n.remove(pl.slot()); else n.putString(pl.slot(), pl.json());
             p.setAttached(ANIMS, n);
             AnimPayload out = new AnimPayload(p.getId(), pl.slot(), pl.json());
