@@ -49,7 +49,7 @@ public final class ClientConfig {
         public boolean webSwapButtons = false, exoHud = true;
         public int exoBody = -1, exoTrim = -1;
         public String exoSkin = "";
-        public boolean festiveSnow = true, classicHud = false;
+        public boolean festiveSnow = true, classicHud = false, holidayFx = true;
         public int auraStyle = 0, auraPose = 0;
         public boolean auraCam = true, auraBars = true, auraSound = true, auraHud = true;
         public boolean windSound = true;

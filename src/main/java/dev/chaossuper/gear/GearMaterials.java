@@ -59,6 +59,8 @@ public final class GearMaterials {
 
     /** Festive wear: a Santa hat and a Christmas sweater (warm, not tough). */
     public static final RegistryEntry<ArmorMaterial> FESTIVE = armor("festive", 1, 2, 3, 1, 15, 0f, 0f);
+    /** A party hat. */
+    public static final RegistryEntry<ArmorMaterial> PARTY = armor("party", 1, 1, 1, 1, 15, 0f, 0f);
 
     private static RegistryEntry<ArmorMaterial> armor(String name, int feet, int legs, int chest, int head, int ench, float toughness, float kb) {
         EnumMap<ArmorItem.Type, Integer> def = new EnumMap<>(ArmorItem.Type.class);

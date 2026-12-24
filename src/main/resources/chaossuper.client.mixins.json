@@ -19,7 +19,8 @@
     "SkyMixin",
     "SkyFogMixin",
     "BossBarHudAccessor",
-    "ArmorFeatureMixin"
+    "ArmorFeatureMixin",
+    "UpsideDownMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -101,6 +101,12 @@ public final class ModBlocks {
         .sounds(net.minecraft.sound.BlockSoundGroup.CALCITE)), false);
     public static final Block ADVENT_CALENDAR = add("advent_calendar", new dev.chaossuper.festive.Christmas.AdventCalendar(AbstractBlock.Settings.create().strength(1f)
         .sounds(net.minecraft.sound.BlockSoundGroup.WOOD)), false);
+    public static final Block PAPER_LANTERN = add("paper_lantern", new dev.chaossuper.festive.Holidays.Lantern(AbstractBlock.Settings.create().strength(0.3f)
+        .nonOpaque().luminance(s -> 14).sounds(net.minecraft.sound.BlockSoundGroup.WOOL)), true);
+    public static final Block WHOOPEE_CUSHION = add("whoopee_cushion", new dev.chaossuper.festive.Holidays.Cushion(AbstractBlock.Settings.create().strength(0.2f)
+        .nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.WOOL)), true);
+    public static final Block HUNT_EGG = add("hunt_egg", new dev.chaossuper.festive.Holidays.HuntEgg(AbstractBlock.Settings.create().strength(0.2f)
+        .nonOpaque().noCollision().sounds(net.minecraft.sound.BlockSoundGroup.CALCITE)), true);
     public static final Block INCURSION_ANCHOR = add("incursion_anchor", new dev.chaossuper.multiverse.IncursionAnchor(metal().strength(5f, 1200f).luminance(s -> 10)), false);
     public static final Block SUIT_STATION = add("suit_station", new dev.chaossuper.exo.SuitStation(metal().strength(3f, 9f).luminance(s -> 8)), false);
     public static final Block SKY_PROJECTOR = add("sky_projector", new dev.chaossuper.level.SkyProjector.ProjectorBlock(metal().strength(3f, 9f).luminance(s -> 10)), false);

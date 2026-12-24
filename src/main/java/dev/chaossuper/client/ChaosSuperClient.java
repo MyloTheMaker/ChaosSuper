@@ -360,6 +360,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         SonicExtras.register();
         WorldUploadClient.register();
         ManiaClient.register();
+        HolidayClient.register();
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("classichud").executes(c -> { ManiaClient.toggle(); return 1; })));
         dev.chaossuper.exo.SuitStation.opener = () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new SuitStationScreen());

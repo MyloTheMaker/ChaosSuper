@@ -3,6 +3,20 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.184]
+### Added: holidays all year round
+Each holiday goes by the real date, greets everyone with a title card when it starts, and fills the air with something of its own (toggle with `holidayFx`). Admins can preview any of them with `/chaossuper holiday <name|auto|none>`.
+- **New Year** (Dec 31 to Jan 2): a countdown to real midnight on New Year's Eve, then fireworks over everyone. **Party hats**, **party poppers** (a burst of confetti), confetti in the air, and fireworks at every in-game midnight.
+- **Lunar New Year** (by the lunar calendar, 2027 to 2034): **red envelopes** (open for lucky ring counts, maybe gold), glowing **red paper lanterns** to hang, red and gold sparkles, and fireworks at midnight.
+- **Valentine's Day** (Feb 13 to 15): **boxes of chocolates** (Regeneration and Absorption), **love letters** (give one to another player and you both get Regeneration II and hearts), and hearts in the air.
+- **St. Patrick's Day** (Mar 16 to 18): **four-leaf clovers** turn up in the grass you break (use one for 10 minutes of Luck II), plus green sparkles.
+- **April Fools** (Apr 1): everyone is upside down. Plus **whoopee cushions**. Step on one.
+- **Easter** (worked out each year): an **egg hunt**, with decorated **Easter eggs** hiding in the grass around you (open them for rings, **chocolate bunnies** and maybe Chaos Shards), and cherry petals drifting down.
+- **Sonic's Birthday** (June 23): **rings rain from the sky** around everyone, **birthday cake** (Speed and Jump Boost), confetti and fireworks.
+- **Summer festival** (Jun 20 to Jul 10): **sparklers** that fizz while you hold them, fireflies at night, and fireworks at midnight.
+- **Halloween** (Oct 24 to Nov 1): **trick or treat** at villagers with an empty hand (once each a day: candy, or a trick), monsters show up in pumpkin heads, bat swarms at night, **candy corn**, and drifting souls and ash.
+- **Harvest festival** (around US Thanksgiving): mature crops sometimes drop extra, a hearty **roast dinner**, and autumn leaves falling.
+
 ## [1.9.183]
 ### Added: Christmas pack 3
 - **Festive wear**: a **Santa Hat** and an **Ugly Christmas Sweater** (knitted tree, snowflake, stripes). Both jingle softly as you walk, and the sweater keeps you from freezing.

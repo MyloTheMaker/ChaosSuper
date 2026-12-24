@@ -105,6 +105,31 @@ public final class ModItems {
         .nutrition(1).saturationModifier(0.2f).alwaysEdible().snack()
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 200, 0), 1f)
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 400, 0), 1f).build())));
+    public static final Item CHOCOLATE_BOX = add("chocolate_box", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(6).saturationModifier(0.6f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 100, 0), 1f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.ABSORPTION, 600, 0), 1f).build())));
+    public static final Item CHOCOLATE_BUNNY = add("chocolate_bunny", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(4).saturationModifier(0.4f).snack()
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 200, 0), 1f).build())));
+    public static final Item BIRTHDAY_CAKE = add("birthday_cake", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(8).saturationModifier(0.8f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.JUMP_BOOST, 600, 1), 1f).build())));
+    public static final Item CANDY_CORN = add("candy_corn", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(2).saturationModifier(0.2f).snack().alwaysEdible()
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 120, 0), 1f).build())));
+    public static final Item ROAST_DINNER = add("roast_dinner", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+        .nutrition(12).saturationModifier(1.2f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 200, 0), 1f)
+        .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 600, 0), 1f).build())));
+    public static final Item PARTY_HAT = add("party_hat", new net.minecraft.item.ArmorItem(dev.chaossuper.gear.GearMaterials.PARTY,
+        net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings().maxDamage(net.minecraft.item.ArmorItem.Type.HELMET.getMaxDamage(5))));
+    public static final Item PARTY_POPPER = add("party_popper", new dev.chaossuper.festive.Holidays.PartyPopper(new Item.Settings()));
+    public static final Item RED_ENVELOPE = add("red_envelope", new dev.chaossuper.festive.Holidays.RedEnvelope(new Item.Settings()));
+    public static final Item LOVE_LETTER = add("love_letter", new dev.chaossuper.festive.Holidays.LoveLetter(new Item.Settings()));
+    public static final Item FOUR_LEAF_CLOVER = add("four_leaf_clover", new dev.chaossuper.festive.Holidays.Clover(new Item.Settings()));
+    public static final Item SPARKLER = add("sparkler", new dev.chaossuper.festive.Holidays.Sparkler(new Item.Settings().maxCount(1)));
     public static final Item CHILI_DOG = add("chili_dog", new Item(new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
         .nutrition(8).saturationModifier(0.8f)
         .statusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600, 1), 1f).build())));

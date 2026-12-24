@@ -75,6 +75,25 @@ public final class SuperCommands {
                     c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Incursion stopped."), true);
                     return 1;
                 })))
+            .then(CommandManager.literal("holiday").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.argument("which", com.mojang.brigadier.arguments.StringArgumentType.word())
+                    .suggests((c, b) -> {
+                        java.util.List<String> l = new java.util.ArrayList<>(java.util.List.of("auto", "none"));
+                        for (var h : dev.chaossuper.festive.Holidays.Holiday.values()) l.add(h.name().toLowerCase());
+                        return net.minecraft.command.CommandSource.suggestMatching(l, b);
+                    })
+                    .executes(c -> {
+                        String w = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "which");
+                        dev.chaossuper.festive.Holidays.forcedNone = w.equals("none");
+                        dev.chaossuper.festive.Holidays.forced = null;
+                        if (!w.equals("auto") && !w.equals("none")) {
+                            try { dev.chaossuper.festive.Holidays.forced = dev.chaossuper.festive.Holidays.Holiday.valueOf(w.toUpperCase()); }
+                            catch (IllegalArgumentException e) { c.getSource().sendError(net.minecraft.text.Text.literal("No holiday called " + w)); return 0; }
+                        }
+                        dev.chaossuper.festive.Holidays.refresh(c.getSource().getServer());
+                        c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Holiday: " + w), true);
+                        return 1;
+                    })))
             .then(CommandManager.literal("bluespheres").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
                 String msg = dev.chaossuper.sonic.BlueSpheres.start(c.getSource().getPlayerOrThrow());
                 c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal(msg), false);

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "color=0": {
+      "model": "chaossuper:block/hunt_egg_0"
+    },
+    "color=1": {
+      "model": "chaossuper:block/hunt_egg_1"
+    },
+    "color=2": {
+      "model": "chaossuper:block/hunt_egg_2"
+    },
+    "color=3": {
+      "model": "chaossuper:block/hunt_egg_3"
+    }
+  }
+}
