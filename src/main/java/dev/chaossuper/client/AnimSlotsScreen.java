@@ -84,7 +84,7 @@ public class AnimSlotsScreen extends Screen {
                 if (at + 1 >= options.size()) picks.remove(slot); else picks.put(slot, options.get(at + 1).name);
                 if (picks.containsKey(slot)) { CustomAnims.PICKED.put(slot, picks.get(slot)); AnimPlayer.preview = slot; AnimPlayer.previewAt = System.currentTimeMillis(); }
                 clearAndInit();
-            }).dimensions(left - 30, row, 196, 20).tooltip(Tooltip.of(Text.literal("Slot \\"" + slot + "\\": name animations \\"" + slot + ".something\\" to offer them only here. "
+            }).dimensions(left - 30, row, 196, 20).tooltip(Tooltip.of(Text.literal("Slot \"" + slot + "\": name animations \"" + slot + ".something\" to offer them only here. "
                 + options.size() + " in your folder fit."))).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("▶"), b -> {
                 if (!picks.containsKey(slot)) return;

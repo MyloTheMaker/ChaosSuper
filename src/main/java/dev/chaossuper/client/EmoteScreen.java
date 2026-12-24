@@ -21,7 +21,7 @@ public class EmoteScreen extends Screen {
             var c = me == null ? null : CustomAnims.forPlayer(me, slot);
             double a = i * Math.PI / 4 - Math.PI / 2;
             int x = cx + (int) (Math.cos(a) * 90) - 50, y = cy + (int) (Math.sin(a) * 60) - 10;
-            ButtonWidget b = ButtonWidget.builder(Text.literal(c == null ? "(empty)" : c.name.replaceFirst("^emote\\\\d\\\\.", "")).formatted(c == null ? Formatting.DARK_GRAY : Formatting.WHITE), bb -> {
+            ButtonWidget b = ButtonWidget.builder(Text.literal(c == null ? "(empty)" : c.name.replaceFirst("^emote\\d\\.", "")).formatted(c == null ? Formatting.DARK_GRAY : Formatting.WHITE), bb -> {
                 AnimPlayer.trigger(slot, false);
                 close();
             }).dimensions(x, y, 100, 20).build();
