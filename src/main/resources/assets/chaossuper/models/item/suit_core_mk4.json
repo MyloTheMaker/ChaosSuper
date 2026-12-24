@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/firework_star",
-    "layer1": "minecraft:item/firework_star_overlay"
+    "layer0": "chaossuper:item/suit_core",
+    "layer1": "chaossuper:item/suit_core_glow"
   }
 }

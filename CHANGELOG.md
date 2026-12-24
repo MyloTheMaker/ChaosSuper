@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.172]
+### Fixed
+- **Suit flight looked like flying backwards**: the flat-out flight pose (and the other built-in animations that tilt the whole body: superhero, skydive, swimming, drill and others) tipped you onto your back instead of face-forward. Every built-in animation now tilts the right way.
+### Changed
+- **Exo Suits have their own textures** instead of dyed leather:
+  - Bevelled armor plating with a faceplate and mouth slit, helmet crest and side vents, split chest plates, abs and belt, shoulder pads, gauntlet cuffs, knee plates, shin ridges and soled boots.
+  - Glowing eye slits, chest reactor, palm repulsors, wrist and ankle lights, and boot thrusters stay lit whatever the suit colour.
+  - Each mark still tints the plating its own colour (the helmet in its trim colour).
+  - New item icons for the four pieces, and a reactor-style Suit Core that glows in its mark's colour.
+
 ## [1.9.171]
 ### Added
 - **Exo Suits**: powered armor suits. Craft a **Suit Core** (a Chaos Shard ringed with materials) and press **I** (or use the core) to suit up. The suit assembles onto you piece by piece, boots first, with sparks flying in and a "MK III CRIMSON - ONLINE" title card. Your own armor is stored safely and comes back when you press I again. Suit pieces can't be taken off or dropped; die in the suit and your own armor goes back on first.

@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/leather_boots",
-    "layer1": "minecraft:item/leather_boots_overlay"
+    "layer0": "chaossuper:item/exo_boots",
+    "layer1": "chaossuper:item/exo_boots_overlay"
   }
 }

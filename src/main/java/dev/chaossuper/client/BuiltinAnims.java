@@ -202,6 +202,13 @@ public final class BuiltinAnims {
             String n = slot + "." + b.c.name;
             CustomAnims.Clip c = new CustomAnims.Clip(n, b.c.length, b.c.loop);
             c.bones.putAll(b.c.bones);
+            // the root bone's pitch: these were written as "+x leans back", the renderer's the other way round
+            TreeMap<Float, float[]> rt = b.c.bones.get("root");
+            if (rt != null) {
+                TreeMap<Float, float[]> flipped = new TreeMap<>();
+                for (var e : rt.entrySet()) { float[] v = e.getValue().clone(); v[0] = -v[0]; flipped.put(e.getKey(), v); }
+                c.bones.put("root", flipped);
+            }
             c.pos.putAll(b.c.pos);
             c.scale.putAll(b.c.scale);
             c.sounds.putAll(b.c.sounds);
