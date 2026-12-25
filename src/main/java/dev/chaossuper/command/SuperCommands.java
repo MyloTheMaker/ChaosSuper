@@ -58,6 +58,10 @@ public final class SuperCommands {
                     net.minecraft.util.math.Vec3d.ZERO, pl.getYaw(), pl.getPitch(), net.minecraft.world.TeleportTarget.NO_OP));
                 return 1;
             }))
+            .then(CommandManager.literal("selfproceed").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
+                dev.chaossuper.magic.IceMagic.selfProceed(c.getSource().getPlayerOrThrow());
+                return 1;
+            }))
             .then(CommandManager.literal("incursion").requires(s -> s.hasPermissionLevel(2))
                 .then(CommandManager.literal("start").executes(c -> {
                     var p = c.getSource().getPlayerOrThrow();

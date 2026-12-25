@@ -3,6 +3,13 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.190]
+### Changed
+- Proceed is now a key (default X): look at an ice mage within 10 blocks and press it. It no longer needs sneaking and right-clicking.
+### Added
+- A distorted, echoing "Proceed" voice plays for the mage and the player who said it.
+- /chaossuper selfproceed (admins): proceed yourself for testing; you cast at whatever you hit or look at.
+
 ## [1.9.189]
 ### Added
 - Ice magic: the Iceshock ability freezes what you look at with a burst of frost.

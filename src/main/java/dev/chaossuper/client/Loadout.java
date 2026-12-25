@@ -69,7 +69,7 @@ public final class Loadout {
         LIGHT_DASH("Light Dash", "Sonic Adventure", "Zip along a trail of rings near you, collecting them as you go.", false, 40),
         WALL_JUMP("Wall Jump", "Sonic Colors", "In the air against a wall: kick off it, up and away.", false, 8),
         ICESHOCK("Iceshock", "Ice Magic", "Freeze the enemy you look at with a burst of frost. With the Thorn Ring: Snowgrave, a storm of ice around them (costs you health). "
-            + "Someone without ice magic can sneak-use you empty-handed to tell you to Proceed.", false, 50, 50);
+            + "Someone without ice magic can look at you and press Proceed (X).", false, 50, 50);
 
         public final String title, game, desc;
         public final boolean hold;

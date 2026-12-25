@@ -1195,6 +1195,8 @@
   "key.chaossuper.meow": "Cat form: meow",
   "key.chaossuper.cat_menu": "Cat form: settings",
   "key.chaossuper.habitat_menu": "Habitat: pick",
+  "key.chaossuper.proceed": "Proceed (tell an ice mage)",
+  "subtitles.chaossuper.proceed": "Proceed.",
   "block.chaossuper.paper_lantern": "Paper Lantern",
   "block.chaossuper.whoopee_cushion": "Whoopee Cushion",
   "block.chaossuper.hunt_egg": "Easter Egg",

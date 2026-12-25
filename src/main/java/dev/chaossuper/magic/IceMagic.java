@@ -44,7 +44,7 @@ import java.util.*;
 /**
  * Ice magic. Iceshock (an ability) freezes what you look at. With the Thorn Ring on you it becomes Snowgrave: a storm of
  * ice that tears through everything around the target, and the ring takes its price from you.
- * Proceed: a player without ice magic sneak-uses an ice mage. For 30 seconds the mage grows stronger for good and casts
+ * Proceed: a player without ice magic looks at an ice mage and presses the Proceed key. For 30 seconds the mage grows stronger for good and casts
  * at whatever that player attacks or looks at, whether they like it or not.
  */
 public final class IceMagic {
@@ -71,6 +71,17 @@ public final class IceMagic {
             (v, b) -> b.writeBoolean(v.iceshock), b -> new MagePayload(b.readBoolean()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
+
+    /** Client to server: the Proceed key, aimed at a mage (entity id, or -1 for "whoever I'm looking at"). */
+    public record ProceedPayload(int target) implements CustomPayload {
+        public static final Id<ProceedPayload> ID = new Id<>(ChaosSuper.id("ice_proceed"));
+        public static final PacketCodec<RegistryByteBuf, ProceedPayload> CODEC = PacketCodec.of(
+            (v, b) -> b.writeVarInt(v.target), b -> new ProceedPayload(b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public static final net.minecraft.util.Identifier PROCEED_ID = ChaosSuper.id("proceed");
+    public static final SoundEvent PROCEED_SOUND = SoundEvent.of(PROCEED_ID);
 
     public static boolean mage(PlayerEntity p) { return MAGES.contains(p.getUuid()); }
     public static int frost(PlayerEntity p) { Integer f = p.getAttached(FROST); return f == null ? 0 : f; }
@@ -198,8 +209,14 @@ public final class IceMagic {
         mage.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 600, Math.min(3, f / 3), true, false, true));
         mage.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 600, 0, true, false, true));
         w.spawnParticles(ParticleTypes.SNOWFLAKE, mage.getX(), mage.getY() + 1, mage.getZ(), 80, 0.5, 1, 0.5, 0.05);
-        sound(w, mage.getPos(), SoundEvents.BLOCK_BELL_RESONATE, 0.8f, 0.6f);
+        w.playSound(null, mage.getX(), mage.getY(), mage.getZ(), PROCEED_SOUND, SoundCategory.PLAYERS, 1.2f, 1f);
+        if (by != mage) w.playSound(null, by.getX(), by.getY(), by.getZ(), PROCEED_SOUND, SoundCategory.PLAYERS, 0.8f, 1f);
         sound(w, mage.getPos(), SoundEvents.ENTITY_PLAYER_HURT_FREEZE, 0.6f, 0.8f);
+    }
+
+    /** Admin testing: proceed yourself (casts at whatever you hit or look at). */
+    public static void selfProceed(ServerPlayerEntity p) {
+        proceed(p, p);
     }
 
     private static LivingEntity targetOf(ServerPlayerEntity by, ServerPlayerEntity mage) {
@@ -207,7 +224,7 @@ public final class IceMagic {
         if (h != null && h[0] instanceof LivingEntity e && e.isAlive() && e != mage && by.getServerWorld().getTime() - (long) h[1] < 200
             && e.getWorld() == mage.getWorld() && e.squaredDistanceTo(mage) < 48 * 48) return e;
         LivingEntity e = ExtraPowers.aimed(by, 32);
-        return e == mage ? null : e;
+        return e == mage || e == by ? null : e;
     }
 
     private static void tick(net.minecraft.server.MinecraftServer server) {
@@ -250,12 +267,18 @@ public final class IceMagic {
             if (!w.isClient && e instanceof LivingEntity) LAST_HIT.put(p.getUuid(), new Object[]{e, w.getTime()});
             return ActionResult.PASS;
         });
-        UseEntityCallback.EVENT.register((p, w, hand, e, hit) -> {
-            if (w.isClient || hand != Hand.MAIN_HAND || !p.isSneaking() || !p.getMainHandStack().isEmpty()) return ActionResult.PASS;
-            if (!(p instanceof ServerPlayerEntity by) || !(e instanceof ServerPlayerEntity m) || !mage(m)) return ActionResult.PASS;
-            if (mage(by)) { by.sendMessage(Text.literal("Only someone without ice magic can tell a mage to proceed."), true); return ActionResult.SUCCESS; }
+        net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.SOUND_EVENT, PROCEED_ID, PROCEED_SOUND);
+        PayloadTypeRegistry.playC2S().register(ProceedPayload.ID, ProceedPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ProceedPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
+            ServerPlayerEntity by = ctx.player();
+            Entity e = by.getServerWorld().getEntityById(pl.target());
+            if (!(e instanceof ServerPlayerEntity m) || m == by || m.squaredDistanceTo(by) > 10 * 10) {
+                by.sendMessage(Text.literal("Look at an ice mage nearby to tell them to proceed."), true);
+                return;
+            }
+            if (!mage(m)) { by.sendMessage(Text.literal(m.getName().getString() + " has no ice magic (Iceshock) equipped."), true); return; }
+            if (mage(by)) { by.sendMessage(Text.literal("Only someone without ice magic can tell a mage to proceed."), true); return; }
             proceed(by, m);
-            return ActionResult.SUCCESS;
-        });
+        }));
     }
 }
