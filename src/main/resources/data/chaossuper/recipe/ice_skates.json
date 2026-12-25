@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L",
+    "I"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather_boots"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "chaossuper:ice_skates",
+    "count": 1
+  }
+}

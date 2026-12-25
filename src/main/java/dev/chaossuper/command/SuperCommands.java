@@ -65,6 +65,9 @@ public final class SuperCommands {
                     c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Frost level: " + dev.chaossuper.magic.IceMagic.frost(p)), false);
                     return 1;
                 })))
+            .then(CommandManager.literal("blizzard").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("start").executes(c -> { dev.chaossuper.winter.Winter.start(c.getSource().getWorld(), 6000); return 1; }))
+                .then(CommandManager.literal("stop").executes(c -> { dev.chaossuper.winter.Winter.stop(c.getSource().getWorld()); return 1; })))
             .then(CommandManager.literal("selfproceed").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
                 dev.chaossuper.magic.IceMagic.selfProceed(c.getSource().getPlayerOrThrow());
                 return 1;

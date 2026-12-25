@@ -3,6 +3,21 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.196]
+### Added
+- The Proceed route, expanded:
+  - Frost meter: ice mages see their Proceed level (and FROSTMANCER at max) in the corner.
+  - The mage's thoughts: each new level brings a quiet line in their chat.
+  - While a mage is proceeding, whatever they're about to hit glows, and the player giving the orders gets Speed.
+  - Ice statues: anything Snowgrave or SNOWGRAVE+ kills is left behind as ice in its shape (it melts in the light).
+  - Frostmancer passives: water freezes under your feet, snow follows you, nothing can freeze you, and hostile mobs near you slow down.
+  - New ice spells: Frost Barrage (ice shards at up to 5 enemies, stronger the colder you are) and Glacier Wall (a wall of packed ice that shatters after 10 seconds).
+  - Advancements: Proceed., Snowgrave, Colder, Frostmancer and SNOWGRAVE+ (the last two hidden).
+- Blizzards: sometimes when it snows, a blizzard rolls in. Out in the cold without a fire nearby (campfire, fire, lava or a lit furnace) you slowly freeze and slow down, and snow piles up around you. Arctic and Volcanic habitats and Frostmancers don't mind. Admins: /chaossuper blizzard start|stop.
+- Ice Skates (leather boots over an iron ingot): a big speed boost on any ice.
+- Ice Cream (snowball, sugar, milk, sweet berries; makes 3): puts out fire and gives Fire Resistance. Sometimes, brain freeze.
+- /infohud: speed (blocks per second), coordinates, facing, biome and habitat in the corner.
+
 ## [1.9.195]
 ### Changed
 - SNOWGRAVE+ is more cinematic:

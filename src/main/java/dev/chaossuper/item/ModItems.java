@@ -236,6 +236,8 @@ public final class ModItems {
     }
     public static final Item GRAPPLE_GUN = add("grapple_gun", new dev.chaossuper.gear.GrappleItem(new Item.Settings().maxDamage(250)));
     public static final Item THORN_RING = add("thorn_ring", new dev.chaossuper.magic.IceMagic.ThornRingItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
+    public static final Item ICE_SKATES = add("ice_skates", new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.IRON, net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings().maxDamage(195)));
+    public static final Item ICE_CREAM = add("ice_cream", new dev.chaossuper.winter.Winter.IceCreamItem(new Item.Settings().maxCount(16)));
     public static final Item KNIGHTS_BLADE = add("knights_blade", new dev.chaossuper.gear.KnightBladeItem(new Item.Settings().rarity(Rarity.RARE)));
 
     private static Item add(String name, Item item) {

@@ -403,6 +403,8 @@ public final class MoreAbilities {
             }
             case 50 -> dev.chaossuper.magic.IceMagic.cast(p, null, false);
             case 51 -> dev.chaossuper.magic.IceMagic.snowgravePlus(p);
+            case 52 -> dev.chaossuper.magic.IceMagic.barrage(p);
+            case 53 -> dev.chaossuper.magic.IceMagic.wall(p);
             default -> dev.chaossuper.exo.ExtraPowers.move(p, kind);
         }
     }

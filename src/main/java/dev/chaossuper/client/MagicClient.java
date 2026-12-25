@@ -16,6 +16,7 @@ public final class MagicClient {
     private static int cineLeft, cineTotal;
 
     public static boolean frostmancer() { return frost >= IceMagic.MAX; }
+    public static int frost() { return frost; }
 
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(IceMagic.FrostPayload.ID, (pl, ctx) -> ctx.client().execute(() -> frost = pl.level()));

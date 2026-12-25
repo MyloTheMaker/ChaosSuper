@@ -70,7 +70,9 @@ public final class Loadout {
         WALL_JUMP("Wall Jump", "Sonic Colors", "In the air against a wall: kick off it, up and away.", false, 8),
         ICESHOCK("Iceshock", "Ice Magic", "Freeze the enemy you look at with a burst of frost. With the Thorn Ring: Snowgrave, a storm of ice around them (costs you health). "
             + "Someone without ice magic can look at you and press Proceed (X).", false, 50, 50),
-        SNOWGRAVE_PLUS("SNOWGRAVE+", "Frostmancer", "Only for Frostmancers (max Proceed level), and locked to slot 2: the storm swallows everything around the target and freezes it to death.", false, 400, 51);
+        SNOWGRAVE_PLUS("SNOWGRAVE+", "Frostmancer", "Only for Frostmancers (max Proceed level), and locked to slot 2: the storm swallows everything around the target and freezes it to death.", false, 400, 51),
+        FROST_BARRAGE("Frost Barrage", "Ice Magic", "Shards of ice at up to 5 enemies in front of you. Stronger the colder your ice (Proceed level).", false, 70, 52),
+        GLACIER_WALL("Glacier Wall", "Ice Magic", "Raise a wall of packed ice in front of you. It shatters after 10 seconds.", false, 240, 53);
 
         public final String title, game, desc;
         public final boolean hold;
