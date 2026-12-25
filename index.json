@@ -39,6 +39,14 @@
    "tags": "",
    "description": "",
    "file": "animations/transform/lend_me_your_power_by_Kabes0.animation.json"
+  },
+  {
+   "name": "homing.jarona",
+   "slot": "homing",
+   "author": "Kabes0",
+   "tags": "",
+   "description": "",
+   "file": "animations/homing/jarona_by_Kabes0.animation.json"
   }
  ]
 }
