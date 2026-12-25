@@ -3,6 +3,10 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.192]
+### Changed
+- Proceed sound: your sound is now the main one, with the distorted voice faint and muffled underneath.
+
 ## [1.9.191]
 ### Changed
 - The Proceed sound now layers your second sound over the distorted, echoing voice.
