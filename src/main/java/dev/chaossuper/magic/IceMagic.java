@@ -65,6 +65,8 @@ public final class IceMagic {
     private record Storm(ServerPlayerEntity caster, ServerWorld w, Vec3d at, int[] age, float power) {}
     private static final List<Storm> STORMS = new ArrayList<>();
     private static final Map<UUID, Long> VOICE = new HashMap<>();
+    /** SNOWGRAVE+ extras: {target (or null), where the target is held, the caster's starting height}. */
+    private static final Map<Storm, Object[]> PLUS = new IdentityHashMap<>();
 
     public record MagePayload(boolean iceshock) implements CustomPayload {
         public static final Id<MagePayload> ID = new Id<>(ChaosSuper.id("ice_mage"));
@@ -244,9 +246,10 @@ public final class IceMagic {
         LivingEntity e = ExtraPowers.aimed(p, 48);
         Vec3d at = e != null ? e.getPos() : p.getPos().add(p.getRotationVector().multiply(10));
         COOL.put(p.getUuid(), now + 400);
-        STORMS.add(new Storm(p, w, at, new int[]{0}, -1f));
+        Storm st = new Storm(p, w, at, new int[]{0}, -1f);
+        STORMS.add(st);
+        PLUS.put(st, new Object[]{e, e != null ? e.getPos() : null, p.getY()});
         p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 4, true, false, true));
-        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 6, true, false, true));
         for (ServerPlayerEntity o : w.getPlayers())
             if (o.squaredDistanceTo(at) < 96 * 96 && ServerPlayNetworking.canSend(o, CinePayload.ID)) ServerPlayNetworking.send(o, new CinePayload(at.x, at.y, at.z, 200));
         w.playSound(null, at.x, at.y, at.z, PROCEED_SOUND, SoundCategory.PLAYERS, 3f, 0.7f);
@@ -259,6 +262,29 @@ public final class IceMagic {
         ServerWorld w = s.w();
         Vec3d c = s.at();
         double R = 7;
+        Object[] x = PLUS.getOrDefault(s, new Object[]{null, null, s.caster().getY()});
+        // the caster rises into the air and hangs there
+        ServerPlayerEntity cast = s.caster();
+        double goal = (double) x[2] + 5;
+        if (t < 160) {
+            cast.setVelocity(cast.getVelocity().x * 0.5, cast.getY() < goal ? Math.min(0.3, (goal - cast.getY()) * 0.2 + 0.04) : 0.0, cast.getVelocity().z * 0.5);
+            cast.velocityModified = true;
+            cast.fallDistance = 0;
+            if (t % 3 == 0) w.spawnParticles(ParticleTypes.SNOWFLAKE, cast.getX(), cast.getY(), cast.getZ(), 4, 0.3, 0.1, 0.3, 0.02);
+        } else cast.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 100, 0, true, false, true));
+        // the target can't move at all
+        if (x[0] instanceof LivingEntity tg && tg.isAlive() && x[1] instanceof Vec3d hold) {
+            if (tg instanceof ServerPlayerEntity tp) tp.networkHandler.requestTeleport(hold.x, hold.y, hold.z, tp.getYaw(), tp.getPitch());
+            else tg.refreshPositionAndAngles(hold.x, hold.y, hold.z, tg.getYaw(), tg.getPitch());
+            tg.setVelocity(Vec3d.ZERO); tg.velocityModified = true;
+            tg.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 10, 255, true, false, false));
+            tg.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 10, 250, true, false, false));
+        }
+        // a tone of overlapping Proceeds for everyone around
+        if (t % 4 == 0) {
+            float pitch = 0.5f + (t % 24) / 24f * 0.6f + w.random.nextFloat() * 0.08f;
+            w.playSound(null, c.x, c.y, c.z, PROCEED_SOUND, SoundCategory.PLAYERS, 3.5f, pitch);
+        }
         if (t < 40) { // the air goes still and white
             w.spawnParticles(ParticleTypes.SNOWFLAKE, c.x, c.y + 0.3, c.z, 20, R, 0.2, R, 0.02);
             w.spawnParticles(ParticleTypes.WHITE_ASH, c.x, c.y + 4, c.z, 30, R, 4, R, 0);
@@ -274,15 +300,18 @@ public final class IceMagic {
             sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 3f, 0.4f);
             w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1, c.z, 1, 0, 0, 0, 0);
         }
-        // a towering double spiral, and spears of ice raining in
-        for (int arm = 0; arm < 6; arm++) {
-            double a = t * 0.42 + arm * Math.PI / 3;
-            for (int h = 0; h < 24; h++) {
-                double rr = R * (0.25 + h * 0.035);
-                double aa = a + h * 0.22 * (arm % 2 == 0 ? 1 : -1);
-                w.spawnParticles(arm % 2 == 0 ? ParticleTypes.SNOWFLAKE : ParticleTypes.END_ROD, c.x + Math.cos(aa) * rr, c.y + h * 0.9, c.z + Math.sin(aa) * rr, 1, 0, 0, 0, 0);
+        // a pulsing pillar of snow, up into the sky
+        double pulse = 0.5 + 0.5 * Math.sin(t * 0.45);
+        double pr = 1.8 + pulse * 2.4;
+        for (int h = 0; h < 36; h++) {
+            int ring = 10 + (int) (pulse * 8);
+            for (int i = 0; i < ring; i++) {
+                double a = (Math.PI * 2 * i) / ring + t * 0.05 + h * 0.1;
+                w.spawnParticles(ParticleTypes.SNOWFLAKE, c.x + Math.cos(a) * pr, c.y + h * 0.8, c.z + Math.sin(a) * pr, 1, 0.05, 0.1, 0.05, 0);
             }
+            if (h % 2 == 0) w.spawnParticles(ParticleTypes.END_ROD, c.x, c.y + h * 0.8, c.z, 1, pr * 0.3, 0.2, pr * 0.3, 0);
         }
+        if (pulse > 0.95) w.spawnParticles(ParticleTypes.SNOWFLAKE, c.x, c.y + 1, c.z, 60, R * 0.8, 0.3, R * 0.8, 0.25);
         w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState()), c.x, c.y + 2, c.z, 25, R * 0.7, 2, R * 0.7, 0);
         if (t % 6 == 0) sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 2f, 0.4f + w.random.nextFloat() * 0.4f);
         if (t % 20 == 0) sound(w, c, SoundEvents.ENTITY_PLAYER_HURT_FREEZE, 2f, 0.5f);
@@ -313,6 +342,7 @@ public final class IceMagic {
             }
             sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 3f, 0.3f);
             sound(w, c, SoundEvents.BLOCK_POWDER_SNOW_PLACE, 3f, 0.4f);
+            PLUS.remove(s);
             return false;
         }
         return true;
@@ -349,7 +379,7 @@ public final class IceMagic {
     }
 
     private static void tick(net.minecraft.server.MinecraftServer server) {
-        STORMS.removeIf(s -> s.caster().isRemoved() || !storm(s));
+        STORMS.removeIf(s -> { boolean done = s.caster().isRemoved() || !storm(s); if (done) PLUS.remove(s); return done; });
         for (Iterator<Map.Entry<UUID, Bond>> it = BONDS.entrySet().iterator(); it.hasNext(); ) {
             var en = it.next();
             ServerPlayerEntity mage = server.getPlayerManager().getPlayer(en.getKey());

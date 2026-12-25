@@ -3,6 +3,14 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.195]
+### Changed
+- SNOWGRAVE+ is more cinematic:
+  - The caster rises about 5 blocks into the air and hangs there for the whole storm, then floats down.
+  - Everyone nearby hears a tone of overlapping Proceeds, rising and falling in pitch.
+  - The storm is now a pulsing pillar of snow reaching up into the sky.
+  - The creature you target is held completely still until it ends.
+
 ## [1.9.194]
 ### Added
 - Frostmancer: an ice mage who reaches the max Proceed level (10) becomes a Frostmancer, permanently.
