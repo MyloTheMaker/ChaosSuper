@@ -1,6 +1,7 @@
 package dev.chaossuper.client;
 
-import java.util.List;
+import java.util.*;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -9,7 +10,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-/** The ChaosSuper Field Guide: a short page on every part of the mod. */
+/** The ChaosSuper wiki: searchable, with categories; the basics are written here, the rest is read from the code and the feature list. */
 public class GuideScreen extends Screen {
     private record Page(String title, String body) {}
 
@@ -100,35 +101,135 @@ public class GuideScreen extends Screen {
             + "sonic booms, landing impacts and water spray. Figura users: the mod exposes your form and personality as effects.")
     );
 
-    private int page;
+
+    private static final List<Page> NEWER = List.of(
+        new Page("Habitats", "Type /habitat (or bind 'Habitat: pick') to choose where you come from: Land, Aquatic, Sky, Volcanic, Arctic, Forest or Cave. "
+            + "Each gives perks and a drawback; see the Habitats category for the details. Aquatic players drown on land: wear any glass block on your head as a fish bowl."),
+        new Page("Ice magic", "Put Iceshock in an ability slot to freeze what you look at. Keep a Thorn Ring (iron nuggets, sweet berries, blue ice) in your hotbar or offhand "
+            + "and Iceshock becomes Snowgrave, a storm of ice that tears through everything around the target. The ring costs you health."),
+        new Page("Proceed", "A player WITHOUT ice magic looks at an Iceshock mage and presses Proceed (X). The mage's ice grows permanently colder (10 levels), "
+            + "they get Strength and Resistance, and for 30 seconds they cast at whatever the other player hits or looks at. Admins: /chaossuper selfproceed."),
+        new Page("Cat Form", "Type /catform to become a cat: ears, a tail, glowing eyes, rim light and orbs in your colours. Night vision, no fall damage, "
+            + "pounce (sneak + jump), climb (hold jump at a wall), purr to heal, nine lives a day, and meow with ;. Sit on a Yarn Ball."),
+        new Page("Exo Suits", "Craft a Suit Core, then press I to suit up: the armor folds onto you (nano suits spread pixel by pixel). Suits use Super flight and unlock "
+            + "suit powers like Micro Missiles and the Nano Blade. A Suit Station lets you pick or import skins."),
+        new Page("Swing Line", "A web-swinging grapple: fire it at a block and swing. The line wraps around corners. Hold one in each hand to swing with two lines (works in VR too)."),
+        new Page("Aura", "Farm aura by doing cool things. Charge it up and release it for a burst of power."),
+        new Page("Universes and incursions", "Universe Keys and the Universe Forge take you to other universes, and admins can import whole worlds as new ones. "
+            + "Admins can start an incursion: another world appears in the sky and closes in, gravity weakens, and both worlds take damage until it's sealed."),
+        new Page("Holidays", "Something to find for every holiday of the year, on its real date: Christmas presents and decorations, New Year fireworks and more. Admins: /chaossuper holiday."),
+        new Page("Classic Sonic", "Touch a Star Post with 25 or more rings for bonus stars and Blue Spheres. Try Drop Dash, Peel Out, Light Dash and Wall Jump abilities, and /classichud for the classic HUD.")
+    );
+
+    private record Cat(String name, List<Page> pages) {}
+    private static List<Cat> cats;
+
+    private static List<Cat> cats() {
+        if (cats != null) return cats;
+        List<Cat> l = new ArrayList<>();
+        l.add(new Cat("Basics", PAGES));
+        l.add(new Cat("Newer stuff", NEWER));
+        List<Page> ab = new ArrayList<>();
+        for (Loadout.Ability a : Loadout.Ability.values()) ab.add(new Page(a.title + "  (" + a.game + ")", a.desc));
+        l.add(new Cat("Abilities", ab));
+        List<Page> hb = new ArrayList<>();
+        for (var h : dev.chaossuper.habitat.Habitats.Habitat.values())
+            hb.add(new Page(h.title, "Perks: " + String.join("; ", h.perks) + (h.drawbacks.length > 0 ? ".  Drawbacks: " + String.join("; ", h.drawbacks) + "." : "")));
+        l.add(new Cat("Habitats", hb));
+        // the generated feature list: one category per section
+        Set<String> skip = Set.of("CLIENT CONFIG OPTIONS", "ANIMATION SLOTS", "SCREENS");
+        try (var in = GuideScreen.class.getResourceAsStream("/assets/chaossuper/wiki/features.txt")) {
+            if (in != null) {
+                List<String> lines = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().toList();
+                String sec = null; List<Page> cur = null;
+                for (int i = 0; i < lines.size(); i++) {
+                    String ln = lines.get(i);
+                    if (i + 1 < lines.size() && lines.get(i + 1).startsWith("===") && !ln.isBlank()) {
+                        sec = ln.trim(); cur = skip.contains(sec) ? null : new ArrayList<>();
+                        if (cur != null) {
+                            String nice = sec.charAt(0) + sec.substring(1).toLowerCase(Locale.ROOT).replaceAll(" \\(.*", "");
+                            l.add(new Cat(nice, cur));
+                        }
+                        continue;
+                    }
+                    if (cur != null && ln.startsWith("- ")) {
+                        String t = ln.substring(2);
+                        int c = t.indexOf(": ");
+                        cur.add(c > 0 && c < 60 ? new Page(t.substring(0, c), t.substring(c + 2)) : new Page(t, ""));
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return cats = l;
+    }
+
+    private int cat, scroll, catScroll, contentHeight;
+    private TextFieldWidget search;
+    private String query = "";
 
     public GuideScreen() {
-        super(Text.literal("ChaosSuper Field Guide"));
+        super(Text.literal("ChaosSuper Wiki"));
+    }
+
+    private List<Page> shown() {
+        if (query.isBlank()) return cats().get(cat).pages();
+        String q = query.toLowerCase(Locale.ROOT);
+        List<Page> r = new ArrayList<>();
+        for (Cat c : cats()) for (Page p : c.pages())
+            if ((p.title() + " " + p.body()).toLowerCase(Locale.ROOT).contains(q)) r.add(new Page(p.title() + "  [" + c.name() + "]", p.body()));
+        return r;
     }
 
     @Override
     protected void init() {
-        int cx = width / 2;
-        addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> { page = Math.max(0, page - 1); clearAndInit(); })
-            .dimensions(cx - 130, height - 30, 40, 20).build()).active = page > 0;
-        addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> { page = Math.min(PAGES.size() - 1, page + 1); clearAndInit(); })
-            .dimensions(cx + 90, height - 30, 40, 20).build()).active = page < PAGES.size() - 1;
-        addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(cx - 60, height - 30, 120, 20).build());
+        search = new TextFieldWidget(textRenderer, 10, 30, 130, 18, Text.literal("Search"));
+        search.setPlaceholder(Text.literal("Search...").formatted(Formatting.DARK_GRAY));
+        search.setText(query);
+        search.setChangedListener(s -> { query = s; scroll = 0; });
+        addDrawableChild(search);
+        List<Cat> all = cats();
+        int rows = Math.max(1, (height - 90) / 20);
+        catScroll = Math.max(0, Math.min(catScroll, all.size() - rows));
+        for (int i = catScroll; i < Math.min(all.size(), catScroll + rows); i++) {
+            int idx = i;
+            Cat c = all.get(i);
+            Text t = Text.literal((idx == cat && query.isBlank() ? "> " : "") + c.name() + " (" + c.pages().size() + ")");
+            addDrawableChild(ButtonWidget.builder(t, b -> { cat = idx; scroll = 0; query = ""; clearAndInit(); }).dimensions(10, 52 + (i - catScroll) * 20, 130, 18).build());
+        }
+        addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(10, height - 26, 130, 20).build());
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double h, double v) {
+        if (mx < 145) { catScroll -= (int) Math.signum(v); clearAndInit(); return true; }
+        scroll = (int) Math.max(0, Math.min(Math.max(0, contentHeight - (height - 50)), scroll - v * 24));
+        return true;
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        int cx = width / 2, w = Math.min(320, width - 40);
-        Page p = PAGES.get(page);
-        ctx.drawCenteredTextWithShadow(textRenderer, title.copy().formatted(Formatting.GOLD), cx, 14, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(p.title()).formatted(Formatting.AQUA, Formatting.BOLD), cx, 34, 0xFFFFFF);
-        int y = 54;
-        for (OrderedText line : textRenderer.wrapLines(Text.literal(p.body()), w)) {
-            ctx.drawTextWithShadow(textRenderer, line, cx - w / 2, y, 0xE8E8E8);
-            y += 11;
+        ctx.drawTextWithShadow(textRenderer, title.copy().formatted(Formatting.GOLD, Formatting.BOLD), 10, 12, 0xFFFFFF);
+        int x = 155, w = Math.min(420, width - x - 15), top = 30, bottom = height - 10;
+        List<Page> pages = shown();
+        String head = query.isBlank() ? cats().get(cat).name() : pages.size() + " result(s) for \"" + query + "\"";
+        ctx.drawTextWithShadow(textRenderer, Text.literal(head).formatted(Formatting.YELLOW), x, 14, 0xFFFFFF);
+        ctx.fill(x - 6, top - 2, x + w + 6, bottom, 0x88000000);
+        ctx.enableScissor(x - 6, top, x + w + 6, bottom);
+        int y = top + 4 - scroll;
+        for (Page p : pages) {
+            for (OrderedText line : textRenderer.wrapLines(Text.literal(p.title()).formatted(Formatting.AQUA, Formatting.BOLD), w)) {
+                ctx.drawTextWithShadow(textRenderer, line, x, y, 0xFFFFFF); y += 11;
+            }
+            if (!p.body().isEmpty())
+                for (OrderedText line : textRenderer.wrapLines(Text.literal(p.body()), w)) {
+                    ctx.drawTextWithShadow(textRenderer, line, x, y, 0xE8E8E8); y += 10;
+                }
+            y += 7;
         }
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal((page + 1) + " / " + PAGES.size()).formatted(Formatting.GRAY), cx, height - 44, 0xFFFFFF);
+        ctx.disableScissor();
+        contentHeight = y + scroll - top;
+        if (pages.isEmpty()) ctx.drawTextWithShadow(textRenderer, Text.literal("Nothing found.").formatted(Formatting.GRAY), x, top + 6, 0xFFFFFF);
     }
 
     @Override

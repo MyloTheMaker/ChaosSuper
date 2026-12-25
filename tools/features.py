@@ -106,4 +106,8 @@ for block in re.split(r'\n## \[', ch)[1:]:
 section('Systems and features (from the changelog, newest first)', feats)
 
 open(os.path.join(ROOT, 'FEATURES.txt'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+# the in-game wiki reads the same list
+wiki = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'chaossuper', 'wiki')
+os.makedirs(wiki, exist_ok=True)
+open(os.path.join(wiki, 'features.txt'), 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 print('FEATURES.txt: %d lines' % len(out))

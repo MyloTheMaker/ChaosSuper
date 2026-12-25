@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.193]
+### Changed
+- The Field Guide is now the ChaosSuper Wiki: open the book, press Guide in the J menu, or type /wiki.
+  - Search across everything, and browse by category: Basics, Newer stuff, Abilities, Habitats, Items, Blocks, Entities, Keybinds, Commands, Dimensions and every system in the mod.
+  - It updates itself: abilities and habitats are read from the game, and the rest from the feature list built with each release.
+
 ## [1.9.192]
 ### Changed
 - Proceed sound: your sound is now the main one, with the distorted voice faint and muffled underneath.
