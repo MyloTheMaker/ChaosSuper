@@ -3,6 +3,16 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.197]
+### Changed
+- SNOWGRAVE+ looks like the real thing:
+  - The caster floats with their arms raised wide, head tipped back, legs hanging.
+  - Red strings run from their hands and head up to a red heart above them, like a puppet's.
+  - White ribbons of snow circle the caster.
+  - The pillar is a glowing blue column of snow, dotted with big white flakes, pulsing as it rises.
+  - Big white snow falls all around.
+  - Everyone nearby sees the screen turn to a dark purple-blue night with a glowing grid stretching to the horizon, and big soft snowflakes drifting down it (instead of the white-out and black bars).
+
 ## [1.9.196]
 ### Added
 - The Proceed route, expanded:

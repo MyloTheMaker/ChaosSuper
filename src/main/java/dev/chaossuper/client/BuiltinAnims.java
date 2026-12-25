@@ -336,7 +336,13 @@ public final class BuiltinAnims {
         ab(Loadout.Ability.ICESHOCK, point("freeze"), cast("frost_wave", 0.7f, false));
         ab(Loadout.Ability.FROST_BARRAGE, point("freeze"), cast("frost_wave", 0.7f, false));
         ab(Loadout.Ability.GLACIER_WALL, cast("frost_wave", 0.7f, false));
-        ab(Loadout.Ability.SNOWGRAVE_PLUS, cast("frost_wave", 0.7f, false));
+        ab(Loadout.Ability.SNOWGRAVE_PLUS, new B("snowgrave_plus", 8f, false)
+            .r("rightarm", 0, 0, 0, 0, 0.6f, 150, 0, 45, 4f, 158, 0, 50, 7.5f, 150, 0, 45, 8f, 0, 0, 0)
+            .r("leftarm", 0, 0, 0, 0, 0.6f, 150, 0, -45, 4f, 158, 0, -50, 7.5f, 150, 0, -45, 8f, 0, 0, 0)
+            .r("head", 0, 0, 0, 0, 0.6f, 20, 0, 0, 7.5f, 20, 0, 0, 8f, 0, 0, 0)
+            .r("rightleg", 0, 0, 0, 0, 0.6f, 12, 0, 6, 7.5f, 12, 0, 6, 8f, 0, 0, 0)
+            .r("leftleg", 0, 0, 0, 0, 0.6f, 6, 0, -6, 7.5f, 6, 0, -6, 8f, 0, 0, 0)
+            .fx(0.6f, "minecraft:snowflake").snd(0.6f, "minecraft:entity.evoker.prepare_summon"));
         ab(Loadout.Ability.SHADOW_STEP, snap("vanish"), swipe("backstab"));
         ab(Loadout.Ability.DROP_DASH, ball("charge_ball", 0.15f), ball("spin_drop", 0.25f));
         ab(Loadout.Ability.PEEL_OUT, dashLean("figure_eight"), charge("rev_up"));

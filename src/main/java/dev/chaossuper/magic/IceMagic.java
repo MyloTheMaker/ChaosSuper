@@ -311,18 +311,26 @@ public final class IceMagic {
             sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 3f, 0.4f);
             w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1, c.z, 1, 0, 0, 0, 0);
         }
-        // a pulsing pillar of snow, up into the sky
+        // a pulsing pillar of glowing blue snow, dotted with big white flakes, up into the sky
         double pulse = 0.5 + 0.5 * Math.sin(t * 0.45);
         double pr = 1.8 + pulse * 2.4;
+        var blue = new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.30f, 0.50f, 1f), 3f);
+        var pale = new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.65f, 0.80f, 1f), 2f);
+        var orb = new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(1f, 1f, 1f), 4f);
         for (int h = 0; h < 36; h++) {
+            double y = c.y + h * 0.8;
+            w.spawnParticles(blue, c.x, y, c.z, 6, pr * 0.45, 0.3, pr * 0.45, 0);
             int ring = 10 + (int) (pulse * 8);
             for (int i = 0; i < ring; i++) {
                 double a = (Math.PI * 2 * i) / ring + t * 0.05 + h * 0.1;
-                w.spawnParticles(ParticleTypes.SNOWFLAKE, c.x + Math.cos(a) * pr, c.y + h * 0.8, c.z + Math.sin(a) * pr, 1, 0.05, 0.1, 0.05, 0);
+                w.spawnParticles(i % 2 == 0 ? pale : ParticleTypes.SNOWFLAKE, c.x + Math.cos(a) * pr, y, c.z + Math.sin(a) * pr, 1, 0.05, 0.1, 0.05, 0);
             }
-            if (h % 2 == 0) w.spawnParticles(ParticleTypes.END_ROD, c.x, c.y + h * 0.8, c.z, 1, pr * 0.3, 0.2, pr * 0.3, 0);
+            if (h % 3 == 0) w.spawnParticles(orb, c.x, y, c.z, 1, pr * 0.5, 0.3, pr * 0.5, 0);
         }
+        // big white snow falling all around
+        w.spawnParticles(orb, c.x, c.y + 14, c.z, 14, R * 2.5, 6, R * 2.5, 0);
         if (pulse > 0.95) w.spawnParticles(ParticleTypes.SNOWFLAKE, c.x, c.y + 1, c.z, 60, R * 0.8, 0.3, R * 0.8, 0.25);
+        if (t < 160) puppet(w, s.caster(), t);
         w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState()), c.x, c.y + 2, c.z, 25, R * 0.7, 2, R * 0.7, 0);
         if (t % 6 == 0) sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 2f, 0.4f + w.random.nextFloat() * 0.4f);
         if (t % 20 == 0) sound(w, c, SoundEvents.ENTITY_PLAYER_HURT_FREEZE, 2f, 0.5f);
@@ -358,6 +366,45 @@ public final class IceMagic {
             return false;
         }
         return true;
+    }
+
+    /** Above a SNOWGRAVE+ caster: red strings from their hands and head up to a red heart, and white ribbons of snow circling them. */
+    private static void puppet(ServerWorld w, ServerPlayerEntity p, int t) {
+        var red = new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(1f, 0.1f, 0.2f), 1.2f);
+        var redBig = new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(1f, 0.15f, 0.25f), 2f);
+        var white = new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(1f, 1f, 1f), 1f);
+        double yaw = Math.toRadians(p.getYaw());
+        Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw)), fwd = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vec3d heart = p.getPos().add(0, 7.5 + Math.sin(t * 0.15) * 0.2, 0);
+        if (t % 2 == 0) {
+            // the heart
+            for (int i = 0; i < 40; i++) {
+                double a = Math.PI * 2 * i / 40;
+                double hx = 16 * Math.pow(Math.sin(a), 3), hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+                Vec3d q = heart.add(right.multiply(hx * 0.045)).add(0, hy * 0.045, 0);
+                w.spawnParticles(redBig, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+            }
+            // the strings: from each hand and the head up to the heart
+            Vec3d[] from = {p.getPos().add(right.multiply(0.9)).add(0, 3.1, 0), p.getPos().add(right.multiply(-0.9)).add(0, 3.1, 0), p.getEyePos().add(0, 0.4, 0)};
+            for (Vec3d f : from) {
+                double d = f.distanceTo(heart);
+                for (double k = 0; k < d; k += 0.35) {
+                    Vec3d q = f.lerp(heart, k / d);
+                    w.spawnParticles(red, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+                }
+            }
+        }
+        // three tilted ribbons of snow orbiting the caster
+        Vec3d mid = p.getPos().add(0, 1.2, 0);
+        for (int r = 0; r < 3; r++) {
+            double tilt = 0.5 + r * 0.6;
+            for (int k = 0; k < 14; k++) {
+                double a = t * 0.18 + r * 2.1 + k * 0.12;
+                double rad = 2.4 + r * 0.6;
+                Vec3d q = mid.add(right.multiply(Math.cos(a) * rad)).add(fwd.multiply(Math.sin(a) * rad * Math.cos(tilt))).add(0, Math.sin(a) * rad * Math.sin(tilt) * 0.6, 0);
+                w.spawnParticles(white, q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0);
+            }
+        }
     }
 
     /** What Snowgrave kills leaves behind: ice in its shape (it melts in the light, like ice does). */
