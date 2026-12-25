@@ -47,6 +47,14 @@
    "tags": "",
    "description": "",
    "file": "animations/homing/jarona_by_Kabes0.animation.json"
+  },
+  {
+   "name": "ab_homing.jarona_kick",
+   "slot": "ab_homing",
+   "author": "Kabes0",
+   "tags": "",
+   "description": "",
+   "file": "animations/ab_homing/jarona_kick_by_Kabes0.animation.json"
   }
  ]
 }

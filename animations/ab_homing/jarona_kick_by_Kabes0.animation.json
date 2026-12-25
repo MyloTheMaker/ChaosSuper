@@ -1,0 +1,299 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.chaossuper.ab_homing.jarona_kick": {
+   "name": "ab_homing.jarona_kick",
+   "loop": false,
+   "animation_length": 1.0,
+   "chaossuper": {
+    "speed": 1.0,
+    "blend_in": 0.1,
+    "blend_out": 0.15
+   },
+   "bones": {
+    "body": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -70.79,
+        5.89,
+        -13.85
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        113.4,
+        54.89,
+        123.97
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        0.0,
+        -10.2,
+        2.28
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        -1.14,
+        -1.93,
+        -0.87
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -2.66,
+        -1.06,
+        5.22
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        515.66,
+        53.49,
+        522.92
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        0.0,
+        -10.43,
+        2.5
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        -1.14,
+        -2.57,
+        -0.43
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "leftarm": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        63.04,
+        -73.27,
+        -64.03
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        -289.98,
+        58.63,
+        -369.09
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        0.0,
+        -11.72,
+        3.5
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        6.99,
+        -2.97,
+        5.95
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "scale": {
+      "0.0": {
+       "post": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        1.0,
+        0.9,
+        1.0
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "leftleg": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -2.52,
+        7.49,
+        -0.33
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        118.73,
+        9.3,
+        170.21
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        -0.87,
+        -0.35,
+        6.3
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        1.32,
+        0.69,
+        2.52
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "rightarm": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        74.19,
+        69.2,
+        75.81
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        -123.62,
+        12.57,
+        -174.44
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        0.0,
+        -12.07,
+        4.02
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        -9.79,
+        -3.5,
+        -4.81
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "scale": {
+      "0.0": {
+       "post": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    },
+    "rightleg": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -67.72,
+        -0.01,
+        0.0
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        91.14,
+        -2.48,
+        -4.5
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "position": {
+      "0.0": {
+       "post": [
+        0.52,
+        -4.98,
+        7.96
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        -2.32,
+        3.01,
+        -9.27
+       ],
+       "lerp_mode": "step"
+      }
+     },
+     "scale": {
+      "0.0": {
+       "post": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "lerp_mode": "step"
+      },
+      "0.25": {
+       "post": [
+        1.1,
+        1.5,
+        1.1
+       ],
+       "lerp_mode": "step"
+      }
+     }
+    }
+   }
+  }
+ }
+}
