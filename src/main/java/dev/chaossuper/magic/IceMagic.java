@@ -64,6 +64,7 @@ public final class IceMagic {
     private static final Map<UUID, Object[]> LAST_HIT = new HashMap<>();
     private record Storm(ServerPlayerEntity caster, ServerWorld w, Vec3d at, int[] age, float power) {}
     private static final List<Storm> STORMS = new ArrayList<>();
+    private static final Map<UUID, Long> VOICE = new HashMap<>();
 
     public record MagePayload(boolean iceshock) implements CustomPayload {
         public static final Id<MagePayload> ID = new Id<>(ChaosSuper.id("ice_mage"));
@@ -78,6 +79,41 @@ public final class IceMagic {
         public static final PacketCodec<RegistryByteBuf, ProceedPayload> CODEC = PacketCodec.of(
             (v, b) -> b.writeVarInt(v.target), b -> new ProceedPayload(b.readVarInt()));
         @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    /** Server to client: your frost level (10 = Frostmancer). */
+    public record FrostPayload(int level) implements CustomPayload {
+        public static final Id<FrostPayload> ID = new Id<>(ChaosSuper.id("ice_frost"));
+        public static final PacketCodec<RegistryByteBuf, FrostPayload> CODEC = PacketCodec.of(
+            (v, b) -> b.writeVarInt(v.level), b -> new FrostPayload(b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+    /** Server to nearby clients: SNOWGRAVE+ is happening here (for the screen effects). */
+    public record CinePayload(double x, double y, double z, int ticks) implements CustomPayload {
+        public static final Id<CinePayload> ID = new Id<>(ChaosSuper.id("ice_cine"));
+        public static final PacketCodec<RegistryByteBuf, CinePayload> CODEC = PacketCodec.of(
+            (v, b) -> { b.writeDouble(v.x); b.writeDouble(v.y); b.writeDouble(v.z); b.writeVarInt(v.ticks); },
+            b -> new CinePayload(b.readDouble(), b.readDouble(), b.readDouble(), b.readVarInt()));
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
+    public static final int MAX = 10;
+    public static boolean frostmancer(PlayerEntity p) { return frost(p) >= MAX; }
+
+    public static void setFrost(ServerPlayerEntity p, int f) {
+        f = Math.max(0, Math.min(MAX, f));
+        boolean was = frostmancer(p);
+        p.setAttached(FROST, f);
+        syncFrost(p);
+        if (!was && f >= MAX) {
+            p.sendMessage(Text.literal("FROSTMANCER.").formatted(Formatting.AQUA, Formatting.BOLD), false);
+            p.sendMessage(Text.literal("Your first two skills freeze in place. You can't change them anymore.").formatted(Formatting.DARK_AQUA, Formatting.ITALIC), false);
+            p.getServerWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.PLAYERS, 1.5f, 0.5f);
+        }
+    }
+
+    private static void syncFrost(ServerPlayerEntity p) {
+        if (ServerPlayNetworking.canSend(p, FrostPayload.ID)) ServerPlayNetworking.send(p, new FrostPayload(frost(p)));
     }
 
     public static final net.minecraft.util.Identifier PROCEED_ID = ChaosSuper.id("proceed");
@@ -121,6 +157,7 @@ public final class IceMagic {
         int f = frost(p);
         Vec3d eye = p.getEyePos(), hit = e.getBoundingBox().getCenter();
         if (!forced) COOL.put(p.getUuid(), now + (grave ? 240 : 50));
+        if (!forced && frostmancer(p) && !BONDS.containsKey(p.getUuid())) proceed(p, p);
         if (!grave) {
             // Iceshock: a burst of frost on the target
             MoreAbilities.hit(p, e, 5 + f, 1.2f);
@@ -154,6 +191,7 @@ public final class IceMagic {
 
     /** One tick of a Snowgrave storm: a rising spiral of ice that shreds everything near it, then freezes the ground. */
     private static boolean storm(Storm s) {
+        if (s.power() < 0) return stormPlus(s);
         int t = ++s.age()[0];
         ServerWorld w = s.w();
         Vec3d c = s.at();
@@ -197,11 +235,94 @@ public final class IceMagic {
         return true;
     }
 
+    /** SNOWGRAVE+: only Frostmancers. A long, huge storm; everything caught in it freezes to death. */
+    public static void snowgravePlus(ServerPlayerEntity p) {
+        if (!frostmancer(p)) { p.sendMessage(Text.literal("Only a Frostmancer can cast SNOWGRAVE+."), true); return; }
+        ServerWorld w = p.getServerWorld();
+        long now = w.getTime();
+        if (COOL.getOrDefault(p.getUuid(), 0L) > now) return;
+        LivingEntity e = ExtraPowers.aimed(p, 48);
+        Vec3d at = e != null ? e.getPos() : p.getPos().add(p.getRotationVector().multiply(10));
+        COOL.put(p.getUuid(), now + 400);
+        STORMS.add(new Storm(p, w, at, new int[]{0}, -1f));
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 4, true, false, true));
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 6, true, false, true));
+        for (ServerPlayerEntity o : w.getPlayers())
+            if (o.squaredDistanceTo(at) < 96 * 96 && ServerPlayNetworking.canSend(o, CinePayload.ID)) ServerPlayNetworking.send(o, new CinePayload(at.x, at.y, at.z, 200));
+        w.playSound(null, at.x, at.y, at.z, PROCEED_SOUND, SoundCategory.PLAYERS, 3f, 0.7f);
+        sound(w, at, SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, 3f, 0.5f);
+        p.sendMessage(Text.literal("SNOWGRAVE+").formatted(Formatting.AQUA, Formatting.BOLD), true);
+    }
+
+    private static boolean stormPlus(Storm s) {
+        int t = ++s.age()[0];
+        ServerWorld w = s.w();
+        Vec3d c = s.at();
+        double R = 7;
+        if (t < 40) { // the air goes still and white
+            w.spawnParticles(ParticleTypes.SNOWFLAKE, c.x, c.y + 0.3, c.z, 20, R, 0.2, R, 0.02);
+            w.spawnParticles(ParticleTypes.WHITE_ASH, c.x, c.y + 4, c.z, 30, R, 4, R, 0);
+            for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(c, c).expand(R, 10, R), x -> x != s.caster() && x.isAlive())) {
+                e.setVelocity(e.getVelocity().multiply(0.3)); e.velocityModified = true;
+                e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 6));
+            }
+            if (t == 20) sound(w, c, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 3f, 0.3f);
+            return true;
+        }
+        if (t == 40) {
+            sound(w, c, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 2f, 0.5f);
+            sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 3f, 0.4f);
+            w.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1, c.z, 1, 0, 0, 0, 0);
+        }
+        // a towering double spiral, and spears of ice raining in
+        for (int arm = 0; arm < 6; arm++) {
+            double a = t * 0.42 + arm * Math.PI / 3;
+            for (int h = 0; h < 24; h++) {
+                double rr = R * (0.25 + h * 0.035);
+                double aa = a + h * 0.22 * (arm % 2 == 0 ? 1 : -1);
+                w.spawnParticles(arm % 2 == 0 ? ParticleTypes.SNOWFLAKE : ParticleTypes.END_ROD, c.x + Math.cos(aa) * rr, c.y + h * 0.9, c.z + Math.sin(aa) * rr, 1, 0, 0, 0, 0);
+            }
+        }
+        w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState()), c.x, c.y + 2, c.z, 25, R * 0.7, 2, R * 0.7, 0);
+        if (t % 6 == 0) sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 2f, 0.4f + w.random.nextFloat() * 0.4f);
+        if (t % 20 == 0) sound(w, c, SoundEvents.ENTITY_PLAYER_HURT_FREEZE, 2f, 0.5f);
+        boolean end = t >= 160;
+        for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new Box(c, c).expand(R, 12, R).offset(0, 4, 0), x -> x != s.caster() && x.isAlive())) {
+            e.setFrozenTicks(Math.max(e.getFrozenTicks(), 600));
+            e.setVelocity(0, Math.min(0.05, e.getVelocity().y), 0); e.velocityModified = true;
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 9));
+            if (t % 4 == 0) { e.timeUntilRegen = 0; MoreAbilities.hit(s.caster(), e, 6f, 1f); }
+            if (end && !(e instanceof PlayerEntity pl && (pl.isCreative() || pl.isSpectator()))) {
+                // frozen to death
+                e.timeUntilRegen = 0;
+                e.damage(w.getDamageSources().freeze(), Float.MAX_VALUE);
+                if (e.isAlive()) e.kill();
+                w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.ICE.getDefaultState()),
+                    e.getX(), e.getBodyY(0.5), e.getZ(), 60, e.getWidth() / 2, e.getHeight() / 2, e.getWidth() / 2, 0);
+            }
+        }
+        if (end) {
+            BlockPos o = BlockPos.ofFloored(c);
+            for (BlockPos q : BlockPos.iterate(o.add(-7, -3, -7), o.add(7, 3, 7))) {
+                if (q.getSquaredDistance(o) > 50) continue;
+                var st = w.getBlockState(q);
+                if (st.isOf(Blocks.WATER) && st.getFluidState().isStill()) w.setBlockState(q, Blocks.PACKED_ICE.getDefaultState());
+                else if (st.isOf(Blocks.LAVA) && st.getFluidState().isStill()) w.setBlockState(q, Blocks.OBSIDIAN.getDefaultState());
+                else if (st.isAir() && w.getBlockState(q.down()).isSideSolidFullSquare(w, q.down(), net.minecraft.util.math.Direction.UP))
+                    w.setBlockState(q, Blocks.SNOW.getDefaultState());
+            }
+            sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 3f, 0.3f);
+            sound(w, c, SoundEvents.BLOCK_POWDER_SNOW_PLACE, 3f, 0.4f);
+            return false;
+        }
+        return true;
+    }
+
     /** Proceed: `by` tells `mage` to proceed. */
     private static void proceed(ServerPlayerEntity by, ServerPlayerEntity mage) {
         ServerWorld w = mage.getServerWorld();
-        int f = Math.min(10, frost(mage) + 1);
-        mage.setAttached(FROST, f);
+        int f = Math.min(MAX, frost(mage) + 1);
+        setFrost(mage, f);
         BONDS.put(mage.getUuid(), new Bond(by.getUuid(), w.getTime() + 600, new long[]{0}));
         by.sendMessage(Text.literal("Proceed.").formatted(Formatting.WHITE), true);
         mage.sendMessage(Text.literal("...").formatted(Formatting.GRAY), true);
@@ -247,6 +368,18 @@ public final class IceMagic {
             cast(mage, t, true);
             next[0] = now + (ringed(mage) ? 100 : 40);
         }
+        // a Frostmancer hears it all the time
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (!frostmancer(p)) continue;
+            Long n = VOICE.get(p.getUuid());
+            long now = server.getTicks();
+            if (n == null || now >= n) {
+                float vol = 0.35f + p.getRandom().nextFloat() * 0.5f, pitch = 0.85f + p.getRandom().nextFloat() * 0.25f;
+                p.playSoundToPlayer(PROCEED_SOUND, SoundCategory.VOICE, vol, pitch);
+                // sometimes it comes back right away, overlapping, like someone mashing the key
+                VOICE.put(p.getUuid(), now + (p.getRandom().nextInt(4) == 0 ? 8 + p.getRandom().nextInt(20) : 50 + p.getRandom().nextInt(70)));
+            }
+        }
         // the ring hurts to wear
         if (server.getTicks() % 100 == 0)
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList())
@@ -269,6 +402,10 @@ public final class IceMagic {
         });
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.SOUND_EVENT, PROCEED_ID, PROCEED_SOUND);
         PayloadTypeRegistry.playC2S().register(ProceedPayload.ID, ProceedPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(FrostPayload.ID, FrostPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CinePayload.ID, CinePayload.CODEC);
+        ServerPlayConnectionEvents.JOIN.register((h, snd, server) -> server.execute(() -> syncFrost(h.player)));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((o, n, alive) -> syncFrost(n));
         ServerPlayNetworking.registerGlobalReceiver(ProceedPayload.ID, (pl, ctx) -> ctx.server().execute(() -> {
             ServerPlayerEntity by = ctx.player();
             Entity e = by.getServerWorld().getEntityById(pl.target());

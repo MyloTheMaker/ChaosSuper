@@ -58,6 +58,13 @@ public final class SuperCommands {
                     net.minecraft.util.math.Vec3d.ZERO, pl.getYaw(), pl.getPitch(), net.minecraft.world.TeleportTarget.NO_OP));
                 return 1;
             }))
+            .then(CommandManager.literal("frost").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.argument("level", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 10)).executes(c -> {
+                    var p = c.getSource().getPlayerOrThrow();
+                    dev.chaossuper.magic.IceMagic.setFrost(p, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "level"));
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("Frost level: " + dev.chaossuper.magic.IceMagic.frost(p)), false);
+                    return 1;
+                })))
             .then(CommandManager.literal("selfproceed").requires(s -> s.hasPermissionLevel(2)).executes(c -> {
                 dev.chaossuper.magic.IceMagic.selfProceed(c.getSource().getPlayerOrThrow());
                 return 1;

@@ -3,6 +3,15 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.194]
+### Added
+- Frostmancer: an ice mage who reaches the max Proceed level (10) becomes a Frostmancer, permanently.
+  - Ability slot 1 freezes to Iceshock and slot 2 to SNOWGRAVE+; neither can be changed.
+  - Using Iceshock gives you the Proceed effect (buffs, and you cast at whatever you hit or look at for 30 seconds).
+  - SNOWGRAVE+: the air goes still and white, then a towering storm swallows everything around the target for 6 seconds and freezes it all to death. Water turns to packed ice, lava to obsidian, snow everywhere. Everyone nearby gets letterbox bars, a white-out and screen shake.
+  - The Proceed voice plays in a Frostmancer's head over and over, sometimes overlapping, as if someone keeps pressing the key. Only they can hear it.
+- /chaossuper frost <0-10> (admins): set your frost level, for testing (10 makes you a Frostmancer, lower undoes it).
+
 ## [1.9.193]
 ### Changed
 - The Field Guide is now the ChaosSuper Wiki: open the book, press Guide in the J menu, or type /wiki.

@@ -69,7 +69,8 @@ public final class Loadout {
         LIGHT_DASH("Light Dash", "Sonic Adventure", "Zip along a trail of rings near you, collecting them as you go.", false, 40),
         WALL_JUMP("Wall Jump", "Sonic Colors", "In the air against a wall: kick off it, up and away.", false, 8),
         ICESHOCK("Iceshock", "Ice Magic", "Freeze the enemy you look at with a burst of frost. With the Thorn Ring: Snowgrave, a storm of ice around them (costs you health). "
-            + "Someone without ice magic can look at you and press Proceed (X).", false, 50, 50);
+            + "Someone without ice magic can look at you and press Proceed (X).", false, 50, 50),
+        SNOWGRAVE_PLUS("SNOWGRAVE+", "Frostmancer", "Only for Frostmancers (max Proceed level), and locked to slot 2: the storm swallows everything around the target and freezes it to death.", false, 400, 51);
 
         public final String title, game, desc;
         public final boolean hold;
@@ -102,6 +103,7 @@ public final class Loadout {
     }
 
     public static Ability slot(int i) {
+        if (MagicClient.frostmancer()) { if (i == 0) return Ability.ICESHOCK; if (i == 1) return Ability.SNOWGRAVE_PLUS; }
         int[] a = ClientConfig.v.abilities;
         int id = a != null && a.length == 3 ? a[i] : i;
         Ability[] all = Ability.values();
