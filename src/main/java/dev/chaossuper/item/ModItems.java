@@ -235,6 +235,7 @@ public final class ModItems {
             SUIT_CORES[i] = add("suit_core_mk" + (i + 1), new dev.chaossuper.exo.SuitCoreItem(i, new Item.Settings().maxCount(1).rarity(i >= 4 ? Rarity.EPIC : Rarity.RARE)));
     }
     public static final Item GRAPPLE_GUN = add("grapple_gun", new dev.chaossuper.gear.GrappleItem(new Item.Settings().maxDamage(250)));
+    public static final Item THORN_RING = add("thorn_ring", new dev.chaossuper.magic.IceMagic.ThornRingItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
     public static final Item KNIGHTS_BLADE = add("knights_blade", new dev.chaossuper.gear.KnightBladeItem(new Item.Settings().rarity(Rarity.RARE)));
 
     private static Item add(String name, Item item) {

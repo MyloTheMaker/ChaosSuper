@@ -91,7 +91,7 @@ public final class ExtraPowers {
         return out;
     }
 
-    private static LivingEntity aimed(ServerPlayerEntity p, double range) {
+    public static LivingEntity aimed(ServerPlayerEntity p, double range) {
         Vec3d eye = p.getEyePos(), dir = look(p);
         List<LivingEntity> l = along(p, eye, end(p, eye, dir, range), 1.0);
         return l.isEmpty() ? null : l.get(0);

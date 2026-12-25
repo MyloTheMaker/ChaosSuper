@@ -401,6 +401,7 @@ public final class MoreAbilities {
                 burst(w, mid, dust(0xFF50C0, 1.5f), 40, 0.6);
                 sound(p, SoundEvents.BLOCK_POINTED_DRIPSTONE_PLACE, 1.2f);
             }
+            case 50 -> dev.chaossuper.magic.IceMagic.cast(p, null, false);
             default -> dev.chaossuper.exo.ExtraPowers.move(p, kind);
         }
     }

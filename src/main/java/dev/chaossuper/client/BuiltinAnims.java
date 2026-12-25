@@ -333,6 +333,7 @@ public final class BuiltinAnims {
         ab(Loadout.Ability.STORM_CALL, cast("call_lightning", 1f, true), point("strike"));
         ab(Loadout.Ability.GRAVITY_WELL, hold("pull", false), cast("crush", 0.8f, false));
         ab(Loadout.Ability.ICE_PRISON, point("freeze"), cast("frost_wave", 0.7f, false));
+        ab(Loadout.Ability.ICESHOCK, point("freeze"), cast("frost_wave", 0.7f, false));
         ab(Loadout.Ability.SHADOW_STEP, snap("vanish"), swipe("backstab"));
         ab(Loadout.Ability.DROP_DASH, ball("charge_ball", 0.15f), ball("spin_drop", 0.25f));
         ab(Loadout.Ability.PEEL_OUT, dashLean("figure_eight"), charge("rev_up"));

@@ -363,6 +363,7 @@ public class ChaosSuperClient implements ClientModInitializer {
         HolidayClient.register();
         CatClient.register();
         HabitatClient.register();
+        MagicClient.register();
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((d, reg) -> d.register(
             net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("habitat").executes(c -> {
                 var mc = net.minecraft.client.MinecraftClient.getInstance();

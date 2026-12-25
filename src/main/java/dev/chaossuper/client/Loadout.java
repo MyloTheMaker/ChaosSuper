@@ -67,7 +67,9 @@ public final class Loadout {
         DROP_DASH("Drop Dash", "Sonic Mania", "In the air: curl up and charge, and the moment you land you blast off (longer fall, more speed).", false, 30),
         PEEL_OUT("Peel Out", "Sonic CD", "Feet a blur: burst straight to top speed.", false, 80),
         LIGHT_DASH("Light Dash", "Sonic Adventure", "Zip along a trail of rings near you, collecting them as you go.", false, 40),
-        WALL_JUMP("Wall Jump", "Sonic Colors", "In the air against a wall: kick off it, up and away.", false, 8);
+        WALL_JUMP("Wall Jump", "Sonic Colors", "In the air against a wall: kick off it, up and away.", false, 8),
+        ICESHOCK("Iceshock", "Ice Magic", "Freeze the enemy you look at with a burst of frost. With the Thorn Ring: Snowgrave, a storm of ice around them (costs you health). "
+            + "Someone without ice magic can sneak-use you empty-handed to tell you to Proceed.", false, 50, 50);
 
         public final String title, game, desc;
         public final boolean hold;

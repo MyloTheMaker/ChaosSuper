@@ -3,6 +3,12 @@
 Every release of ChaosSuper (Minecraft 1.21.1, Fabric). The newest is at the top. Earlier builds were all published
 as `1.0.0`; the versions below 1.8.0 are those builds, numbered afterwards.
 
+## [1.9.189]
+### Added
+- Ice magic: the Iceshock ability freezes what you look at with a burst of frost.
+- Thorn Ring (iron nuggets, sweet berries, blue ice): keep it in your hotbar or offhand and Iceshock becomes Snowgrave, a rising storm of ice that shreds everything around the target and freezes the ground. Each cast costs you health, and the ring slowly hurts you while you wear it.
+- Proceed: a player without ice magic sneak-uses an Iceshock mage with an empty hand. The mage's ice grows permanently colder (up to 10 levels, each one more damage), they get Strength and Resistance, and for 30 seconds they cast at whatever the other player attacks or looks at, without a cooldown.
+
 ## [1.9.188]
 ### Added
 - Habitats: pick where you come from with /habitat (or bind "Habitat: pick"). Each gives perks, passives and a drawback:
