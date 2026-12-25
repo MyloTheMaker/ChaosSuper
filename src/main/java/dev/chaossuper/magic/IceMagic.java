@@ -262,10 +262,10 @@ public final class IceMagic {
         ServerWorld w = s.w();
         Vec3d c = s.at();
         double R = 7;
-        Object[] x = PLUS.getOrDefault(s, new Object[]{null, null, s.caster().getY()});
+        Object[] px = PLUS.getOrDefault(s, new Object[]{null, null, s.caster().getY()});
         // the caster rises into the air and hangs there
         ServerPlayerEntity cast = s.caster();
-        double goal = (double) x[2] + 5;
+        double goal = (double) px[2] + 5;
         if (t < 160) {
             cast.setVelocity(cast.getVelocity().x * 0.5, cast.getY() < goal ? Math.min(0.3, (goal - cast.getY()) * 0.2 + 0.04) : 0.0, cast.getVelocity().z * 0.5);
             cast.velocityModified = true;
@@ -273,7 +273,7 @@ public final class IceMagic {
             if (t % 3 == 0) w.spawnParticles(ParticleTypes.SNOWFLAKE, cast.getX(), cast.getY(), cast.getZ(), 4, 0.3, 0.1, 0.3, 0.02);
         } else cast.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 100, 0, true, false, true));
         // the target can't move at all
-        if (x[0] instanceof LivingEntity tg && tg.isAlive() && x[1] instanceof Vec3d hold) {
+        if (px[0] instanceof LivingEntity tg && tg.isAlive() && px[1] instanceof Vec3d hold) {
             if (tg instanceof ServerPlayerEntity tp) tp.networkHandler.requestTeleport(hold.x, hold.y, hold.z, tp.getYaw(), tp.getPitch());
             else tg.refreshPositionAndAngles(hold.x, hold.y, hold.z, tg.getYaw(), tg.getPitch());
             tg.setVelocity(Vec3d.ZERO); tg.velocityModified = true;
