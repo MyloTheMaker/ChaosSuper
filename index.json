@@ -55,6 +55,14 @@
    "tags": "",
    "description": "",
    "file": "animations/ab_homing/jarona_kick_by_Kabes0.animation.json"
+  },
+  {
+   "name": "run.flowery_run",
+   "slot": "run",
+   "author": "Kabes0",
+   "tags": "",
+   "description": "",
+   "file": "animations/run/flowery_run_by_Kabes0.animation.json"
   }
  ]
 }
